@@ -1,0 +1,29 @@
+{
+ "node": "int-first-trace",
+ "case": "bg1.00_steps",
+ "bg_factor": "1.00",
+ "mu0_cm2Vs": 35000000.0,
+ "law": {
+  "r_c": 6.840139298684349e-05,
+  "eps_floor": 0.01,
+  "pin_tol": 2e-06,
+  "ramp": 0.001
+ },
+ "rmult": 1.0,
+ "mesh": 256,
+ "interp": "bilinear",
+ "every": 1,
+ "commit": "1399903",
+ "seconds": 1340.5209023952484,
+ "code": [
+  "src/int-first-trace/run_transport.py",
+  "src/int-first-trace/transport_stage.py",
+  "src/xv-tr-local-b/transport.py (read-only)"
+ ],
+ "code_sha256": {
+  "src/int-first-trace/run_transport.py": "b8cdea33c577dc30306514e2456b976a30c0afab9a0fd7aa16d5da1f2d529e3d",
+  "src/int-first-trace/transport_stage.py": "c4d2186a64bc71d62d612c3430d506e26a0030fb9c6bbc42179d3c34838a7d18",
+  "src/xv-tr-local-b/transport.py": "f685767df55ef4bdd4c67a08ee09441ee0ee2bb42d6ef6242d578306025852d3"
+ },
+ "screening_sidecar": "runs/int-first-trace/screening/bg1.00_steps/sidecar.toml"
+}

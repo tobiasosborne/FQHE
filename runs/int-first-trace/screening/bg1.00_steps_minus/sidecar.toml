@@ -1,0 +1,31 @@
+B_T = [2.0, 2.05, 2.1, 2.15, 2.2, 2.25, 2.3, 2.35, 2.4, 2.45, 2.5, 2.55, 2.6, 2.65, 2.7, 2.75, 2.8, 2.85, 2.9, 2.95, 3.0, 3.05, 3.1, 3.15, 3.2, 3.25, 3.3, 3.35, 3.4, 3.45, 3.5, 3.55, 3.6, 3.65, 3.7, 3.75, 3.8, 3.85, 3.9, 3.95, 4.0, 4.05, 4.1, 4.15, 4.2, 4.25, 4.3, 4.35, 4.4, 4.45, 4.5, 4.55, 4.6, 4.65, 4.7, 4.75, 4.8, 4.85, 4.9, 4.95, 5.0, 5.05, 5.1, 5.15, 5.2, 5.25, 5.3, 5.35, 5.4, 5.45, 5.5, 5.55, 5.6, 5.65, 5.7, 5.75, 5.8, 5.85, 5.9, 5.95, 6.0, 6.05, 6.1, 6.15, 6.2, 6.25, 6.3, 6.35, 6.4, 6.45, 6.5, 6.55, 6.6, 6.65, 6.7, 6.75, 6.8, 6.85, 6.9, 6.95, 7.0, 7.05, 7.1, 7.15, 7.2, 7.25, 7.3, 7.35, 7.4, 7.45, 7.5, 7.55, 7.6, 7.65, 7.7, 7.75, 7.8, 7.85, 7.9, 7.95, 8.0]
+T_K_model = 0.0
+T_note = "T = 0 tables solved with cusps; sample T = 7.6 mK, kT/E_C <= 1e-4 << every jump (hypothesis LC-T)"
+bg_factor = "1.00"
+box_nm = 4000.0
+case = "bg1.00_steps_minus"
+code = "src/int-first-trace/run_screening.jl + int-first-trace.jl; dis-screening via include"
+commit = "1399903"
+ee_form_factor = "infinite square well, w = 49.0 nm (sheet inputs.structure.well_width_nm; H_envelope)"
+energy_function = "runs/cl-gaps/T-A/mu_B<B>T_steps_minus.csv, linear in B between tabulated fields (LC0)"
+git_head_at_start = "1399903"
+grid = 256
+maps = "scratch/int-first-trace/maps/bg1.00_steps_minus/nu_B<B>.npy (Float32, x along axis 0) and pin_B<B>.npy (1 = |nu-nu_k|<=2e-6)"
+n_cm2 = 1.01e11
+node = "int-first-trace"
+potential = "runs/int-first-trace/potential/U_bg1.00_meV.npy"
+potential_seed = 1
+src_dirty_vs_head = "no"
+tol_nu = 1.0e-6
+variant = "steps_minus"
+
+[src_sha256]
+"analysis.jl" = "b2d61defa4aa833e69fd8ae5d15139d02db4c9120471b90e5ec9f1bb4afd0760"
+"dis-screening.jl" = "aec712802a637c47bd85eb8ceead376656ed8db76be0e543491e9c15431583e3"
+"domain.jl" = "d59278448b9c58bbbc84c60847fdfdae6fca6458e11140737f615d61b75b6dab"
+"energyfunction.jl" = "d9a3fa143e80806c66f71987758530c7506ca47db13be21b57c6bec7148cbf56"
+"io.jl" = "29d4f0f63e89fcb12af6177566d957b6403de1d6ceac281054a683f80fe78205"
+"physical.jl" = "33a478d5ee0a973d2b16cd133a682ec63d67cfa53d834d63c4c1fd0cc7be4300"
+"run_bscan.jl" = "a07355484e10993357156ea06356bab56b14ff30f79cf95d0b07b772180cd6ed"
+"solver.jl" = "2b7e9784a6026fce6c1acabee505c65fc6405f444bb5799ea59ccda8800c0814"
+"summarize_bscan.jl" = "b5234022da3044b6596828ad5feff9b3f1e370ccc5cad2eba9fe22f53f2ccec1"

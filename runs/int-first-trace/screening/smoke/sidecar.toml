@@ -1,0 +1,30 @@
+B_T = [6.2, 6.22, 6.24, 6.26]
+T_K_model = 0.0
+T_note = "T = 0 tables solved with cusps; sample T = 7.6 mK, kT/E_C <= 1e-4 << every jump (hypothesis LC-T)"
+bg_factor = "1.00"
+box_nm = 4000.0
+case = "smoke"
+code = "src/int-first-trace/run_screening.jl + int-first-trace.jl; dis-screening via include"
+commit = "9b238fe"
+ee_form_factor = "infinite square well, w = 49.0 nm (sheet inputs.structure.well_width_nm; H_envelope)"
+energy_function = "runs/cl-gaps/T-A/mu_B<B>T_steps.csv, linear in B between tabulated fields (LC0)"
+git_head_at_start = "9b238fe"
+grid = 256
+maps = "scratch/int-first-trace/maps/smoke/nu_B<B>.npy (Float32, x along axis 0) and pin_B<B>.npy (1 = |nu-nu_k|<=2e-6)"
+n_cm2 = 1.01e11
+node = "int-first-trace"
+potential = "runs/int-first-trace/potential/U_bg1.00_meV.npy"
+potential_seed = 1
+src_dirty_vs_head = "no"
+tol_nu = 1.0e-6
+variant = "steps"
+
+[src_sha256]
+"analysis.jl" = "477b2492f71e5adb779f356e03184f666eb3f1591790105a96bfdcd76537a50b"
+"dis-screening.jl" = "bc63d9fea16010b160fac1247b25731bd7540f46a29fdf4f4f132348be7698f1"
+"energyfunction.jl" = "d75a38e039869f4dc1368e271d115db6093959c8855bbc9073c70f6c7aec9ab8"
+"io.jl" = "437369573905b1daf458800cc148857a9470c83255dff86c14998478323316ec"
+"physical.jl" = "33a478d5ee0a973d2b16cd133a682ec63d67cfa53d834d63c4c1fd0cc7be4300"
+"run_bscan.jl" = "93689400f74c2a4452ecd2fd1b7b6ad6737b3534a376663a2edc7b5134ecea3b"
+"solver.jl" = "bdfa8c7985bb9ed1b9af18211dc79ec1ebfd12e4eadaf1b3f953f2fd3ded6fd8"
+"summarize_bscan.jl" = "07c0c4b01e849712c681d4c792ffded02409ac022b5226a9cf78c6a71cff84f7"

@@ -1,0 +1,31 @@
+{
+ "node": "int-first-trace",
+ "what": "bare electron potential energy (meV), q=0 removed, periodic 4 um tile, 256^2; x along rows (axis 0)",
+ "commit": "c64d7a6",
+ "seed": 1,
+ "box_nm": 4000.0,
+ "grid": 256,
+ "calibration_file": "runs/cal-csathy-711/born.json",
+ "calibration_sha256": "57d936156cc5d08cf79592bb2f2f721946665b5c8a8612d08accc076f605e6ae",
+ "calibration_status": "CALIBRATED (PROVISIONAL) - node cal-csathy-711 not yet draft when read; Born inversion of mu(B=0)",
+ "n_bg_well_cm3_calibrated": 7229666142830.962,
+ "n_bg_barrier_cm3_calibrated": 14459332285661.924,
+ "n_d_total_cm2": 101000000000.0,
+ "setback_from_well_edge_nm": 256.595,
+ "factors": [
+  0.5,
+  1.0,
+  1.25,
+  2.0
+ ],
+ "mechanisms": [
+  "remote",
+  "background"
+ ],
+ "roughness": "omitted (H_roughness_omitted)",
+ "background_realisation": "Gaussian synthesis from the S_bg spectrum (dis-donors realise), not explicit point charges",
+ "code": "src/int-first-trace/potential.py",
+ "code_sha256": "d3f8c35b6b2bb18362f5b8f12b2c389263686e8df345b92586b81e615a4e4b14",
+ "dis_donors_sha256": "1acb8276963ac5dd844d54ccb286fb464a299ea775e0a9ceb9137a8bd16d0595",
+ "sheet_sha256": "336b3109a3ddce9187995e1b79941cdaa6a5f2640fef9d1e9bd510143005a199"
+}
