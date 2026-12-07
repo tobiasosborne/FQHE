@@ -1,7 +1,7 @@
 \nodehead{th-llmixing}{Landau-level mixing in a single subband}{draft}{\texttt{th-pseudopotentials}, dictionary (SI, $\ellB$, $\EC$, $\kappa$, $F$).
 Bishara--Nayak (BN), Table I; Simon--Rezayi (SR), Appendix A;
 Sodemann--MacDonald (SM), Eqs.~(4), (24)--(27), Appendices A--C;
-Peterson--Nayak (PN), Eqs.~(20), (26)--(31).}
+Peterson--Nayak (PN), Eqs.~(4), (17)--(20), (26)--(31), Tables I--II.}
 \hyp{LM1}{The clean plane has a parabolic band, a spin-conserving Coulomb interaction and a uniform neutralising background. Every spin branch of the lower orbital levels is full, the higher levels are empty. Normally both spins of the active level are retained, and one may then select a fixed polarisation. A separately specified, completely filled spectator spin in the active level changes the two-body coefficients. These occupation assumptions can fail at a level crossing. The tabulated plane results have no finite-sphere error estimate at a prescribed flux.}
 \hyp{LM2}{The transverse density is fixed, normalised and common to all LLs. Using the dictionary's $F$ at each vertex is exact within this one-subband Hilbert space. Omitting virtual excited subbands costs terms of characteristic size $|V_{0s}|^2/\Delta_s$ with the actual kinetic plus confinement energy denominator. In a symmetric well parity eliminates some transitions. The approximation requires small off-diagonal matrix elements relative to the allowed gaps. Width alone supplies no numerical error bar.}
 \hyp{LM3}{Expand at $\kappa=0$ at fixed dimensionless $F$, LL occupations and geometry. The omitted Hamiltonian starts formally at $O(\kappa^2\EC)$. In a finite regulated space an isolated kinetic-energy cluster admits an analytic spectral projection for sufficiently small coupling. Neither a uniform many-body radius of convergence nor a theorem of divergence is supplied by this calculation. Its use is a small-$\kappa$ asymptotic approximation. At the physical GaAs values $\kappa\simeq0.6$--$1.5$ its truncation error and the ordering of competing phases are uncontrolled. The small higher-order coefficients of the isolated LLL pair in SM Eq.~(33) do not bound a many-electron gap.}
@@ -13,7 +13,7 @@ Let $U=V/\EC$, let $P$ fix the inert occupations, and let $Q=1-P$ within a secto
  +\sum_{i<j<k,m,S,\alpha,\beta}W^{mS}_{\alpha\beta}
  |mS\alpha\rangle\langle mS\beta|_{ijk}\right)+O(\kappa^2).
 \]
-Spin projections and centre-of-mass degeneracies are summed implicitly.
+Spin projections and centre-of-mass degeneracies are summed implicitly. The displayed remainder is formal on the infinite plane and has the finite-regulator analytic interpretation in LM3.
 The physical pair correction is $\delta V_m=\kappa\EC D_m$, and the physical three-body matrix is $\kappa\EC W^{mS}$. If a transverse sample profile is fixed in SI units, its dimensionless width changes with field and must be recomputed at each field.
 \end{statement}
 \begin{proof}
@@ -23,27 +23,26 @@ $-\kappa Q[(H_0-E_0)/\hw]^{-1}QUP\psi$.
 Inserting it in the projected Schr\"odinger equation gives
 \[
  K_{AB}=-\sum_{I\in Q}\frac{\langle A|U|I\rangle\langle I|U|B\rangle}{d_I},
- \qquad d_I=\sum_{i\in I}n_i-\sum_{i\in B}n_i>0.                       \tag{LM.1}
+ \qquad d_I=(E_I^{(0)}-E_0)/\hw>0.                       \tag{LM.1}
 \]
-Degenerate states of the active level belong in $P$. The same expression follows from the block-off-diagonal Schrieffer--Wolff generator. The units are $\EC^2/\hw=\kappa\EC$. There is no restriction on the sign of a connected coefficient.
+For the planar parabolic band $d_I=\sum_{i\in I}n_i-\sum_{i\in B}n_i$. Degenerate states of the active level belong in $P$. The same expression follows from the block-off-diagonal Schrieffer--Wolff generator. The units are $\EC^2/\hw=\kappa\EC$. There is no restriction on the sign of a connected coefficient.
 
-\step{1}{2} Equation (LM.1) is an explicit LL-index formula in any geometry and fixes the one-body convention.
-\step{2}{1} Write an orbital index $a=(n_a,g_a,s_a)$, with $g_a$ a guiding-centre label. With dimensionless momentum $p=q\ellB$ and coordinates in $\ellB$, form the unsymmetrised element
+\step{1}{2} The Slater sum in (LM.1) uses the orbitals and kinetic gaps of the chosen geometry and fixes the one-body convention.
+\step{2}{1} Write an orbital index $a=(n_a,g_a,s_a)$, with $g_a$ the orbital degeneracy label. Antisymmetrise its two-body matrix elements as $\bar v_{ab,ij}=v_{ab,ij}-v_{ab,ji}$. Node \texttt{th-pseudopotentials} gives the geometry-specific matrix elements and background conventions on the plane, sphere, torus and cylinder. On the infinite plane, with dimensionless momentum $p=q\ellB$ and coordinates in $\ellB$, the unsymmetrised orbital element is
 \[
  v_{ab,ij}=\delta_{s_as_i}\delta_{s_bs_j}
  \int\frac{\dd^2p}{(2\pi)^2}\frac{2\pi F(p/\ellB)}p
  \langle a|e^{\ii\mathbf p\cdot\mathbf r}|i\rangle_{\rm orb}
- \langle b|e^{-\ii\mathbf p\cdot\mathbf r}|j\rangle_{\rm orb},
- \qquad \bar v_{ab,ij}=v_{ab,ij}-v_{ab,ji}.
+ \langle b|e^{-\ii\mathbf p\cdot\mathbf r}|j\rangle_{\rm orb}.
 \]
 \pf Split $\mathbf r=\mathbf R+\bm\eta$ into commuting guiding and cyclotron coordinates with $[R_x,R_y]=+\ii$ and $[\eta_x,\eta_y]=-\ii$ for the dictionary charge. Each orbital factor is a product of displacement matrices $D(\alpha)=e^{\alpha a^\dagger-\alpha^*a}$ with $\alpha=\ii(p_x+\ii p_y)/\sqrt2$ for the guide and $\ii(p_x-\ii p_y)/\sqrt2$ for the cyclotron oscillator. For $r\ge s$ its element is $e^{-|\alpha|^2/2}\sqrt{s!/r!}\,\alpha^{r-s} L_s^{r-s}(|\alpha|^2)$, with $D(-\alpha)=D(\alpha)^\dagger$. These conventions may conjugate the holomorphic coordinates of the cited papers, leaving all the real matrices below invariant. Drop the uniform Fourier mode against the background.
 
-\step{2}{2} For occupied orbitals $J$ in a reference determinant, its diagonal coefficient is
+\step{2}{2} For occupied orbitals $J$ in a reference determinant with one-body energies $\epsilon_i=E_i^{(0)}/\hw$, the diagonal coefficient is
 \[
- k(J)=-\sum_{i\in J,a\notin J}'\frac{|\sum_{j\in J}\bar v_{aj,ij}|^2}{n_a-n_i}
- -\sum_{i<j\in J,\ a<b\notin J}'\frac{|\bar v_{ab,ij}|^2}{n_a+n_b-n_i-n_j}. \tag{LM.2}
+ k(J)=-\sum_{i\in J,a\notin J}'\frac{|\sum_{j\in J}\bar v_{aj,ij}|^2}{\epsilon_a-\epsilon_i}
+ -\sum_{i<j\in J,\ a<b\notin J}'\frac{|\bar v_{ab,ij}|^2}{\epsilon_a+\epsilon_b-\epsilon_i-\epsilon_j}. \tag{LM.2}
 \]
-\pf The two-body operator connects either one or two substituted orbitals. Use the Slater signs and sum the indistinguishable spectator amplitudes before squaring in the first term. Primes mean positive excitation cost, as in (LM.1). For a finite area let $J_c$ be the core. Set $C=k(J_c)$ and $\mu_s=k(J_c\cup\{a_s\})-C$. Translation invariance makes it independent of the guide. At first order $PUP$ already contains the core energy and the core Hartree--Fock shift $\sum_{j\in J_c}\bar v_{aj,aj}$ (with background). Remove constants only consistently across sectors and spin populations.
+\pf The two-body operator connects either one or two substituted orbitals. Use the Slater signs and sum the indistinguishable spectator amplitudes before squaring in the first term. Primes mean positive excitation cost, as in (LM.1). For a finite area let $J_c$ be the core. Set $C=k(J_c)$ and $\mu_s=k(J_c\cup\{a_s\})-C$. In the homogeneous geometries orbital symmetry makes it independent of the guide. At first order $PUP$ already contains the core energy and the core Hartree--Fock shift $\sum_{j\in J_c}\bar v_{aj,aj}$ (with background). Remove constants only consistently across sectors and spin populations.
 
 \step{2}{3} For $r$ active electrons compute the entire matrix $K_r$ by (LM.1), define $D=K_2-C-\sum_i\mu_{s_i}$, and $W=K_3-C-\sum_i\mu_{s_i}-\sum_{i<j}D_{ij}$. Project onto normalised relative states.
 \pf This is normal ordering relative to the core and an empty active level. In the product of two pair vertices a virtual particle or hole line must join the vertices for $Q$ to be nonzero. Disjoint pairs cannot restore the original kinetic manifold. There are at most six external active operators. In particular $cc^\dagger=1-c^\dagger c$ on an internal active line generates a four-operator piece, while $\langle c^\dagger c\rangle=1$ on a filled line generates hole and exchange terms. Dropping the four-operator contraction loses virtual processes with only one particle above the active level (PN Sec.~II B). This subtraction plus (LM.1)--(LM.2) also prescribes the answer for other completely filled spin branches or orbital levels.
@@ -84,6 +83,26 @@ For $n=1$ the two remaining contractions, in the real angular convention of step
 \]
 \pf Contract a core hole and an intermediate particle of index $t\ge1$ at the two antisymmetrised vertices. The direct-direct contraction has a closed spin trace $f$ and two time orders. The filled-level trace per unit area is $1/(2\pi)$ in these units and $|\langle t|D|0\rangle|^2=e^{-x}x^t/t!$. The two external density factors and the relative guiding matrix give (LM.5). For double exchange the displacement phases have harmonic $t$ and guide transfer $\mathbf p-\mathbf r$. A single exchange at either vertex gives the two conjugate terms with the guiding commutator phase $e^{-\ii pr\sin\theta}$. Its $t$th Fourier coefficient gives $J_t(pr)$ with the indicated minus sign. These are the projected contractions of SM (C14), (C20), (C23). With a totally filled opposite spin in the active LLL add only (LM.5) with $n=0,f=1$ to the LLL pair. Only odd $m$ are occupied by the remaining polarised electrons.
 
+\step{2}{4} An independent planar evaluation starts from PN (17)--(19), (26), (29). Include the internal active lines from normal ordering in (26). Take external spins $\uparrow,\downarrow$ in a relative guiding state $m$ to access both parities. The calculation sums the guiding degeneracy on the infinite plane.
+\pf For the particle--particle ordering, sum over the individual outgoing LLs $r,s\ge1$ with $d=r+s-2>0$. Define $f_{ij}(x)=\langle i|D(x)|j\rangle$ for a real displacement. At fixed transfer direction the unsymmetrised vertex is, up to a common phase,
+\[
+ v_{rs}=\int_0^\infty\dd p\, f_{r1}(p/\sqrt2) f_{s1}(-p/\sqrt2) f_{m+d,m}(p).
+\]
+The azimuthal integral fixes the outgoing relative guide to $m+d$. Opposite spins label both outgoing orbitals. This ordering and the two-hole ordering contribute $-\sum_{rs}|v_{rs}|^2/d-|v_{00}|^2/2$, with $v_{00}=0$ for $m<2$. The numerical sum integrates the two factors $(r-p^2/2)(s-p^2/2)$ from the cyclotron displacements against the guiding Laguerre polynomial. At fixed $N=r+s$ the squared factorial weights are proportional to $\binom Nr$. For $r\sim{\rm Binomial}(N,1/2)$, $r(N-r)$ has mean $N(N-1)/4$ and variance $N(N-1)/8$. These moments sum the squared vertex exactly upon removing the endpoints $r=0,N$.
+
+\step{2}{5} For a particle $t\ge1$ and a hole $0$, expand the antisymmetrised vertex in the guiding translations $\tau(\vq)=\exp(\ii\vq\cdot\mathbf R)$. In units with $\ellB=1$ the direct and interchanged orbital entries, with a common azimuthal phase removed, are
+\[
+ a_t(q)=\frac{e^{-q^2/2}(q/\sqrt2)^t(1-q^2/2)}{q\sqrt{t!}},\qquad
+ b_t(q)=-\int_0^\infty\dd p\,
+   \frac{e^{-p^2/2}(p/\sqrt2)^t(t-p^2/2)}{\sqrt{t!}}J_t(qp).
+\]
+\pf In the direct ordering the filled-guide trace cancels the $2\pi$ in the Coulomb transform. The Fourier kernel for interchanging the incoming guides follows from the translation algebra. The normalised trace of $\tau(-\vq)\tau(\vp)\tau(\vq)\tau(-\vp)$ is $e^{\ii\vq\times\vp}$. Its $t$th harmonic gives $J_t(qp)$. The minus in $b_t$ comes from the cyclotron product $\langle t|D(\alpha)|1\rangle\langle1|D(-\alpha)|0\rangle$. For external spins $A,I$ the particle--hole spin matrix is $M_{AI}=a_t\delta_{AI}\,1-b_t|I\rangle\langle A|$. The forward spin trace $\mathrm{tr}(M_{\uparrow\uparrow}M_{\downarrow\downarrow})=2a_t(a_t-b_t)$ and the crossed trace $\mathrm{tr}(M_{\downarrow\uparrow}M_{\uparrow\downarrow})=b_t^2$ enter PN (17),(18) with opposite signs. Interchanging outgoing guides gives $(-1)^m$. Both time orders therefore contribute
+\[
+ -2\sum_{t\ge1}\frac1t\int_0^\infty q\,\dd q\,G_m(q^2)
+      \left[2a_t(q)(a_t(q)-b_t(q))-(-1)^m b_t(q)^2\right].
+\]
+The independent code \texttt{test/th-llmixing/pn\_vertices.py} evaluates the Hankel integral by Gaussian moments (confluent hypergeometric functions) and adds the individual-LL pair sum of step 3.4. Both spin traces follow directly from the two antisymmetrised PN vertices.
+
 \step{1}{4} Three-body terms arise from vertices with one common electron.
 \pf For each ordered triple of distinct labels $(i,j,k)$, the right pair $(i,j)$ and the left pair $(i,k)$ require both unshared electrons to remain in level $n$. On normal ordering the single virtual line, an empty $t>n$ gives $-1/(t-n)$, and a filled $t<n$ reverses the order of the two ends of the line and adds a fermionic minus sign. Its positive hole cost $n-t$ thus gives the same signed expression. With all lower spin branches full, the resulting connected matrix is
 \[
@@ -123,6 +142,13 @@ The $i=0$ term and the factorial ratio give the stated asymptotic. For $K\ge1$ d
 \]
 Use $L_{0m}$ in the LLL and $(L_{0m}+L_{2m})/2$ in (LM.4). The finite partial ladder is an upper bound on the infinite signed contribution.
 
+For the LLL singlet, (LM.8) gives $u_{00}(d)=\sqrt\pi(1/2)_d/(2d!)$.
+The generating function of $[(1/2)_d/d!]^2$ is $(2/\pi)\int_0^{\pi/2}(1-x\sin^2\theta)^{-1/2}\dd\theta$ by the binomial series. Subtract its constant and integrate against $\dd x/x$ from 0 to 1 to obtain
+\[
+ D_0=4\int_0^{\pi/4}\log(\cos t)\,\dd t=2G-\pi\log 2=-0.345654901949\ldots,
+\]
+where the cosine Fourier series gives Catalan's constant $G=\sum_{j\ge0}(-1)^j/(2j+1)^2$.
+
 \step{2}{2} The same bounds hold for a physical transverse density. A bounded density autocorrelation gives a sharper bound.
 \pf In the Laplace representation of $1/\sqrt{4X+(\Delta z)^2}$ the Coulomb weight $\tau^{-1/2}/(2\sqrt\pi)$ for $e^{-\tau X}$ is multiplied by $g(\tau)=\langle e^{-\tau(\Delta z)^2/4}\rangle\le1$. The matrix elements of $e^{-\tau X}$ in the real radial Laguerre convention are nonnegative: their unnormalised bivariate generating function is proportional to
 $[(1-\lambda u)(1-\lambda v)-uv/(1+\tau)^2]^{-J-1}$, $\lambda=\tau/(1+\tau)$. Its power series has positive coefficients. This proves pointwise domination by the bare radial vertex even when (LM.3) has an oscillatory integrand. If $b=\int\rho_z^2\dd z$ in dimensionless lengths, Cauchy--Schwarz gives $g(\tau)\le2b\sqrt{\pi/\tau}$. For $d>0$ the resulting majorant is the off-diagonal matrix element of $-b\log X$, obtained by differentiating the Laguerre moment in step 5.1. In particular with $H=s+K$ one may replace $L_{am}$ by the smaller of it and
@@ -141,6 +167,26 @@ Here $b=3/(2w)$ for the lowest infinite-square-well subband of dimensionless wid
 \]
 For a finite planar reference determinant, expand each incident labelled pair and its spectators in orthonormal centre-of-mass and relative number states. If the resulting terms in $U|J\rangle$ have incident coefficients $c_\gamma$ (including the sum over pairs), the same triangle inequality for the weighted high-shell norm bounds the omitted part of (LM.2) by $(\sum_\gamma |c_\gamma|\sqrt{L_{a_\gamma m_\gamma}(K)})^2$. Pauli projection can only lower this norm. This coarse bound grows with system size; we use connected differences for planar pseudopotentials.
 Thus slow convergence in the virtual pair ladder, extrapolation in system area, and omissions higher order in $\kappa$ are separate errors.
+\step{2}{4} For an independent check of PN Table I at $n=m=0$, open the virtual transverse space in LM2, keeping PN's infinite square well and equal transverse and band masses (PN Sec.~II A). With no inert core the frozen coefficient is an upper bound on this full coefficient.
+\pf Label the subbands $i,j=1,2,\ldots$ starting with the ground state, take $w$ in $\ellB$, and put $\phi_i(z)=\sqrt2\sin(i\pi z)$ on the unit interval. The in-plane cyclotron and guiding centre-of-mass oscillators are spectators. The complete virtual amplitudes and costs from (LM.1) are
+\[
+ \begin{split}
+ F_{ij}(p)&=\int_0^1\!\dd z\int_0^1\!\dd z'\,
+ \phi_i(z)\phi_1(z)\phi_j(z')\phi_1(z')e^{-wp|z-z'|},\\
+ u_{dij}&=\int_0^\infty\dd p\,e^{-p^2}\frac{p^{2d}}{d!}F_{ij}(p),\qquad
+ e_{dij}=d+\frac{\pi^2}{2w^2}(i^2+j^2-2).
+ \end{split}
+\]
+Sum $-|u_{dij}|^2/e_{dij}$ over ordered subbands and $d\ge0$, excluding $(0,1,1)$. The two spin labels distinguish the ordered particles. Opening excited subbands leaves the $i=j=1$ terms identical and every added term is nonpositive. This sign argument is specific to the two-electron LLL with empty core.
+
+For $d\le K$, $i,j\le s_{\max}$ let $N_{K,s_{\max}}$ be the sum of the retained squared amplitudes \emph{including} $(0,1,1)$. Completeness gives a one-sided error bound for the full coefficient,
+\[
+ 0\le D_{K,s_{\max}}-D_\infty\le
+ \frac{\langle U^2\rangle-N_{K,s_{\max}}}{\min\{K+1,\pi^2[(s_{\max}+1)^2-1]/(2w^2)\}},\qquad
+ \langle U^2\rangle=\frac14\left\langle e^v E_1(v)\right\rangle_z,
+ \quad v=\frac{w^2(z-z')^2}{4}.
+\]
+Indeed $X=|\mathbf r_1-\mathbf r_2|^2/4$ has density $e^{-X}$, so integrating $1/[4(X+v)]$ gives the exponential integral $E_1(v)=\int_v^\infty e^{-y}\dd y/y$. Averaging over two independent ground-subband densities integrates the logarithmic singularity. The code integrates each sine product as a difference of cosines, then uses composite Gauss--Legendre quadrature in $p$. Direct two-coordinate integration of PN (4) checks the ground, $(1,3)$, $(2,2)$ and parity-forbidden $(2,3)$ vertices at $wp=2$. At $K=2048,s_{\max}=32$ changing from 12 to 18 points per unit interval changes the full coefficients by less than $10^{-12}$.
 \qedstep{1} \pf Steps 1--2 perform the normal-ordered expansion. Steps 3--5 evaluate its connected coefficients and bound the omitted Landau shells.
 \end{proof}
 
@@ -164,13 +210,27 @@ The row-level report is \texttt{test/th-llmixing/tables.csv}. Its key is the pap
 \textbf{SM, Tables II--VI.} Every bare and total pair entry, including the occupied-opposite-spin check in Table VI, agrees at printed precision. Five individual entries fall outside. Table IV gives $0.0091,-0.0004$ for the exchange at $m=5,6$ and $-7\,10^{-5}$ for the two-hole term at $m=7$. We get $0.00915835,-0.00045252,-0.00007963$. Table V prints $-5\,10^{-5},+0.0229$ on the $n=1,S=1/2,m=5$ diagonal. We get $-0.00002212,-0.02288825$ and off-diagonal $-0.0056462$. Rotating the phase of a basis state cannot change a diagonal sign. A second evaluation builds the $m=5$ polynomial in labelled one-particle guiding orbitals and applies the two ordered pair vertices there. It tests the entire matrix at the same finite cutoff, using Fourier quadrature for the radial integrals. We have no author-issued correction for these five entries.
 
 \smallskip\noindent
-\textbf{SR, Tables I--II.} These are differences from $m=1$ (pairs) or $3$ (triples). The four LLL pair values printed in the analytic column agree to seven decimal places with stopping their Eq.~(A29) at $d=100$. Continuing it to convergence increases those differences by $3.06$--$3.11$ in units of $10^{-6}$ compared with the printed column. This identifies a reproducing cutoff, without attributing that choice to the authors. For the LL1 pair differences our values are $0.109887,0.177768,0.200881,0.208484$. Each lies within the authors' approximate $0.005$ possible extrapolation error for their own numerical column. Their reprinted Ref.~9 and analytic Ref.~10 columns and both columns of the three-body table are compared separately in the CSV. The largest three-body residual against SR's numerical column is $-0.003965$ at $n=1,m=7$. The corresponding analytic column differs there by $-0.000065$, consistent with subtracting separately rounded coefficients. The plane and finite-sphere sequences are different approximations (SR Figs.~1--3).
+\textbf{SR, Tables I--II.} These are differences from $m=1$ (pairs) or $3$ (triples). The four LLL pair values printed in the analytic column agree to seven decimal places with stopping their Eq.~(A29) at $d=100$. Continuing it to convergence increases those differences by $3.06$--$3.11$ in units of $10^{-6}$ compared with the printed column. This identifies a reproducing cutoff, without attributing that choice to the authors. For the LL1 pair differences our values are $0.109887,0.177768,0.200881,0.208484$. Each lies within the authors' approximate $0.005$ possible extrapolation error for their own numerical column. All four entries in their $n=1$ analytic Ref.~10 column are differences of PN Table I's printed entries from $m=1$. They repeat the unresolved PN discrepancy. The reprinted Ref.~9 estimates and both columns of the three-body table are compared separately in the CSV. The largest three-body residual against SR's numerical column is $-0.003965$ at $n=1,m=7$. The corresponding analytic column differs there by $-0.000065$, consistent with subtracting separately rounded coefficients. The plane and finite-sphere sequences are different approximations (SR Figs.~1--3).
 
 \smallskip\noindent
-\textbf{PN, GaAs Tables I--II.} At zero width all ten LL1 pairs differ at printed precision. The residual ranges from $-0.001167$ at $m=1$ to $-0.004683$ at $m=9$. PN footnote 78 and the note added discuss disagreement with SM. In the LLL the exceptions are Table I $m=0,6$ and Table II $m=8$. In particular the $m=0$ Coulomb pair lies between $-0.3456550$ and $-0.3456539$ at the stated cutoff, against PN's $-0.3422$. At nonzero width we used the same square-well ground envelope, with frozen excited subbands under LM2. PN include virtual subbands, so the 136 finite-width rows compare different Hamiltonians. An observed residual cannot be assigned uniquely to subband mixing. For example $n=1,w/\ellB=2,m=1$ gives $-0.1822835$ versus $-0.1815$. All 136 residuals, including those within rounding, are in the CSV.
+\textbf{PN, zero-width GaAs (Tables I--II).} The 21 of 34 entries that match at printed precision comprise eight LLL pairs ($m=1$--5 and 7--9), six LLL triples (all except $m=8$), and all seven LL1 triples. The unresolved LLL exceptions are the exact $m=0$ pair of step 5.1 versus $-0.3422$, the $m=6$ pair ($-0.00154854$ versus $-0.0016$) and the $m=8$ triple ($-0.00477289$ versus $-0.0047$).
+
+All ten LL1 pairs in PN Table I differ. The evaluation of PN's formulas in steps 3.4--3.5 agrees with the production coefficients to $5\times10^{-11}$ at the same finite $K=262144,T=44$, and all totals round to SM Table IV. For example $D_1=-0.2154672741$ versus PN's $-0.2143$, and $D_9=-0.0069828401$ versus $-0.0023$. The $m$-dependent residual rules out a common additive constant. The largest LL-tail bound in these ten channels is $4.8\times10^{-7}$. In the independent particle--hole integral, refining $(T,\text{radial points},q_{\max})$ from $(44,112,18)$ to $(52,152,22)$ changes totals by less than $2\times10^{-14}$. Beyond $q=18$, $|a_t|\le1/q$, $|b_t|\le\sqrt2$ by oscillator unitarity, so integrating the absolute Laguerre coefficients against $qe^{-q^2/2}$ bounds the omitted integral by $1.3\times10^{-52}$ for $m\le9$, $T=44$. PN Sec.~III describes fitting truncated sums to a common function but gives neither its form nor the cutoff sequences for Table I. Footnote 78 and the note added acknowledge differences. The cause of the differences between the regulated PN vertex calculation and the printed table remains unresolved.
 
 \smallskip\noindent
-The audit uses $K=262144$ for the zero-width pair ladder, $1024$ for the finite-width ladder, $T=44$ for the filled-level terms and $K=36$ for triples. The listed bounds apply to virtual-index truncation, not roundoff. Exchange integrals use 80 radial nodes and 96 angles, with radial upper limit $\sqrt{2T}+10$. The tests refine the grid and compare the unperturbed pair projection with \texttt{th-pseudopotentials}. The two-thread suite passed 1394 assertions in 66 seconds, including the independent labelled-orbital check. No benchmark enters the coefficient code.
+\textbf{PN, finite width.} For the LLL $m=0$ pair the frozen partial sums at $K=2048$ already lie below the lower edges of PN's four-decimal rounding intervals. The following full-subband sums use step 5.4 at $K=2048,s_{\max}=32$. Subtract the last column from the preceding column for a lower bound (bounds rounded up).
+\[
+\begin{array}{c|r|r|r|r|r}
+ w & \text{PN I} & \text{lower rounding edge} & \text{frozen} &
+ D_{K,s_{\max}}\ (\text{all retained subbands}) &\text{tail bound}\\\hline
+ 1 & -0.1963 & -0.19635 &-0.19636865 & -0.1974513855 & 0.00000823\\
+ 2 & -0.1281 & -0.12815 &-0.12815156 & -0.1324229900 & 0.00000683
+\end{array}
+\]
+Raising the cutoffs to $K=4096,s_{\max}=48$ gives $-0.1974527037,-0.1324237579$ with bounds $2.91\times10^{-6},2.17\times10^{-6}$. The sign and size of the explicit subband terms confirm that both PN entries remain unresolved. The other 134 finite-width rows are model comparisons, including those within rounding. For example the frozen $n=1,w=2,m=1$ value is $-0.1822835$ versus PN's $-0.1815$. Its virtual-subband contribution remains unknown. The CSV's \texttt{pn\_audit} column records these distinctions, and its independent-value and tail columns give the regulated PN vertex or full-subband checks for those twelve pairs.
+
+\smallskip\noindent
+The main audit uses $K=262144$ for the zero-width pair ladder, $1024$ for the frozen finite-width ladder, $T=44$ for the filled-level terms and $K=36$ for triples. The listed bounds apply to virtual-index truncation. Exchange integrals use 80 radial nodes and 96 angles, with radial upper limit $\sqrt{2T}+10$. The pair and triple coefficient entry points support $0\le m\le9$. The tests refine the grid, check the exact LLL singlet, exercise both independent pair calculations and compare the unperturbed pair projection with \texttt{th-pseudopotentials}. No benchmark enters the coefficient code.
 \end{remark}
 \begin{remark}[Alternatives at physical mixing]
 The static RPA series $V/(1-V\chi_0)$ sums filled-level density bubbles to all orders. Its first correction is (LM.5), as in SM (C14)--(C17). At $n=1,m=1$ the bubble alone is $-0.203787$, against the full pair coefficient $-0.215467$; a two-body screened potential also omits (LM.7), which breaks particle--hole symmetry in a single active LL. Explicit multi-LL diagonalisation treats mixing nonperturbatively inside its truncated space. Rezayi--Simon, Table I(b), find larger anti-Pfaffian overlaps in their enlarged torus spaces. Zaletel et al., Figs.~5--6, find at $5/2$, $\kappa=1.38$, circumference $20\ellB$, a Pfaffian with two retained LLs and an anti-Pfaffian with three. This cutoff dependence and the finite circumference or particle number limit a quantitative comparison. Neither those calculations nor first-order coefficients alone establish the experimental phase.

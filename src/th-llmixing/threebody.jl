@@ -22,6 +22,7 @@ function shared_vertex(n,j,d,F)
 end
 
 function three_tail_bound(n,m,K)
+    0 <= m <= 9 || throw(ArgumentError("three-body bound supports relative momenta 0 through 9"))
     K >= 8 && n in (0,1) || throw(ArgumentError("bound needs K ≥ 8, n=0 or 1"))
     # Unitarity of changes of Jacobi coordinates bounds each ordered cross term.
     d=K+1
@@ -77,12 +78,13 @@ end
 
 """
 Connected three-electron pseudopotential matrix in units κ E_C for total
-relative guiding momentum m and twice_spin=1 or 3. labels=(σ,k,l), with σ=0
+relative guiding momentum 0 ≤ m ≤ 9 and twice_spin=1 or 3. labels=(σ,k,l), with σ=0
 for S=3/2, in the phase and Gram–Schmidt convention of SM Eqs. (13),(18),(A25).
 K counts cyclotron quanta above the active level; n=1 includes the t=0 hole.
 """
 function three_body(n::Int,m::Int,twice_spin::Int=3; F=coulomb,K=32)
-    n in (0,1) && m>=0 && twice_spin in (1,3) && K>=1 ||
+    0 <= m <= 9 || throw(ArgumentError("three-body coefficients support relative momenta 0 through 9"))
+    n in (0,1) && twice_spin in (1,3) && K>=1 ||
         throw(ArgumentError("invalid level, momentum, spin or cutoff"))
     labels,basis=spin_basis(m,twice_spin)
     isempty(basis) && throw(ArgumentError("forbidden spin and relative momentum"))

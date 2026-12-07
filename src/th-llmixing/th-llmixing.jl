@@ -52,7 +52,8 @@ function moment_sum(s, J, h; absolute=false)
     return total
 end
 
-"""⟨a+d,m+d|U|a,m⟩ in the relative oscillator basis; dimensionless."""
+"""Dimensionless relative vertex ⟨a+d,m+d|U|a,m⟩. Tested for raising transitions
+from a=0:2, m=0:9 and their adjoints; separate Float64 factors can overflow outside this range."""
 function radial(a::Int, m::Int, d::Int, F=coulomb)
     min(a,m,a+d,m+d) < 0 && return 0.0
     d < 0 && return radial(a+d,m+d,-d,F)
@@ -76,7 +77,8 @@ function radial(a::Int, m::Int, d::Int, F=coulomb)
     return first(quadgk(integrand,breaks...; atol=2e-13,rtol=2e-10))
 end
 
-"""Bound ∑_{d>K} |U(a,m,d)|²/d for Coulomb or a physical frozen density."""
+"""Bound ∑_{d>K} |U(a,m,d)|²/d for Coulomb or a physical frozen density.
+The numerical implementation is tested for a=0:2, m=0:9."""
 function radial_tail_bound(a,m,K,F=coulomb)
     K > 0 || throw(ArgumentError("K must be positive"))
     s,J = min(a,m),abs(a-m)
@@ -111,7 +113,8 @@ function lag_all!(out, x)
     end
 end
 
-"""Direct filled-LL bubble for core n=0, external orbital n, up to intermediate t=T."""
+"""Direct filled-LL bubble for core n=0, external orbital n, up to intermediate t=T.
+The audited relative momenta are 0:M with 0 ≤ M ≤ 9."""
 function screening(n, M; flavors=1, F=coulomb, T=48, nq=96)
     q,w=gauss_grid(nq, sqrt(2T)+10.)
     v=zeros(M+1)
@@ -204,13 +207,14 @@ function particle_ladder(n,m,K,F)
 end
 
 """
-Planar pair coefficients for m=0:M in units κ E_C, resolved as in SM Table IV.
+Planar pair coefficients for m=0:M, 0 ≤ M ≤ 9, in units κ E_C, resolved as in SM Table IV.
 K cuts total pair cyclotron excess, T cuts the particle-hole LL. For n=1 all
 core flavors are filled. For n=0 flavors counts inert filled *other* spins at n=0.
 """
 function pair_coefficients(n::Int, M::Int; F=coulomb, K=(F===coulomb ? 65536 : 192),
                            T=44, nq=80, ntheta=96, flavors=(n==1 ? 2 : 0))
-    n in (0,1) && M>=0 && K>=1 && T>=1 && nq>=2 && ntheta>=2 && flavors>=(n==1 ? 1 : 0) ||
+    0 <= M <= 9 || throw(ArgumentError("pair coefficients support relative momenta 0 through 9"))
+    n in (0,1) && K>=1 && T>=1 && nq>=2 && ntheta>=2 && flavors>=(n==1 ? 1 : 0) ||
         throw(ArgumentError("invalid level, momentum or cutoff"))
     p=zeros(M+1); h=zero(p); bound=zero(p)
     for m in 0:M
