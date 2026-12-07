@@ -3,24 +3,37 @@ sample = "test-sheet"  # TEST SHEET unless sheet path is data/samples/
 materials = "data/materials/gaas.toml"
 sheet = "test/dis-donors/sheet_test.toml"
 code = "src/dis-donors/dis_donors.py + make_run.py"
-commit = "6d84baa"
+commit = "93bdd4f"  # HEAD at generation time; the working tree may differ from it
+code_sha256_dis_donors_py = "c12281149f80c727"
+code_sha256_make_run_py = "666d08819b20df5e"
+# the sha256 pair above identifies the exact code that generated these artifacts
 seed = 1
 box_nm = 4000.0
 grid = 256
 dx_nm = 15.625
+q_cutoff_per_nm = 0.201062  # pi/dx; spectral weight above this is absent from the map
 units = "potential_bare_meV.npy in meV; donor_positions_nm.csv in nm; periodic box"
 B_reference_T = 5.0
 lB_nm_at_Bref = 11.4736
-EC_meV_at_Bref = 9.96055
+EC_meV_at_Bref = 10.1622
 box_over_lB_at_Bref = 348.628
-potential_std_meV = 9.27266
-potential_std_analytic_meV = 10.2862  # (1/L^2) sum_q S(q), same discrete modes
-donor_placement = "explicit Poisson positions binned to grid for the FFT (shift <= dx/2); unbinned positions in donor_positions_nm.csv; background+roughness are Gaussian-spectrum realisations (modelled)"
-potential_std_over_EC = 0.930939
+potential_std_meV = 9.4591
+potential_std_analytic_meV = 10.4932  # (1/L^2) sum_q S(q), same discrete modes
+potential_variance_meV2_remote = 104.523  # on-grid (q<=pi/dx), same discrete modes
+potential_variance_meV2_background = 4.96872  # on-grid (q<=pi/dx), same discrete modes
+potential_variance_meV2_roughness = 0.61502  # on-grid (q<=pi/dx), same discrete modes
+donor_placement = "explicit Poisson positions in [0,L)x[0,L) (origin = box corner), binned to cell [i dx,(i+1)dx) and treated at cell centres for the FFT (displacement <= dx/2 per axis vs centre); unbinned positions in donor_positions_nm.csv; background+roughness are Gaussian-spectrum realisations (modelled)"
+potential_std_over_EC = 0.930814
 n_cm2 = 1e+11
-spacer_nm = 80.0
+spacer_nm = 80
 n_d_cm2 = 1e+11
 n_bg_cm3 = 1e+14
+bg_slab_nm = [-200.000, 200.000]
 subband = "fang-howard"
-donor_correlation_model = "uncorrelated"  # uncorrelated Poisson = base case
+well_width_nm = "not stated"
+roughness = "Delta_nm=0.3, Lambda_nm=5, coupling_meV_per_nm=5; provenance: modelled (invented for this test sheet; not measured, not derived)"
+mechanisms_in_potential = ["remote", "background", "roughness"]
+total_complete = true
+total_excludes = []
+donor_correlation_model = "uncorrelated"  # uncorrelated Poisson = base case; correlated runs are refused here
 screening_for_lifetimes = "T=0 RPA, no local-field correction (modelled); potential file is BARE/unscreened"

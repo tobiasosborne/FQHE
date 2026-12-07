@@ -1,0 +1,44 @@
+# dis-donors bare potential realisation. Electron potential energy, q=0 removed.
+sample = "chung-2021-n1.0"  # TEST SHEET unless sheet path is data/samples/
+materials = "data/materials/gaas.toml"
+sheet = "data/samples/chung-2021-n1.0/sheet.toml"
+code = "src/dis-donors/dis_donors.py + make_run.py"
+commit = "93bdd4f"  # HEAD at generation time; the working tree may differ from it
+code_sha256_dis_donors_py = "c12281149f80c727"
+code_sha256_make_run_py = "666d08819b20df5e"
+# the sha256 pair above identifies the exact code that generated these artifacts
+seed = 1
+box_nm = 4000.0
+grid = 256
+dx_nm = 15.625
+q_cutoff_per_nm = 0.201062  # pi/dx; spectral weight above this is absent from the map
+units = "potential_bare_meV.npy in meV; donor_positions_nm.csv in nm; periodic box"
+B_reference_T = 5.0
+lB_nm_at_Bref = 11.4736
+EC_meV_at_Bref = 10.1622
+box_over_lB_at_Bref = 348.628
+potential_std_meV = 5.4736
+potential_std_analytic_meV = 6.14777  # (1/L^2) sum_q S(q), same discrete modes
+potential_variance_meV2_remote = 37.7951  # on-grid (q<=pi/dx), same discrete modes
+potential_variance_meV2_background = 0  # on-grid (q<=pi/dx), same discrete modes
+donor_placement = "explicit Poisson positions in [0,L)x[0,L) (origin = box corner), binned to cell [i dx,(i+1)dx) and treated at cell centres for the FFT (displacement <= dx/2 per axis vs centre); unbinned positions in donor_positions_nm.csv; background+roughness are Gaussian-spectrum realisations (modelled)"
+potential_std_over_EC = 0.538624
+n_cm2 = 1e+11
+spacer_nm = 259.395
+n_d_cm2 = 1e+11
+n_bg_cm3 = 0
+bg_slab_nm = [-200.000, 250.000]
+subband = "square-well"
+well_width_nm = 50
+roughness = "absent — no explicit [roughness] table in sheet; roughness scattering NOT modelled and totals are incomplete"
+mechanisms_in_potential = ["remote", "background"]
+total_complete = false
+total_excludes = ["roughness (no explicit [roughness] table)"]
+donor_correlation_model = "uncorrelated"  # uncorrelated Poisson = base case; correlated runs are refused here
+screening_for_lifetimes = "T=0 RPA, no local-field correction (modelled); potential file is BARE/unscreened"
+measured_mu_cm2Vs = 3.6e+07  # sheet value, COMPARISON ONLY, never an input
+computed_mu_over_measured = 11.6294  # at the lifetimes.csv point; see scans for the modelled-parameter range
+run_mode = "MODELLED parameter scan (scan_grid.csv): n_d and n_bg are not stated in the sheet"
+potential_reference_point = "n_d = n total over both doping wells, n_bg = 0 (MODELLED assumption, charge-neutrality scale; the sheet does not determine the potential)"
+bg_slab_provenance = "MODELLED scan geometry: well slab at n_bg, barrier slabs 200 nm each side at 2*n_bg; densities scanned on a decade grid (this node's scan, not sheet/[modelled] values)"
+donor_geometry = "doping wells on both sides at doping_layer_centre_from_well_edge_nm; modelled as one Poisson sheet of the total density (exact for the symmetric square-well envelope)"

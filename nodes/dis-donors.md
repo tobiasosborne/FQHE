@@ -11,14 +11,17 @@ transport and quantum lifetimes $\tau_t,\tau_q$ (mobility $\mu=e\tau_t/m^*$,
 Dingle ratio $\tau_t/\tau_q$) from the *same* disorder spectrum, per mechanism.
 Measured mobility is only compared with, never fed in.
 
-As of this run `data/materials/gaas.toml` exists (gt-materials: $m^*=0.067\,m_e$,
-$\varepsilon=12.6$, $g^*=-0.44$) and is what the tests and run use.
-`data/samples/` still contains only `raw/` folders — no `sheet.toml` yet
-(gt-experiment) — so the run below uses the clearly labelled test sheet in
+`data/materials/gaas.toml` (gt-materials: $m^*=0.067\,m_e$, $\varepsilon=12.35$
+at the time of these runs, $g^*=-0.44$) is what the tests and runs use.
+Two runs are delivered: the clearly labelled test sheet in
 `test/dis-donors/sheet_test.toml` (generic $\delta$-doped heterojunction:
 $n=n_d=10^{11}\,$cm$^{-2}$, $d_s=80\,$nm, $n_{bg}=10^{14}\,$cm$^{-3}$ modelled,
-Fang–Howard $b=0.20\,$nm$^{-1}$). Its numbers are **not any real sample's**.
-Switching to a real sample is pointing `make_run.py` at its `sheet.toml`.
+Fang–Howard $b=0.20\,$nm$^{-1}$; **not any real sample**), and
+`data/samples/chung-2021-n1.0/sheet.toml` (schema v1, gt-sheets), for which the
+sheet states $n$, the 50 nm well and the donor-plane distance but **not**
+$n_d$, $n_{bg}$ or any roughness parameter — that run is therefore an explicit
+labelled modelled-parameter scan, below. Inputs a sheet marks "not stated"
+load as `None` and are never substituted; see "Changes after round-1 review".
 
 Conventions: dictionary 2D Fourier convention; potentials are electron
 potential *energies*. The dictionary puts donors at larger $z$ than the
@@ -33,10 +36,15 @@ sheet at $z=-d_s$). Only $|z-z_i|$ enters any formula, so nothing changes.
   each with an independent numeric implementation kept for tests; single-donor
   $u_1(q)=-(e^2/2\varepsilon\varepsilon_0 q)e^{-qd_s}F_d(q)$; bare spectra
   $S(q)$ (remote: $n_d|u_1|^2\times$ structure factor, $=1$ for the Poisson
-  base case, `suppressed-longwave` $1-ae^{-q^2\xi^2/2}$ as named modelled
-  alternative; background: $n_{bg}\int dz_i\,[e^2 D(q,z_i)/(2\varepsilon\varepsilon_0 q)]^2$
-  over the sheet's slab, $D$ as in th-screening Eq. (sc:proj); roughness:
-  Gaussian $\Delta,\Lambda$ with coupling $dE/dh$ from the sheet, modelled);
+  base case; `suppressed-longwave` $1-ae^{-q^2\xi^2/2}$ is **refused** for
+  realisations and unlabelled lifetime runs — it is a two-point spectrum, not
+  a configuration law — and is available only via `rate_sensitivity=True` as a
+  labelled rate-only calculation; background: $n_{bg}\int dz_i\,[e^2 D(q,z_i)/(2\varepsilon\varepsilon_0 q)]^2$
+  over the sheet's slab, $D$ as in th-screening Eq. (sc:proj), plus
+  `bg_rate_per_density` from the slab spectrum directly, valid also at
+  $n_{bg}=0$; roughness: Gaussian $\Delta,\Lambda$ with coupling $dE/dh$ —
+  **no defaults**: all three explicitly in the sheet with provenance, or the
+  mechanism is absent and any total is marked incomplete);
   $T=0$ RPA dielectric function with the full static Lindhard factor and
   $F(q)$ (no local-field correction: modelled); Born lifetimes
   $1/\tau_{q,t}=\frac{m^*}{2\pi\hbar^3}\int d\theta\,S_{\rm scr}(q)\{1,\,1-\cos\theta\}$,
@@ -51,7 +59,7 @@ sheet at $z=-d_s$). Only $|z-z_i|$ enters any formula, so nothing changes.
   parameters, units, commit). If a sheet carries a measured $\mu$, the
   $n_{bg}$ that would reproduce it is written to the sidecar labelled
   MODELLED/FITTED, never fed back.
-- `test/dis-donors/` — test sheet + 8 pytest tests (below).
+- `test/dis-donors/` — test sheet + 17 pytest tests (below).
 
 Prefactor reconciliation with `nodes/th-screening.tex`: its
 $K=e^2/(2\varepsilon\varepsilon_0)$, $u_Z=-(K/q)D$, $P_d=n_d(K^2/q^2)|D|^2$
@@ -81,56 +89,149 @@ background/roughness variance; synthesis now goes through the FFT of real
 white noise (automatically Hermitian), guarded by the variance test.
 
 ## How it was checked
-`bin/light -- .venv/bin/python -m pytest test/dis-donors/ -q` → **8 passed in 4.45 s**.
-1. *Units/scales:* $\ell_B(5\,{\rm T})=11.47\,$nm, $E_C=9.96\,$meV, sheet parsing exact.
+`bin/light -- .venv/bin/python -m pytest test/dis-donors/ -q` → **17 passed in ~10 s**.
+The suite was rewritten after round 1 so that material normalisations are
+checked against numbers computed in the test file from `data/materials/gaas.toml`
+values parsed there (never against the code's own constants):
+1. *Units/scales + closed forms:* $\ell_B$, $E_C$, $q_{TF}$, dielectric at
+   $q<2k_F$ and $u_1(q)$ vs closed forms typed in the test (rtol $10^{-12}$,
+   `atol=0`); a mis-scaled $e$, $\varepsilon$, $m^*$ or $\hbar$ in the code fails.
 2. *Form factors:* numeric $z$-integrals vs analytic FH $F_d$ (rtol $2\times10^{-3}$)
-   and $F$ (rtol $3\times10^{-3}$ for $q\le3.7\times10^8\,$m$^{-1}$; the numeric
-   integral is $z$-grid limited at $q=10^9$, 0.8%); $F(0)=1$.
+   and $F$ (rtol $3\times10^{-3}$ for $q\le3.7\times10^8\,$m$^{-1}$); $F(0)=1$.
 3. *Single donor:* zero-thickness limit vs $-e^2/(4\pi\varepsilon\varepsilon_0\sqrt{r^2+d^2})$
-   (rtol $3\times10^{-3}$); Hankel transform of $u_1(q)$ vs real-space integral (3%).
-4. *Power spectrum:* 6 remote-only realisations, radial spectrum vs
-   $n_d|u_1(q)|^2$: every bin in $3\times10^6<q<4\times10^7\,$m$^{-1}$ within
-   $[0.35,3]\times$ analytic, median ratio within 0.25 dex of 1.
-5. *Realisation variance + run size (OOM regression):* $N{=}256$, $L{=}4\,\mu$m,
-   all mechanisms; $\mathrm{var}(U)$ vs $(1/L^2)\sum_{q\ne0}S(q)$ over the same
-   discrete modes within $[0.6,1.6]$ (single realisation, few low-$q$ modes dominate).
-6. *Remote mobility asymptotics:* $\mu(d_s)$ for $d_s=80,160,320\,$nm has log-log
-   slope 2.79 ($\mu\propto(k_Fd)^3$ up to screening/form-factor corrections);
-   small-angle quadrature asymptotic $1.16\times10^7$ and th-screening sc:mob
-   $9.87\times10^6\,$cm$^2$/Vs vs full Born $1.45\times10^7\,$cm$^2$/Vs
-   (ratios 0.80, 0.68 — order-unity, as an asymptotic formula should be).
-7. *Dingle/Matthiessen:* remote $\tau_t/\tau_q=208$ (small-angle), rates add.
+   (rtol $3\times10^{-3}$, `atol=0`); Hankel transform of $u_1(q)$ vs real-space (3%).
+4. *Power spectrum, exact modes:* 24 remote-only realisations; per-mode
+   periodogram $L^2|\mathrm{FFT}(U)/N^2|^2$ vs $n_d|u_1(q)|^2$ averaged over the
+   exact modes in each of $\ge6$ bins, tolerance $4\times$ ensemble SEM $+2\%$
+   (the reviewer's $0.70\times$ rescaling fails); zero mode identically zero.
+5. *Gaussian variance per mechanism:* background-only and roughness-only
+   ensembles (24 seeds) vs $(1/L^2)\sum_{q\ne0}S(q)$ per mechanism,
+   $4\times$SEM $+3\%$ — a factor-1/2 in either power fails on its own.
+6. *Born rates:* (a) constant screened spectrum gives the exact rate
+   $m^*S_0/\hbar^3$ (rtol $10^{-9}$, $m^*,\hbar$ from the test); (b) remote
+   $\tau_t,\tau_q$ vs an independent `scipy.quad` evaluation of the
+   Hwang–Das Sarma Eq. (1) integrand retyped in the test (rtol $2\times10^{-3}$);
+   (c) angular quadrature vs 40001-point trapezoid at $d_s=640\,$nm (rtol $2\times10^{-3}$).
+7. *Refusals / no defaults:* correlated donors raise in `realise`,
+   `all_lifetimes` (without the label flag) and `analytic_variance`; missing
+   roughness table → mechanism absent, total incomplete; partial table → load
+   error; $n_{bg}=0$ sheet gives the same per-density background rates as the
+   $n_{bg}\ne0$ sheet; all four schema-v1 sample sheets load, unstated inputs
+   are `None` and raise where needed (Chung $n_d$, Pan $d_s$, Nakamura $n$).
+8. *Retained:* run-size/OOM regression ($N{=}256$), spacer slope and the two
+   asymptotic mobility comparisons (order-unity), Dingle/Matthiessen.
 
 ## Results
-Test sheet only (above), `runs/dis-donors/test-sheet/`, seed 1, commit in sidecar.
-Bare potential: $256^2$ on $L=4\,\mu$m ($dx=15.6\,$nm $=50\,d_s$ box), 16004 donors,
-$\sigma_U=9.27\,$meV realised vs $10.29\,$meV analytic ($=0.93\,E_C$ at 5 T —
-*bare*; screening is dis-screening's job). $k_Fd_s=6.34$, $q_{TF}/k_F=2.54$.
+
+### Test sheet (not a real sample)
+`runs/dis-donors/test-sheet/`, seed 1, regenerated after round 1 (3rd-digit
+changes: $\varepsilon=12.35$ now; segmented Gauss–Legendre angular quadrature).
+Bare potential: $256^2$ on $L=4\,\mu$m ($dx=15.6\,$nm, cutoff
+$q_{\max}=\pi/dx=0.201\,$nm$^{-1}$), 16004 donors, $\sigma_U=9.46\,$meV realised
+vs $10.49\,$meV analytic ($0.93\,E_C$ at 5 T — *bare*). On-grid variance by
+mechanism: remote 104.5, background 4.97, roughness 0.615 meV² (of
+$G^2\Delta^2=2.25\,$meV² continuum; the rest is above $q_{\max}$). $k_Fd_s=6.34$.
 
 | mechanism | $\tau_t$ (ps) | $\tau_q$ (ps) | $\mu$ (cm²/Vs) | $\tau_t/\tau_q$ |
 |---|---|---|---|---|
-| remote donors | 551 | 2.65 | $1.45\times10^7$ | 208 |
-| background ($n_{bg}=10^{14}$cm$^{-3}$, modelled) | 114 | 28.3 | $2.99\times10^6$ | 4.0 |
-| roughness ($\Delta{=}0.3$nm, $\Lambda{=}5$nm, 5 meV/nm, modelled) | 12.7 | 17.8 | $3.32\times10^5$ | 0.71 |
-| total | 11.2 | 2.13 | $2.93\times10^5$ | 5.2 |
+| remote donors | 549.6 | 2.648 | $1.443\times10^7$ | 207.5 |
+| background ($n_{bg}=10^{14}$cm$^{-3}$, modelled) | 111.5 | 28.12 | $2.927\times10^6$ | 3.97 |
+| roughness ($\Delta{=}0.3$nm, $\Lambda{=}5$nm, 5 meV/nm, modelled, explicit) | 12.85 | 18.11 | $3.372\times10^5$ | 0.709 |
+| total (complete w.r.t. these three) | 11.28 | 2.135 | $2.962\times10^5$ | 5.28 |
 
-The total is dominated by the test sheet's invented roughness coupling; it is
-not a prediction for any sample. `scans.csv`: $\mu$ falls $3.25\to1.56\times10^5$
-for $n_{bg}=0\to10^{15}\,$cm$^{-3}$; remote-$\tau_q$ drives the $d_s$ scan
-($\tau_q^{\rm tot}=1.3\to5.1\,$ps for $d_s=40\to320\,$nm). No comparison with a
-measured $\mu/\tau_q$ is possible until gt-experiment writes a `sheet.toml`.
+The total is dominated by the test sheet's invented roughness coupling; not a
+prediction for any sample. `scans.csv`: $\mu$ falls $3.30\to1.55\times10^5$ for
+$n_{bg}=0\to10^{15}\,$cm$^{-3}$, now identical from an $n_{bg}=0$ sheet
+(round-1 issue 4, verified end-to-end: both give 155007 cm²/Vs, 1.268 ps at $10^{15}$).
+
+### chung-2021-n1.0 (real sheet; modelled scan)
+`runs/dis-donors/chung-2021-n1.0/`. From the sheet alone: $n=1.0\times10^{11}\,$cm$^{-2}$,
+50.0 nm square well, donor sheets at the calculated Si:GaAs centre
+$d_s=259.395\,$nm from each well edge (both sides; one effective Poisson sheet
+of the total density — exact for the symmetric envelope),
+$\mu_{\rm meas}=36\times10^6\,$cm²/Vs at 0.3 K (comparison only), $\tau_q$ not
+stated. **Not stated, hence scanned as this node's explicit modelled
+parameters (decade grids; the Chung-model fitted densities in the sheet's
+`[context]`/`[modelled]` are deliberately not used as inputs):**
+$n_d/n\in\{1,1.5,2,2.5\}$ total ($n_d\ge n$ = charge-neutrality scale) and
+well $n_{bg}\in\{0,10^{13},3\times10^{13},10^{14}\}\,$cm$^{-3}$ ($\times2$ in
+200 nm barrier slabs, modelled geometry). No roughness (absent from the
+sheet): every total is **incomplete**, every $\mu$ an upper bound w.r.t.
+roughness alone.
+
+Remote alone at $n_d=n$: $\tau_t=1.59\times10^4\,$ps, $\tau_q=8.15\,$ps,
+$\mu=4.19\times10^8=11.6\,\mu_{\rm meas}$; donors at 259 nm cannot limit
+$\mu$ anywhere on the grid. From `scan_grid.csv`:
+$\mu/\mu_{\rm meas}=0.65$–$0.71$ at $n_{bg}=10^{13}$, $0.24$–$0.25$ at
+$3\times10^{13}\,$cm$^{-3}$ (weak $n_d$ dependence). So within this $T{=}0$
+Born/RPA model the measured $\mu$ lies between the $n_{bg}=0$ and
+$10^{13}\,$cm$^{-3}$ rows — a consistency statement about a scan, **not a
+determination of $n_{bg}$**: the sheet determines neither $n_d$ nor $n_{bg}$,
+hence neither $\mu$ nor the potential, and nothing was fitted or selected
+against $\mu_{\rm meas}$. $\tau_q=2.8$–$8.1\,$ps over the grid (no measured
+value exists). Reference-point bare potential ($n_d=n$, $n_{bg}=0$, seed 1):
+$\sigma_U=5.47\,$meV realised vs 6.15 meV analytic ($0.54\,E_C$ at 5 T,
+*bare*, a scan point, not the sample's field). Consistency: gt-sheets' own
+run of this code quotes total $\mu=18.9$–$25.7\times10^6$ for its hypothesis
+pairs (sheet `[modelled.H_donor_sheet]` check), matching the
+$n_{bg}\approx10^{13}$ rows here.
+
+## Changes after round-1 review
+Review: `reviews/dis-donors.md` (GPT-6.2 Sol, FIX NEEDED).
+1. **Correlated donors (major 1):** one charge law throughout. `_check_charge_law`
+   refuses `suppressed-longwave` (amplitude $\ne0$) in `realise`,
+   `analytic_variance` and unlabelled `all_lifetimes`; `make_run` (potential +
+   lifetimes together) refuses it outright. It survives only as
+   `all_lifetimes(..., rate_sensitivity=True)`, whose total is stamped
+   "RATE SENSITIVITY ONLY … no matching potential". Test:
+   `test_correlated_donors_refused`.
+2. **Roughness (major 2):** defaults deleted. A `[roughness]` table must state
+   all of $\Delta,\Lambda,dE/dh$ (partial → load error) and carries a
+   `provenance` string; absent → mechanism not modelled, totals carry
+   `complete=False` + `excludes`, in `lifetimes.csv` and the sidecar, which
+   also records the values/provenance when present. The fixture comment
+   claiming a well-derived coupling fallback is corrected (there is none).
+3. **Tests (major 3):** rewritten as listed under "How it was checked"
+   (exact-mode ensemble spectra with SEM tolerances, per-mechanism Gaussian
+   variances, `atol=0`, exact constant-spectrum rate, independent-quadrature
+   Born rates, closed forms from toml-parsed material values).
+4. **Zero-background scan (major 4):** `bg_rate_per_density` evaluates the slab
+   spectrum at a fixed unit density; scans and the fitted-$n_{bg}$ diagnostic
+   use it, independent of the sheet's $n_{bg}$. Verified: $n_{bg}=0$ and
+   $10^{14}$ sheets give identical scan rows, incl. $10^{15}\,$cm$^{-3}\to$
+   155007 cm²/Vs, $\tau_q=1.268\,$ps (reviewer's 155676/1.270 with the older
+   $\varepsilon$). Unit test included.
+5. **Minors:** angular integral now segmented Gauss–Legendre (geometric
+   segments from $\theta=0$; agrees with 72001-point trapezoid to $10^{-7}$ at
+   80 nm and with 40001-point trapezoid at 640 nm in tests — the old 721-point
+   $\tau_q$ errors are gone); `mu_remote_asymptotic` docstring corrected (exact
+   Jacobian + finite TF, ideal planes — not small-angle); sidecars record
+   `commit` (HEAD at generation) **plus** sha256 of both source files, which
+   identifies the exact generating code (the old sidecar's commit predated its
+   code); grid origin/cell-centre convention and $q_{\max}=\pi/dx$ stated in
+   code and sidecar, with per-mechanism on-grid variances (roughness retains
+   0.615 of 2.25 meV²); measured $\mu$/$\tau_q$ now produce explicit
+   comparison lines (sidecar ratios, `scan_grid.csv` column) and are never inputs.
+6. **Sample sheets:** all four schema-v1 sheets load; "not stated" → `None` →
+   clear errors or labelled scans. `load_sheet` parses `[inputs.*]` /
+   `[calculated]` minimally (validation stays gt-sheets' reader; switching to
+   it is a follow-up). Pan's 220 nm is not used as $d_s$ (plane unstated);
+   Nakamura's $n$ is unstated, so no lifetimes are attempted for it.
 
 ## Unresolved / failed
-- No real sample yet: the headline check (computed vs measured $\mu$, $\tau_q$)
-  is *open*, blocked on gt-experiment `sheet.toml`, not on code.
+- Chung $n_d$, $n_{bg}$, roughness: not stated in the sheet; the $\mu$
+  comparison above is a scan-consistency statement, not a same-sample
+  prediction. $\tau_q$ is not stated for any sample (extracting it from
+  Chung's SdH trace is outside this node).
 - Modelled, with unknown error: $T=0$ only (no thermal averaging as in
   Hwang–Das Sarma, no phonons); RPA without local-field correction; roughness
   coupling $dE/dh$ taken from the sheet, not derived from the subband;
-  background slab $\pm200\,$nm and $n_{bg}$ are parameters; uniform
+  background slab extents and $n_{bg}$ are parameters; uniform
   $\varepsilon$ (no dielectric-mismatch image charges); donor layer is a sheet
   (finite-thickness slab factor $(1-e^{-2qt})/(2qt)$, th-screening §⟨2⟩2, not
-  yet in the sheet format); correlated donors affect lifetimes via $S(q)$ only,
-  realisations are Poisson; variational FH $b$ used only if a sheet omits $b$.
+  implemented); square-well envelope neglects barrier penetration and Hartree
+  (sheet hypothesis H_envelope flags this as not small for Chung);
+  variational FH $b$ (modelled) used only if a sheet omits $b$.
 - For square wells $d_s$ must be the setback to the well edge (the full $D$
   integral then handles the centre offset, cf. th-screening on $d$ vs $d_s$).
 

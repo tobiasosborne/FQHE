@@ -1,5 +1,5 @@
-mechanism,tau_t_ps,tau_q_ps,mu_cm2_per_Vs,dingle_tau_t_over_tau_q
-remote,551.472,2.64759,1.44767e+07,208.292
-background,113.894,28.3034,2.98982e+06,4.02402
-roughness,12.6563,17.8129,332242,0.710514
-total,11.16,2.13141,292963,5.23599
+mechanism,tau_t_ps,tau_q_ps,mu_cm2_per_Vs,dingle_tau_t_over_tau_q,provenance
+remote,549.564,2.64804,1.44266e+07,207.536,sheet n_d
+background,111.498,28.1174,2.92693e+06,3.96543,sheet n_bg
+roughness,12.8458,18.1082,337215,0.709387,modelled (invented for this test sheet; not measured, not derived)
+total,11.2822,2.13481,296170,5.28488,sum of the mechanisms above; COMPLETE

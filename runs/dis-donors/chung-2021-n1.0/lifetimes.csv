@@ -1,0 +1,4 @@
+mechanism,tau_t_ps,tau_q_ps,mu_cm2_per_Vs,dingle_tau_t_over_tau_q,provenance
+remote,15948.2,8.14799,4.18657e+08,1957.32,MODELLED reference scan point n_d=n (not stated in sheet)
+background,inf,inf,inf,inf,MODELLED reference scan point n_bg=0 (not stated in sheet)
+total,15948.2,8.14799,4.18657e+08,1957.32,sum of the mechanisms above; INCOMPLETE total excludes roughness (no explicit [roughness] table)
