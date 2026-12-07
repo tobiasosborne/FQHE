@@ -46,7 +46,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | xv-cheap | Laughlin-wavefunction MC energy and SMA magnetoroton gap (ν=1/3, 1/5), independent of the ED/CF codes | th-gaps, th-pseudopotentials | draft (in review) | GPT-6.2 Sol | Opus 5.5 |
 | xv-ed-torus-b | Independent torus ED (Python); charge gap from the torus μ-discontinuity vs sphere qp+qh; thickness | th-pseudopotentials, th-gaps; checks cl-ed-torus, cl-ed-sphere* | open (worker running) | GPT-6.2 Sol | |
 | xv-kubo-b | Independent non-interacting transport (Python): ED Kubo, Landauer/transfer matrix, Chern numbers; vs tr-kubo | th-cf-transport; checks tr-kubo | open (worker running) | GPT-6.2 Sol | |
-| xv-tr-local-b | Independent inhomogeneous-transport solver (Python FEM), Hall bar and van der Pauw square; vs tr-local | th-inhomogeneous-transport; checks tr-local | open (worker running) | GPT-6.2 Sol | |
+| xv-tr-local-b | Independent inhomogeneous-transport solver (Python FEM), Hall bar and van der Pauw square; vs tr-local | th-inhomogeneous-transport; checks tr-local | draft (in review) | GPT-6.2 Sol | Opus 5.5 |
 | xv-llmix-ed | LL mixing two ways in ED: th-llmixing perturbative terms vs multi-LL ED, same sizes and κ | th-llmixing | open (worker running) | GPT-6.2 Sol | |
 | xv-mobility | Zero-field μ and τ_q by direct numerical transport vs the Born formulas, same donor configuration | th-screening; checks dis-donors | open (worker running) | Opus 5.5 | |
 | xv-deriv-screening | Independent re-derivation of the screening functional (not a review) | th-model, th-gaps; compares th-screening, dis-screening | draft (in review) | GPT-6.2 Sol | Opus 5.5 |
