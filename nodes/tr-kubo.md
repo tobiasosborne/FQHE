@@ -2,6 +2,60 @@
 
 Status: **draft** (nothing here is accepted). Worker: Opus 5.5. Date: 2026-12-07.
 
+
+## HANDOFF (wind-up, 2026-12-07 13:45; status: draft, nothing here is accepted)
+
+**Done and checked (tests: 87 assertions pass; wall time 3m40s at load ≈ 40, above the 2 min target):**
+- Clean Hofstadter: twist Chern number = Středa = −t_r (TKNN Eq. (9)), exact for φ = 1/5, 2/7, 3/8.
+  ED Kubo σ_xy = Středa = Chern = −1 (|Δ| < 0.02). KPM Bastin (exact trace) = ED to < 0.06.
+- R1, IQHE (L = 256, M = 1024, R = 4, S = 2):
+  - short-range plateaus −1.0001, −1.9867, −3.0184, −4.0374, −5.0290;
+  - long-range plateaus −0.9999, −2.0219, −3.0331, −4.0194.
+  The growing deviation at n = 4–5 was shown by xv-kubo-b (as reported by the orchestrator) to be
+  stochastic-trace noise, not physics. σ_xx peaks are listed in R1. **Transition (peak) values have no
+  trace error bars**; only the R2 runs (S samples) carry standard errors.
+- Born calibration at B = 0: Kubo 15.25 ± 0.60 vs Born 15.36 (W = 1). The engine agrees with dense ED.
+- R2 (partial, short-range only), σ_xx at the LL0 centre:
+  - L = 256: 0.479 ± 0.036 (M = 512) → 0.578 ± 0.053 (1024) → 0.78 ± 0.11 (2048);
+  - smaller L: noisier.
+  - ED broadening check (L = 64): 0.46 → 0.61 as σ_E goes 0.016 → 0.002.
+  These are consistent with Schweitzer–Markoš 0.58 ± 0.03 but **not converged**. The R2 section text is still "(being filled)".
+- R3, FSS (M = 16–64): **ν not determined**. Acceptable fits with an irrelevant term give 2.09–2.29, vs 2.593 in the literature.
+- Route B: chain runs. Clean check gives ρ_xy = 1/ν (5 %).
+  - SYNTHETIC demo written up below: ρ_xy ≈ 1/ν within 2 %.
+  - **ρ_xx not resolved** at R = 2 (negative values = trace noise).
+
+**Half-done:**
+- R2 text: needs the long-range and shortB data plus fixed-E_c analysis.
+- R3b: M = 96, 128.
+- R4, random magnetic field: Kubo vs Born/Evers Eq. (2), plus transfer-matrix Λ(M). Not yet run. Born formulas are in `scripts/rmf.jl` (`drude`).
+- Route B on the dis-screening maps.
+- Středa vs Bastin in the mobility gaps of large disordered runs: not done.
+
+**Heavy jobs, all QUEUED (none started; each waits in `runs/logs/heavy-q/waiting/`).** If a ticket
+vanishes, resubmit it with the same line from the repo root as
+`HEAVY_PRIO=<p> setsid nohup bin/heavy <label> <GB> <th> -- <cmd> >/dev/null 2>&1 </dev/null &`.
+
+| label | prio GB th | command | output → analysis |
+|---|---|---|---|
+| tr-kubo-routeb-maps | 35 12 4 | `src/tr-kubo/scripts/routeb_maps.sh` | `runs/tr-kubo/routeb_map_*.csv` → fill "Route B on the dis-screening demo maps" (label as draft/synthetic input) |
+| tr-kubo-rmf | 40 8 4 | `julia --project=. src/tr-kubo/scripts/rmf.jl kubo 512 4096 2` | `runs/tr-kubo/rmf_kubo_*.csv` → σ_xx(α) vs Born and small-angle (`drude(α)`), Evers Eq. (2) σ = k_F d/(4α²) |
+| tr-kubo-rmf-tm | 40 14 5 | `julia --project=. -t 5 src/tr-kubo/scripts/rmf.jl tm 16,32,64,128 100000` | `runs/tr-kubo/rmf_tm_*.csv` → Λ(M) trend at B = 0 (orthogonal class: should decrease slowly) |
+| tr-kubo-sxxpeak-long | 40 10 4 | `julia --project=. src/tr-kubo/scripts/sxx_peak.jl long 64:16,128:8,256:4` | `sxxpeak_long_L*.csv` → `.venv/bin/python src/tr-kubo/scripts/sxxpeak_summary.py` → R2 |
+| tr-kubo-sxxpeak-shortB | 40 10 4 | `julia --project=. src/tr-kubo/scripts/sxx_peak.jl short 256:12 512,1024,2048 1000 B` | `sxxpeakB_short_L256.csv` → same summary (pool with S = 4 run) → R2 |
+| tr-kubo-fss-b96 | 40 4 10 | `julia --project=. -t 10 src/tr-kubo/scripts/fss.jl 96 0.015` | `fss_M96.csv` → `.venv/bin/python src/tr-kubo/scripts/fss_fit.py` → R3b |
+| tr-kubo-fss-b128 | 40 4 10 | `julia --project=. -t 10 src/tr-kubo/scripts/fss.jl 128 0.025` | `fss_M128.csv` → same → R3b |
+
+After any of these: `bin/light -- .venv/bin/python src/tr-kubo/scripts/plots.py`. Note `sxxpeak_summary.py` and `plots.py`
+glob `sxxpeak_*_L*.csv`. Check that the shortB file name is picked up.
+
+**Next steps:**
+1. When the jobs finish, fill R2, R3b, R4 and the Route-B map section.
+2. Add trace error bars to the R1 transition values: rerun `iqhe.jl` with S ≥ 4 and report the spread, or cite the xv-kubo-b numbers.
+3. Route-B ρ_xx needs R ≥ 16 and several maps before any statement.
+4. Cut test time: Route-B clean R = 16 → 8 with a wider tolerance, or a smaller exact-trace KPM test.
+5. Review (different model).
+
 ## Statement
 
 Engine for Route B. Non-interacting spinless fermions of charge −e on a square tight-binding lattice
