@@ -43,7 +43,9 @@ re-derive and re-check anything you take from it, and never copy its numbers.
 
 ## Compute (one laptop: 12 threads, 30 GB, no GPU, shared)
 
-- Light work: at most 2 threads, a few GB.
+- Light work: at most 2 threads, a few GB. **Run every test and small script under `bin/light -- <cmd>`**
+  (2 threads, hard 4 GB cap; `bin/light -m 6 -- <cmd>` for up to 6 GB). On 2026-12-07 an uncapped
+  24 GB Python run outside the queue triggered the kernel OOM killer and killed a worker.
 - Heavy work (over ~10 min, or ~3 GB, or more than 2 threads) goes through the queue, launched in the
   background, then poll its log:
   `nohup bin/heavy <id>-<what> <max-GB> <threads> -- julia --project=. scripts.jl > /dev/null 2>&1 &`

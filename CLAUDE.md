@@ -64,7 +64,7 @@ is the truth. The first attempt (`archive/`) failed exactly this way; nothing in
 ## Compute
 
 One laptop: 12 threads, 30 GB, no GPU, shared by every worker. Light work (tests, small runs)
-uses at most 2 threads (`JULIA_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2`) and a few GB. A **heavy job**
+uses at most 2 threads and a few GB, run under `bin/light -- <cmd>` (hard 4 GB cap). A **heavy job**
 (over ~10 minutes, or over ~3 GB, or more than 2 threads) goes through the queue:
 
     bin/heavy <label> <max-GB> <threads> -- <command ...>

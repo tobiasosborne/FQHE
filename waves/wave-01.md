@@ -85,8 +85,8 @@ Call `orchestrator_capabilities` once before your first delegation.
 | Prover, derivations, Lean | GPT-6.2 Astra (`codex`, `gpt-6.2-astra`) | `reasoningEffort: xhigh`. Ask for Lamport-style proofs. Also the best reviewer, but expensive: use it to review only where the whole pipeline hinges on a node. |
 | Coder, visual design | Claude Opus 5.5 (`claudeAgent`, `claude-opus-5-5`) | Dependable and tireless; can get distracted by nits, so scope its briefs. |
 | Alternative prover, coder, reviewer; unreasonable goals | Gemini 4 Neon (`antigravity`, `gemini-4-neon`) | `thought_level: xhigh` |
-| Alternative with different taste (not for visual design) | Muse Wonder Full (`muse`, `muse-wonder-full-1.0`) — never plain Muse Wonder | |
-| Reviewers | GPT-6.2 Sol (`codex`, `gpt-6.2-sol`), Claude Sonnet 5.5 | |
+| Alternative with different taste (not for visual design) | Muse Wonder Full (`muse`, `muse-wonder-full-1.0`) — never plain Muse Wonder | Its quota is small and burns quickly. Once Muse reaches pace, GPT-6.2 Sol (`codex`, `gpt-6.2-sol`, `reasoningEffort: xhigh`) takes over this role. |
+| Reviewers | GPT-6.2 Sol, Claude Sonnet 5.5 | A node's reviewer is a different model from its author. |
 | Busywork, web research, fetching | Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6 Luna | |
 
 - **No Claude Fable workers.** Fable is the advisor only.
@@ -95,7 +95,8 @@ Call `orchestrator_capabilities` once before your first delegation.
   start, at intervals, and at the end, and report the measured consumption per provider. Do not
   ration in advance. The limit is pace: a provider's used percentage should not pass the elapsed
   fraction of its window. If one reaches that line, stop sending it new work and say so. The
-  Gemini subscription is the small one; Muse's quota only shows after its first use.
+  Gemini subscription is small, and Muse's is small and burns quickly; Muse's quota only shows
+  after its first use.
 - Install whatever is needed at user level (Julia packages, a Python venv, `elan` for Lean).
 
 ## The nodes

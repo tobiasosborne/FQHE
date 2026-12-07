@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Light job: at most 2 threads and a hard memory cap (default 4 GB), no queue.
+# usage: bin/light [-m <GB>] -- <command ...>      (GB <= 6; anything bigger is a heavy job)
+set -euo pipefail
+gb=4
+if [[ "${1:-}" == "-m" ]]; then gb="$2"; shift 2; fi
+[[ "${1:-}" == "--" ]] && shift
+(( gb <= 6 )) || { echo "light jobs are capped at 6 GB; use bin/heavy" >&2; exit 2; }
+JULIA_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 NUMBA_NUM_THREADS=2 \
+  exec systemd-run --user --scope -q -p MemoryMax="${gb}G" -p MemorySwapMax=0 -- "$@"
