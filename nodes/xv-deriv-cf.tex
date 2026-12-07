@@ -102,7 +102,12 @@ potential of the induced density), $=-\delta n/\chi_0$ by $\langle1\rangle10\lan
 total scalar also contains the CS scalar term; a scalar closure must be stated to include it. As in
 HLR Eq.~(5.6) take $v_s(\vq)=-\delta n(\vq)/\chi_s$, with $\chi_s=\chi_0$ (electrostatic part only)
 or $\chi_s=m_{\rm CF}/(2\pi\hbar^2)$ (HLR's RPA closure including the CS scalar term), and
-$\gamma'\equiv2\pi\hbar^2\chi_s/m_{\rm CF}$. For a real, isotropic, even cross spectrum the scalar
+$\gamma'\equiv2\pi\hbar^2\chi_s/m_{\rm CF}$. HLR (5.6) prints $v_s(q)=+2\pi\rho(q)/m^*$ ($\hbar=1$,
+$\rho$ the induced density of their (5.3), in their potential convention); here it supplies only the
+\emph{magnitude} $\chi_s^{-1}=2\pi\hbar^2/m_{\rm CF}$. In this node $v_s$ is the potential energy of
+an electron, and a screening closure lowers that energy where the induced electron density is
+enhanced, hence the minus sign; the conversion is $\abs{v_s}=\abs{2\pi\hbar^2\delta n/m_{\rm CF}}$ with
+the sign fixed by our convention. Only $\abs{v_s}^2$ enters the longitudinal rate below. For a real, isotropic, even cross spectrum the scalar
 Born amplitude is in quadrature with the vector amplitude, so the \emph{longitudinal} rate has no
 interference term, and the scalar rate relative to the vector rate is
 $1/[8\gamma'^2s^2(k_Fd)^2]$ at leading order ($\langle1\rangle10\langle2\rangle6$). The
@@ -123,9 +128,14 @@ averaging region.}
 \hyp{H13}{\emph{Particle--hole symmetric half filling (only for the Hall statement in
 $\langle1\rangle10\langle2\rangle9$).} (a) A strictly projected, half-filled electron LL (\usehyp{M7}
 with no LL mixing, $s=1$); (b) a statistically particle--hole symmetric disorder ensemble: with the
-mean potential set to zero, all odd moments of the disorder potential vanish (Wang et al.\ 2017,
+mean potential set to zero, the full law of the centred disorder field is invariant under sign
+reversal, $\delta V\mapsto-\delta V$ (in particular all odd moments vanish; Wang et al.\ 2017,
 text after Eq.~(16); \texttt{th-cf-transport} $\langle1\rangle4\langle2\rangle1$); (c) finite,
-isotropic CF transport, $0<\sigma_{\rm CF,xx}<\infty$. Error status: (a) is broken by LL mixing,
+isotropic CF transport, $0<\sigma_{\rm CF,xx}<\infty$, in the self-averaging bulk limit of
+\usehyp{H12}, so that the ensemble symmetry applies to the same bulk tensors as (S2) and not to an
+average of per-sample tensors. (Counterexample without self-averaging: the PH-paired electron
+conductivities $R_K\sigma=I/4-J/4$ and $I/4-3J/4$ average to Hall coefficient $-1/2$, but their mean
+resistivity is $R_K(6I/5+8J/5)$, off the semicircle of $\langle1\rangle10\langle2\rangle9\langle3\rangle4$.) Error status: (a) is broken by LL mixing,
 amplitude $O(\kappa)$ (\usehyp{M7}), not estimated further here. (b) \emph{fails} for the Poisson
 donor sheet of \usehyp{H8} even with perfect screening \usehyp{H7}: the induced density has third
 cumulant $n_d/(28\pi^2d^4)\neq0$ ($\langle1\rangle10\langle2\rangle9\langle3\rangle3$). So
@@ -159,9 +169,13 @@ place of the operator in the CF dynamics and dropping $P_{\rm CF}$ (\usehyp{H2})
  b(\vr)=-2s\Phi_0\,\delta n_\lambda(\vr) .
 \]
 \item[(S2)] \emph{Resistivity addition rule.} Fix one sample and one linear dc response protocol:
-the same steady state, the same spatial average $\langle\cdot\rangle$ over one region, the same
-current (total, or transport current with magnetisation currents removed, on both sides), $q\to0$
-before $\omega\to0$. Let $\mathbf E$ be the \emph{total} in-plane electric field (external plus that
+the same steady state, the same spatial average $\langle\cdot\rangle$ over one region, the
+\emph{total} current density $\mathbf j$ (the conserved current to which the CS field equation
+couples), $q\to0$ before $\omega\to0$. On a finite region the identity below is exact for the total
+current. If transport currents are used instead, the magnetisation contribution
+$\mathbf e_a^{\rm mag}=2sR_K\,\mathrm{sgn}B\,\hat z\times\mathbf j_{\rm mag}$ must be removed from the
+CS field as well; under \usehyp{H12} its average over a bulk region vanishes (a magnetisation current
+is a curl, whose average over a large region is a boundary term). Let $\mathbf E$ be the \emph{total} in-plane electric field (external plus that
 of all induced charges, including the induced longitudinal Coulomb field; HLR App.~B) and define
 $\rho$ and $\rho_{\rm CF}$ by $\langle\mathbf E\rangle=\rho\langle\mathbf j\rangle$ and
 $\langle\mathbf E+\mathbf e_a\rangle=\rho_{\rm CF}\langle\mathbf j\rangle$. Then exactly
@@ -371,8 +385,11 @@ $\langle\mathbf E_{\rm CF}\rangle=\rho_{\rm CF}\langle\mathbf j\rangle$ under th
 $\langle2\rangle1$ is a definition.
 \step{2}{3} By $\langle1\rangle5$, $\mathbf e_a=2sR_K\hat z\times\mathbf j=-2sR_KJ\mathbf j$, linear
 with a \emph{constant} coefficient; taking expectations and the common spatial average,
-$\langle\mathbf e_a\rangle=-2sR_KJ\langle\mathbf j\rangle$ (the same current on both sides, so a
-removed magnetisation current is removed from both). Then
+$\langle\mathbf e_a\rangle=-2sR_KJ\langle\mathbf j\rangle$, exactly on any region for the total
+current $\mathbf j$, to which the CS field equation couples. If a magnetisation current
+$\mathbf j_{\rm mag}$ is subtracted from $\mathbf j$, its CS field $-2sR_KJ\mathbf j_{\rm mag}$ must be
+subtracted from $\mathbf e_a$ with it; in the bulk limit \usehyp{H12} $\langle\mathbf j_{\rm mag}\rangle$
+(a curl) vanishes up to a boundary term, and the two choices agree. Then
 $\langle\mathbf E\rangle=(\rho_{\rm CF}+2sR_KJ)\langle\mathbf j\rangle$ for all drives, i.e.\
 $\rho=\rho_{\rm CF}+2sR_KJ$.
 \step{2}{4} \emph{Averages over samples.} For weights $w_k\ge0$, $\sum w_k=1$, over samples $k$,
@@ -467,8 +484,10 @@ $\abs{(\vq\times\vk)_z}^2=q^2k_F^2(1-q^2/4k_F^2)$, so
 $\abs{M}^2=\big(\frac{e\hbar}{mA}\big)^2\abs{b}^2\frac{k_F^2}{q^2}\cos^2\frac\theta2$ with
 $q=2k_F\sin\frac\theta2$. (HLR Eq.~(5.5) is the same with $\cos^2\to1$.)
 \step{2}{6} \emph{Scalar term} (\usehyp{H10}). With the closure $v_s=-\delta n/\chi_s$ of
-\usehyp{H10} (electrostatic part only, $\chi_s=\chi_0$, by $\langle2\rangle2$; or HLR's (5.6),
-$\chi_s=m/(2\pi\hbar^2)$, which includes the CS scalar term), the scalar amplitude is
+\usehyp{H10} (electrostatic part only, $\chi_s=\chi_0$, by $\langle2\rangle2$; or the magnitude of
+HLR's (5.6), $\chi_s=m/(2\pi\hbar^2)$, which includes the CS scalar term; HLR print $+2\pi\rho/m^*$ in
+their potential convention, and the minus sign here is that of the electron potential energy, see
+\usehyp{H10}; the sign does not enter the longitudinal rate), the scalar amplitude is
 $-\frac1A\chi_s^{-1}e^{-qd}Se^{-\ii\vq\cdot\mathbf R}$: the same phase factor as $b$ times a real
 number, while the vector amplitude carries an extra $-\ii$, so for one donor (and, after summing, for
 the real, even cross spectrum of this isotropic ensemble) the cross term in the
@@ -506,23 +525,26 @@ and Eq.~(5.11) its value at $n_{\rm imp}=n_e$, $\tilde\phi=2$: $4\pi\hbar/(e^2k_
 Agreement, including the factor $(2s)^2/2$.
 \step{3}{2} \emph{The zero CF Hall term is a property of the truncation.} The leading Born rates
 $\propto\langle\abs M^2\rangle$ are symmetric under $\vk\leftrightarrow\vk'$, and a Boltzmann equation
-with symmetric rates in zero mean field has no Hall current. Skew and side-jump contributions arise
-only beyond this order (Wang et al.\ Sec.~III~C obtain the CF Hall term from a side-jump plus an
-anomalous-distribution contribution). So $\rho_{\rm CF,xy}=0$ in $\langle3\rangle1$ is not a
+with symmetric rates in zero mean field has no Hall current. This diagonal Boltzmann calculation
+omits the side-jump current and its correction to the distribution function; Wang et al.\
+Sec.~III~C compute both with Born scattering and obtain a nonzero CF Hall term from them. Skew
+scattering arises only beyond this order. So $\rho_{\rm CF,xy}=0$ in $\langle3\rangle1$ is not a
 result about the model; the draft's argument ``$b$ has zero mean'' was invalid.
-\step{3}{3} \emph{Symmetry status.} For the pure magnetic model (scalar dropped, \usehyp{H10}) an
-all-orders vanishing of $\sigma_{\rm CF,xy}$ at $\bar B^*=0$ needs a field ensemble invariant under
-$b\to-b$ (time reversal maps $b\to-b$). The Poisson sheet of \usehyp{H8} is not: with perfect
+\step{3}{3} \emph{Symmetry status.} For the pure magnetic model (scalar dropped, \usehyp{H10}) time
+reversal maps $b\mapsto-b$, so invariance of the law of $b$ under $b\mapsto-b$ is the condition for
+time-reversal protection of a zero CF Hall response at $\bar B^*=0$ to all orders. The Poisson sheet of \usehyp{H8} is not: with perfect
 screening the induced density is $\delta n(\vr)=\sum_lf(\vr-\mathbf R_l)-n_d$,
-$f(r)=d/[2\pi(r^2+d^2)^{3/2}]$, whose cumulants are $\kappa_k=n_d\int f^k\,\dd^2r$:
+$f(r)=d/[2\pi(r^2+d^2)^{3/2}]$, whose cumulants are $\kappa_k=n_d\int f^k\,\dd^2r$ for $k\ge2$ ($\kappa_1=0$, centred):
 $\kappa_2=n_d/(8\pi d^2)$, $\kappa_3=n_d/(28\pi^2d^4)\neq0$. The skewness of $b=-2s\Phi_0\delta n$ is
 $-(8\pi)^{3/2}/(28\pi^2\sqrt{n_d}\,d)$, $=-0.1078$ at $k_Fd=15$, $n_d=n$ (checks.out). The
 correlation of $b$ with the scalar potential removes any remaining symmetry protection: Wang et al.\
 (text after Eq.~(19) and before Sec.~III~A) note that these correlated fluctuations break the
 statistical time-reversal symmetry of the $b$ fluctuations alone, and compute a nonzero CF Hall
 conductivity for their smooth coupled fields, $\delta b=2m^*V/(\hbar e)$ (their Eqs.~(21), (24)).
-\step{3}{4} \emph{Hall resistivity under \usehyp{H13} ($s=1$).} Under \usehyp{H13}(a)--(b) the
-electron Hall conductivity is $\sigma_{xy}=-1/(2R_K)$ (Wang et al.\ Eq.~(16), $1/(4\pi)$ in
+\step{3}{4} \emph{Hall resistivity under \usehyp{H13} ($s=1$).} All tensors here are the bulk
+self-averaging tensors of (S2) under \usehyp{H12}, \usehyp{H13}(c); the ensemble symmetry is used for
+these, not for averages of per-sample tensors (counterexample in \usehyp{H13}). Under
+\usehyp{H13}(a)--(b) the electron Hall conductivity is $\sigma_{xy}=-1/(2R_K)$ (Wang et al.\ Eq.~(16), $1/(4\pi)$ in
 $e=\hbar=1$ and their Hall-sign convention, which is opposite to the dictionary's: their (19)
 $\hat\rho^{\rm CS}=-4\pi\hat\epsilon$ with $\epsilon_{xy}=+1$ versus our $+2R_KJ$). Write
 $\sigma_{\rm CF}=aI+cJ$ (isotropic, \usehyp{H13}(c)). Then $\rho=\rho_{\rm CF}+2R_KJ$ inverted gives
@@ -543,7 +565,9 @@ $aR_K=5$: $(\rho_{xx},\rho_{xy})/R_K=(0.19801980,1.98019802)$; $aR_K=0.25$: $(0.
 (checks.out). The longitudinal resistivity is $\rho_{xx}=a/(a^2+1/(4R_K^2))$, which differs from
 $1/a$ by the relative factor $[1+1/(2aR_K)^2]^{-1}$: ``$\rho_{xx}$ unaffected'' holds only at leading
 magnetic Born order. For $s>1$ Wang et al.\ Eq.~(36) give, semiclassically and under their stated
-conditions (symmetric $V$, correlation length $\gg1/k_F$, $l_{\rm cf}\gg\xi$), the CF Hall
+conditions (symmetric $V$; correlation length $\xi\gg1/k_F$, $l_{\rm cf}\gg\xi$; amplitude window
+$\hbar^2/(m_{\rm CF}\xi^2)\ll\abs V_{\rm typ}\ll E_F^{\rm CF}$, with their $m^*$ the CF mass
+$m_{\rm CF}$), the CF Hall
 conductivity $+1/(2sR_K)$ in our sign; that is not a particle--hole symmetry statement and is not
 derived here. \usehyp{H13} is incompatible with \usehyp{H8} ($\langle3\rangle3$), so this Hall
 statement is \emph{not} a prediction for the Poisson donor model of (S5).
@@ -715,9 +739,9 @@ of the sources.
 \path{refs/simon-1993-response-cond-mat-9307048/paper.pdf}, Eqs.~(12), (13), (18), (19)--(30).
 \item Jain, ``Thirty years of composite fermions'' (2020):
 \path{refs/jain-2020-thirty-years-2011.13488/paper.pdf}, Eqs.~(4)--(7), (9)--(10).
-\item Mirlin, Polyakov, W\"olfle, PRL 80, 2429 (1998):
+\item Mirlin, Polyakov, W\"olfle, PRL 80, 2429 (1998):\newline
 \path{refs/mirlin-1998-cf-random-field-cond-mat-9710135/}, Eq.~(1) and the preceding paragraph.
-\item Evers, Mirlin, Polyakov, W\"olfle, PRB 60, 8951 (1999):
+\item Evers, Mirlin, Polyakov, W\"olfle, PRB 60, 8951 (1999):\newline
 \path{refs/evers-1999-random-field-cond-mat-9901070/paper.pdf}, Eq.~(2), Sec.~II text at Fig.~7.
 \item Wang, Cooper, Halperin, Stern, PRX 7, 031029 (2017):
 \path{refs/wang-2017-particle-hole-1701.00007/paper.pdf} (source in \path{scratch/xv-deriv-cf/wang/}),
