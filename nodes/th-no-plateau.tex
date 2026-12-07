@@ -1,0 +1,761 @@
+\nodehead{th-no-plateau}{Uniform transport and Hall plateaus}{draft}
+{\texttt{th-model}; dictionary entries on kinetic momentum, filling, gaps and transport;
+Kohn (1961), Eqs.~(4)--(8); source locators below}
+
+\begin{statement}
+At fixed areal density $n>0$, the clean parabolic continuum model has
+$\rho_{xy}=B/(ne)$ and $\rho_{xx}=0$ in the uniform retarded DC limit at any
+temperature for which the equilibrium state exists. At a selected filling
+$\nu_\star$, the line crosses $h/(\nu_\star e^2)$ with slope $1/(ne)$.
+Quantisation of a zero-temperature conductance at that point and persistence
+of a four-terminal resistance over a field interval are different claims.
+\end{statement}
+
+\subsection*{What is measured and what is calculated}
+\hyp{NP1}{For bulk transport take the plane, or magnetic tori of area
+$\mathcal A=L_xL_y$, with $B\mathcal A/\Phi_0$ integral and fixed aspect
+ratio. At each $B$ take $N/\mathcal A\to n$ and hold $n$ fixed across the
+field scan. Use a stationary canonical Gibbs state at temperature $T$,
+or an equilibrium ground state at $T=0$. Linear response means the
+derivative at zero drive. A Gibbs state specifies initial occupations;
+a bath that exerts a force on the electrons is extra dynamics.}
+\hyp{NP2}{For the clean identity set $V_{\rm dis}=0$. All carriers have charge
+$-e$ and the same constant in-plane parabolic mass $m^*$. The perpendicular
+field and in-plane background density are uniform. The potential energy is
+invariant under common in-plane displacements, with arbitrary dependence
+on relative in-plane positions, heights and spin consistent with that
+symmetry. The physical in-plane current is the one from minimal coupling.
+There is no in-plane confining force, lattice, momentum sink, or velocity-dependent
+coupling to an external system. These are exact conditions within the clean
+model, with no small-interaction or low-temperature parameter.}
+
+\begin{definition}
+For a perturbing vector potential $\mathbf a$ in temporal gauge write
+$\zeta=\omega+\ii\eta$, $\eta>0$, with time dependence $e^{-\ii\zeta t}$,
+and $\mathbf E=\ii\zeta\mathbf a$. Use SI energies (J) in the thermal
+weight $w_\beta=e^{-\beta H}/\Tr_N e^{-\beta H}$, $\beta=1/(\kB T)$,
+and SI time (s). For the orbital electric probe, keeping the background Zeeman field fixed,
+the current coupled to
+$\mathbf a$ at wave vector $\vq$ is
+\[
+ J_a(\vq)=-\frac{e}{2m^*}\sum_i
+       \{\pi_{ia}, e^{-\ii\vq\cdot\vr_{i\parallel}}\},\qquad a=x,y .
+\]
+This is the Fourier transform of the sheet current ($\unit{A\,m}$);
+$\langle\mathbf J(0)\rangle/\mathcal A$ is in $\unit{A/m}$.
+The plane-wave input and same-wave-vector output of the sheet Kubo tensor are
+\begin{align}
+ \chi^R_{ab}(\vq,\zeta)
+   &= -\frac{\ii}{\hbar\mathcal A}\int_0^\infty \dd t\, e^{\ii\zeta t}
+       \Tr_N\!\left(w_\beta[J_a(\vq,t),J_b(-\vq,0)]\right), \nonumber\\
+ \sigma_{ab}^{\mathcal A}(\vq,\zeta)
+   &= \frac{\ii}{\zeta}\left[\frac{N e^2}{\mathcal A m^*}\delta_{ab}
+                            +\chi^R_{ab}(\vq,\zeta)\right].
+ \tag{NP.1}
+\end{align}
+For one inhomogeneous realization there is generally a two-wave-vector
+kernel relating all current outputs to the field inputs. The diagonal block
+in (NP.1) at $\vq=0$ gives the spatially averaged response to a uniform
+drive. A local conductivity law for a Hall bar is a further approximation.
+\end{definition}
+
+\begin{proof}
+\step{1}{1} Minimal coupling fixes both terms in (NP.1).
+\pf Expand $H[\vA+\mathbf a]$ to first order to obtain
+$-\mathbf J\cdot\mathbf a$ for a uniform perturbation. Differentiating
+$-\partial H/\partial\mathbf a$ gives the explicit current change
+$-N e^2\mathbf a/m^*$. The interaction-picture density-matrix equation
+$\ii\hbar\dot w_I=[H'_I,w_I]$ gives the retarded commutator contribution
+$-\chi^R\mathbf a$ per unit area. Fourier transformation and division
+by $\ii\zeta$ give (NP.1). The anticommutator implements the same variation
+for a spatially varying probe, with $\mathbf B$ held fixed in the uniform limit.
+\step{1}{2} Specify the transport limits before interpreting a DC number.
+\pf One causal DC prescription is the Abel limit
+\[
+ \sigma^{\rm dc}=\lim_{\eta\downarrow0}\lim_{\vq\to0}
+       \lim_{\mathcal A\to\infty}\sigma^{\mathcal A}(\vq,\ii\eta).
+ \tag{NP.2}
+\]
+Equivalently for ordinary, regular DC response, first form the bulk uniform
+retarded function at $\operatorname{Im}\zeta>0$, take its boundary value
+at real $\omega$ from above, then $\omega\to0$. A strictly uniform probe
+sets $\vq=0$ already on each torus. Equating it to a small-$q$ extrapolation
+requires the homogeneous limit to be regular at fixed $\eta$.
+Taking zero frequency at nonzero $q$ can probe static screening or
+equilibrium magnetisation currents. Taking the regulator to zero in a
+finite isolated box resolves discrete transitions. A singular Drude or
+cyclotron pole requires retaining the retarded prescription. Existence
+of a bulk DC limit for a disordered interacting sample is a condition
+to check. Where the tensor is invertible, $\rho=\sigma^{-1}$.
+At a singular DC point one can instead specify a limit of the inverse
+retarded tensor. Sheet $\sigma$ is in siemens, sheet $\rho$ in ohms.
+\qedstep{1} \pf These definitions specify the ensemble, observable and order
+of limits independently of any relaxation-time fit.
+\end{proof}
+
+\hyp{NP3}{For conversion from a sheet tensor to a bar resistance assume
+a homogeneous isotropic rectangular measurement region, uniform current
+in a developed part of the strip, insulating sides and ideal noninvasive
+probes drawing zero current. Finite contacts and inhomogeneity require a
+boundary-value or multi-terminal calculation. No universal geometry
+error follows from the bulk Hamiltonian.}
+\begin{statement}
+Drive conventional current $I>0$ along $+x$ from source to drain.
+For probe voltages $\varphi$ (electrochemical potential expressed as
+volts), define $V_{xx}=\varphi(x_1,y)-\varphi(x_2,y)$, $x_2-x_1=L>0$,
+and $V_{xy}=\varphi(x,+W/2)-\varphi(x,-W/2)$ at equal $x$.
+Four-terminal resistances are the corresponding voltage differences
+divided by $I$ in linear response, with the voltage probes open-circuit.
+Under \usehyp{NP3}, $R_{xx}=(L/W)\rho_{xx}$ and $R_{xy}=\rho_{xy}$.
+\end{statement}
+\begin{proof}
+\step{1}{1} $\mathbf j=(I/W,0)$ and $E_y=\rho_{yx}I/W=-\rho_{xy}I/W$.
+\pf Use \usehyp{NP3} and $\mathbf E=\rho\mathbf j$.
+\qedstep{1} \pf Integrate $\mathbf E=-\nabla\varphi$ between the stated probes.
+Then $V_{xx}=LE_x$ and $V_{xy}=-WE_y$. The dictionary Hall sign is
+consistent; $E_y/j_x$ is the opposite matrix entry.
+\end{proof}
+
+\subsection*{The clean uniform response}
+\begin{proof}
+\step{1}{1} The centre-of-mass current closes under time evolution even
+when internal motion is strongly correlated.
+\step{2}{1} In a uniform probe write
+$\bm\Pi_\parallel=\sum_i(\bm\pi_{i\parallel}+e\mathbf a)$.
+Then $\mathbf J/\mathcal A=-e\bm\Pi_\parallel/(m^*\mathcal A)$ for the
+physical uniform current, including its explicit dependence on the drive.
+\pf Differentiate the parabolic kinetic energy in \usehyp{NP2}.
+\step{2}{2} Internal, background, confinement and Zeeman forces sum to zero
+in the plane.
+\pf For a coordinate interaction $U$ the commutator with $\sum_i\vp_{i\parallel}$
+is $\ii\hbar\sum_i\nabla_{i\parallel} U=0$ by invariance under a common
+displacement. Multiplication by $\vA$ commutes with $U$. The same identity
+holds on a magnetic torus for a translation-invariant periodic neutralised
+interaction, including the usual removal of the uniform Coulomb Fourier mode.
+$V_{\rm conf}(z_i)$ and the spatially constant Zeeman operator commute
+with $\bm\Pi_\parallel$. These steps allow subband dynamics, spin and the
+full LL Hilbert space.
+\step{2}{3} Let $\mathcal R(v_x,v_y)=(-v_y,v_x)$. The exact force equation is
+\[
+ \frac{\dd\bm\Pi_\parallel}{\dd t}
+      =-Ne\,\mathbf E+\omega_c\mathcal R\bm\Pi_\parallel,\qquad
+ \dot{\mathbf j}=D\,\mathbf E+\omega_c\mathcal R\mathbf j,\quad
+ D=\frac{ne^2}{m^*}.
+ \tag{NP.3}
+\]
+\pf The dictionary commutator gives
+$\dot\Pi_x|_{\rm kin}=-\omega_c\Pi_y$,
+$\dot\Pi_y|_{\rm kin}=+\omega_c\Pi_x$.
+The explicit time derivative is $Ne\dot{\mathbf a}=-Ne\mathbf E$.
+Take the expectation of the operator identity and use steps
+$\langle2\rangle1$--$\langle2\rangle2$; in finite volume use $n=N/\mathcal A$.
+Kohn's Eqs.~(4)--(8) give the undriven identity in Gaussian units for
+short-range interactions. The cancellation above supplies the extension
+to the neutralised Coulomb system wherever its equilibrium limit exists.
+\step{1}{2} Retarded response and its inverse are explicit.
+\pf Subtract the unperturbed current and solve (NP.3) with the drive
+switched on from the past. Since $\mathcal R^2=-1$,
+\[
+ \sigma(\zeta)=\frac{D}{\omega_c^2-\zeta^2}
+  \begin{pmatrix}-\ii\zeta&-\omega_c\\ \omega_c&-\ii\zeta\end{pmatrix},
+ \qquad
+ \rho(\zeta)=\frac{1}{D}
+  \begin{pmatrix}-\ii\zeta&\omega_c\\-\omega_c&-\ii\zeta\end{pmatrix}.
+ \tag{NP.4}
+\]
+$D$ has units $\unit{S/s}$ and $\omega_c$ units $\unit{s^{-1}}$. The pole
+is at the bare band cyclotron frequency even with LL mixing.
+\step{2}{1} As a Kubo check, set $M=-\ii\zeta\,1-\omega_c\mathcal R$.
+The unperturbed current evolves as $e^{\omega_c\mathcal R t}\mathbf J$
+and its equal-time commutator matrix per unit area is
+$\ii\hbar D\omega_c\mathcal R$.
+\pf Insert the dictionary momentum commutator in the definition of
+$\mathbf J$. Since $\int_0^\infty e^{\ii\zeta t}
+e^{\omega_c\mathcal R t}\dd t=M^{-1}$, (NP.1) gives
+$\chi^R=D\omega_c M^{-1}\mathcal R$. Consequently
+$D\,1+\chi^R=D M^{-1}(-\ii\zeta\,1)$ and
+$\sigma=D M^{-1}$, including the Hall sign and the diamagnetic term.
+\step{1}{3} For $B\ne0$, $\sigma_{xx}^{\rm dc}=0$,
+$\sigma_{xy}^{\rm dc}=-ne/B$, $\rho_{xx}^{\rm dc}=0$, and
+$\rho_{xy}^{\rm dc}=+B/(ne)$.
+\pf At fixed $n$, (NP.4) has no size correction and is regular near
+$\zeta=0$ at nonzero $B$. For $B=0$ the conductivity has the Drude
+pole $\ii D/\zeta$; the limit of $\rho(\zeta)$ has both entries zero.
+There is no stationary finite-current response to a constant electric
+field at $B=0$. Reversing $B$ reverses the Hall entry.
+\qedstep{1} \pf Equation (NP.3) is state-independent. A gap, LL
+occupations, $T$, and the detailed shape of any thickness form factor
+multiplying a relative-coordinate interaction do not enter. Holding $n$
+fixed gives $\partial_B\rho_{xy}=1/(ne)>0$. For example, at
+$\nu=1/3$ the value is $3h/e^2$, and a $1\%$ increase in $B$ at the
+same density raises the clean Hall resistance by exactly $1\%$.
+\end{proof}
+
+\begin{remark}
+A strict projection into one LL annihilates the bare in-plane kinetic
+current between states of that LL. Flux twists, a consistently transformed
+current or coupling to the eliminated levels are needed for transport.
+The proof allowed arbitrary physical LL mixing. For a nonparabolic
+dispersion the derivative of the kinetic energy generally gives
+$\mathbf J\ne-e\bm\Pi/m^*$ and the closed cyclotron/current equation fails.
+In a continuum with minimal coupling a stationary transverse force
+balance may still fix the Hall coefficient; loss of parabolicity by
+itself is no prediction of a plateau.
+Translation invariance alone does not establish (NP.4) for a crystal.
+An unpinned density wave in the continuum still obeys the operator
+identity; pinning it adds a force. A scan at fixed chemical potential can
+exchange particles with a reservoir and follow $n(B)=\nu_\star eB/h$.
+Such a scan has a different constraint from \usehyp{NP1}.
+\end{remark}
+
+\subsection*{Zero-temperature Hall conductance: which gap, which average?}
+Use $G_H=-\sigma_{xy}$ for the Hall orientation in which one filled
+electron LL at $B>0$ has $G_H=e^2/h$. Statements about the allowed
+values of $G_H$ are independent of reversing both the flux orientation
+and the sign assigned to transported charge. A spectral gap excludes
+spectrum in an interval. A one-electron mobility gap can contain
+spectrum; the relevant localization bound must be stated. A finite-volume many-body level spacing alone establishes neither
+thermodynamic property.
+
+\hyp{NP4}{For the flux-pump argument assume coherent adiabatic threading
+of $\Phi_0=h/e$ through the hole of a cylinder or annulus, no extended
+bulk states excited at the Fermi level, and the specified spectral flow
+of occupied states at the edges. This is a physical argument for a pump.
+Large-gauge equivalence of the endpoint Hamiltonians is exact; it alone
+gives no error bound on transport.}
+\begin{proof}
+\step{1}{1} If one flux quantum transports $s$ electron charges in the
+chosen orientation, the cycle Hall conductance is $s e^2/h$.
+\pf Faraday's law gives $\left|\int\mathcal E\,\dd t\right|=\Phi_0$ for the
+azimuthal electromotive force. Integrating a transverse current proportional
+to the drive gives $|G_H|=|\Delta Q|/\Phi_0$. With a flux-dependent
+coefficient this is a cycle average. Laughlin (1981), Fig.~1 and
+Eqs.~(1)--(2), (7)--(11), tracks a shift of one orbital per filled spin-resolved
+LL between edges. Localized bulk orbitals cannot carry charge across the
+sample in this argument. In the disordered case the integer need not equal
+the count from the ideal spectrum. His flux unit $hc/|e|$ is Gaussian.
+\step{1}{2} A sector may be changed by one flux quantum.
+\pf If $d$ cycles return the sector and transport $c$ electron charges,
+the mean per cycle is $c/d$. Equal transport in each cycle needs a further
+argument. NTW, Sec.~IV, Eqs.~(4.1)--(4.3), distinguish a derivative at a
+chosen flux from the cycle average. Equation~(11) of Laughlin is the
+integer gauge argument; gauge periodicity alone specifies neither $c$
+nor a measured field width.
+\qedstep{1} \pf The index and curvature results below supply conditions
+for quantising particular definitions of the pumped charge or conductance.
+\end{proof}
+
+\hyp{NP5}{In the TKNN calculation the particles are independent, $T=0$,
+the field is uniform and the two-dimensional substrate is periodic.
+The flux through a cell is rational in units of $\Phi_0$, giving a
+magnetic Brillouin torus, and the chemical potential lies in a spectral
+gap. For an individual band use an isolated band. No weak-potential
+approximation is necessary for the Chern formula.}
+\hyp{NP6}{For the twist construction use a smooth, large-gauge-periodic
+two-parameter family of Hamiltonians on a magnetic torus. All twists
+$\theta_x,\theta_y\in[0,2\pi)$ have the same finite rank $d$ lowest
+spectral sector separated from its complement by a positive gap. Use its
+normalised projector $P/d$ (an equal mixture); for the ground-state
+interpretation take exact degeneracy or specify the low-energy ensemble
+if the sector is split. Smooth projector geometry is exact at this size.
+A uniform lower bound as size grows is an additional condition.}
+
+\begin{statement}
+For \usehyp{NP5} the zero-temperature Hall conductance is an integer
+multiple of $e^2/h$. For \usehyp{NP6} the twist-averaged antisymmetric
+adiabatic conductance of the sector is $(e^2/h)C/d$, with
+\[
+  \mathcal F(\theta)=\ii\Tr P[\partial_{\theta_x}P,\partial_{\theta_y}P],
+ \qquad C=\frac{1}{2\pi}\int_{[0,2\pi)^2}\mathcal F(\theta)\,
+                           \dd\theta_x\dd\theta_y\in\Z .
+ \tag{NP.5}
+\]
+Here the twists add $+\hbar\theta_a/L_a$ to $\pi_a$ on the fixed-domain
+Hamiltonian. With this choice a filled electron LL has $C=+1$.
+\end{statement}
+\begin{proof}
+\step{1}{1} The transverse Kubo response of a fully occupied bundle is
+its curvature. Under \usehyp{NP5} the integration is over all occupied
+magnetic Bloch momenta in the physical ground state.
+\pf In TKNN (1982), Eqs.~(1)--(5), $v_a=\partial_{k_a}H/\hbar$.
+Differentiating a band eigenvalue equation replaces the two interband
+velocity matrix elements and two energy denominators of the Hall Kubo sum
+by two derivatives of the eigenvectors. Stokes' theorem on patches of the
+Brillouin torus counts the winding of the transition phases. The integer
+for entirely filled bands is their sum. TKNN use $p_y-eBx$;
+the projector and flux orientation in (NP.5) fix our sign.
+Avron--Seiler--Simon (1983), Thm.~1, classify continuous discrete
+invariants of their periodic nondegenerate Hermitian families on a fixed
+Hilbert space over $T^2$ by the TKNN integers (norm-continuous shifted
+resolvent in the unbounded case). Eqs.~(3)--(4) give the projector formula
+and the sum rule when two bands touch but remain isolated as a pair.
+\step{1}{2} Under \usehyp{NP6}, at a chosen twist the sector response is
+$G_H(\theta)=(e^2/\hbar)\mathcal F(\theta)/d$.
+\step{2}{1} The twists implement a uniform electric field
+$E_b=-\hbar\dot\theta_b/(eL_b)$ and the sheet current operator is
+$-eL_a\partial_{\theta_a}H/(\hbar\mathcal A)$.
+\pf Vary the minimally coupled Hamiltonian. For $a\ne b$,
+$L_aL_b=\mathcal A$. The adiabatic transverse response uses the part
+linear in $\dot\theta$, after subtracting the instantaneous equilibrium
+current (including any persistent current at finite size).
+\step{2}{2} For occupied $u$ and unoccupied $v$, the product
+$\langle u|\partial_x H|v\rangle\langle v|\partial_y H|u\rangle/
+(E_u-E_v)^2$ is the corresponding product of projector derivatives.
+\pf Differentiate $H|u\rangle=E_u|u\rangle$ and project onto $v$.
+In the antisymmetric response equal occupations cancel all
+within-sector transitions. Adiabatic perturbation gives the change
+$2\hbar\,\operatorname{Im}\sum_{u,v}
+\langle\partial_x u|v\rangle\langle v|\partial_y u\rangle\dot\theta_y/d$
+in $\langle\partial_x H\rangle$. Thus $\sigma_{xy}=-(e^2/\hbar)
+\mathcal F/d$ by $\langle2\rangle1$. NTW (1985), Eqs.~(2.1), (2.6)--(2.9)
+and (3.1), make the Kubo-to-twists substitution.
+\step{1}{3} Only the integral of the trace curvature has unconditional
+integer winding in \usehyp{NP6}.
+\pf On each patch choose an orthonormal frame. The trace of its Berry
+connection changes on overlaps by the logarithmic derivative of the
+determinant of the unitary change of frame. Integrating its curvature
+counts integer windings of that determinant. Dividing the integral by
+$(2\pi)^2$ for the twist average gives $(e^2/h)C/d$. A single member of
+a degenerate sector may be permuted under large gauge transformations.
+NTW Eqs.~(3.10)--(3.12) illustrate this on an extended flux period.
+Their parent-state argument for a particular fractional ground sector
+is qualified by the authors on p.~3376.
+\qedstep{1} \pf Smooth deformation through gapped projectors of the same
+rank leaves $C$ invariant. Replacing the average by a particular twist,
+or the normalized trace by a particular pure state, requires other input.
+For periodic independent particles in \usehyp{NP5}, summation over
+occupied momenta already did the integral.
+\end{proof}
+
+\hyp{NP7}{For the continuum relative-index result of Avron--Seiler--Simon
+(1994) use their Hypotheses~3.1 and 6.2. On the plane a Fermi projector
+has jointly continuous kernel bounded by $c(1+|x-y|)^{-s}$, $s>2$,
+and the unit-winding flux acts by $U=(x+\ii y)/|x+\ii y|$.
+For their covariant transport theorem the projector transforms under
+translations up to smooth gauge multipliers. The magnetic Schr\"odinger
+operator has differentiable vector potential, Kato-class scalar
+potential and Fermi energy in a spectral gap (App.~A, Thm.~A.1).
+The two flux switches are $C^1$, nondecreasing along their respective
+coordinates with total rise one. These are one-particle hypotheses.}
+\begin{statement}
+With \usehyp{NP7}, the dimensionless adiabatic Hall charge of a unit
+flux equals $-\operatorname{Index}(PUP|_{\operatorname{ran}P})$.
+\end{statement}
+\begin{proof}
+\step{1}{1} $Q=UPU^*$ and $P$ have a relative index.
+\pf Hypothesis~3.1 and Prop.~3.6 make $(P-Q)^3$ trace class.
+Props.~2.2 and 2.4 identify $\Tr(P-Q)^3$ with the relative index
+and with the negative Fredholm index of the compression.
+\step{1}{2} The Hall identification uses additional physics.
+\pf Thms.~4.2 and 6.8, Eq.~(6.9), identify the switch-function
+adiabatic charge with this index for the covariant projector. In the
+ergodic family variant, Thm.~8.2, Eq.~(8.9), assumes a translation-ergodic
+covariant Schr\"odinger family and Hypothesis~3.1 for its projections
+and unit winding. The \emph{disorder-averaged} charge equals minus the
+almost-sure index. There is no inference of kernel decay from a
+density-of-states dip. The source takes a filled LL positive
+(Remark~6.7); in our convention the dimensionless charge gives $G_H h/e^2$.
+\qedstep{1} \pf The index is integer-valued. This result uses a
+one-particle Fermi projector, distinct from the rank-$d$ many-body
+projector of (NP.5).
+\end{proof}
+
+\hyp{NP8}{For Hastings--Michalakis (HM) take an $L\times L$ square
+lattice torus with finite-dimensional sites and on-site charges having
+spectrum in $\{0,\ldots,q_{\max}\}$ in elementary-charge units.
+Hermitian interaction terms $\Phi(Z)$ have even fermion parity where
+applicable, range at most $R<L/2$, bounded body count, and
+$\sup_x\sum_{Z\ni x}\|\Phi(Z)\|\le J$. The total charge commutes with
+$H$. The physical untwisted Hamiltonian has a unique ground state with
+spectral gap $\gamma>0$. $R,J,q_{\max},\gamma$ are uniform in $L$, now a
+length in lattice spacings. Translation symmetry is unnecessary.}
+\hyp{NP9}{For the all-twist variant of Bachmann, Bols, De Roeck and Fraas
+(BBDF, 2018), use their uniformly bounded finite-range charge-conserving
+lattice interactions, bounded integer on-site charges and Assumption~1.1:
+a unique ground state separated by a common $\gamma>0$ for every twist
+and system size. In their Sec.~3.1 variant use a fixed rank-$d$ isolated
+patch at all twists. The additional pure-state hypothesis (3.6) bounds
+the difference of local expectations from $\Tr(P\,\cdot)/d$ by
+$O(L^{-\alpha})$ on fixed supports for some $\alpha>0$.}
+\hyp{NP10}{For the BBDF rational index take the local finite-dimensional
+spin or even-fermion systems in Sec.~2 of \emph{Rational indices}, with
+finite-range uniformly bounded interactions and commuting finite-range,
+uniformly bounded integer-spectrum local charges, with conserved total
+charge. Graph balls grow at most polynomially; the cut region has two
+boundary components separated by at least $cL$. In Assumption~1 the
+lowest $d$ levels have width at most $\delta$, and the gap above them is
+$\gamma>2\delta$, with $d,\delta,\gamma$ independent of $L$. In
+Assumption~2 a unitary $U$ preserves locality up to faster-than-power-law
+tails, conserves total charge exactly, and satisfies
+$\|[U,P]\|=O(L^{-\infty})$. For an individual pure sector also impose
+Assumption~3: every norm-one observable on bounded-diameter support
+satisfies $POP=d^{-1}\Tr(PO)P+O(L^{-\infty})$ uniformly as specified
+there. $O(L^{-\infty})$ means bounded by $C_k L^{-k}$ for every $k$.}
+
+\begin{proof}
+\step{1}{1} Under \usehyp{NP8} a \emph{fixed-twist} ground-state Hall
+conductance in units $e^2/h$ differs from an integer by an
+almost-exponentially small function of $L$.
+\pf HM (2015), Thm.~1 and Eq.~(56), prove the bound using local
+quasi-adiabatic flux evolution. No average and no gap at distant twists
+are assumed. For each $0<c<1$ the bound is at most $C_c e^{-L^c}$ at
+large $L$. The nearest integer may depend on $L$; along a continuous
+path with uniform bounds it is constant for sufficiently large $L$.
+The fractional extension in their Sec.~IX is a sketch.
+\step{1}{2} Under \usehyp{NP9} the variation of the rank-one curvature
+over the flux torus is $O(L^{-\infty})$.
+\pf BBDF (2018), Prop.~1.2 and Thm.~1.3. Averaging this bound and
+using (NP.5) gives distance $O(L^{-\infty})$ from an integer in physical
+conductance units $e^2/h$. There is a normalization slip in the local
+arXiv v3 display of Thm.~1.3: for their curvature
+$\kappa_{\rm B}=\ii\Tr P[\partial_1P,\partial_2P]$ and their
+$2\pi$-periodic angles the integral is $2\pi C$, so the mean curvature
+is $C/(2\pi)$, whereas the display prints $2\pi n$. The SI conclusion
+above follows from Prop.~1.2 and (NP.5). Thm.~1.4 additionally assumes a
+thermodynamic limit of all local ground-state expectations for its
+quantised limit. Sec.~3.1 extends the trace argument to the rank-$d$
+sector, giving multiples of $1/d$, and invokes (3.6) to pass to
+individual ground states. The integer numerator is a property of the
+sector. $d$ alone does not determine it.
+\step{1}{3} Under \usehyp{NP10} the transported charge per sector is
+rational up to a size error.
+\step{2}{1} Split the transported dimensionless charge
+$U^*Q_\Gamma U-Q_\Gamma=T_-+T_+$ at the two separated cuts, with the
+integer ambiguity fixed as in BBDF, \emph{Rational indices}, Eqs.~(3.3)--(3.4).
+Thm.~3.2 gives $\operatorname{dist}(\Tr(PT_-),\Z)=O(L^{-\infty})$.
+\pf Their trace is unnormalised. Division by $d$ gives the mean per
+ground state. With local indistinguishability, Cor.~3.3 gives
+$\operatorname{dist}(d\langle\psi|T_-|\psi\rangle,\Z)=O(L^{-\infty})$
+for every normalised $\psi$ in the sector. See also their 2020
+\emph{Many-body Fredholm index}, Index Theorem (unnumbered), Eqs.~(2), (7)
+and the paragraph on quantisation of Hall conductance.
+\step{2}{2} To identify this index with $G_H h/e^2$, $U$ must implement the
+appropriate one-flux-quantum pump. For a gapped flux-threading path on
+the torus, parallel transport followed by the closing gauge transformation
+preserves the sector (BBDF, \emph{Rational indices}, Sec.~5.4.3,
+Eqs.~(5.9)--(5.10)).
+\pf A dynamical version is Bachmann--De Roeck--Fraas--Lange,
+\emph{Exactness of linear response}, Thm.~4.4 and Eq.~(4.13). For their
+finite-range local charge-conserving square torus, assume a ground
+eigenspace of constant rank separated by a uniform spectral gap along
+the path, smooth local interactions with uniformly bounded interaction
+derivatives of all orders, drive derivatives zero at the endpoints, and
+driving supported up to quasi-local tails along the flux cut (Assumptions
+4.1--4.3). For a smooth insertion of one quantum, the trace-averaged
+Schr\"odinger-pumped charge, in elementary-charge units, agrees with the
+dimensionless Hall conductance up to $O(\epsilon^\infty)+
+O_\epsilon(L^{-\infty})$ with oriented cuts and dimensionless slow-drive
+parameter $\epsilon$. The size limit precedes the adiabatic limit. This
+is a zero-temperature preparation.
+\qedstep{1} \pf The denominator of a reduced fraction divides $d$.
+These theorems allow nonuniform local couplings. Neither finite-range
+lattice locality nor their uniform spectral-gap or indistinguishability
+conditions have been derived here for continuum GaAs with $1/r$
+interactions, LL mixing and quenched disorder. A correction in $L$ or
+drive rate is not a correction in $\kB T$.
+\end{proof}
+
+\subsection*{Localization without a spectral gap}
+\hyp{NP11}{Use the Aizenman--Graf (AG) one-electron magnetic hopping
+Hamiltonian on $\ell^2(\Z^2)$, with uniform field in nearest-neighbour
+Peierls phases (1.2) and a translation-invariant, ergodic law of the
+random potential. For Thm.~5 take an energy interval $I$ with continuous
+integrated density of states as used in the proof, and, for one $s>2$,
+\[
+ \sup_{E\in I}\sum_{x\in\Z^2}|x|\,
+  \big(\mathbb E|\langle0|P_{\le E}|x\rangle|^{s}\big)^{1/s}<\infty .
+\]
+This is their uniform condition (5.4); independent on-site potentials with
+bounded density are a standard setting for the localization estimates.
+The Fermi energy varies at fixed Hamiltonian and field.}
+\hyp{NP12}{For Elgart--Graf--Schenker (EGS) take a self-adjoint
+one-particle $H_B$ on $\ell^2(\Z^2)$, and a bounded open energy interval
+$I$. With lattice $\ell^1$ distance, for some $\mu>0$, $b\ge0$, require
+\begin{align*}
+ \sup_x\sum_y |H_B(x,y)|(e^{\mu|x-y|}-1)&<\infty,\\
+ \sup_g\sum_{x,y}|g(H_B)(x,y)|(1+|x|)^{-b}e^{\mu|x-y|}&<\infty .
+\end{align*}
+The supremum covers Borel functions $|g|\le1$ constant separately below
+and above $I$. For constancy across $I$ require finite multiplicity of
+each eigenvalue in $I$. These are (1.1)--(1.3); there is no ensemble or
+ergodicity assumption. For edge equality on $y\ge-a$, also impose
+(1.6) on $D_a=J_aH_a-H_BJ_a$, $J_a$ extension by zero:
+$\sup_{a,x}\sum_{y:y_2\ge-a}|D_a(x,y)|
+e^{\mu(|x_2+a|+|x_1-y_1|)}<\infty$, and take a smooth occupation
+switch equal to one below $I$ and zero above it as in (1.8).}
+
+\begin{proof}
+\step{1}{1} Under \usehyp{NP11}, the zero-temperature Hall conductance
+is a single integer multiple of $e^2/h$ throughout $I$.
+\pf AG (1998), Thm.~5 and Eqs.~(5.2)--(5.5), use the one-particle index
+and continuity in Fermi energy under the stated bound. A sufficient
+route to the bound in their model is exponential fractional-moment
+decay (1.6): for $0<t<1$, $\mathbb E|G_{xy}(E+\ii\eta)|^t
+\le C e^{-a|x-y|}$ uniformly in $\eta\ne0$ and $E\in I$.
+Thm.~2 gives exponential decay of the Fermi-projector kernel in
+expectation and of the Fermi-function kernel at positive $T$.
+The zero-temperature Kubo expression (A.24) is antisymmetric under the
+finite second moment (A.23), so its longitudinal component vanishes.
+The positive-temperature decay of a density matrix has a different
+conclusion from quantisation of transport.
+\step{1}{2} Under the first two bounds of \usehyp{NP12}, for each
+$E\in I$ the Kubo--St\v reda bulk conductance exists and is quantised.
+With finite spectral multiplicities it is also constant through $I$.
+\pf EGS (2005), Appendix, Props.~2 and 3 and Eq.~(1.4):
+$2\pi\sigma_B(E)\in\Z$ in units $e=\hbar=1$. The physical conductance
+unit for the integer is $e^2/h$. Finite multiplicity is used for
+constancy, not pointwise integrality. The Hall branch with zero index
+also satisfies this theorem; only a nonzero Hall branch has invertible
+pure-Hall conductivity.
+\step{1}{3} Under the additional edge hypotheses of \usehyp{NP12},
+two specified definitions of the edge conductance equal that bulk value.
+\pf EGS Thm.~1 identifies the bulk-corrected edge expression (1.12)
+and the time-averaged expression (1.15), taking the edge-displacement
+limit before the long-time limit in the latter. The correction or
+average removes contributions of localized bulk states. This concerns
+an infinite half-plane response, not an arbitrary finite set of
+voltage contacts.
+\qedstep{1} \pf These are genuine one-particle mobility-gap theorems:
+localized spectral weight can change the density while leaving the
+Hall index fixed. A plateau in Fermi energy at a specified field gives
+no numerical width in teslas at the specified sample density.
+\end{proof}
+
+\hyp{NP13}{For the interacting mobility-gap result of Hastings (2010)
+use the finite-range bounded-strength, charge-conserving lattice torus
+with a unique ground state and bounded integer local charges of the
+paper. Definition~3 fixes the mobility gap $\gamma$, localization
+length $\xi$ and constant $c_{\rm loc}$. The evolution of any local
+operator filtered to low frequencies, acting on the ground state, can
+be represented there by an operator of no larger norm, approximable inside its
+$\ell$-neighbourhood with norm error
+$c_{\rm loc}e^{-\ell/\xi}\|W_{\gamma,G}(O)\|+
+\sup_{|\omega|\ge\gamma}|\widetilde G(\omega)|\|O\|$ for the filters of
+Eqs.~(15)--(17), in the source's $\hbar=1$ units. The bound holds
+to times $t_{\max}$ superpolynomial in $L$. The lowest excitation
+$\lambda_{\min}$ is bounded below by an inverse polynomial in $L$.
+Further require four twist lines, pairs separated by $L/2$, for which
+the $L/8$ neighbourhoods of distinct crossings are separated under
+each of the four corrected quasi-adiabatic generators: the two
+Heisenberg commutators in Definition~7 decay faster than any power of
+their distance for order-one continuation. Use size-independent local
+interaction and localization parameters as specified in the paper.}
+\begin{statement}
+Hastings, Thm.~2 (proof given as a sketch), obtains a fixed-flux
+zero-temperature Hall conductance within $O(L^{-\infty})e^2/h$ of an
+\emph{integer} multiple under \usehyp{NP13}. The separation condition
+is additional to the dynamical mobility-gap definition. The gap
+$\lambda_{\min}$ may shrink. This conditional result does not assume
+a size-independent spectral gap as in \usehyp{NP8}.
+\end{statement}
+\begin{proof}
+\step{1}{1} The hypotheses control ground-state continuation through the
+virtual flux construction. The unique ground state and inverse-polynomial
+$\lambda_{\min}$ provide the local-to-global uniqueness estimate in
+Definition~6 and Lemma~3. The four separated crossings permit the local
+curvature comparison in Thm.~2.
+\pf These are the conditions actually used by that theorem. The paper
+explicitly assumes separation when the low-energy definition alone
+does not give the requisite propagation bound.
+\qedstep{1} \pf A one-electron localization length, a low density of
+low-energy states or a finite-size many-body gap does not verify
+\usehyp{NP13}. For the disordered interacting continuum Coulomb model
+it remains open to prove the requisite localization and fractional
+Hall response over a nonzero fixed-density field interval with only
+a mobility gap. The gapped-multiplet theorems do not supply that
+implication. Localized charged quasiparticles absorbing the deviation
+from commensurability while the Hall fluid keeps its index is the
+physical hypothesis for this sample calculation.
+\end{proof}
+
+\subsection*{Temperature and the fixed-density field scan}
+\hyp{NP14}{For a conditional thermal estimate only, consider independent
+fermions in a fixed Hamiltonian at chemical potential $\mu_F$. Assume the
+regulated Hall Kubo coefficients admit the limit under energy integration
+(e.g.\ an integrable dominating bound against $-f'_\beta$).
+Suppose $G_H(0,E)=G_\star$ for $|E-\mu_F|<\delta_E$ and
+$|G_H(0,E)-G_\star|\le M$ elsewhere. Here $\delta_E$ is a one-particle
+energy in joules and $M$ a conductance. These assumptions have no
+established error bound for the interacting model of record.}
+\hyp{NP15}{Activated or hopping transport is a physical model for a
+particular dissipative regime. Activation requires thermally accessible
+mobile charged carriers and a transport prefactor varying slowly on the
+scale of the exponential. Hopping requires localized states with overlap
+and an energy-exchange mechanism; a phonon bath is an extension of the
+model of record. A Coulomb gap or a screened, finite density of states
+leads to different exponents. The crossover and prefactors are sample
+dependent.}
+
+\begin{proof}
+\step{1}{1} Under \usehyp{NP14} a zero-temperature plateau allows
+a quantitative thermal-smearing bound.
+\pf The noninteracting Kubo response is linear in the one-particle
+occupation (including the diamagnetic expectation).
+Writing $f_\beta(H-\mu_F)=\int[-f'_\beta(E-\mu_F)]P_{\le E}\,\dd E$,
+with $f_\beta(x)=(1+e^{\beta x})^{-1}$, and then using \usehyp{NP14}
+gives
+\[
+ |G_H(T,\mu_F)-G_\star|
+ \le M\int_{|E-\mu_F|\ge\delta_E}[-f'_\beta(E-\mu_F)]\,\dd E
+ =\frac{2M}{1+e^{\beta\delta_E}}\le 2M e^{-\delta_E/(\kB T)} .
+\]
+This bound concerns the one-electron Hall coefficient. Even a finite
+many-body spectral gap only bounds Gibbs occupations with volume-dependent
+multiplicities; obtaining a volume-uniform bound on a DC Kubo response
+requires additional estimates on dynamics and current matrix elements.
+\step{1}{2} For a homogeneous isotropic sheet, knowing $G_H$ alone is
+insufficient at $T>0$. If $\sigma_{xy}=-G_H$,
+\[
+ \rho_{xy}=\frac{G_H}{G_H^2+\sigma_{xx}^2},\qquad
+ \rho_{xx}=\frac{\sigma_{xx}}{G_H^2+\sigma_{xx}^2}.
+\]
+\pf Invert the sheet tensor. When $G_H$ stays nonzero and fixed, small
+$\sigma_{xx}/|G_H|$ changes $\rho_{xy}$ at second order while $\rho_{xx}$
+changes at first order. A varying $G_H$ gives an additional first-order
+Hall error. Laughlin (1981), Eq.~(12), suggested the quadratic
+resistance error for an added normal channel.
+\step{1}{3} Conductance quantisation at $T=0$ fixes neither the
+longitudinal transport law nor an activation energy.
+\pf In \usehyp{NP15}, creating separated mobile carriers can yield an
+Arrhenius window with the dictionary convention
+$\rho_{xx}\propto\exp[-\Delta_{\rm act}/(2\kB T)]$.
+The factor two corresponds to assigning half a pair energy to a carrier
+at a symmetric activation point. Generally the cost is the distance
+to the relevant transport energy; a clean charge or neutral gap alone
+does not determine it. In a hopping window the alternative dependence
+$\sigma_{xx}\propto\exp[-(T_0/T)^\alpha]$ has $\alpha=1/2$ for
+Efros--Shklovskii hopping with a Coulomb gap and $\alpha=1/3$ for
+two-dimensional Mott hopping with a smooth finite density of states.
+Aleiner--Shklovskii, Eqs.~(1)--(2), (8), discuss these regimes and a
+screening-induced crossover. $T_0$ is in kelvin. Neither exponent is
+a conclusion of a Chern theorem.
+\qedstep{1} \pf A claimed finite-temperature precision must be stated
+for the actual tensor or voltage and its field interval. A zero-temperature
+index or a size correction alone supplies neither quantity.
+\end{proof}
+
+\begin{statement}
+For stages 3--4 the clean result is an exact null test. Producing a
+plateau of nonzero width in teslas at the fixed density of the sample
+requires a mechanism outside the homogeneous clean force equation.
+\end{statement}
+\begin{proof}
+\step{1}{1} For a fixed-density bulk model of record this means including
+in-plane disorder or another explicitly identified source of in-plane force.
+\pf In (NP.3) a disorder potential contributes the additional total force
+$-\sum_i\nabla_{i\parallel}V_{\rm dis}$. A physical edge also exerts a
+force. Boundaries, contacts and a reservoir can change a four-terminal
+measurement, with conditions and electrostatics to be specified.
+Merely drawing a boundary or adding disorder does not prove a plateau.
+For a macroscopic disordered plateau the usual candidate is a field interval
+on which the excess charge can be accommodated in localized states
+while mobile current retains the same Hall response. Geometry or density
+exchange must be resolved if those are invoked instead. A periodic substrate
+can also break the continuum force identity, as in TKNN, but is a change
+of model for this GaAs sample.
+\step{1}{2} An exact finite-size bundle integer proves a topological
+property of the chosen $H(\theta)$ sector.
+\pf By (NP.5) it gives precisely its twist-averaged adiabatic response
+for $P/d$. Numerically, resolve the multiplet, its isolation across
+the entire twist torus, gauge-invariant overlaps and twist-mesh convergence.
+An integer returned by a discretisation can persist even on an
+underresolved mesh. For a pump check that the final sector closes under
+the large gauge transformation and that the observed charge is stable
+to the drive rate and system size.
+\step{1}{3} A field width needs a scan at the same $n$, plus control of
+mobility or of the gap and response as size grows.
+\pf On a fixed-area torus $\Delta B=\Phi_0/\mathcal A$ per flux quantum;
+increasing a system at fixed $\nu_\star$ only repeats a commensurate
+point. An all-twist gap for one finite $N$ can collapse as
+$\mathcal A\to\infty$. A mobility gap may instead have many low-lying
+localized excitations. A finite Chern number specifies neither their
+spatial transport, the thermodynamic fixed-twist conductance, nor
+$\sigma_{xx}(B,T)$. A nonzero width therefore requires independent
+size/disorder and field resolution, and a prediction of $R_{xx},R_{xy}$
+requires finite-$T$ transport and the probe geometry.
+\qedstep{1} \pf A clean gap or Chern value is a stage-2 input or a
+stage-3 check. The unresolved step for the sample is the fixed-density
+disordered interacting transport calculation.
+\end{proof}
+
+\subsection*{References fetched}
+Local folders below are relative to \texttt{refs/}. Each contains
+\texttt{paper.pdf}. For arXiv items the matching source is
+\texttt{source.tar.gz}, except where \texttt{source.tex.gz} is indicated.
+The theorem numbers refer to the local versions.
+\begin{itemize}
+\item \texttt{kohn-1961-cyclotron}: Kohn, \emph{Phys.\ Rev.} 123, 1242
+(1961), Eqs.~(1)--(8). \href{https://doi.org/10.1103/PhysRev.123.1242}{DOI}.
+\item \texttt{laughlin-1981-gauge}: Laughlin, \emph{Phys.\ Rev.\ B} 23,
+5632 (1981), Fig.~1, Eqs.~(1)--(2), (7)--(12).
+\href{https://doi.org/10.1103/PhysRevB.23.5632}{DOI}.
+\item \texttt{thouless-1982-tknn}: Thouless, Kohmoto, Nightingale and
+den Nijs, \emph{Phys.\ Rev.\ Lett.} 49, 405 (1982), Eqs.~(1)--(5).
+\href{https://doi.org/10.1103/PhysRevLett.49.405}{DOI}.
+\item \texttt{avron-1983-homotopy}: Avron, Seiler and Simon,
+\emph{Phys.\ Rev.\ Lett.} 51, 51 (1983), Thm.~1, Eqs.~(3)--(4).
+\href{https://doi.org/10.1103/PhysRevLett.51.51}{DOI}.
+\item \texttt{niu-1985-twists}: Niu, Thouless and Wu,
+\emph{Phys.\ Rev.\ B} 31, 3372 (1985), Eqs.~(2.1)--(2.9), (3.1),
+(3.10)--(3.12), (4.1)--(4.3).
+\href{https://doi.org/10.1103/PhysRevB.31.3372}{DOI}.
+\item \texttt{avron-1994-relative-index}: Avron, Seiler and Simon,
+\emph{Commun.\ Math.\ Phys.} 159, 399 (1994), Props.~2.2, 2.4, 3.6,
+Thms.~4.2, 6.8, 8.2, A.1.
+\href{https://arxiv.org/abs/physics/9803014}{physics/9803014}
+(\texttt{source.tex.gz}).
+\item \texttt{aizenman-1998-localization}: Aizenman and Graf,
+\emph{J.\ Phys.\ A} 31, 6783 (1998), Thms.~2, 5, Eqs.~(1.6), (5.4), (A.24).
+\href{https://arxiv.org/abs/cond-mat/9603116}{cond-mat/9603116}.
+\item \texttt{elgart-2005-bulk-edge}: Elgart, Graf and Schenker,
+\emph{Commun.\ Math.\ Phys.} 259, 185 (2005), Thm.~1, App.\ Props.~2--3.
+\href{https://arxiv.org/abs/math-ph/0409017}{math-ph/0409017}
+(\texttt{source.tex.gz}).
+\item \texttt{hastings-2010-mobility-gap}: Hastings,
+\emph{Quasi-adiabatic continuation for disordered systems}, Defs.~3, 6--8,
+Lemma~3, Thm.~2 (preprint).
+\href{https://arxiv.org/abs/1001.5280}{arXiv:1001.5280}.
+\item \texttt{hastings-2015-hall}: Hastings and Michalakis,
+\emph{Commun.\ Math.\ Phys.} 334, 433 (2015), Thm.~1, Eq.~(56), Sec.~IX.
+\href{https://arxiv.org/abs/1306.1258}{arXiv:1306.1258}.
+\item \texttt{bachmann-2018-hall}: Bachmann, Bols, De Roeck and Fraas,
+\emph{Ann.\ Henri Poincar\'e} 19, 695 (2018), Prop.~1.2, Thms.~1.3--1.4,
+Sec.~3.1.
+\href{https://arxiv.org/abs/1707.06491}{arXiv:1707.06491}.
+\item \texttt{bachmann-2020-fredholm}: same authors,
+\emph{Phys.\ Rev.\ B} 101, 085138 (2020), Index Theorem, Eqs.~(2), (7).
+\href{https://arxiv.org/abs/1910.04908}{arXiv:1910.04908}.
+\item \texttt{bachmann-2020-rational-indices}: same authors,
+\emph{Rational indices for quantum ground state sectors} (2020 preprint),
+Assumptions~1--3, Thm.~3.2, Cor.~3.3, Sec.~5.4.3.
+\href{https://arxiv.org/abs/2001.06458}{arXiv:2001.06458}.
+\item \texttt{bachmann-2020-flux-response}: Bachmann, De Roeck, Fraas
+and Lange, \emph{Exactness of linear response in the quantum Hall effect}
+(2020 preprint), Thm.~4.4 and Eq.~(4.13).
+\href{https://arxiv.org/abs/2006.13301}{arXiv:2006.13301}.
+\item \texttt{aleiner-1994-hopping}: Aleiner and Shklovskii,
+\emph{Phys.\ Rev.\ B} 49, 13721 (1994), Eqs.~(1)--(2), (8).
+\href{https://arxiv.org/abs/cond-mat/9312071}{cond-mat/9312071}
+(\texttt{source.tex.gz}).
+\end{itemize}
+
+\subsection*{Proposed dictionary entries}
+\begin{itemize}
+\item $G_H=-\sigma_{xy}$ in siemens is positive for a filled electron
+LL at $B>0$. For $I$ along $+x$, the positive plotted $V_{xy}$ is the
+upper-edge potential minus the lower-edge potential.
+\item Clarify the cylinder orbital label used for flux pumping. In
+$A_y=Bx$, an orbital with plane wave $e^{+\ii k_y y}$ has centre
+$-\ellB^2 k_y$ since $\pi_y=\hbar k_y+eBx$. The positive centre in
+the cylinder entry requires the integer orbital label to be opposite
+to the canonical momentum label (or a plane wave with a minus sign).
+\item Distinguish the plateau label $\nu_\star=G_H h/e^2$ in an ideal
+electron plateau from the instantaneous $\nu(B)=nh/(eB)$. In the
+dissipationless limit $\rho_{xy}=h/(\nu_\star e^2)$ even as $\nu(B)$
+changes within a disorder-supported plateau.
+\item A mobility gap is an interval with a specified localization
+criterion and observable; give the ensemble, energy or field parameter,
+and size limit. A twist Chern number $C$ is an integer for an isolated
+bundle; give its rank $d$, twist orientation and whether the conductance
+reported is at a fixed twist or an average.
+\end{itemize}
