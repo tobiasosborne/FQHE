@@ -1,0 +1,14 @@
+# xv-mobility outputs (all plain text). Units: nm, ps, cm^2/Vs; densities cm^-2 (sheets) / cm^-3 (slabs).
+code = "src/xv-mobility/ (run_routeb.jl, run_routea.jl, compare_disdonors.jl)"
+commit_at_generation = "0fbbeff"
+materials = "data/materials/gaas.toml defaults (m*=0.067, eps=12.35)"
+screening = "linear Thomas-Fermi with F(q) (th-screening sc:rates-input)"
+envelope = "sin^2 infinite square well of the stated width (modelled H_envelope)"
+files = [
+  "<sample>/sigma_z.csv: single-scatterer exact vs Born cross sections vs depth",
+  "<sample>/scan.csv: Born vs exact (route b) lifetimes and mobility over the modelled scan",
+  "<sample>/sidecar.toml, <sample>/zcache/: parameters; per-z cache",
+  "routea_*.csv: route (a) rates (exact, same-config 2nd order, continuum Born); series/: time series",
+  "compare_disdonors_chung.csv: xv Born and exact vs dis-donors-2 scan_grid.csv at identical points",
+]
+caveat = "routea_impurity.csv rows with dt >= 0.01 ps are energy-aliased (superseded by dt = 0.0025); series files of the two N=768 z=0 runs share one name (the 4e9 run overwrote the 1e9 series)"

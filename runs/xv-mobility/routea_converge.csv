@@ -1,0 +1,5 @@
+# xv-mobility route (a): exact split-operator real-time Kubo vs exact second order (time-dependent Born) on the same configuration; chung-2021-n1.0 n and w; sin^2 well; TF screening. commit e5b0bb8
+# rates in ps^-1. q: from -ln|a(t)|^2, t: from -ln<k.k0>/|k0|^2. born_ens = continuum first Born (sc:rates) at |k0| for the realised densities. window [t_lo, t_hi] ps.
+jobset,label,N,L_nm,dt_ps,seed,z_nm,dens_cm2,lambda,phi0,k0_nm,rate_q_exact,rate_q_2nd,rate_q_born_ens,tq_lo,tq_hi,rate_t_exact,rate_t_2nd,rate_t_born_ens,tt_lo,tt_hi,norm_dev,secs
+converge,conv_remote,1024,16000.0,0.0500,11,284.395,5.0000e+10,1.000,0.3000,0.079369,1.227947e-01,1.097418e-01,1.223310e-01,4.00,27.50,6.397600e-05,6.461196e-05,6.233820e-05,4.00,30.00,1.42e-13,47.0
+converge,conv_remote,1536,24000.0,0.1000,11,284.395,5.0000e+10,1.000,0.3000,0.079167,1.238918e-01,1.153277e-01,1.227242e-01,4.00,26.50,7.022515e-05,7.092304e-05,6.285903e-05,4.00,30.00,5.59e-13,73.0

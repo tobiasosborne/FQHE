@@ -1,0 +1,18 @@
+Nbg_GaAs_scan_cm3 = [1.0e13, 1.25e13]
+commit = "9ad9436"
+background_slab = "uniform, well: |z|<w/2 (GaAs); barrier: w/2<|z|<z_d (AlGaAs), modelled cut-off at the donor plane"
+materials = "data/materials/gaas.toml (m*=0.067, eps=12.35)"
+z_d_nm_from_centre_central = 281.095
+vF_nm_per_ps = 137.64580619920577
+Nbg_AlGaAs_scan_cm3 = [2.0e13, 2.5e13]
+envelope = "sin^2 infinite square well (modelled XM1)"
+units = "nm, ps, cm^2/Vs, densities cm^-2 / cm^-3"
+n_cm2 = 1.01e11
+kF_nm = 0.07966189277346718
+z_d_source = "MODELLED modelled.H_spacer scan (central 256.595)"
+code = "src/xv-mobility/run_routeb.jl"
+screening = "linear Thomas-Fermi, q_TF = 2/a_B* = 0.20503910987722818 nm^-1, with F(q) (th-screening sc:rates-input)"
+sample = "csathy-711"
+Nd_total_scan_cm2 = [1.01e11, 3.0e11]
+well_width_nm = 49.0
+z_d_nm_from_centre_sheet_values = [241.895, 281.095, 283.895]
