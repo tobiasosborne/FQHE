@@ -1,4 +1,4 @@
-\nodehead{th-llmixing}{Landau-level mixing in a single subband}{draft}{\texttt{th-pseudopotentials}, dictionary (SI, $\ellB$, $\EC$, $\kappa$, $F$).
+\nodehead{th-llmixing}{Landau-level mixing in a single subband}{accepted}{\texttt{th-pseudopotentials}, dictionary (SI, $\ellB$, $\EC$, $\kappa$, $F$).
 Bishara--Nayak (BN), Table I; Simon--Rezayi (SR), Appendix A;
 Sodemann--MacDonald (SM), Eqs.~(4), (24)--(27), Appendices A--C;
 Peterson--Nayak (PN), Eqs.~(4), (17)--(20), (26)--(31), Tables I--II.}
@@ -28,7 +28,7 @@ Inserting it in the projected Schr\"odinger equation gives
 For the planar parabolic band $d_I=\sum_{i\in I}n_i-\sum_{i\in B}n_i$. Degenerate states of the active level belong in $P$. The same expression follows from the block-off-diagonal Schrieffer--Wolff generator. The units are $\EC^2/\hw=\kappa\EC$. There is no restriction on the sign of a connected coefficient.
 
 \step{1}{2} The Slater sum in (LM.1) uses the orbitals and kinetic gaps of the chosen geometry and fixes the one-body convention.
-\step{2}{1} Write an orbital index $a=(n_a,g_a,s_a)$, with $g_a$ the orbital degeneracy label. Antisymmetrise its two-body matrix elements as $\bar v_{ab,ij}=v_{ab,ij}-v_{ab,ji}$. Node \texttt{th-pseudopotentials} gives the geometry-specific matrix elements and background conventions on the plane, sphere, torus and cylinder. On the infinite plane, with dimensionless momentum $p=q\ellB$ and coordinates in $\ellB$, the unsymmetrised orbital element is
+\step{2}{1} Write an orbital index $a=(n_a,g_a,s_a)$, with $g_a$ the orbital degeneracy label. Antisymmetrise its two-body matrix elements as $\bar v_{ab,ij}=v_{ab,ij}-v_{ab,ji}$. Node \texttt{th-pseudopotentials} gives the geometry-specific single-LL matrix elements and background conventions on the plane, sphere, torus and cylinder; applying (LM.1) off the plane also needs the corresponding inter-LL matrix elements, which that node does not supply. On the infinite plane, with dimensionless momentum $p=q\ellB$ and coordinates in $\ellB$, the unsymmetrised orbital element is
 \[
  v_{ab,ij}=\delta_{s_as_i}\delta_{s_bs_j}
  \int\frac{\dd^2p}{(2\pi)^2}\frac{2\pi F(p/\ellB)}p
@@ -186,7 +186,7 @@ For $d\le K$, $i,j\le s_{\max}$ let $N_{K,s_{\max}}$ be the sum of the retained 
  \langle U^2\rangle=\frac14\left\langle e^v E_1(v)\right\rangle_z,
  \quad v=\frac{w^2(z-z')^2}{4}.
 \]
-Indeed $X=|\mathbf r_1-\mathbf r_2|^2/4$ has density $e^{-X}$, so integrating $1/[4(X+v)]$ gives the exponential integral $E_1(v)=\int_v^\infty e^{-y}\dd y/y$. Averaging over two independent ground-subband densities integrates the logarithmic singularity. The code integrates each sine product as a difference of cosines, then uses composite Gauss--Legendre quadrature in $p$. Direct two-coordinate integration of PN (4) checks the ground, $(1,3)$, $(2,2)$ and parity-forbidden $(2,3)$ vertices at $wp=2$. At $K=2048,s_{\max}=32$ changing from 12 to 18 points per unit interval changes the full coefficients by less than $10^{-12}$.
+Indeed $X=|\mathbf r_1-\mathbf r_2|^2/4$ has density $e^{-X}$, so integrating $1/[4(X+v)]$ gives the exponential integral $E_1(v)=\int_v^\infty e^{-y}\dd y/y$. Averaging over two independent ground-subband densities integrates the logarithmic singularity. The code integrates each sine product as a difference of cosines, then uses composite Gauss--Legendre quadrature in $p$. Direct two-coordinate integration of the displayed $F_{ij}$ for the physical Coulomb matrix element checks the ground, $(1,3)$, $(2,2)$ and parity-forbidden $(2,3)$ vertices at $wp=2$. (PN Eq.~(4) as printed has an index mismatch with its Eq.~(3): the subband overlaps must pair $s_4$ with $s_2$ and $s_3$ with $s_1$, as the in-plane overlaps do. At $wp=2$ the physical pairing gives $F_{22}=0.13158548$, the printed grouping $0.61714003$; the formula displayed here and the code use the physical pairing. Whether this bears on PN's table residuals is not known.) At $K=2048,s_{\max}=32$ changing from 12 to 18 points per unit interval changes the full coefficients by less than $10^{-12}$.
 \qedstep{1} \pf Steps 1--2 perform the normal-ordered expansion. Steps 3--5 evaluate its connected coefficients and bound the omitted Landau shells.
 \end{proof}
 
