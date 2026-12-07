@@ -1,0 +1,514 @@
+\nodehead{xv-deriv-pp}{Independent re-derivation of the pseudopotentials and two-body matrix elements}{draft}
+{\texttt{th-model} (projected kernel $V(q)F_n(q)^2$, Eq.~(thmodel-ll); form
+factors $\langle1\rangle6$), \texttt{dictionary.tex} ($\ellB$, $\EC$, Fourier
+convention, $F(q)$, $F_n(q)$, sphere $2Q$ and $R=\sqrt{Q}\ellB$, torus and
+cylinder conventions). Derived without reading \texttt{th-pseudopotentials},
+its review or its code; comparison with that node is the last section, written
+afterwards. Literature read locally in \texttt{refs/} and cited by equation:
+Wooten--Macek (arXiv:1408.5379) Eqs.~(3), (5), (9), (10);
+Fano--Ortolani--Colombo, PRB 34, 2670 (1986), Sec.~II and Eq.~(25);
+Yoshioka--Halperin--Lee, PRL 50, 1219 (1983); Haldane, PRL 55, 2095 (1985);
+Zaletel--Mong--Pollmann--Rezayi, PRB 91, 045115 (2015), Eqs.~(1), (3).}
+
+\hyp{X1}{\emph{Single-LL projection.} Every formula below is an exact matrix
+element of the projected Hamiltonian \texttt{th-model} Eq.~(thmodel-ll) in one
+orbital LL $n$ (dictionary index; \texttt{th-model} writes $j$ for it). Its
+accuracy as the physical Hamiltonian is \texttt{th-model} \textbf{M7}
+($O(\kappa\EC)$ per element) and is not re-derived here.}
+\hyp{X2}{\emph{Statistics.} Pair energies are derived for distinguishable
+particles; antisymmetry is imposed at the end of each geometry: odd relative
+angular momentum $m$ (plane), $2l-L$ odd (sphere), direct-minus-exchange
+elements (torus, cylinder) for spin-polarised fermions. Opposite-spin pairs
+keep all $m$ resp.\ $L$ and have no exchange term. No approximation.}
+\hyp{X3}{\emph{Sphere thickness.} On the sphere the layer is treated as thin,
+$w\ll R$: one monopole strength $2Q$ and one radius $R=\sqrt{Q}\,\ellB$ for all
+electrons, thickness entering only through the effective angular interaction
+$V(\theta_{12})$ (Wooten--Macek Sec.~II). Corrections are $O(w/R)$ in the
+single-particle states and are not bounded here; for $w\sim\ellB$ and the
+$2Q\le27$ of \texttt{runs/cl-ed-sphere-b/} this is a stated model, not a
+controlled limit.}
+\hyp{X4}{\emph{Background convention.} Comparable total energies use a uniform
+positive background of charge $+Ne$: on the sphere a shell at $R$ (by Gauss'
+theorem equivalent to a central charge $+Ne$ for electrons on the shell,
+Fano et al.\ Sec.~II); on torus and cylinder removal of the $\vq=0$ Fourier
+component, i.e.\ a uniform sheet of areal density $+en$. Moving the
+compensating charge changes total energies by a capacitor constant
+(\texttt{th-model} $\langle1\rangle1$); spectra and gaps at fixed $N$ and flux
+are unaffected.}
+
+\begin{statement}
+From the projected interaction $V(q)F_n(q)^2$ alone, with
+$V(q)/(\EC\ellB^2)=2\pi F(q)/(q\ellB)$ (dictionary), the two-body inputs of the
+pipeline codes are: (1)~plane pseudopotentials
+$V_m^{(n)}/\EC=\int_0^\infty\!\dd x\,F(x)L_n(x^2/2)^2L_m(x^2)e^{-x^2}$,
+$x=q\ellB$ [Eq.~\eqref{eq:xvpp-plane}]; (2)~sphere pair energies $V_L$ at
+$2Q$, $l=Q+n$, as the finite $3j$/$6j$ sum \eqref{eq:xvpp-sphere} over the
+Legendre coefficients of the chord interaction, with background constant
+$E_{\rm bg}=-N^2\EC/(2\sqrt{Q})$ \eqref{eq:xvpp-spherebg}; (3)~torus elements
+\eqref{eq:xvpp-torus}: a reciprocal-lattice sum, $\vq=0$ removed, orbital
+momentum conserved modulo $\Nphi$; (4)~cylinder elements
+\eqref{eq:xvpp-cyl}: the $L_1\to\infty$ limit with discrete transfer around
+the circumference. Energies in $\EC$, lengths in $\ellB$ throughout.
+$\langle1\rangle5$ evaluates (1)--(2) against
+\texttt{runs/cl-ed-sphere-b/pseudopotentials.csv} and
+\texttt{ground-truth/pseudopotentials.csv} and (3)--(4) by sum rules;
+\texttt{runs/cl-ed-sphere/}, \texttt{runs/cl-ed-torus/} and
+\texttt{runs/cl-dmrg/} held no output files when this was written.
+\end{statement}
+
+\begin{proof}
+\step{1}{1} On the plane the projected pair interaction is diagonal in the
+relative angular momentum, with eigenvalues $V_m^{(n)}$.
+\step{2}{1} For one pair, \texttt{th-model} Eq.~(thmodel-ll) gives
+$\frac1A\sum_{\vq\ne0}V(q)F_n(q)^2 e^{\ii\vq\cdot\mathbf R_1}
+e^{-\ii\vq\cdot\mathbf R_2}$ in the thermodynamic (integral) form, the $-N$
+self-subtraction having removed $i=j$. Write
+$\mathbf R_{\rm rel}=\mathbf R_1-\mathbf R_2$; from
+$[R_x,R_y]=+\ii\ellB^2$ per particle (\texttt{th-model} $\langle1\rangle7$),
+$[(R_{\rm rel})_x,(R_{\rm rel})_y]=2\ii\ellB^2$: the relative guiding centre is
+one oscillator of length $\sqrt2\,\ellB$, the centre of mass decouples, and
+$e^{\ii\vq\cdot\mathbf R_1}e^{-\ii\vq\cdot\mathbf R_2}
+=e^{\ii\vq\cdot\mathbf R_{\rm rel}}$ as operators on different particles.
+\pf The two factors act on different Hilbert spaces, hence commute; the
+centre-of-mass factor cancels identically. Rotational invariance of $V(q)$
+then makes the pair operator diagonal in the relative-oscillator angular
+momentum $m=0,1,\dots$ and independent of the centre-of-mass state.
+\step{2}{2} The diagonal element is
+$\bra{m}e^{\ii\vq\cdot\mathbf R_{\rm rel}}\ket{m}
+=L_m(q^2\ellB^2)e^{-q^2\ellB^2/2}$, hence with $x=q\ellB$
+\begin{equation}
+\frac{V_m^{(n)}}{\EC}=\int_0^\infty\!\dd x\;
+F\!\left(\tfrac{x}{\ellB}\right)
+L_n\!\left(\tfrac{x^2}{2}\right)^{\!2} L_m(x^2)\,e^{-x^2}.
+\label{eq:xvpp-plane}
+\end{equation}
+\pf $e^{\ii\vq\cdot\mathbf R_{\rm rel}}$ is an oscillator displacement with
+$|\alpha|^2=q^2(2\ellB^2)/2=q^2\ellB^2$; its number-state diagonal is
+$e^{-|\alpha|^2/2}L_m(|\alpha|^2)$ (same algebra as \texttt{th-model}
+$\langle1\rangle7$ for $F_n$). Inserting
+$F_n(q)^2=L_n(x^2/2)^2e^{-x^2/2}$ (dictionary) and
+$\int\!\dd^2q/(2\pi)^2\,V(q)=\EC\int_0^\infty\!\dd x\,F$ (dictionary
+$V(q)/(\EC\ellB^2)=2\pi F/x$; the $x$ from $q\,\dd q$ cancels the $1/x$) gives
+\eqref{eq:xvpp-plane}, i.e.\ the dictionary's defining integral evaluated.
+Note the two distinct Gaussians: $e^{-x^2/2}$ from $F_n^2$ (cyclotron) and
+$e^{-x^2/2}$ from the relative guiding centre. Dropping either is the most
+common factor-of-$\sqrt2$ error in this formula.
+\step{2}{3} Point layer ($F\equiv1$): $V_m^{(0)}/\EC=\Gamma(m+\tfrac12)/(2m!)$;
+for $n\ge1$, $V_m^{(n)}/\EC$ is $\sqrt\pi$ times a rational number, e.g.\
+$V_1^{(1)}/\EC=15\sqrt\pi/64=0.4154188713$, $V_3^{(1)}/\EC=91\sqrt\pi/512$,
+$V_5^{(1)}/\EC=1073\sqrt\pi/8192$.
+\pf Expand $L_n(x^2/2)^2L_m(x^2)$ as a polynomial in $x^2$ and use
+$\int_0^\infty x^{2p}e^{-x^2}\dd x=\Gamma(p+\tfrac12)/2$. For $n=0$ the sum
+collapses to the stated $\Gamma$ ratio. The $n=1$ rationals were verified by
+30-digit quadrature of \eqref{eq:xvpp-plane} ($\langle1\rangle5$).
+\step{2}{4} Finite thickness enters only through $F$: point layer $F=1$;
+Fang--Howard $F_{\rm FH}(x)=(1+9x/8+3x^2/8)(1+x)^{-3}$, $x=q/b$; infinite
+square well of width $w$, $x=qw$, $k=2\pi$,
+$F_{\rm SQ}(x)=(3x+2k^2/x)/(x^2+k^2)-2k^4(1-e^{-x})/(x^2(x^2+k^2)^2)$.
+Numbers at one width each are in $\langle1\rangle5$.
+\pf Both closed forms are \texttt{th-model} $\langle1\rangle6$ (derived there
+from $\rho_z$; $b$ and the Fang--Howard orbital are its $\langle1\rangle4$).
+The Zhang--Das Sarma model $1/\sqrt{r^2+\lambda^2}$ corresponds to
+$F(q)=e^{-q\lambda}$; it is \emph{not} the $F(q)$ of any $\rho_z$ and must not
+be conflated with a thickness model at ``width $\lambda$''.
+
+\step{1}{2} On the sphere the pair energy at fixed total angular momentum $L$
+is a finite recoupling sum over the Legendre coefficients of the interaction.
+\step{2}{1} Geometry: monopole flux $\Nphi=2Q$, $R=\sqrt{Q}\,\ellB$, LL $n$ is
+the monopole-harmonic shell $l=Q+n$ with $2l+1$ orbitals (dictionary;
+Wooten--Macek Eq.~(2), $l=Q+g$ in their notation). A central interaction
+depends only on the angular separation $\theta_{12}$, equivalently on the
+chord $r_{12}=2R\sin(\theta_{12}/2)$; point Coulomb is
+$V=\EC\ellB/r_{12}=\EC/(2\sqrt{Q}\sin(\theta_{12}/2))$.
+\pf Definitions from the dictionary; chord distance is the 3D distance of two
+points on the shell. Using arc length $R\theta_{12}$ instead of the chord is
+a different interaction and a different $V_L$ set.
+\step{2}{2} Expand (Wooten--Macek Eq.~(3), their dimensionless $V_k$)
+\[
+V(\theta_{12})=\frac{\EC}{\sqrt{Q}}\sum_{k=0}^{\infty}V_kP_k(\cos\theta_{12}),
+\qquad
+V_k=\frac{2k+1}{2}\frac{\sqrt{Q}}{\EC}\int_{-1}^{1}\!\dd c\,V(\arccos c)P_k(c).
+\]
+Point Coulomb has $V_k=1$ for all $k$. Only $k\le2l$ contribute in shell $l$.
+\pf $1/r_{12}=(1/R)\sum_kP_k(\cos\theta_{12})$ is the generating function of
+the Legendre polynomials at equal radii, and $\EC\ellB/R=\EC/\sqrt{Q}$.
+Finiteness is the triangle rule in $\langle2\rangle3$ (Wooten--Macek
+Sec.~II): matrix elements in a finite shell see only the first $2l+1$
+coefficients, so any thickness model on the sphere is, for code purposes,
+exactly a list $\{V_k\}_{k\le2l}$ under \usehyp{X3}. A plane $F(q)$ does not
+transplant to the sphere without an additional stated prescription.
+\step{2}{3} The pair energy in the coupled state $|l\,l;LM\rangle$ is
+independent of $M$ and equals (Wooten--Macek Eq.~(10), transcribed to
+dictionary units)
+\begin{equation}
+\frac{V_L}{\EC}=\frac{(-1)^{2Q+L}}{\sqrt{Q}}(2l+1)^2
+\sum_{k=0}^{2l}V_k
+\begin{Bmatrix}L&l&l\\ k&l&l\end{Bmatrix}
+\begin{pmatrix}l&k&l\\ -Q&0&Q\end{pmatrix}^{\!2},
+\qquad l=Q+n .
+\label{eq:xvpp-sphere}
+\end{equation}
+Uncoupled elements follow from Wooten--Macek Eq.~(5), or equivalently
+$V=\sum_LV_L\mathcal P_L$ with $\mathcal P_L$ the pair projector. For
+spin-polarised fermions only $m\equiv2l-L$ odd occurs \usehyp{X2}.
+\pf Sketch (full algebra: Wooten--Macek Apps.~A, C): $P_k(\cos\theta_{12})$
+is a scalar product of rank-$k$ tensors on the two particles; its
+monopole-harmonic element factorises into two $3j$ symbols with lower row
+$(-Q,0,Q)$ (their Eq.~(5)); recoupling the two shells to total $L$ produces
+the $6j$ symbol and diagonality in $L,M$ (their Eqs.~(9)--(10)). The
+$(-1)^{2Q+L}$ and $(2l+1)^2$ prefactors and the $1/\sqrt{Q}$ (i.e.\
+$\ellB/R$) are the whole content of the unit conversion from their
+$e^2/(4\pi\epsilon\lambda_0)$ to $\EC$; $\langle1\rangle5$ verifies them
+numerically to $10^{-12}$ against code output, which is the operative check
+of the transcription.
+\step{2}{4} Equivalent $n=0$ integral: with $t=(1-\cos\theta)/2$,
+$V_L=\int_0^1\!\dd t\,\mathcal D_L(t)V(t)\big/\int_0^1\!\dd t\,\mathcal D_L(t)$,
+where $\mathcal D_L$ is the $M$-summed pair density with one electron rotated
+to the north pole,
+$\mathcal D_L(t)=\sum_{m_1}|\langle lm_1,ll|LM{=}m_1{+}l\rangle|^2
+\frac{2l+1}{2}\binom{2l}{l+m_1}t^{\,l-m_1}(1-t)^{\,l+m_1}$ ($l=Q$).
+\pf Rotational invariance reduces $\langle V\rangle$ to an average over the
+separation at fixed $L$; averaging also over $M$ (the energy is
+$M$-independent) and placing particle 2 at the pole, where only its $m_2=l$
+monopole harmonic is nonzero, leaves the Clebsch--Gordan-weighted sum of
+single-particle densities $|Y_{Q,Q,m_1}|^2$ stated. A single-$M$ monomial
+$t^m(1-t)^{2Q-m}$ is \emph{not} this density and gives wrong $V_L$ (checked
+numerically in $\langle1\rangle5$: errors up to $0.17\,\EC$). Fano et al.\
+Eq.~(25) is the resulting closed binomial form for Coulomb $n=0$ in their
+$2S=2Q$ notation.
+\step{2}{5} Comparable total energies: $E_{\rm tot}=E_{\rm int}+E_{\rm bg}$
+with
+\begin{equation}
+E_{\rm bg}=-\frac{N^2}{2\sqrt{Q}}\,\EC
+\quad\Bigl(\text{electron--background }-\frac{N^2}{\sqrt{Q}}\EC,\;
+\text{background self-energy }+\frac{N^2}{2\sqrt{Q}}\EC\Bigr),
+\label{eq:xvpp-spherebg}
+\end{equation}
+plus the constant kinetic $N(n+\tfrac12)\hw$ if absolute energies are
+quoted. There is no further self-energy term.
+\pf A uniform shell of charge $+Ne$ at $R$ has constant potential
+$Ne/(4\pi\varepsilon\varepsilon_0R)$ on itself; each electron gains
+$-Ne^2/(4\pi\varepsilon\varepsilon_0R)=-N\EC/\sqrt{Q}$, totalling
+$-N^2\EC/\sqrt{Q}$; assembling the shell costs
+$+(Ne)^2/(8\pi\varepsilon\varepsilon_0R)=+N^2\EC/(2\sqrt{Q})$ (Fano et al.\
+Sec.~II, who use the equivalent central charge). The pair sum $E_{\rm int}$
+excludes $i=j$ by construction (the $-N$ in \texttt{th-model}
+Eq.~(thmodel-ll)), so no electron self-energy remains. Comparisons across
+$N$ or $Q$ (charge gaps) must apply \eqref{eq:xvpp-spherebg} sector by sector
+at fixed $B$ (fixed $\ellB$, hence fixed $\EC$), and then the defect
+corrections of \texttt{th-gaps} as summarised in the dictionary. Quoting
+$E_{\rm int}$ alone, or $E_{\rm bg}$ with $N^2\to N(N-1)$, are different
+conventions that differ at $O(N\EC/\sqrt{Q})$ in total energies.
+
+\step{1}{3} On the torus the elements are a reciprocal-lattice sum with
+magnetic-translation momentum conservation; there is no diagonal
+pseudopotential.
+\step{2}{1} Rectangular torus $L_1L_2=2\pi\ellB^2\Nphi$ (dictionary; general
+$\tau$ by replacing the lattice), Landau gauge $\vA=(0,Bx,0)$, orbitals
+$j\in\mathbb Z_{\Nphi}$ with $k_y=-2\pi j/L_2$ and centre
+$X_j=2\pi j\ellB^2/L_2$ (dictionary cylinder signs). Many-body states carry
+the conserved magnetic-translation (pseudo-)momenta of Haldane (1985); for
+the two-body operator the operative selection rule is
+$j_1+j_2\equiv j_3+j_4\pmod{\Nphi}$ (Yoshioka--Halperin--Lee 1983, total
+$J=\sum j$ conserved mod $\Nphi$ in their $1$-based labelling).
+\pf Magnetic translations by $L_1/\Nphi$, $L_2/\Nphi$ commute with any
+translation-invariant interaction; their eigenvalues label sectors
+(Haldane 1985). In the orbital basis a translation-invariant pair operator
+can only redistribute $j$ at fixed sum modulo $\Nphi$, the phase conventions
+at the wrap being those of the chosen boundary phases; spectra are
+independent of that gauge choice, individual phases are not.
+\step{2}{2} With $\vq=(2\pi a/L_1,\,2\pi b/L_2)$, $a,b\in\Z$, $A=L_1L_2$, the
+direct element is
+\begin{equation}
+\begin{aligned}
+\langle j_3j_4|V|j_1j_2\rangle_{\rm dir}
+&=\frac{\delta'_{j_1+j_2,\,j_3+j_4}}{A}
+\sum_{\vq\ne0}V(q)F_n(q)^2\,
+e^{\ii q_x(X_{j_1}+X_{j_3})/2}e^{-\ii q_x(X_{j_2}+X_{j_4})/2},\\
+&\qquad q_y=-\frac{2\pi}{L_2}(j_3-j_1)=\frac{2\pi}{L_2}(j_4-j_2),
+\end{aligned}
+\label{eq:xvpp-torus}
+\end{equation}
+the sum at fixed $b=j_3-j_1$ over $a$ (and over the $\Nphi$-fold images of
+$b$); antisymmetrised element $=$ direct $-$ exchange ($j_1\leftrightarrow
+j_2$) for equal spins \usehyp{X2}. In $\EC$ units
+$V(q)F_n(q)^2/A\to\EC\,[2\pi F(q)F_n(q)^2/(q\ellB)]/(2\pi\Nphi)$.
+\pf Insert the guiding-centre density
+$\bar\rho(\vq)=\sum_ie^{\ii\vq\cdot\mathbf R_i}$ of \texttt{th-model}
+Eq.~(thmodel-ll). On Landau-gauge orbitals
+$\langle j'|e^{\ii\vq\cdot\mathbf R}|j\rangle
+=\delta'_{j',j+q_yL_2/(-2\pi)}e^{\ii q_x(X_j+X_{j'})/2}$ (the plane wave fixes
+$q_y$ from $\Delta k_y$; the localised centre gives the midpoint phase; the
+$q_xq_y\ellB^2/2$ magnetic phase cancels between the two particles at fixed
+total transfer). Two such factors at $\pm\vq$ give
+\eqref{eq:xvpp-torus}. Because the torus has no rotation symmetry, no basis
+diagonalises all $V$ simultaneously: ``torus pseudopotentials'' quoted by a
+code can only mean these elements, or their $q$-sum coefficients.
+\step{2}{3} Zero mode and Ewald form: deleting $\vq=0$ in
+\eqref{eq:xvpp-torus} \emph{is} the neutralising background \usehyp{X4}.
+Equivalently $V(\vr)=\frac{e^2}{4\pi\varepsilon\varepsilon_0}
+\sum_{s,t\in\Z}|\vr+sL_1\hat x+tL_2\hat y|^{-1}$ (Yoshioka et al.) is only
+conditionally convergent; its Ewald split into short-range real-space plus
+$\vq\ne0$ reciprocal parts defines the same elements plus a one-body
+constant: each electron interacts with its own images and the background
+(Madelung/self constant, the $S$ of Yoshioka et al.).
+\pf Poisson summation of the image sum gives the reciprocal sum including
+the divergent $\vq=0$ term $\propto(\hat N^2-\hat N)$; the uniform background
+contributes $-\hat N^2$ in the same mode, leaving a finite $O(N)$ constant.
+At fixed $(N,\Nphi,L_1/L_2)$ this constant shifts all energies equally
+(spectra, neutral gaps unaffected); across $N$ or aspect ratio it must be
+carried explicitly, as must the particle--hole constant (Yoshioka et al.\
+quote $-(m/6)^{3/2}(e^2/\varepsilon\ell)$-type constants removed in their
+convention; in dictionary units any such quoted number must be re-derived
+for the aspect ratio in use, not imported).
+
+\step{1}{4} On the cylinder the same formulas hold with one continuous
+momentum; the $m=0$ mode needs explicit neutralisation.
+\step{2}{1} Circumference $L_y$, $y$ periodic, $x$ infinite (dictionary).
+Orbitals $k\in\Z$, $k_y=-2\pi k/L_y$, $x_k=2\pi k\ellB^2/L_y$. Momentum around
+the cylinder is conserved exactly (not modulo anything):
+$k_1+k_2=k_3+k_4$. With transfer $m=k_3-k_1$, $q_y=-2\pi m/L_y$,
+\begin{equation}
+\frac{\langle k_3k_4|V|k_1k_2\rangle_{\rm dir}}{\EC}
+=\frac{\delta_{k_1+k_2,k_3+k_4}}{L_y}\int_{-\infty}^{\infty}\!\frac{\dd q_x}{2\pi}\,
+\frac{2\pi F(q)F_n(q)^2}{q\ellB}\;
+e^{\ii q_x[(x_{k_1}+x_{k_3})-(x_{k_2}+x_{k_4})]/2},
+\quad q^2=q_x^2+q_y^2,
+\label{eq:xvpp-cyl}
+\end{equation}
+lengths in $\ellB$ in the exponent and prefactors. This is the object
+indexed as $V_{mk}$ (transfer $m$, separation $k$) in
+Zaletel et al.\ Eq.~(1), up to their naming of the periodic direction as $x$
+and their gauge $\vA\propto(-y,0)$: the dictionary's periodic direction is
+$y$ with $\vA=(0,Bx,0)$. The identification is
+$k_{\rm here}=(x_{k_1}+x_{k_3}-x_{k_2}-x_{k_4})L_y/(4\pi\ellB^2)$ in orbital
+units; a code comparison that ignores the axis swap compares transposed
+elements.
+\pf $L_1\to\infty$ in \eqref{eq:xvpp-torus}:
+$A^{-1}\sum_{q_x}\to L_y^{-1}\int\dd q_x/2\pi$. The $q_x$ integral at fixed
+$q_y\ne0$ is a modified Bessel function,
+$\int\!\dd q_x\,e^{\ii q_xx}/\sqrt{q_x^2+q_y^2}=2K_0(|q_yx|)$, i.e.\ the
+$y$-periodised Coulomb kernel convolved with the orbital transition
+densities reproduces \eqref{eq:xvpp-cyl} including the $F_n$ factor
+($\langle1\rangle5$ verifies this numerically for $n=0$). Elements decay as
+$e^{-2\pi|m|\ellB/L_y}$-type factors at large transfer (Zaletel et al.,
+text below Eq.~(2)), which is what makes a finite $V_{mk}$ table possible.
+\step{2}{2} The $m=0$, $q_x\to0$ integrand diverges as $1/|q_x|$: an
+infinite charged cylinder has no absolute energy until the background is
+subtracted. The finite prescription is the torus one: drop the
+$\vq=0$ mode, i.e.\ measure orbital densities from the mean,
+$n_k\to n_k-\nu$ in the direct ($m=0$) channel \usehyp{X4}. Regulating
+instead by a Gaussian envelope $V(r)=(\ellB/r)e^{-(r/\xi_V)^2/2}$
+(Zaletel et al.\ Eq.~(3)) defines a \emph{different} interaction whose
+$\xi_V\to\infty$ extrapolation (their Eq.~(4)) is part of that method's
+systematics, not an identity: energies from the two prescriptions agree
+only after that extrapolation and only for uniform states.
+\pf At $m=0$ the direct element is a function of $x_{k_1}-x_{k_2}$ whose
+Fourier integral is logarithmically divergent at small $q_x$ for any
+non-neutral density profile; the $\vq=0$ subtraction removes exactly the
+uniform component. Exchange ($m\ne0$ and the $m=0$ Fock term) is finite
+without subtraction.
+
+\step{1}{5} Numerical evaluation of the formulas above, by the independent
+scripts \texttt{scratch/xv-deriv-pp/check\_pp.py}, \texttt{check\_pp2.py},
+\texttt{check\_pp3.py} (mpmath at 25--30 digits, sympy Wigner symbols, scipy
+quadrature; run under \texttt{bin/light}), agrees with code outputs and
+literature checks as follows. No pipeline code was read or executed; only
+the output files named were read.
+\step{2}{1} Plane, point layer: quadrature of \eqref{eq:xvpp-plane}
+reproduces $\Gamma(m+\tfrac12)/(2m!)$ ($n=0$) exactly at the printed
+precision, and $V_1^{(0)}/\EC=0.443113462726$,
+$V_1^{(1)}/\EC=0.415418871306$ agree with
+\texttt{ground-truth/pseudopotentials.csv} PP002, PP018 to $4\times10^{-13}$.
+\pf Direct evaluation; ground truth is used here only as a check
+(\textbf{check, never feed}).
+\step{2}{2} Plane at finite width ($V_m^{(n)}/\EC$, fermionic $m$):
+\begin{center}
+\begin{tabular}{lcccccc}
+ & \multicolumn{3}{c}{$n=0$} & \multicolumn{3}{c}{$n=1$}\\
+ & $m=1$ & $m=3$ & $m=5$ & $m=1$ & $m=3$ & $m=5$\\
+point & 0.44311346 & 0.27694591 & 0.21809491 & 0.41541887 & 0.31502598 & 0.23215857\\
+SQ $w=\ellB$ & 0.43761127 & 0.27605960 & 0.21770270 & 0.40928998 & 0.31079384 & 0.23137723\\
+FH $b\ellB=1$ & 0.33397355 & 0.23905817 & 0.19692682 & 0.31074195 & 0.24899207 & 0.20285519
+\end{tabular}
+\end{center}
+In particular the requested pair at one width: square well $w=\ellB$,
+$V_1^{(0)}/\EC=0.4376112705$, $V_1^{(1)}/\EC=0.4092899755$; Fang--Howard
+$b\ellB=1$, $V_1^{(0)}/\EC=0.3339735533$, $V_1^{(1)}/\EC=0.3107419459$.
+Fang--Howard $n=0$ values agree with ground truth PP049, PP054
+($b\ellB=1,2$) to $3\times10^{-12}$; square-well $n=0$ at $w=2\ellB,4\ellB$
+agree with PP063--PP072 to $4\times10^{-11}$.
+\step{2}{3} \textbf{Finding (ground truth, square well at $d=1\,\ellB$):}
+PP058--PP062 lie \emph{below} the values above by exactly
+$+0.00137955\,\EC$ for every $m=0,1,2,3,5$ (e.g.\ PP059: $0.4362317208$ vs\
+$0.4376112705$ here), although the $F_{\rm SQ}$ formula printed in those rows
+is algebraically identical to $\langle1\rangle1$'s (and to \texttt{th-model}
+$\langle1\rangle6$), and the $d=2,4\,\ellB$ rows from the same stated method
+agree to $4\times10^{-11}$. Two independent evaluations here (mpmath,
+25 digits; float64 scipy) agree with each other to $10^{-10}$ at $d=1$, so
+the discrepancy is in the ground-truth rows, not in a width convention: a
+width rescaling cannot produce an $m$-independent shift. An
+$m$-independent shift is the signature of a missing small-$q$ segment of
+the integral ($L_m(0)=1$ for all $m$); this is a hypothesis about the cause,
+the $1.38\times10^{-3}\,\EC$ offset itself is measured. PP058--PP062 should
+be recomputed by their owner before any test uses them at tolerances below
+$10^{-3}\,\EC$.
+\step{2}{4} Sphere, point Coulomb, $n=0$: Eq.~\eqref{eq:xvpp-sphere}
+(sympy $3j$/$6j$) and the $M$-summed integral of $\langle2\rangle4$ in
+$\langle1\rangle2$ (explicit monopole harmonics, independent code path)
+both reproduce every fermionic $V_L$ in
+\texttt{runs/cl-ed-sphere-b/pseudopotentials.csv} at $2Q=9,12,18$ tested
+(20 values) to $\le5\times10^{-12}\,\EC$, and all 24 ground-truth sphere
+rows PP073--PP096 ($2S=3,6,9,12,18,30$, $m=0,\dots,3$, $2S\equiv2Q$) to
+$\le5\times10^{-9}\,\EC$ (their printed precision). E.g.\
+$2Q=12$: $V_{L=11}=0.486816204320$, $V_{L=9}=0.317638941826$.
+For $n=1$ there is no output or ground-truth counterpart; Eq.~\eqref{eq:xvpp-sphere}
+gives at $2Q=12$ ($l=7$): $V_{m=1}=0.5028933440$, $V_{m=3}=0.4034293463$,
+$V_{m=5}=0.3085685568$ (plane values $0.4154$, $0.3150$, $0.2322$: the
+finite-$Q$ chord enhancement is large and must not be ``corrected'' to
+plane values). The background convention \eqref{eq:xvpp-spherebg} matches
+the header of \texttt{runs/cl-ed-sphere-b/benchmark.csv}
+($\epsilon_{\rm incl\,bg}=(E_0^{\rm int}-N^2/(2\sqrt{Q}))/N$) exactly.
+\step{2}{5} Torus and cylinder: \texttt{runs/cl-ed-torus/} and
+\texttt{runs/cl-dmrg/} (and \texttt{runs/cl-ed-sphere/}) were empty
+directories at the time of writing, so no code-output comparison was
+possible; this is recorded as open, not as agreement. Internal checks:
+(i)~the filled-LLL energy per particle from \eqref{eq:xvpp-torus},
+$\epsilon(\Nphi)=-(2\Nphi)^{-1}\sum_{\vq\ne0}e^{-q^2\ellB^2/2}/(q\ellB)$
+(square torus), extrapolates over $\Nphi=16,\dots,196$ to
+$-0.62697\,\EC$ vs\ the exact plane value $-\sqrt{\pi/8}\,\EC=-0.62666\,\EC$
+(fit residual $3\times10^{-4}\,\EC$), validating the $1/A$ and $V(q)$
+normalisations; (ii)~\eqref{eq:xvpp-cyl} for $n=0$, $L_y=10\,\ellB$,
+$(m,k)=(1,3),(1,5),(2,4)$ agrees with the explicit Landau-gauge
+transition-density integral against $2K_0(|q_yx|)/L_y$ to
+$\le1.5\times10^{-9}\,\EC$ (e.g.\ $0.1402390998$ both ways at $(1,3)$ in the
+normalisation of \eqref{eq:xvpp-cyl}).
+
+\qedstep{1} Equations \eqref{eq:xvpp-plane}, \eqref{eq:xvpp-sphere} with
+\eqref{eq:xvpp-spherebg}, \eqref{eq:xvpp-torus} and \eqref{eq:xvpp-cyl}
+follow from \texttt{th-model}'s projected kernel by
+$\langle1\rangle1$--$\langle1\rangle4$ under \usehyp{X1}--\usehyp{X4}, and
+$\langle1\rangle5$ is the numerical evidence as stated, including its one
+ground-truth finding and its two open comparisons.
+\pf Assemble $\langle1\rangle1$--$\langle1\rangle5$.
+\end{proof}
+
+\begin{remark}
+\textbf{What is not established.} (a)~Torus and cylinder formulas are
+checked only by the sum rules of $\langle1\rangle5$, not against torus-ED or
+DMRG code output, because none existed in \texttt{runs/}; the cylinder
+comparison is $n=0$ only. (b)~Sphere elements between \emph{different} LLs
+(Wooten--Macek Eq.~(9) with $l_1\ne l_2$) and $n\ge2$ were not numerically
+checked. (c)~Finite thickness on the sphere is reduced to $\{V_k\}$ under
+\usehyp{X3}; no radial-average prescription is derived here. (d)~Torus
+elements are written for the rectangular torus; general $\tau$ changes only
+the reciprocal lattice in \eqref{eq:xvpp-torus}. (e)~\texttt{xv.md} records
+sphere and cylinder agreement ``to $5\times10^{-13}$'' and
+``$1.6\times10^{-14}\,\EC$'' between pipeline routes; the sphere half is
+corroborated here from outputs, the cylinder half could not be corroborated
+from \texttt{runs/} in this checkout. This node is \texttt{draft}: nothing
+here is established until review.
+\end{remark}
+
+\section*{Proposed dictionary entries}
+\begin{itemize}
+\item Sphere Legendre coefficients $V_k$ and background energy
+$E_{\rm bg}=-N^2\EC/(2\sqrt{Q})$ \eqref{eq:xvpp-spherebg} as named dictionary
+entries, so code headers can cite one convention.
+\item Torus/cylinder background: name the $\vq=0$-removal (equivalently
+$n_k-\nu$ in the cylinder direct channel) as the dictionary's torus and
+cylinder background convention, with the Madelung one-body constant carried
+separately when total energies are compared across $N$ or aspect ratio.
+\end{itemize}
+
+\section*{Comparison with \texttt{th-pseudopotentials}}
+Written after $\langle1\rangle1$--$\langle1\rangle5$ above were complete.
+References ``pp-'' are to that node's equation labels; its status is
+\texttt{accepted}, this node is \texttt{draft}. \textbf{No formula-level
+disagreement was found.} Every difference below is scope, prescription or
+notation, except item (F1) which concerns ground truth, not that node.
+
+\textbf{Agreements (substance identical).}
+(A1)~Plane: its Eq.~\eqref{pp-plane} is \eqref{eq:xvpp-plane}; its
+$V_m^{(0)}=\Gamma(m+\tfrac12)/(2m!)$ and
+$V_m^{(1)}=V_m^{(0)}[1+\frac{1}{2(2m-1)}+\frac{9}{16(2m-1)(2m-3)}]$
+(Eq.~\eqref{pp-ll1}) reproduce the rationals of $\langle1\rangle1$
+(e.g.\ $m=1$: bracket $15/16$, $V_1^{(1)}=15\sqrt\pi/64$). Its printed
+$m=1$ values $0.443113462726379$, $0.415418871305980$ match
+$\langle1\rangle5$. Fang--Howard kernels are identical; its square-well
+integral representation (its plane step 4) equals the closed form used
+here ($\int_0^1e^{-xs}[(1-s)(2+\cos2\pi s)+\frac{3}{2\pi}\sin2\pi s]\dd s$).
+(A2)~Sphere: its Eq.~\eqref{pp-six} is \eqref{eq:xvpp-sphere} with
+$U_k=V_k/\sqrt{Q}$ (its $U_k$ carries the $1/R$; point Coulomb $U_k=1/R$,
+here $V_k=1$). Sign $(-1)^{2Q+L}$, $(2l+1)^2$, $l=Q+n$, $m=2l-L$ all agree.
+Its Fano binomial form Eq.~\eqref{pp-foc} and $M$-averaged weight
+$p^KP_L(2/p-1)$ ($K=2Q$) are the closed forms corresponding to the
+$M$-summed density evaluated numerically in $\langle1\rangle5$; the
+binomial form itself was not independently re-derived here (its node tests
+it against Eq.~\eqref{pp-six} to $3\times10^{-14}$).
+(A3)~Sphere background: its Eq.~\eqref{pp-bg},
+$E_{\rm neutral}=E_{ee}-N^2/(2R)$, is \eqref{eq:xvpp-spherebg}; its
+four-electron $2Q=9$ value $E/N=-0.47502443855$ matches
+\texttt{runs/cl-ed-sphere-b/benchmark.csv}.
+(A4)~Torus: its Eq.~\eqref{pp-torus} is \eqref{eq:xvpp-torus}
+($\vq\ne0$, $a+b\equiv c+d\pmod{\Nphi}$); cylinder its Eq.~\eqref{pp-cyl}
+is \eqref{eq:xvpp-cyl} (phases coincide given $a+b=c+d$: its $kD_x$,
+$D_x=X_a-X_d$, equals the midpoint phase here). LL index $n$, centre signs
+$X_j=2\pi j/L_y$ with $e^{-\ii X_jy}$, and direct-minus-exchange
+antisymmetrisation with $H_2=\tfrac12\sum Wc^\dagger c^\dagger cc$ all
+agree. Its $f_n$ is the dictionary's $F_n$ (renamed to free $F$ for
+thickness) --- notation only.
+
+\textbf{Differences (this node incomplete, not in conflict).}
+(D1)~\emph{Sphere thickness is a prescription, and that node gives two.}
+Here thickness is only the abstract list $\{V_k\}$ under \usehyp{X3}. That
+node (its \textbf{P2}, sphere step 5) derives (i)~a chord continuation
+$v(s)=\int_0^\infty F(q)J_0(qs)\dd q$ with
+$U_k=R^{-1}\langle e^{-(2k+1)\operatorname{asinh}(d/2R)}\rangle$ for layer
+profiles and a direct $J_{2k+1}$ transform for general $F$, and
+(ii)~mapped plane values $V_L=V_{2l-L}^{(n)}$ with fictitious $Q_{\rm eff}=l$.
+The two differ at finite $Q$ (including in the background, where (ii) needs
+the trace $D^{-2}\sum_L(2L+1)V_L$ over even and odd $L$). Judgement: any
+sphere code at finite width implements one such prescription; this node
+validates neither, and the pipeline must state which it uses. A related
+hazard flagged there and not here: in (ii) a quoted shift may count
+$2Q_{\rm eff}=2l$ or the physical flux $2Q=2l-2n$.
+(D2)~\emph{Energy zeros across sectors.} That node distinguishes
+fixed-area sequences (sector energies rescaled by $\sqrt{K/K_*}$,
+$w/\ellB(K)$ recomputed; sphere step 7) from fixed-field ones, gives the
+torus Madelung constant $\mathcal M_F$ explicitly (Eqs.~\eqref{pp-M},
+\eqref{pp-ewald}; square cell $L\mathcal M_1=-3.900264920002$,
+$H_{\rm cell}=H_2+N\mathcal M_F/2$), the cylinder neutralisation and the
+conversion Eq.~\eqref{pp-cylzero} to \texttt{cl-dmrg}'s reported energy
+(filled LLL at $L_y=7$: $E_{\rm DMRG}/N=-\sqrt{\pi/8}$, converted periodic
+$-0.628485349191$), and warns that model-pseudopotential parents keep their
+finite $\vq=0$ term with no jellium shift. Here only the fixed-$B$ sphere
+constant and the need for a Madelung term are stated. Judgement: use that
+node for absolute energies and charge gaps; nothing here contradicts it,
+and its filled-level cylinder value is consistent with the sum rule in
+$\langle1\rangle5$.
+(D3)~\emph{Twists, shear, cutoffs, parents.} That node fixes boundary
+twists $\theta_x,\theta_y$ and wrap phases
+(Eq.~\eqref{pp-D}, $\phi_{j+\Nphi}=e^{-\ii\theta_x}\phi_j$), oblique cells,
+a torus truncation bound, and Laughlin parent zero-mode counts. This node
+is rectangular and untwisted, with wrap phases left as a gauge choice and
+no error bound. Gap, not disagreement.
+(D4)~\emph{Unverifiable from \texttt{runs/} here.} That node reports
+agreement with \texttt{cl-ed-sphere} ($2.3\times10^{-16}$),
+\texttt{cl-ed-torus} ($8.4\times10^{-17}$) and \texttt{cl-dmrg}
+($1.4\times10^{-16}$, direct differences $6.7\times10^{-16}$) solver code.
+The corresponding \texttt{runs/} directories are empty in this checkout,
+so $\langle1\rangle5$ could neither corroborate nor refute those numbers
+from outputs; they are recorded here as claims of an accepted node, not as
+re-measured.
+
+\textbf{(F1) Finding against ground truth (not against that node).} The
+$+0.00137955\,\EC$ offset in PP058--PP062 ($\langle1\rangle5$
+$\langle2\rangle3$) stands: that node's square-well kernel is the same
+formula and its tests check it against the real-space double integral,
+supporting the values derived here. Recommended action, for the
+orchestrator: recompute PP058--PP062; adopt that node's sphere-thickness
+and energy-zero prescriptions (D1--D2) as the pipeline convention in the
+dictionary; and obtain torus/cylinder matrix-element outputs in
+\texttt{runs/} so that (D4) can be checked from outputs rather than node
+text.

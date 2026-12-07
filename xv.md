@@ -17,7 +17,7 @@ Route notation: node · method · model · language. Draft routes count only onc
 | quantity | route 1 | route 2 | route 3 | measured agreement | status |
 |---|---|---|---|---|---|
 | Material constants (m*, g, ε) | gt-materials · literature compilation · Luna | — | — | literature only (not a route) | n/a (input) |
-| Projected two-body matrix elements / pseudopotentials V_m^(n) with thickness ★ | th-pseudopotentials · analytic + Julia ref. · Astra · Julia | cl-ed-sphere-b · own sphere V_L · Muse · Python | cl-dmrg interaction · cylinder V · Opus · Julia; cl-ed-sphere, cl-ed-torus, cl-cf-mc each have own code (Opus) | sphere: cl-ed-sphere-b vs cl-ed-sphere V_L to 5e−13; cylinder: th-pseudopotentials vs cl-dmrg direct line 6.7e−16, absolute filled-LLL energy after conversion 1.6e−14 E_C (L_y=7); Fano 1986 check to 1e−6 | agree (sphere, cylinder); torus pending; independent re-derivation: xv-deriv-pp (open) |
+| Projected two-body matrix elements / pseudopotentials V_m^(n) with thickness ★ | th-pseudopotentials · analytic + Julia ref. · Astra · Julia | cl-ed-sphere-b · own sphere V_L · Muse · Python | cl-dmrg interaction · cylinder V · Opus · Julia; cl-ed-sphere, cl-ed-torus, cl-cf-mc each have own code (Opus) | sphere: cl-ed-sphere-b vs cl-ed-sphere V_L to 5e−13; xv-deriv-pp (Muse, independent derivation) reproduces cl-ed-sphere-b V_L (2Q=9,12,18) to ≤5e−12 and plane point/Fang–Howard ground-truth to ~1e−12, no formula/sign/background/LL-index disagreement with th-pseudopotentials; cylinder: th-pseudopotentials vs cl-dmrg direct line 6.7e−16, absolute filled-LLL energy after conversion 1.6e−14 E_C (L_y=7) (computed from the cl-dmrg code by the th-pseudopotentials author and reviewer; cl-dmrg has published no outputs yet); Fano 1986 check to 1e−6 | agree (sphere, cylinder); torus pending; independent re-derivation: xv-deriv-pp (open) |
 | LL-mixing two- and three-body coefficients (first order in κ) | th-llmixing · SM App. C decomposition · Astra · Julia | th-llmixing · PN-vertex evaluation (different method, same author) · Astra · Python | xv-llmix-ed · ED with perturbative terms vs multi-LL ED · Sol (open) | routes 1–2 agree to 4.2e−13 (n=1 pairs); both disagree with PN 2013 Table I (lit. check) by up to −0.0047 κE_C, cause unknown | agree (internal); 3rd route open |
 | Bare disorder spectrum P_U(q), Born τ_q, τ_t, mobility ★ | dis-donors · Born formulas · Muse · Python | th-screening · analytic Born formulas (τ_t/τ_q = 1630.51 check) · Astra | xv-mobility · direct numerical transport on the same donor configuration · Opus (open) | dis-donors reproduces th-screening normalisation (see dis-donors draft) | pending |
 | Nonlinear screening: filling map n(r) at T ★ | dis-screening · convex FFT minimiser · Opus · Julia | sp-transport · screening.jl / slot_screening.jl · Neon · Julia | analytic CSG strip (exact limit, a check) | dis-screening strip widths 5.125/8.125 ℓ vs CSG 5.198/8.219 ℓ at h=0.125 ℓ | pending (xv-screening comparison on identical inputs, open) |
@@ -57,6 +57,13 @@ Route notation: node · method · model · language. Draft routes count only onc
 ## Findings (disagreements between routes)
 
 None yet between our own routes.
+
+- **Square-well pseudopotentials at d = 1 ℓ_B (finding, 2026-12-07):** `ground-truth/pseudopotentials.csv` PP058–PP062 (our own mpmath
+  evaluation in gt-benchmarks, Sonnet) are lower by exactly 0.00137955 E_C for every m than two independent evaluations of the same
+  stated formula in xv-deriv-pp (Muse; V_1^(0) = 0.4376112705 vs 0.4362317208); at d = 2, 4 ℓ_B the two agree to 4e−11. A
+  constant offset in m at one width only points to the d = 1 evaluation (e.g. a closed-form cancellation), not the formula; cause
+  not yet identified. PP058–PP062 flagged UNVERIFIED (no test uses them). th-pseudopotentials' square-well numbers use its own
+  width convention (Peterson et al.) and must be compared at a matched convention before being counted.
 
 Open discrepancies inside a source or with the literature (checks, not routes):
 - **CF044–CF045 (Jain–Kamilla 1997, Table II, ν=2/5, N=14, 2Q=31):** printed raw gap 0.0652 and corrected gap 0.0701(13) differ by
