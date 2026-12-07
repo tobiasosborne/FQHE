@@ -1,8 +1,9 @@
 {
   "reference_csv": "runs/tr-kubo/sxxpeak_short_L64.csv",
   "reference_sha256": "18d26bc6b5ffdf33b401e75fc64e3950f31bbc88ac581b720a4c8fdc60f28103",
-  "comparator": "scratch/xv-kubo-b/match_route_b.py",
-  "comparator_sha256": "4097a83813eb626f67061cafac265e1ed86a5a5101094a918bdf1776f7a135f9",
+  "comparator": "src/xv-kubo-b/match_route_b.py",
+  "comparator_sha256": "1e672fee75b9ce0e7adff8e2b3ca93d208edac22357e0fab5687d54fc56b3f29",
+  "repository_head": "93bdd4f",
   "hopping_t": 1.0,
   "units": {
     "energy": "t",
@@ -85,8 +86,5 @@
       4.693616636653615
     ]
   ],
-  "trace_sampling": "independent PCG64 random phases and disorder, periodic torus, zero twist",
-  "independent_engine_head": "9ed38b0",
-  "comparison_recorded_head": "98162c0",
-  "reproduction_source": "src/xv-kubo-b/match_route_b.py"
+  "trace_sampling": "independent PCG64 random phases and disorder, periodic torus, zero twist"
 }

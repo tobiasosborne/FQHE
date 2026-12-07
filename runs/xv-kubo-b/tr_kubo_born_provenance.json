@@ -2,8 +2,8 @@
   "reference_csv": "runs/tr-kubo/born_scalar_L128.csv",
   "reference_sha256": "be2aa2b4f3a0e66a166875b951b00a68587e9c6ff786413628315cfa13f8764b",
   "comparator": "src/xv-kubo-b/match_route_b.py",
-  "comparator_sha256": "42f0ac726ed32a17ce47ea281ca8f8dfab3a17f3200247bc7d8f08b600d8d52b",
-  "repository_head": "98162c0",
+  "comparator_sha256": "1e672fee75b9ce0e7adff8e2b3ca93d208edac22357e0fab5687d54fc56b3f29",
+  "repository_head": "93bdd4f",
   "hopping_t": 1.0,
   "units": {
     "energy": "t",

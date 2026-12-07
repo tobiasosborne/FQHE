@@ -195,13 +195,17 @@ def test_jackson_comparator_eigenbasis_trace_and_hall_sign():
     basis = np.eye(n, dtype=complex)*np.sqrt(n)
     green = np.mean([greenwood(h, (vx, vy), v, energies, center, scale, [order])
                      for v in basis], axis=0)[0]
-    fast = np.mean([bastin_fft(h, vx, vy, v, energies, center, scale, order)
+    fast = np.mean([bastin_fft(h, vx, vy, v, energies, center, scale, order,
+                              return_directional=True)
                     for v in basis], axis=0)
     spectral = coefficients(energies, center, scale, order) @ np.cos(np.arange(order)[:, None]*np.arccos(e))
     currents = [u.conj().T @ v.toarray() @ u for v in (vx, vy)]
     weight = np.mean([abs(v)**2 for v in currents], axis=0)
     from_spectrum = (2*np.pi**2/n) * np.sum((spectral @ weight)*spectral, axis=1)
+    from_spectrum_x = (2*np.pi**2/n) * np.sum((spectral @ abs(currents[0])**2)*spectral, axis=1)
     np.testing.assert_allclose(green, from_spectrum, rtol=2e-11, atol=1e-16)
     np.testing.assert_allclose(fast[0], from_spectrum, rtol=2e-11, atol=3e-11)
+    np.testing.assert_allclose(fast[2], from_spectrum_x, rtol=2e-11, atol=3e-11)
     ed = KuboSpectrum.from_matrices(*Torus(onsite, flux).matrices()).conductivity(energies[:2], 1e-4)
     np.testing.assert_allclose(fast[1,:2], (ed[:,2] - ed[:,3])/2, atol=0.003)
+    np.testing.assert_allclose(fast[3,:2], ed[:,2], atol=0.003)

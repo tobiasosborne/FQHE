@@ -23,6 +23,7 @@ from transport import TAU, born_drude, box_disorder, periodic_links
 
 RUN = ROOT / 'runs/xv-kubo-b'
 REFERENCE = ROOT / 'runs/tr-kubo'
+DISORDER_GENERATOR = Path(__file__).with_name('route_b_disorder.jl')
 
 
 def operators(onsite, flux, dtype=np.complex64):
@@ -96,7 +97,8 @@ def fft_components(bank, half, weights, derivative_weights=None):
     return exp_plus[:,1:half].copy(), cos, derivative
 
 
-def bastin_fft(h, vx, vy, r, energies, center, scale, order, *, angle_half=2048):
+def bastin_fft(h, vx, vy, r, energies, center, scale, order, *, angle_half=2048,
+               return_directional=False):
     size = r.size
     # Matrices store T_m(H)v_i r and v_i T_m(H)r, in two pairs.
     banks = [np.empty((order, size), dtype=r.dtype) for _ in range(4)]
@@ -111,6 +113,9 @@ def bastin_fft(h, vx, vy, r, energies, center, scale, order, *, angle_half=2048)
     x, sin = np.cos(theta).astype(r.real.dtype), np.sin(theta).astype(r.real.dtype)
     hall_integrand = np.zeros(theta.size)
     longitudinal = np.zeros(theta.size)
+    if return_directional:
+        hall_xy = np.zeros(theta.size)
+        longitudinal_x = np.zeros(theta.size)
     for i in range(0, size, 256):
         sample = slice(i, i+256)
         basis = [fft_components(bank[:,sample].T, angle_half, weights, derivative_weights)
@@ -121,22 +126,30 @@ def bastin_fft(h, vx, vy, r, energies, center, scale, order, *, angle_half=2048)
         xy = ca.conj()*(x*dy - 1j*sin*ne) + (x*ax - 1j*sin*na).conj()*ce
         yx = cb.conj()*(x*dx - 1j*sin*nd) + (x*ay - 1j*sin*nb).conj()*cd
         hall_integrand += (xy-yx).real.sum(axis=0, dtype=np.float64) * .5
+        if return_directional:
+            hall_xy += xy.real.sum(axis=0, dtype=np.float64)
+            longitudinal_x += (ca.conj()*cd).real.sum(axis=0, dtype=np.float64)
     # The unpadded Gershgorin interval encloses the Hamiltonian spectrum.
     # Truncate the polynomial tails outside it before the endpoint divisions.
     interval = abs(x) <= .98
     support = theta[interval]
-    hall = (8/(size*scale**2)) * cumulative_trapezoid((hall_integrand[interval]/sin[interval]**3)[::-1],
-                                                     -support[::-1], initial=0)[::-1]
-    xx = (4/(size*scale**2)) * longitudinal/sin**2
     query = np.arccos((energies-center)/scale)
-    return CubicSpline(theta, xx)(query), CubicSpline(support, hall)(query)
+
+    def integrate_hall(integrand):
+        weight = (integrand[interval]/sin[interval]**3)[::-1]
+        hall = (8/(size*scale**2)) * cumulative_trapezoid(weight, -support[::-1], initial=0)[::-1]
+        return CubicSpline(support, hall)(query)
+
+    xx = (4/(size*scale**2)) * longitudinal/sin**2
+    result = (CubicSpline(theta, xx)(query), integrate_hall(hall_integrand))
+    if return_directional:
+        xx_x = (8/(size*scale**2)) * longitudinal_x/sin**2
+        return (*result, CubicSpline(theta, xx_x)(query), integrate_hall(hall_xy))
+    return result
 
 
-def comparison(kind):
-    if kind == 'peak':
-        name, size, orders, count, repeats = 'sxxpeak_short_L64.csv', 64, (512, 1024), 16, 1
-    else:
-        name, size, orders, count, repeats = 'iqhe_short_L256_M1024.csv', 256, (1024,), 2, 4
+def peak_comparison():
+    name, size, orders, count, repeats = 'sxxpeak_short_L64.csv', 64, (512, 1024), 16, 1
     src = REFERENCE / name
     reference = pd.read_csv(src, comment='#')
     energy = reference['E_t'].to_numpy()
@@ -150,31 +163,22 @@ def comparison(kind):
         scale_used.append((float(center), float(scale)))
         for repeat in range(repeats):
             r = np.exp(1j*TAU*rng.random(size*size)).astype(np.complex64)
-            if kind == 'peak':
-                results.append(greenwood(h, (vx,vy), r, energy, center, scale, orders))
-            else:
-                results.append(bastin_fft(h, vx, vy, r, energy, center, scale, orders[0]))
-            print(f'{kind} onsite {seed+1}/{count}, trace {repeat+1}/{repeats} at {time.monotonic():.1f}', flush=True)
+            results.append(greenwood(h, (vx,vy), r, energy, center, scale, orders))
+            print(f'peak onsite {seed+1}/{count}, trace {repeat+1}/{repeats} at {time.monotonic():.1f}', flush=True)
         rows.append(np.mean(results, axis=0))
     avg = np.mean(rows, axis=0)
     sem = np.std(rows, ddof=1, axis=0)/np.sqrt(count)
-    path = RUN / f'tr_kubo_{kind}_matched.csv'
+    path = RUN / 'tr_kubo_peak_matched.csv'
     with path.open('w',newline='') as f:
         writer = csv.writer(f)
         writer.writerow(['lattice_n','alpha','disorder_box_width_t','energy_t','jackson_order','observable',
                          'independent','independent_sem','route_b','route_b_sem','difference'])
         for i in range(len(avg)):
-            if kind == 'peak':
-                order = orders[i]
-                observable, ref_col = 'sigma_xx', f'sxx_M{order}'
-                ref_sem = reference[f'sem_M{order}']
-            else:
-                order = orders[0]
-                observable, ref_col = [('sigma_xx','sxx_T0'), ('sigma_xy','sxy_T0')][i]
-                ref_sem = np.full(len(energy),np.nan)
-            for e, val, err, ref, rerr in zip(energy, avg[i], sem[i], reference[ref_col], ref_sem):
-                writer.writerow([size,1/16,1.2,e,order,observable,val,err,ref,rerr,val-ref])
-    (RUN / f'tr_kubo_{kind}_provenance.json').write_text(json.dumps({
+            order = orders[i]
+            for e, val, err, ref, rerr in zip(energy, avg[i], sem[i], reference[f'sxx_M{order}'],
+                                             reference[f'sem_M{order}']):
+                writer.writerow([size,1/16,1.2,e,order,'sigma_xx',val,err,ref,rerr,val-ref])
+    (RUN / 'tr_kubo_peak_provenance.json').write_text(json.dumps({
         'reference_csv': str(src.relative_to(ROOT)), 'reference_sha256': hashlib.sha256(src.read_bytes()).hexdigest(),
         'comparator': str(Path(__file__).resolve().relative_to(ROOT)),
         'comparator_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -186,6 +190,87 @@ def comparison(kind):
         'scale': 'onsite Gershgorin center and 0.98 maximum scaled modulus',
         'centers_and_halfwidths': scale_used,
         'trace_sampling': 'independent PCG64 random phases and disorder, periodic torus, zero twist',
+    }, indent=2)+'\n')
+
+
+def iqhe_comparison():
+    src = REFERENCE / 'iqhe_short_L256_M1024.csv'
+    reference = pd.read_csv(src, comment='#')
+    energy = reference['E_t'].to_numpy()
+    size, order, repeats = 256, 1024, 4
+    flux, width = 1/16, 1.2
+    map_seeds = (1001, 1002)
+    trace_seed = 21675
+    rng = np.random.default_rng(trace_seed)
+    julia_version = subprocess.check_output(['julia', '--version'], text=True).strip()
+    samples, maps = [], []
+    for seed in map_seeds:
+        raw = subprocess.check_output(['julia', '--startup-file=no', str(DISORDER_GENERATOR),
+                                       str(size), str(seed), str(width)])
+        onsite = np.frombuffer(raw, dtype='<f8').reshape((size, size), order='F')
+        h, vx, vy, center, scale = operators(onsite, flux)
+        map_hash = hashlib.sha256(raw).hexdigest()
+        maps.append(dict(seed=seed, sha256=map_hash, center_t=center, halfwidth_t=scale))
+        traces = []
+        for repeat in range(repeats):
+            start = time.monotonic()
+            r = np.exp(1j*TAU*rng.random(onsite.size)).astype(np.complex64)
+            traces.append(bastin_fft(h, vx, vy, r, energy, center, scale, order,
+                                     return_directional=True))
+            print(f'iqhe map {seed}, trace {repeat+1}/{repeats}: {time.monotonic()-start:.1f} s',
+                  flush=True)
+        samples.append(traces)
+    samples = np.asarray(samples)  # (map, trace, estimator, energy)
+    map_means = samples.mean(axis=1)
+    avg = map_means.mean(axis=0)
+    trace_sd = np.sqrt(samples.var(axis=1, ddof=1).mean(axis=0))
+    trace_se = trace_sd / np.sqrt(len(map_seeds)*repeats)
+
+    traces_path = RUN / 'tr_kubo_iqhe_traces.csv'
+    with traces_path.open('w', newline='') as f:
+        writer = csv.writer(f, lineterminator='\n')
+        writer.writerow(['onsite_seed', 'trace', 'energy_t', 'sigma_longitudinal_avg',
+                         'sigma_xy_antisym', 'sigma_xx', 'sigma_xy_full'])
+        for seed, traces in zip(map_seeds, samples):
+            for repeat, trace in enumerate(traces, start=1):
+                writer.writerows((seed, repeat, e, *values) for e, *values in zip(energy, *trace))
+
+    path = RUN / 'tr_kubo_iqhe_matched.csv'
+    with path.open('w', newline='') as f:
+        writer = csv.writer(f, lineterminator='\n')
+        writer.writerow(['lattice_n', 'alpha', 'disorder_box_width_t', 'energy_t', 'jackson_order',
+                         'observable', 'independent', 'independent_trace_sd', 'independent_trace_se',
+                         'route_b', 'route_b_trace_sd_est', 'route_b_trace_se_est', 'difference',
+                         'difference_trace_se_est', 'independent_map_mean_delta'])
+        for i, (observable, ref_col) in enumerate((('sigma_xx', 'sxx_T0'), ('sigma_xy', 'sxy_T0'))):
+            ref_sd, ref_se = trace_sd[i+2], trace_se[i+2]
+            ref = reference[ref_col].to_numpy()
+            writer.writerows(zip(
+                np.full(energy.size, size), np.full(energy.size, flux), np.full(energy.size, width),
+                energy, np.full(energy.size, order), [observable]*energy.size, avg[i], trace_sd[i],
+                trace_se[i], ref, ref_sd, ref_se, avg[i]-ref, np.hypot(trace_se[i], ref_se),
+                map_means[1, i]-map_means[0, i],
+            ))
+    (RUN / 'tr_kubo_iqhe_provenance.json').write_text(json.dumps({
+        'reference_csv': str(src.relative_to(ROOT)),
+        'reference_sha256': hashlib.sha256(src.read_bytes()).hexdigest(),
+        'comparator': str(Path(__file__).relative_to(ROOT)),
+        'comparator_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        'disorder_generator': str(DISORDER_GENERATOR.relative_to(ROOT)),
+        'disorder_generator_sha256': hashlib.sha256(DISORDER_GENERATOR.read_bytes()).hexdigest(),
+        'julia_version': julia_version,
+        'repository_head': subprocess.check_output(['git', 'rev-parse', '--short', 'HEAD'],
+                                                   cwd=ROOT, text=True).strip(),
+        'trace_csv': str(traces_path.relative_to(ROOT)),
+        'size': size, 'hopping_t': 1., 'flux_h_over_e': flux, 'box_width_t': width, 'temperature_t': 0.,
+        'trace_vectors': repeats, 'disorder_realizations': len(map_seeds), 'orders': [order],
+        'scale': 'onsite Gershgorin center and 0.98 maximum scaled modulus',
+        'maps': maps,
+        'trace_seed': trace_seed,
+        'trace_sampling': 'PCG64 random phases independent of Route B, periodic torus, zero twist',
+        'trace_uncertainty': 'Pooled within-map vector SD divided by sqrt(maps * vectors). Route B '
+                             'errors estimated with directional estimators on our vectors.',
+        'units': {'energy': 't', 'conductivity': 'e²/h'},
     }, indent=2)+'\n')
 
 
@@ -235,5 +320,7 @@ if __name__ == '__main__':
     kind = parser.parse_args().kind
     if kind == 'born':
         born_comparison()
+    elif kind == 'iqhe':
+        iqhe_comparison()
     else:
-        comparison(kind)
+        peak_comparison()

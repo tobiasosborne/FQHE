@@ -22,7 +22,7 @@ The twist Chern calculation uses the determinant link of Fukui, Hatsugai and Suz
 
 ## How it was checked
 
-Run `bin/light -- .venv/bin/python -B -m pytest -p no:cacheprovider -q test/xv-kubo-b`. All ten tests pass.
+Run `bin/light -- .venv/bin/python -m pytest test/xv-kubo-b`. All ten tests pass.
 
 | Check | Exact comparison and numerical threshold |
 |---|---|
@@ -38,7 +38,9 @@ Run `bin/light -- .venv/bin/python -B -m pytest -p no:cacheprovider -q test/xv-k
 
 ### Three-way comparison
 
-Common parameters were $\alpha=1/3$, onsite box width $W=1.2t$, and independent plaquette box width $W_\phi=0.06\Phi_0$ before centering. The onsite disorder in the torus was the central $N$-slice window of its associated $2N\times N$ Hall bar. The periodic and open plaquette arrays were separately recentered, so their common part differs by a constant mean offset and their boundaries differ. The energy step was $0.075t$ from $-1.65t$ to $+1.65t$. Kubo used $4\times4$ twists at $\eta/t=0.035,0.10$. Chern used $7\times7$ twists with an $11\times11$ cross-check on seed 631 at $N=9$. Values after ± are standard errors over PCG64 seeds, four seeds at $N=9,15$ and two at $N=21$. All Chern labels in the sampled gap intersection were within $10^{-12}$ of an integer. The quoted intervals are intersections of the sampled twist gaps across seeds.
+Common parameters were $\alpha=1/3$, onsite box width $W=1.2t$, and independent plaquette box width $W_\phi=0.06\Phi_0$ before centering. The onsite disorder in the torus was the central $N$-slice window of its associated $2N\times N$ Hall bar. The periodic and open plaquette arrays were separately recentered, so their common part differs by a constant mean offset and their boundaries differ. The energy step was $0.075t$ from $-1.65t$ to $+1.65t$. Kubo used $4\times4$ twists at $\eta/t=0.035,0.10$. Values after ± are standard errors over PCG64 seeds, four seeds at $N=9,15$ and two at $N=21$.
+
+FHS returns integer labels by construction. For the quoted gap intersections across seeds, each plateau rank must have a positive sampled indirect gap and a maximum absolute plaquette phase below $\pi/2$, a conservative cutoff away from the branch at $\pi$. All plateau ranks have maximum phase at most 0.161 rad on the $7\times7$ mesh. At $N=9$, seed 631, refining to $11\times11$ preserves both plateau labels for each disorder case, reduces the largest plateau phase from 0.158 to 0.0632 rad, and moves each sampled gap edge by at most $0.00483t$.
 
 | $N$ | Chern gap intervals in $E_F/t$, $C=+1;-1$ | Kubo $\sigma_{xx};\sigma_{xy}$ at $-1.35t$, $\eta/t=0.035$ | Bar $G_2$ | Bar $R_{xx};R_{xy}$ |
 |---:|---|---|---:|---|
@@ -56,11 +58,11 @@ The threshold intervals require the averaged longitudinal response $\leq0.05$ in
 | 15 | 4.507 ± 0.293 at −0.150 | 3.168 ± 0.098 at 0 | 0.273 ± 0.054 at −0.600 | 5.405 ± 0.527 at −0.225 |
 | 21 | 4.251 ± 0.147 at +0.225 | 3.096 ± 0.063 at 0 | 0.450 ± 0.173 at −0.675 | 7.330 ± 1.455 at +0.225 |
 
-Peak energies are grid maxima within $\lvert E_F/t\rvert\leq0.8$. The antisymmetric Kubo Hall response at $\eta/t=0.035$ crosses zero at $E_F/t=0.0268,0.0522,0.0248$. The bar Hall zeros are −0.0113 and +0.0677 for widths 9 and 15, with three crossings (−0.1729, −0.1215, +0.1262) at width 21. The differences are visible in the raw rows of `three_way_bar.csv` and `three_way_kubo.csv`. Bar scattering unitarity had a maximum absolute row-sum defect of $9.21\times10^{-5}$ over this scan.
+Peak energies are grid maxima within $\lvert E_F/t\rvert\leq0.8$. The Kubo transition height is regulator-dependent, for example $4.25\to3.10$ at $N=21$ over the two widths. The antisymmetric Kubo Hall response at $\eta/t=0.035$ crosses zero at $E_F/t=0.0268,0.0522,0.0248$. The bar Hall zeros are −0.0113 and +0.0677 for widths 9 and 15, with three crossings (−0.1729, −0.1215, +0.1262) at width 21. The differences are visible in the raw rows of `three_way_bar.csv` and `three_way_kubo.csv`. Bar scattering unitarity had a maximum absolute row-sum defect of $9.21\times10^{-5}$ over this scan.
 
 A resolution spot-check at $N=15$, seed 631, changed from $4\times4$ to $8\times8$ twists at $\eta/t=0.035$. The plateau midpoints were unchanged to the eight displayed digits, and the maximum changes at $E_F/t=-0.15,0,+0.225$ were 0.0334 in $\sigma_{xx}$ and 0.0123 in $\sigma_{xy}^{\rm A}$. Reducing the strip's numerical imaginary energy tenfold at the worst unitarity point ($N=21$, seed 109, $E_F/t=0.75$) reduced its defect to $9.20\times10^{-6}$. It moved $G_2$ by $1.35\times10^{-5}e^2/h$ and the left-pair $R_{xy}$ by $2.23\times10^{-6}h/e^2$.
 
-For transition ranks with zero-twist energies within $0.18t$ of zero, the sampled FHS values vary from −2 to +2 with seed and rank. Their sampled indirect gaps are mostly negative, and the largest sampled phase is 3.13 rad. At $N=9$, seed 631, scalar-only disorder, rank 29 near $-0.525t$ gives $C=0$ on $7\times7$ and $C=-1$ on $11\times11$, with indirect gaps $-0.219t$ and $-0.227t$. Consequently Chern resolves the spectral plateaus here and provides no transition peak or common Fermi-level index at that rank.
+For transition ranks with zero-twist energies within $0.18t$ of zero, the sampled FHS values vary from −2 to +2 with seed and rank. Their sampled indirect gaps are mostly negative, and the largest sampled phase is 3.13 rad. At $N=15$, seed 224, rank 112 has a positive indirect gap of $7.8\times10^{-4}t$ but fails the plaquette-phase cutoff at 3.08 rad. At $N=9$, seed 631, scalar-only disorder, rank 29 near $-0.525t$ gives $C=0$ on $7\times7$ and $C=-1$ on $11\times11$, with indirect gaps $-0.219t$ and $-0.227t$. Consequently Chern resolves the spectral plateaus here and provides no transition peak or common Fermi-level index at that rank.
 
 The unaveraged observables and model parameters are in `runs/xv-kubo-b/three_way_*.csv`.
 
@@ -75,11 +77,11 @@ Scalar box disorder $W=1.8t$, $E_F=-2.8t$, four seeds, $2\times2$ twists and no 
 | $24\times24$ | 4.678 ± 0.303; 3.849 ± 0.115; 3.083 ± 0.055 | 5.339 ± 0.235; 4.102 ± 0.106; 3.123 ± 0.049 |
 | $32\times24$ | 4.929 ± 0.415; 4.097 ± 0.214; 3.148 ± 0.103 | 5.159 ± 0.169; 4.069 ± 0.132; 3.114 ± 0.078 |
 
-The largest torus is 28.4% below zero-field Born–Drude and 16.2% below the weak-field value at the smallest regulator. It has a weak-field increase of 4.68% in the point estimates, versus the 10.6% Born decrease. At the smallest tested width the artificial clean-band decay rate $2\eta/\hbar=0.050t/\hbar$ is 31% of $1/\tau_B$. A relaxation-time model with the two decay rates added would give 5.247 and 4.908 at the smallest regulator, and 3.061 and 2.991 at the largest. This accounts for much of the trend with $\eta$, while the finite-system spacing and coherent scattering also affect the result. The results in `runs/xv-kubo-b/born_drude.csv` do not establish numerical recovery of the Born limit.
+The largest torus is 28.4% below zero-field Born–Drude and 16.2% below the weak-field value at the smallest regulator. It has a weak-field increase of 4.68% in the point estimates, versus the 10.6% Born decrease. At the smallest tested width the artificial clean-band decay rate $2\eta/\hbar=0.050t/\hbar$ is 31% of $1/\tau_B$. A relaxation-time heuristic with the two decay rates added gives 5.247 and 4.908 at the smallest regulator, and 3.061 and 2.991 at the largest. This illustrates the trend with $\eta$. Finite-system spacing and coherent scattering also affect the result. The results in `runs/xv-kubo-b/born_drude.csv` do not establish numerical recovery of the Born limit.
 
 ### Route B comparison
 
-The independent ED, Hall-bar and FHS source and outputs were hashed before opening `nodes/tr-kubo.md` and `runs/tr-kubo/`. The public overlap is the zero-temperature spinless square lattice with $t=a=1$, flux $1/16$, onsite box width $1.2t$ and zero random flux. The comparison uses `sxxpeak_short_L64.csv` (longitudinal, 16 samples) and `iqhe_short_L256_M1024.csv` (both components, two samples with four trace vectors each), at their own reported Fermi energies. The shared resolution parameter is the Jackson order since these Route B files do not use a Lorentzian $\eta$. The sparse polynomial comparator in `src/xv-kubo-b/match_route_b.py` independently evaluates the Greenwood trace and García's Bastin integrand by Chebyshev recurrence, using angular FFTs for the latter. It uses zero twists, independent PCG64 realisations and a maximum scaled Gershgorin modulus of 0.98. The Route B CSVs give neither the per-realisation rescaling nor the seeds, so the comparison is by ensemble, lattice and kernel order. The matched CSV and provenance record the two estimates and their difference at each energy. Reproduce with `bin/light -- .venv/bin/python -B src/xv-kubo-b/match_route_b.py peak` or the same command with `iqhe` for the larger system.
+The independent ED, Hall-bar and FHS source and outputs were hashed before opening `nodes/tr-kubo.md` and `runs/tr-kubo/`. The overlap is the zero-temperature spinless square lattice with $t=a=1$, flux $1/16$, onsite box width $1.2t$ and zero random flux. The comparison uses the reported Fermi energies in `sxxpeak_short_L64.csv` (longitudinal, 16 samples) and `iqhe_short_L256_M1024.csv` (both components, two maps with four trace vectors each). The shared resolution parameter is the Jackson order. Both codes use zero twists and the same Gershgorin bounds with 0.98 as the maximum scaled modulus and Bastin integration cutoff. The sparse polynomial comparator in `src/xv-kubo-b/match_route_b.py` independently evaluates the Greenwood trace and García's Bastin integrand by Chebyshev recurrence, using angular FFTs for the latter. The $64\times64$ comparison uses separate disorder draws. Reproduce with `bin/light -- .venv/bin/python -B src/xv-kubo-b/match_route_b.py peak` or the same command with `iqhe` for the larger system.
 
 For a $3\times4$ disordered torus with the exact trace taken over site vectors, the comparator's Greenwood sums agree with direct Jackson broadening of the ED spectrum to $10^{-16}e^2/h$ at the two checked gap energies. The angular FFT gives these same Greenwood values within $3\times10^{-11}e^2/h$ on the production grid and $10^{-14}e^2/h$ on a doubled grid at $M=1024$. At those energies and identical zero twists, the two KPM Hall values on the doubled grid are −0.31445 and +2.49034. The original Lorentzian ED at $\eta/t=10^{-4}$ gives −0.31441 and +2.48913. Individual zero-twist Hall estimates on this small system need not be quantised.
 
@@ -90,27 +92,48 @@ For a $3\times4$ disordered torus with the exact trace taken over site vectors, 
 
 At $M=1024$ and $E_F/t=-3.575$, the common-energy comparison is $0.456\pm0.133$ versus $0.114\pm0.088$, a difference of 2.15 combined standard errors. At $M=512$, the largest absolute difference is 1.16 combined standard errors. The largest standardised difference at that order is 2.03 at $E_F/t=-3.7375$ (0.104 ± 0.034 versus 0.196 ± 0.030). The maxima shift by $0.025t$ and $0.0375t$ on a $0.0125t$ grid despite the peak heights overlapping within the quoted errors. This is a finite-order, finite-size comparison. The Route B Chern label in its documentation has the opposite sign to the dictionary's $C$ used here. Both express the same signed $\sigma_{xy}$.
 
-At $256\times256$ and $M=1024$, the first three common plateau intervals below have $\lvert\sigma_{xx}\rvert\le0.05$ and $\sigma_{xy}$ within 0.05 of the plateau value in both runs for at least three consecutive grid points. The Route B CSV gives no standard errors for this run.
+At $256\times256$ and $M=1024$, the comparator reconstructs the two exact onsite maps in Julia with `MersenneTwister(1001)` and `MersenneTwister(1002)`, using the box draw specified in Route B's `iqhe.jl` and `lattice.jl`. It evaluates four independent PCG64 random-phase vectors on each map. The longitudinal estimate averages $x$ and $y$, while Route B uses $v_x$ alone. The direction average preserves the ensemble mean by square-lattice symmetry and changes the trace variance.
 
-| Plateau | Common interval in $E_F/t$ | $E_F/t$ sampled | Independent $\sigma_{xy}$ | Route B $\sigma_{xy}$ |
-|---:|---|---:|---:|---:|
-| −1 | [−3.529,−3.120] | −3.325 | −1.00263 ± 0.00555 | −0.99981 |
-| −2 | [−2.775,−2.484] | −2.626 | −2.00642 ± 0.00451 | −1.98650 |
-| −3 | [−2.139,−1.919] | −2.029 | −3.02519 ± 0.01188 | −3.01897 |
-| −4 | — | −1.487 | −4.06440 ± 0.01726 | −4.03774 |
-| −5 | — | −1.023 | −5.07069 ± 0.01417 | −5.03083 |
+At each energy, we pool the sample variances of the four vectors within each map, $s_{\rm tr}^2=(s_1^2+s_2^2)/2$. The trace standard error of an eight-vector mean on the two fixed maps is $s_{\rm tr}/\sqrt{8}$. Route B publishes only its mean, so we estimate its trace error from our $xx$-only Greenwood and full $xy$ Bastin traces on these maps. The error on the difference combines the two trace errors in quadrature. The separation of the two map means is also reported as a diagnostic and includes residual trace noise. Both methods use the same maps, so disorder sampling contributes no independent term to the error of this fixed-map difference.
 
-The fourth and fifth matched-sample longitudinal values are $1.01\times10^{-6}$ versus $9.02\times10^{-7}$ and $1.25\times10^{-5}$ versus $1.82\times10^{-5}$. The Hall offset prevents qualifying those plateaus under the common threshold. Route B alone meets the threshold over [−1.557,−1.424] and [−1.063,−0.976]. The sweep-wide RMS differences are $0.156e^2/h$ longitudinal and $0.174e^2/h$ Hall. The largest deviations are $\Delta\sigma_{xx}=-0.584e^2/h$ at $E_F/t=-1.204$ and $\Delta\sigma_{xy}=-0.784e^2/h$ at $E_F/t=-1.290$ (independent minus Route B). Differences are concentrated near transition energies. The sample averaging and spectral rescaling both differ, so the data do not determine their separate contributions.
+#### Plateaus on identical disorder
 
-| Transition | Independent $\sigma_{xx}$ peak, $E_F/t$ | Route B peak, $E_F/t$ |
-|---:|---|---|
-| 1 | 0.493 ± 0.049 at −3.639 | 0.485 at −3.686 |
-| 2 | 1.149 ± 0.032 at −2.948 | 1.376 at −2.940 |
-| 3 | 1.865 ± 0.013 at −2.256 | 1.953 at −2.319 |
-| 4 | 2.542 ± 0.033 at −1.738 | 2.665 at −1.754 |
-| 5 | 2.974 ± 0.139 at −1.212 | 3.532 at −1.204 |
+A common qualifying interval requires $\lvert\sigma_{xx}\rvert\le0.05$ and $\sigma_{xy}$ within 0.05 of the plateau value in both means for at least three consecutive grid points. The sampled energies were fixed from the original comparison. All errors are one trace standard error in $e^2/h$.
 
-The zero-field overlap uses the Route B `born_scalar_L128.csv` settings, $128\times128$, $E_F/t=-2-2\cos(0.8)$, $M=2048$, two disorder draws and two vectors per draw. Independent and Route B values differ by at most 1.49 combined standard errors across the three box strengths. The Born reference obtained from the square-lattice dispersion is about 16% below Route B's parabolic reference at this Fermi energy.
+| Plateau | Common interval in $E_F/t$, using the means | $E_F/t$ sampled | Independent $\sigma_{xy}$ | Route B $\sigma_{xy}$ | Difference |
+|---:|---|---:|---:|---:|---:|
+| −1 | [−3.537, −3.120] | −3.325 | −1.0042 ± 0.0027 | −0.9998 ± 0.0032 | −0.0044 ± 0.0042 |
+| −2 | [−2.775, −2.484] | −2.626 | −2.0039 ± 0.0064 | −1.9865 ± 0.0084 | −0.0174 ± 0.0106 |
+| −3 | [−2.139, −1.919] | −2.029 | −3.0296 ± 0.0122 | −3.0190 ± 0.0196 | −0.0107 ± 0.0231 |
+| −4 | — | −1.487 | −4.0640 ± 0.0156 | −4.0377 ± 0.0176 | −0.0262 ± 0.0235 |
+| −5 | — | −1.023 | −5.0694 ± 0.0287 | −5.0308 ± 0.0295 | −0.0385 ± 0.0412 |
+
+The Hall differences at all five sampled energies are within 1.7 combined trace standard errors. At the fourth and fifth energies, the two longitudinal values are $(8.84\pm0.13)\times10^{-7}$ versus $(9.02\pm0.25)\times10^{-7}$ and $(2.20\pm0.34)\times10^{-5}$ versus $(1.82\pm0.50)\times10^{-5}$. The means for plateaus 4 and 5 still cross the 0.05 Hall tolerance in this trace draw. Allowing the independent one-standard-error interval to overlap the tolerance band, and retaining Route B's mean criteria, gives common intervals [−1.557, −1.432] and [−1.063, −0.976]. Switching to the matched disorder while holding the original PCG64 vectors fixed changed the five sampled Hall values by at most 0.0045. The reviewer's independent vectors on the same maps gave −4.022 and −5.024, within the 0.05 band. The hard-threshold classification is sensitive to trace noise, and the measured differences give no evidence of a code disagreement.
+
+#### Transition energies on identical disorder
+
+The transition energies in the table are the Route B longitudinal grid maxima in the five transition windows. Each row compares both codes at the same energy, with pointwise trace standard errors.
+
+| Transition | $E_F/t$ | Independent $\sigma_{xx}$ | Route B $\sigma_{xx}$ | Independent $\sigma_{xy}$ | Route B $\sigma_{xy}$ |
+|---:|---:|---:|---:|---:|---:|
+| 1 | −3.686 | 0.330 ± 0.055 | 0.485 ± 0.059 | −0.167 ± 0.104 | −0.107 ± 0.083 |
+| 2 | −2.940 | 1.049 ± 0.156 | 1.376 ± 0.216 | −1.033 ± 0.146 | −1.361 ± 0.184 |
+| 3 | −2.319 | 1.907 ± 0.175 | 1.953 ± 0.243 | −1.843 ± 0.192 | −1.952 ± 0.209 |
+| 4 | −1.754 | 2.312 ± 0.136 | 2.665 ± 0.156 | −2.523 ± 0.130 | −2.286 ± 0.268 |
+| 5 | −1.204 | 2.848 ± 0.196 | 3.532 ± 0.295 | −3.402 ± 0.114 | −3.544 ± 0.086 |
+
+At $E_F/t=-1.204$, four single-vector longitudinal values on map 1001 span 2.06–3.56. Over energies with Route B $\sigma_{xx}>0.05$, the RMS within-map single-vector spread is 0.327 longitudinal and 0.429 Hall for the independent estimators, and 0.489 and 0.573 for the directional proxies. The independent map means are separated by RMS 0.252 and 0.297 in that region, including their remaining trace noise. With two maps, this separation gives only a rough indication of disorder variation for comparisons using separate draws.
+
+| Energy region | RMS difference $\sigma_{xx};\sigma_{xy}$ | RMS trace SE of difference $\sigma_{xx};\sigma_{xy}$ |
+|---|---:|---:|
+| Route B plateau intervals 1–5 | 0.008; 0.019 | 0.007; 0.022 |
+| Transitions ($\sigma_{xx}>0.05$ in Route B) | 0.198; 0.216 | 0.208; 0.253 |
+
+The transition RMS differences are comparable to the trace errors. Adjacent energies share the same vectors, so these RMS summaries describe the scale of the differences across the sweep.
+
+#### Zero-field Route B comparison
+
+The zero-field overlap uses the Route B `born_scalar_L128.csv` settings, $128\times128$, $E_F/t=-2-2\cos(0.8)$, $M=2048$, two disorder draws and two vectors per draw. Both codes exceed lattice Born at $W/t=1$, by 41% for the independent code and 18% for Route B. At $W/t=1.5$ and 2 the independent excesses are 27% and 44%, while Route B is 10% below and 3.7% above, respectively. With two maps per route, the quoted sample SEMs are too imprecise to establish convergence to lattice Born. The lattice reference is about 16% below Route B's parabolic reference. That reference uses $k_F^2a^2=0.64$, while the lattice band-edge offset is $(E_F+4t)/t=2-2\cos(0.8)=0.607$.
 
 | $W/t$ | Independent $\sigma_{xx}$ | Route B $\sigma_{xx}$ | Lattice Born | Parabolic Born |
 |---:|---:|---:|---:|---:|
@@ -118,7 +141,13 @@ The zero-field overlap uses the Route B `born_scalar_L128.csv` settings, $128\ti
 | 1.5 | 7.28 ± 1.41 | 5.15 ± 0.78 | 5.73 | 6.83 |
 | 2.0 | 4.65 ± 0.44 | 3.34 ± 0.76 | 3.23 | 3.84 |
 
-All matched energy rows and differences are in `runs/xv-kubo-b/tr_kubo_{peak,iqhe,born}_matched.csv` with adjacent provenance. Reproduce the zero-field comparison by passing `born` to the same comparator.
+All matched energy rows and differences are in `runs/xv-kubo-b/tr_kubo_{peak,iqhe,born}_matched.csv` with adjacent provenance. The $256\times256$ per-vector data are in `runs/xv-kubo-b/tr_kubo_iqhe_traces.csv`. The provenance identifies the in-node comparator and records the seeds and hashes of the regenerated maps. Reproduce the zero-field comparison by passing `born` to the same comparator.
+
+## Changes after round 1
+
+- Rebuilt the $256\times256$ comparison on Route B's maps and replaced the two-map SEM with separate stochastic-trace errors for the plateaus and the transition energies. Both implementations use the same spectral rescaling.
+- Regenerated the Route B comparison provenance from the in-node source and documented the longitudinal estimator and the deviations from lattice Born.
+- Replaced the FHS integrality statement with twist-mesh refinement and a plaquette-phase cutoff for the quoted gaps. Labelled the additive-rate approximation as a heuristic.
 
 ## Unresolved / failed
 
