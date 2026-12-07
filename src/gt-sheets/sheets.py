@@ -75,6 +75,11 @@ class Hypothesis:
     independent_of_stated_mobility: bool
     is_modelled: bool = True
     kind: str = "modelled"
+    entry_kind: str = "hypothesis"          # "hypothesis" | "calibrated"
+    supplies: tuple = ()                    # registry [model_quantities] this entry supplies (no input key exists for them)
+    uses_calculated: str | None = None      # name of the [calculated] value the entry takes as its value
+    params: dict = field(default_factory=dict)
+    calibrated_on: dict | None = None       # {quantity, label, source} for entry_kind == "calibrated"
 
 
 def _isnum(v):
@@ -222,23 +227,39 @@ class Sheet:
             if abs(v - c["value"]) > 1e-9 * max(1.0, abs(v)): raise SheetError(f"{where}: stored value {c['value']} != expr {c['expr']} = {v}")
             self._calc[name] = Calculated(name, float(c["value"]), c["unit"], c["expr"], tuple(used), c["reference_plane"])
 
+    def _is_stated(self, p):
+        return p in self._inputs or (p == "structure.layers" and self._layers is not None)
+
     def _load_modelled(self, mod):
+        supplied_by: dict[str, str] = {}
         for name, h in mod.items():
             where = f"{self.path}: modelled.{name}"
             if not re.fullmatch(r"H_[A-Za-z0-9_]+", name): raise SheetError(f"{where}: hypothesis names are H_<name>")
             for k in ("fills", "statement", "reasoning", "basis", "error", "check", "independent_of_stated_mobility"):
                 if k not in h: raise SheetError(f"{where}: missing {k}")
+            extra = set(h) - {"fills", "interprets", "supplies", "uses_calculated", "params", "kind", "calibrated_on", "statement", "reasoning", "basis",
+                              "error", "check", "independent_of_stated_mobility", "value", "scan", "central", "unit"}
+            if extra: raise SheetError(f"{where}: unknown fields {sorted(extra)}")
             if ("value" in h) == ("scan" in h): raise SheetError(f"{where}: give exactly one of `value` or `scan`")
+            entry_kind = h.get("kind", "hypothesis")
+            if entry_kind not in ("hypothesis", "calibrated"): raise SheetError(f"{where}: kind must be 'hypothesis' or 'calibrated'")
             for p in h.get("interprets", []):
-                sec, _, key = p.partition(".")
-                if p not in self._inputs: raise SheetError(f"{where}: interprets {p!r}, which is not a stated input (use `fills` for unknown inputs)")
+                if not self._is_stated(p): raise SheetError(f"{where}: interprets {p!r}, which is not a stated input (use `fills` for unknown inputs)")
             for b in h["basis"] if isinstance(h["basis"], list) else []:
                 m = re.match(r"^([A-Za-z0-9\-]+)[ :,;(]", b + " ")
                 if not m or m.group(1) not in self.sources: raise SheetError(f"{where}: basis entry {b!r} must start with a source code from [sources]")
             for p in h["fills"]:
                 sec, _, key = p.partition(".")
                 if key not in REGISTRY["inputs"].get(sec, {}): raise SheetError(f"{where}: fills {p!r} is not a registered input key")
-                if p in self._inputs: raise SheetError(f"{where}: fills {p!r}, but that input is STATED by the source; a modelled value may not shadow a stated input")
+                if self._is_stated(p): raise SheetError(f"{where}: fills {p!r}, but that input is STATED by the source; a modelled value may not shadow a stated input")
+                if p not in self._not_stated: raise SheetError(f"{where}: fills {p!r}, which the sheet does not mark {NOT_STATED!r} (only inputs marked {NOT_STATED!r} can be filled)")
+            for q in h.get("supplies", []):
+                if q not in REGISTRY["model_quantities"]: raise SheetError(f"{where}: supplies {q!r}, which is not in the registry [model_quantities] {sorted(REGISTRY['model_quantities'])}")
+                if q in supplied_by: raise SheetError(f"{where}: supplies {q!r}, already supplied by {supplied_by[q]}")
+                supplied_by[q] = name
+            uc = h.get("uses_calculated")
+            if uc is not None and uc not in self._calc: raise SheetError(f"{where}: uses_calculated {uc!r} is not a [calculated] value of this sheet")
+            if "params" in h and not isinstance(h["params"], dict): raise SheetError(f"{where}: params must be a table")
             if not h["basis"] or not isinstance(h["basis"], list): raise SheetError(f"{where}: `basis` must be a non-empty list of literature locations / reasons")
             ck = h["check"]
             for k in ("method", "against", "status", "result"):
@@ -246,9 +267,30 @@ class Sheet:
             if not any(ck["status"].startswith(s) for s in CHECK_STATUS): raise SheetError(f"{where}: check.status must start with one of {CHECK_STATUS}")
             if h.get("scan") is not None and not (isinstance(h["scan"], list) and h["scan"]): raise SheetError(f"{where}: scan must be a non-empty list")
             if not isinstance(h["independent_of_stated_mobility"], bool): raise SheetError(f"{where}: independent_of_stated_mobility must be true/false")
+            cal = None
+            if entry_kind == "calibrated":
+                cal = h.get("calibrated_on")
+                if not isinstance(cal, dict) or set(cal) != {"quantity", "label", "source"}: raise SheetError(f"{where}: a calibrated entry needs calibrated_on = {{quantity, label, source}}")
+                if not self._is_stated(cal["quantity"]) or cal["quantity"] == "structure.layers": raise SheetError(f"{where}: calibrated_on.quantity {cal['quantity']!r} must be a STATED input (the measured quantity it was fitted to)")
+                _code(cal["source"], self.sources, f"{where}: calibrated_on.source")
+                if "value" not in h or not _isnum(h["value"]): raise SheetError(f"{where}: a calibrated entry carries exactly one number in `value` (no scan)")
+                if not (h.get("supplies") or h["fills"]): raise SheetError(f"{where}: a calibrated entry must say what it supplies (`supplies` or `fills`)")
+                if cal["quantity"] == "electrons.mobility_cm2_per_Vs" and h["independent_of_stated_mobility"]:
+                    raise SheetError(f"{where}: an entry calibrated on the stated mobility must have independent_of_stated_mobility = false")
+                if ck["against"] == f"input:{cal['quantity']}": raise SheetError(f"{where}: a calibrated entry cannot be checked against the quantity it was calibrated on")
+            elif "calibrated_on" in h: raise SheetError(f"{where}: calibrated_on only belongs to kind = 'calibrated'")
             self._hyp[name] = Hypothesis(name, tuple(h["fills"]), tuple(h.get("interprets", [])), h["statement"], h.get("unit"), h.get("value"),
                                          tuple(h["scan"]) if "scan" in h else None, h.get("central"), h["reasoning"],
-                                         tuple(h["basis"]), h["error"], dict(ck), h["independent_of_stated_mobility"])
+                                         tuple(h["basis"]), h["error"], dict(ck), h["independent_of_stated_mobility"],
+                                         entry_kind=entry_kind, supplies=tuple(h.get("supplies", [])), uses_calculated=uc,
+                                         params=dict(h.get("params", {})), calibrated_on=dict(cal) if cal else None)
+        # a calibrated quantity is no longer a check: no other entry may be checked against it
+        for name, h in self._hyp.items():
+            if h.entry_kind == "calibrated":
+                q = h.calibrated_on["quantity"]
+                for n2, h2 in self._hyp.items():
+                    if n2 != name and h2.check["against"] == f"input:{q}":
+                        raise SheetError(f"{self.path}: modelled.{n2} is checked against input:{q}, which modelled.{name} is calibrated on (it is no longer a check)")
 
     # ------------------------------------------------------------------ inputs
     @property
@@ -300,36 +342,56 @@ class Sheet:
         return dict(self._hyp)
 
     def hypotheses_for(self, path):
-        """Hypotheses that supply the (not stated) input `path`."""
+        """Entries that fill the (not stated) input `path`."""
         return [h for h in self._hyp.values() if path in h.fills]
+
+    def supplier_of(self, quantity):
+        """The entry that supplies the model quantity (registry [model_quantities]), or None."""
+        for h in self._hyp.values():
+            if quantity in h.supplies: return h
+        return None
+
+    @property
+    def calibrated(self):
+        """Entries of kind 'calibrated' (inputs fitted to a measured quantity of the sample; that quantity is then no longer a check)."""
+        return {n: h for n, h in self._hyp.items() if h.entry_kind == "calibrated"}
 
     # ------------------------------------------------------------------ provenance
     def provenance(self):
-        """Rows (field, kind, value, source-or-hypothesis): kind in input | not stated | calculated | modelled | trace."""
+        """Rows (field, kind, value, source-or-hypothesis): kind in input | not stated | calculated | modelled | calibrated | trace."""
         rows = []
         for p, r in self._inputs.items(): rows.append((p, "input", r.value, r.source))
         if self._layers is not None:
             for l in self._layers:
-                rows.append((f"structure.layers[{l['name']}]", "input", l.get("thickness_nm", "plane"), l["source"]))
+                rows.append((f"structure.layers[{l['name']}]", "input", l.get("thickness_nm", "no single thickness"), l["source"]))
         for p in self._not_stated: rows.append((p, "not stated", None, "the sample's source does not state it"))
         for n, c in self._calc.items(): rows.append((f"calculated.{n}", "calculated", c.value, c.expr))
-        for n, h in self._hyp.items(): rows.append((f"modelled.{n}", "modelled", h.value if h.scan is None else list(h.scan), f"hypothesis {n}; fills {list(h.fills)}"))
+        for n, h in self._hyp.items():
+            if h.entry_kind == "calibrated":
+                rows.append((f"modelled.{n}", "calibrated", h.value, f"calibrated on {h.calibrated_on['label']} ({h.calibrated_on['quantity']}; {h.calibrated_on['source']})"))
+            else:
+                rows.append((f"modelled.{n}", "modelled", h.value if h.scan is None else list(h.scan), f"hypothesis {n}; fills {list(h.fills)}; supplies {list(h.supplies)}"))
         for n, t in self.trace.items(): rows.append((f"trace.{n}", "trace", t.get("file"), "trace metadata"))
         return rows
 
     def dump(self):
         """Canonical text dump used for the Python/Julia cross-check (numbers as %.12g)."""
-        fmt = lambda v: f"{float(v):.12g}" if _isnum(v) else str(v)
+        fmt = lambda v: f"{float(v):.12g}" if _isnum(v) else ("true" if v is True else "false" if v is False else str(v))
         out = []
         for p in sorted(self._inputs):
             v = self._inputs[p].value
             out.append(f"input {p} = " + (",".join(fmt(x) for x in v) if isinstance(v, list) else fmt(v)))
         for p in sorted(self._not_stated): out.append(f"not_stated {p}")
         if self._layers is not None:
-            for l in self._layers: out.append(f"layer {l['name']} {l['role']} {l['material']} {fmt(l.get('thickness_nm', 'plane'))}")
+            for l in self._layers: out.append(f"layer {l['name']} {l['role']} {l['material']} {fmt(l.get('thickness_nm', 'no single thickness'))}")
         for n in sorted(self._calc): out.append(f"calculated {n} = {fmt(self._calc[n].value)}")
         for n in sorted(self._hyp):
-            h = self._hyp[n]; out.append(f"hypothesis {n} fills={','.join(h.fills)} interprets={','.join(h.interprets)} " + ("scan=" + ",".join(fmt(x) for x in h.scan) if h.scan else "value=" + (",".join(fmt(x) for x in h.value) if isinstance(h.value, list) else fmt(h.value))))
+            h = self._hyp[n]
+            tail = ("scan=" + ",".join(fmt(x) for x in h.scan) if h.scan else "value=" + (",".join(fmt(x) for x in h.value) if isinstance(h.value, list) else fmt(h.value)))
+            par = ";".join(f"{k}:{fmt(h.params[k])}" for k in sorted(h.params))
+            cal = "" if h.calibrated_on is None else f" calibrated_on={h.calibrated_on['quantity']}"
+            out.append(f"hypothesis {n} kind={h.entry_kind} fills={','.join(h.fills)} interprets={','.join(h.interprets)} supplies={','.join(h.supplies)} "
+                       f"uses_calculated={h.uses_calculated or ''} params={par}{cal} " + tail)
         return "\n".join(out)
 
 

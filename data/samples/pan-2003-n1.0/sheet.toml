@@ -27,7 +27,7 @@ mobility_temperature_K = "not stated"
 quantum_lifetime_ps = "not stated"
 
 [inputs.structure]
-description = { value = "single 500 Angstrom-wide modulation-doped GaAs/AlGaAs quantum well, delta-doped with silicon from both sides; one electric subband occupied (the source's own calculation, see context)", source = "P03 p. 1, right column ('The sample consists of a 500 A-wide modulation-doped GaAs/AlGaAs quantum well ... delta-doped with silicon from both sides')" }
+description = { value = "single 500 Angstrom-wide modulation-doped GaAs/AlGaAs quantum well, delta-doped with silicon from both sides", source = "P03 p. 1, right column ('The sample consists of a 500 A-wide modulation-doped GaAs/AlGaAs quantum well ... delta-doped with silicon from both sides')" }
 well_width_nm = { value = 50.0, source = "P03 p. 1, right column ('500 Angstrom-wide')" }
 layers = "not stated"
 delta_doping_distance_nm = { value = 220.0, approx = true, source = "P03 p. 1, right column ('at a distance of ~ 2200 Angstrom')", note = "the reference plane of the distance (well edge or well centre) is NOT stated" }
@@ -36,7 +36,7 @@ background_impurity_density_per_cm3 = "not stated"
 growth_substrate_temperature_C = "not stated"
 
 [inputs.measurement]
-temperature_mK = { value = 35.0, approx = true, source = "P03 Fig. 1 caption ('T ~ 35 mK'); R_xx(T) at 35, 70, 95 mK in Fig. 2" }
+temperature_mK = { value = 35.0, approx = true, source = "P03 p. 1, right column ('taken at T ~ 35 mK'); also the Fig. 1 caption (arXiv PDF p. 4) and the label on the Fig. 1 plot" }
 wiring = "not stated"
 piece_shape = "not stated"
 piece_size_mm = { value = [5.0, 5.0], approx = true, source = "P03 p. 1, right column ('a size of about 5mm x 5mm')" }
@@ -46,7 +46,7 @@ hall_bar_width_um = "not stated"
 hall_bar_length_um = "not stated"
 illumination = { value = "red light-emitting diode at low temperatures; n and mu quoted after illumination", source = "P03 p. 1, right column" }
 excitation_current_nA = "not stated"
-excitation_frequency_Hz = { value = 7.0, approx = true, source = "P03 p. 2, left column ('Conventional low frequency (~7 Hz) lock-in amplifier techniques')" }
+excitation_frequency_Hz = { value = 7.0, approx = true, source = "P03 p. 1, right column ('Conventional low frequency (~7Hz) lock-in amplifier techniques were employed')" }
 
 # ----------------------------------------------------------------------------- CALCULATED (none)
 
@@ -66,7 +66,7 @@ nu_two_fifths_minimum_check = "R_xx minimum of nu = 2/5 at B ~ 10.35 T gives n ~
 # ----------------------------------------------------------------------------- CONTEXT (never used as input)
 [context]
 used_as_input = false
-subbands_published_calculation = "[P03] p. 1: 'A self-consistent calculation shows that at this density only one electrical subband is occupied, consistent with the low-field Shubnikov-de Haas'; a published CALCULATION, not a measurement; kept for validation of sp-solver only"
+subbands_published_calculation = "[P03] p. 1, right column: 'A self-consistent calculation shows that at this density only one electrical subband is occupied, consistent with the low-field Shubnikov-de Haas data'; a published CALCULATION (and a consistency remark), not a stated sample input; kept for validation of sp-solver only"
 
 # ----------------------------------------------------------------------------- MODELLED
 [modelled.H_envelope]
@@ -86,10 +86,11 @@ result = "dis-donors (finite-thickness square-well envelope) and the C22 thin-la
 [modelled.H_spacer_plane]
 interprets = ["structure.delta_doping_distance_nm"]
 fills = []
+supplies = ["donor_distance_from_well_edge_nm"]
 unit = "nm"
 scan = [195.0, 220.0]
 central = 220.0
-statement = "Distance d_s from the well edge to the (two, identical) delta-doping planes: 220 nm if the stated ~2200 Angstrom is measured from the well edge, 195 nm (= 220 - 25) if it is measured from the well centre."
+statement = "Supplies the distance d_s from the well edge to the effective donor sheet of H_donor_mirror (both delta planes are stated at the same ~2200 Angstrom): 220 nm if the stated ~2200 Angstrom is measured from the well edge, 195 nm (= 220 - 25) if it is measured from the well centre."
 reasoning = "The source does not say from which plane the distance is measured."
 basis = ["P03 p. 1, right column (distance ~ 2200 Angstrom; 500 Angstrom well)"]
 error = "The two cases differ by 25 nm (11%); the remote-impurity mobility scales steeply with d_s."
@@ -97,7 +98,7 @@ independent_of_stated_mobility = true
 [modelled.H_spacer_plane.check]
 method = "zero-field mobility over the two values (dis-donors), compared with the stated mobility; the stated mobility is NOT used to pick the plane"
 against = "input:electrons.mobility_cm2_per_Vs"
-status = "not possible: the stated mobility is insensitive to the reference plane (<= 5% between d_s = 195 and 220 nm)"
+status = "not possible: the prediction exceeds the stated mobility by 1.6-2.5 for every combination; the reference plane moves it by <= 4% at N_d = n and up to 9.2% at N_d = 3.0e11 cm^-2 (19.14 -> 20.91e6, low pair), too little to discriminate"
 result = "dis-donors total mu = 19.7-24.0e6 (d_s = 195 nm) and 20.2-24.8e6 (220 nm) at N_d = n, over the two background pairs; stated 10e6"
 
 [modelled.H_donor_sheet]
@@ -113,11 +114,12 @@ independent_of_stated_mobility = true
 [modelled.H_donor_sheet.check]
 method = "zero-field mobility from dis-donors for each scan value, compared with the stated mobility"
 against = "input:electrons.mobility_cm2_per_Vs"
-status = "not possible: the prediction is dominated by the background terms and cannot discriminate N_d"
+status = "not possible: every scan value over-predicts the stated mobility (1.6-2.5), so the mobility cannot select N_d; N_d moves the prediction by up to 20% (23.95 vs 19.14e6, d_s = 195 nm, low pair)"
 result = "dis-donors total mu = 16.3-24.8e6 over the scan, C22 thin-layer formula 24.5-39.9e6, vs stated 10e6. dis_donors.py working copy sha256 18ad65af (repo HEAD 9ed38b0; dis-donors is a draft under revision, re-run after it is accepted)"
 
 [modelled.H_background_GaAs]
 fills = ["structure.background_impurity_density_per_cm3"]
+supplies = ["background_density_GaAs_per_cm3"]
 unit = "cm^-3"
 scan = [1.0e13, 1.25e13]
 central = 1.25e13
@@ -134,6 +136,7 @@ result = "dis-donors total mu = 16.3-24.8e6 cm^2/Vs over the scan vs stated 10e6
 
 [modelled.H_background_AlGaAs]
 fills = ["structure.background_impurity_density_per_cm3"]
+supplies = ["background_density_AlGaAs_per_cm3"]
 unit = "cm^-3"
 scan = [2.0e13, 2.5e13]
 central = 2.5e13
@@ -147,6 +150,55 @@ method = "as H_background_GaAs"
 against = "input:electrons.mobility_cm2_per_Vs"
 status = "fail: as H_background_GaAs (the two background hypotheses are checked together)"
 result = "see H_background_GaAs"
+
+
+[modelled.H_background_regions]
+fills = []
+supplies = ["background_regions"]
+statement = "Geometry and pairing of the background-impurity model: the GaAs density applies in the well slab (0, w); the AlGaAs density applies in a barrier slab of depth 200 nm on EACH side of the well (z in (-200 nm, 0) and (w, w + 200 nm)); both regions are uniform; the scan values of H_background_GaAs and H_background_AlGaAs are PAIRED BY INDEX (first with first, second with second), so a scan has two pairs, not four combinations."
+value = "well slab (0, w); barrier slabs 200 nm deep on both sides; densities paired by scan index"
+params = { barrier_depth_nm = 200.0, pairing = "by_index" }
+reasoning = "C22 writes the same two regions (Eqs. (2) and (3)) and truncates the barrier effectively at about 200 nm for the scattering rate. The pairs follow its (1.0e13, 2.0e13)-(1.25e13, 2.5e13) cm^-3 structure with the barrier density twice the well density (Al as getter)."
+basis = ["C22 Sec. V.1, Eqs. (2)-(3) and the text after Eq. (3) (p. 5): barrier taken as infinite, 'contributions from layers with z >~ 200 nm have minimal impact on the scattering rate' (a statement about the scattering rate, i.e. transport; not about the quantum lifetime)", "C22 Fig. 2 caption (p. 4): (1.25e13, 2.5e13) cm^-3 for GaAs QW and AlGaAs barriers"]
+error = "The 200 nm cutoff is C22's statement for the TRANSPORT rate; the quantum-lifetime rate has no (1 - cos theta) weight and is not covered by that statement (measured with dis-donors for this model, nodes/gt-sheets.md, Depth cutoff). TRANSPORT: cutoff 200 nm -> 3200 nm lowers the central mobility by 0.056% (converged); the finite well thickness, not the cutoff, accounts for the bulk of the thin-limit gap. QUANTUM LIFETIME: NOT converged: +3.1% at 200 nm relative to 3200 nm (central hypotheses, high pair, N_d = n); tau_q from this model is therefore labelled with its barrier depth and has no meaning as a limit. Pan's mobility check is independent of the background pairs (later growth series) and over-predicts the stated mobility by a factor 1.6-2.5."
+independent_of_stated_mobility = true
+[modelled.H_background_regions.check]
+method = "convergence of the dis-donors transport and quantum rates with the barrier depth (200, 400, 800, 1600 nm) for the central hypothesis; scratch/gt-sheets/depth_cutoff.py"
+against = "none stated"
+status = "fail: the quantum rate is not converged at 200 nm (tau_q) although the transport rate is (mu changes by 0.056%, 200 -> 3200 nm)"
+result = "mu(200 nm) / mu(3200 nm) - 1 = +0.056%; tau_q(200 nm) / tau_q(3200 nm) - 1 = +3.1% at 200 nm relative to 3200 nm; each doubling of the depth lowers tau_q by about 0.9% (logarithmic growth of the small-q quantum rate), so no finite depth defines a converged tau_q. scratch/gt-sheets/depth_cutoff.csv"
+
+[modelled.H_donor_statistics]
+fills = []
+supplies = ["donor_statistics"]
+statement = "Remote donors and background impurities are independent (uncorrelated, Poisson) charges: the structure factor of both is 1 at all q (dis-donors corr_model = 'uncorrelated')."
+value = "uncorrelated"
+params = { model = "uncorrelated" }
+reasoning = "The rate formulas of C22 Eqs. (1)-(4) are linear in the impurity density, i.e. independent scatterers; no correlation of donors or impurities is stated for any sample."
+basis = ["C22 Eqs. (1)-(4) (rates linear in the impurity density n_imp; p. 4-5)", "C22 Sec. V.2, text around Eq. (4) (remote impurities as an isolated layer of n_RI impurities)"]
+error = "Spatial correlation among ionised donors (ordering, charge compensation) suppresses long-wavelength scattering and raises both tau_q and mu; dis-donors supports it only as a labelled rate sensitivity (corr_model 'suppressed-longwave'), which is not run here. Not stated for any sample; the size of the effect is not quantified."
+independent_of_stated_mobility = true
+[modelled.H_donor_statistics.check]
+method = "none possible from the source; dis-donors rate sensitivity with a suppressed-longwave structure factor would bound it"
+against = "none stated"
+status = "pending"
+result = "not run"
+
+[modelled.H_donor_mirror]
+fills = []
+supplies = ["donor_reduction"]
+statement = "The doping planes on the two sides of the well are replaced by ONE effective sheet carrying the total N_d at the single distance d_s: exact for a mirror-symmetric (square-well) envelope when the two planes have equal setbacks and equal densities N_d/2 and are independent."
+value = "single effective sheet (total N_d at d_s)"
+params = { reduction = "single_effective_sheet" }
+reasoning = "The source states the delta doping 'from both sides at a distance of ~2200 Angstrom' (one distance for both sides); the densities of the two planes are not stated."
+basis = ["P03 p. 1, right column ('delta-doped with silicon from both sides at a distance of ~ 2200 Angstrom')", "C22 Sec. V.2, Eq. (4) (n_RI is the total sheet density from both sides)"]
+error = "Equal densities N_d/2 on the two planes are not stated; the distance is stated for both sides but its reference plane is not (H_spacer_plane)."
+independent_of_stated_mobility = true
+[modelled.H_donor_mirror.check]
+method = "algebra: for rho_z(z) = rho_z(w - z) the form factor of a plane at -d_s and of a plane at w + d_s are equal, so the rates add (checked numerically in test_sheets.py::test_mirror_reduction)"
+against = "none stated"
+status = "pass: the reduction is exact under the stated conditions (equal setbacks, equal N_d/2, independent planes); the conditions themselves are hypotheses"
+result = "the equal-setback and equal-density conditions are not stated by the source of every sample (see error)"
 
 [modelled.H_roughness_omitted]
 fills = []

@@ -14,7 +14,7 @@ module Sheets
 
 using TOML, Printf
 
-export SheetError, NotStated, Sheet, Hypothesis, Calculated, load, input, input_si, get_si, hypothesis, calculated, dump
+export SheetError, NotStated, Sheet, Hypothesis, Calculated, load, input, input_si, get_si, hypothesis, calculated, dump, supplier_of, calibrated
 
 const HERE = @__DIR__
 const REGISTRY = TOML.parsefile(joinpath(HERE, "registry.toml"))
@@ -38,6 +38,8 @@ struct Hypothesis
     value::Any; scan::Union{Nothing,Vector{Any}}; central::Any; reasoning::String; basis::Vector{String}; error::String
     check::Dict{String,Any}; independent_of_stated_mobility::Bool
     is_modelled::Bool
+    entry_kind::String; supplies::Vector{String}; uses_calculated::Union{Nothing,String}; params::Dict{String,Any}
+    calibrated_on::Union{Nothing,Dict{String,Any}}
 end
 struct Sheet
     path::String
@@ -150,13 +152,20 @@ function load(path::AbstractString)
     end
 
     # modelled
-    hyps = Dict{String,Hypothesis}()
+    is_stated(p) = haskey(inputs, p) || (p == "structure.layers" && layers !== nothing)
+    hyps = Dict{String,Hypothesis}(); supplied_by = Dict{String,String}()
+    allowed = Set(["fills", "interprets", "supplies", "uses_calculated", "params", "kind", "calibrated_on", "statement", "reasoning", "basis",
+                   "error", "check", "independent_of_stated_mobility", "value", "scan", "central", "unit"])
     for (name, h) in get(raw, "modelled", Dict())
         w_ = "$path: modelled.$name"
         occursin(r"^H_[A-Za-z0-9_]+$", name) || fail(w_, "hypothesis names are H_<name>")
         for k in ("fills", "statement", "reasoning", "basis", "error", "check", "independent_of_stated_mobility"); haskey(h, k) || fail(w_, "missing $k"); end
+        extra = setdiff(keys(h), allowed)
+        isempty(extra) || fail(w_, "unknown fields $(sort(collect(extra)))")
         (haskey(h, "value") != haskey(h, "scan")) || fail(w_, "give exactly one of `value` or `scan`")
-        for p in get(h, "interprets", String[]); haskey(inputs, p) || fail(w_, "interprets $(repr(p)), which is not a stated input"); end
+        entry_kind = get(h, "kind", "hypothesis")
+        entry_kind in ("hypothesis", "calibrated") || fail(w_, "kind must be 'hypothesis' or 'calibrated'")
+        for p in get(h, "interprets", String[]); is_stated(p) || fail(w_, "interprets $(repr(p)), which is not a stated input"); end
         (h["basis"] isa Vector && !isempty(h["basis"])) || fail(w_, "`basis` must be a non-empty list")
         for b in h["basis"]
             m = match(r"^([A-Za-z0-9\-]+)[ :,;(]", b * " ")
@@ -165,15 +174,47 @@ function load(path::AbstractString)
         for p in h["fills"]
             sec, _, key = partition3(p)
             haskey(get(reg, sec, Dict()), key) || fail(w_, "fills $(repr(p)) is not a registered input key")
-            haskey(inputs, p) && fail(w_, "fills $(repr(p)), but that input is STATED by the source; a modelled value may not shadow a stated input")
+            is_stated(p) && fail(w_, "fills $(repr(p)), but that input is STATED by the source; a modelled value may not shadow a stated input")
+            (p in notstated) || fail(w_, "fills $(repr(p)), which the sheet does not mark \"$NOT_STATED\" (only inputs marked \"$NOT_STATED\" can be filled)")
         end
+        for q in get(h, "supplies", String[])
+            haskey(REGISTRY["model_quantities"], q) || fail(w_, "supplies $(repr(q)), which is not in the registry [model_quantities]")
+            haskey(supplied_by, q) && fail(w_, "supplies $(repr(q)), already supplied by $(supplied_by[q])")
+            supplied_by[q] = name
+        end
+        uc = get(h, "uses_calculated", nothing)
+        (uc === nothing || haskey(calc, uc)) || fail(w_, "uses_calculated $(repr(uc)) is not a [calculated] value of this sheet")
+        (!haskey(h, "params") || h["params"] isa Dict) || fail(w_, "params must be a table")
         ck = h["check"]
         for k in ("method", "against", "status", "result"); haskey(ck, k) || fail(w_, "check.$k missing"); end
         any(s -> startswith(ck["status"], s), CHECK_STATUS) || fail(w_, "check.status must start with one of $CHECK_STATUS")
+        (!haskey(h, "scan") || (h["scan"] isa Vector && !isempty(h["scan"]))) || fail(w_, "scan must be a non-empty list")
         h["independent_of_stated_mobility"] isa Bool || fail(w_, "independent_of_stated_mobility must be true/false")
+        cal = nothing
+        if entry_kind == "calibrated"
+            cal = get(h, "calibrated_on", nothing)
+            (cal isa Dict && Set(keys(cal)) == Set(["quantity", "label", "source"])) || fail(w_, "a calibrated entry needs calibrated_on = {quantity, label, source}")
+            (is_stated(cal["quantity"]) && cal["quantity"] != "structure.layers") || fail(w_, "calibrated_on.quantity $(repr(cal["quantity"])) must be a STATED input")
+            check_source(cal["source"], sources, "$w_: calibrated_on.source")
+            (haskey(h, "value") && isnum(h["value"])) || fail(w_, "a calibrated entry carries exactly one number in `value` (no scan)")
+            (!isempty(get(h, "supplies", String[])) || !isempty(h["fills"])) || fail(w_, "a calibrated entry must say what it supplies")
+            (cal["quantity"] == "electrons.mobility_cm2_per_Vs" && h["independent_of_stated_mobility"]) && fail(w_, "an entry calibrated on the stated mobility must have independent_of_stated_mobility = false")
+            ck["against"] == "input:" * cal["quantity"] && fail(w_, "a calibrated entry cannot be checked against the quantity it was calibrated on")
+        elseif haskey(h, "calibrated_on")
+            fail(w_, "calibrated_on only belongs to kind = 'calibrated'")
+        end
         hyps[name] = Hypothesis(name, String.(h["fills"]), String.(get(h, "interprets", String[])), h["statement"], get(h, "unit", nothing),
                                 get(h, "value", nothing), haskey(h, "scan") ? Vector{Any}(h["scan"]) : nothing, get(h, "central", nothing),
-                                h["reasoning"], String.(h["basis"]), h["error"], Dict{String,Any}(ck), h["independent_of_stated_mobility"], true)
+                                h["reasoning"], String.(h["basis"]), h["error"], Dict{String,Any}(ck), h["independent_of_stated_mobility"], true,
+                                entry_kind, String.(get(h, "supplies", String[])), uc, Dict{String,Any}(get(h, "params", Dict{String,Any}())),
+                                cal === nothing ? nothing : Dict{String,Any}(cal))
+    end
+    for (name, h) in hyps
+        h.entry_kind == "calibrated" || continue
+        q = h.calibrated_on["quantity"]
+        for (n2, h2) in hyps
+            n2 != name && h2.check["against"] == "input:" * q && fail(path, "modelled.$n2 is checked against input:$q, which modelled.$name is calibrated on (it is no longer a check)")
+        end
     end
     trace = Dict{String,Any}(get(raw, "trace", Dict()))
     for (n, t) in trace; haskey(t, "file") || fail(path, "[trace.$n] needs `file`"); end
@@ -224,6 +265,8 @@ get_si(sh::Sheet, path; default = nothing) = try input_si(sh, path) catch e; e i
 hypothesis(sh::Sheet, name) = sh.hypotheses[name]
 calculated(sh::Sheet, name) = sh.calculated[name]
 hypotheses_for(sh::Sheet, path) = [h for h in values(sh.hypotheses) if path in h.fills]
+supplier_of(sh::Sheet, quantity) = (for h in values(sh.hypotheses); quantity in h.supplies && return h; end; nothing)
+calibrated(sh::Sheet) = Dict(n => h for (n, h) in sh.hypotheses if h.entry_kind == "calibrated")
 
 fmt(v) = isnum(v) ? @sprintf("%.12g", Float64(v)) : string(v)
 function dump(sh::Sheet)
@@ -234,13 +277,15 @@ function dump(sh::Sheet)
     end
     for p in sort(sh.not_stated); push!(out, "not_stated $p"); end
     if sh.layers !== nothing
-        for l in sh.layers; push!(out, "layer $(l["name"]) $(l["role"]) $(l["material"]) $(fmt(get(l, "thickness_nm", "plane")))"); end
+        for l in sh.layers; push!(out, "layer $(l["name"]) $(l["role"]) $(l["material"]) $(fmt(get(l, "thickness_nm", "no single thickness")))"); end
     end
     for n in sort(collect(keys(sh.calculated))); push!(out, "calculated $n = $(fmt(sh.calculated[n].value))"); end
     for n in sort(collect(keys(sh.hypotheses)))
         h = sh.hypotheses[n]
         tail = h.scan !== nothing ? "scan=" * join(fmt.(h.scan), ",") : "value=" * (h.value isa Vector ? join(fmt.(h.value), ",") : fmt(h.value))
-        push!(out, "hypothesis $n fills=$(join(h.fills, ",")) interprets=$(join(h.interprets, ",")) " * tail)
+        par = join(["$k:$(fmt(h.params[k]))" for k in sort(collect(keys(h.params)))], ";")
+        cal = h.calibrated_on === nothing ? "" : " calibrated_on=" * h.calibrated_on["quantity"]
+        push!(out, "hypothesis $n kind=$(h.entry_kind) fills=$(join(h.fills, ",")) interprets=$(join(h.interprets, ",")) supplies=$(join(h.supplies, ",")) uses_calculated=$(h.uses_calculated === nothing ? "" : h.uses_calculated) params=$par$cal " * tail)
     end
     return join(out, "\n")
 end

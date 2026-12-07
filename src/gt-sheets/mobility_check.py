@@ -2,9 +2,11 @@
 
 Run:  bin/light -- .venv/bin/python -I src/gt-sheets/mobility_check.py [out.csv]
 
-Reads inputs through src/gt-sheets/sheets.py, hypotheses (scan values) from the sheets, and computes the Born zero-field
-transport time with
-  (A) src/dis-donors/dis_donors.py (imported, never edited): finite-thickness square-well envelope, T=0 RPA screening;
+Reads inputs through src/gt-sheets/sheets.py and EVERYTHING the model needs (donor-sheet scan, distance scan or calculated distance,
+background pairs, barrier depth, donor statistics) from the sheet's hypotheses through src/gt-sheets/disorder.py -- the same specification
+the consumer (disorder.load_sheet) uses; nothing is hard-coded here.  Computes the Born zero-field transport time with
+  (A) src/dis-donors/dis_donors.py (imported, never edited): finite-thickness square-well envelope, T=0 RPA screening, barrier slabs of the depth of
+      H_background_regions;
   (B) an independent implementation of C22 Eqs. (1)-(4) (zero-thickness electron layer at the well centre, T=0 Thomas-Fermi-limit
       dielectric function 1 + q_TF/q), written here from the equations of refs/chung-2022-understanding-limits-2206.13902.
 Materials: data/materials/gaas.toml via dis_donors.load_materials.  The STATED mobility is only compared with the outcome; it never selects a value.
@@ -18,31 +20,20 @@ from scipy.integrate import quad
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src/gt-sheets")); sys.path.insert(0, str(ROOT / "src/dis-donors"))
 import sheets
+import disorder
 import dis_donors as dd
 
 mat = dd.load_materials(str(ROOT / "data/materials/gaas.toml"))
 E, HBAR, EPS0 = dd.E, dd.HBAR, dd.EPS0
 SAMPLES = ["csathy-711", "chung-2021-n1.0", "pan-2003-n1.0"]
-BG_LOW = (1.0e13, 2.0e13)     # (GaAs, AlGaAs) cm^-3: lower scan values
-BG_HIGH = (1.25e13, 2.5e13)   # C22 Fig. 2 caption
 
 
-def dis_donors_mobility(n, w, d_s, n_d, bg_gaas, bg_algaas):
-    """(mu_t, mu_q-related) from dis_donors for: remote sheet (total N_d, one-sided equivalent), background in well and in both barriers."""
-    s = dd.Sheet(name="x", n=n, d_s=d_s, n_d=n_d, n_bg=None, bg_slab=None, temperature_K=0.0, subband_type="square-well", width=w)
-    rem = dd.lifetimes(lambda q: dd.S_remote(q, s, mat), s, mat)
-    parts = {"remote": rem}
-    sw = copy.copy(s); sw.n_bg = bg_gaas * 1e6; sw.bg_slab = (0.0, w)
-    parts["bg_well"] = dd.lifetimes(lambda q: dd.S_bg(q, sw, mat), sw, mat)
-    rt = rem["rate_t"] + parts["bg_well"]["rate_t"]; rq = rem["rate_q"] + parts["bg_well"]["rate_q"]
-    for name, slab in (("bg_barrier_front", (-200e-9, 0.0)), ("bg_barrier_back", (w, w + 200e-9))):
-        sb = copy.copy(s); sb.n_bg = bg_algaas * 1e6; sb.bg_slab = slab
-        parts[name] = dd.lifetimes(lambda q: dd.S_bg(q, sb, mat), sb, mat)
-        rt += parts[name]["rate_t"]; rq += parts[name]["rate_q"]
-    mu = lambda r: E / (mat["m_star"] * r) * 1e4
-    return dict(mu_total=mu(rt), mu_remote=mu(rem["rate_t"]),
-                mu_bg=mu(parts["bg_well"]["rate_t"] + parts["bg_barrier_front"]["rate_t"] + parts["bg_barrier_back"]["rate_t"]),
-                tau_q_ps=1e12 / rq)
+def dis_donors_mobility(n, w, d_s, n_d, bg_gaas, bg_algaas, depth_nm=200.0):
+    """Explicit-number wrapper around the common model of disorder.py; used by thin_limit_check.py.
+    Units: n, n_d in m^-2; w, d_s in m; background densities bg_gaas, bg_algaas in cm^-3 (as before); depth_nm the barrier depth on each side."""
+    m = disorder.model_from_numbers(n / 1e4, w * 1e9, d_s * 1e9, n_d / 1e4, bg_gaas, bg_algaas, depth_nm)
+    r = disorder.rates(m)
+    return dict(mu_total=r["mu_total"], mu_remote=r["mu_remote"], mu_bg=r["mu_bg"], tau_q_ps=r["tau_q_ps"])
 
 
 def c22_mobility(n, w, s_spacer, n_ri, bg_gaas, bg_algaas):
@@ -64,33 +55,29 @@ def c22_mobility(n, w, s_spacer, n_ri, bg_gaas, bg_algaas):
     return dict(mu_total=mu(r_ri + r_g + r_a), mu_remote=mu(r_ri), mu_bg=mu(r_g + r_a))
 
 
-def scan_of(sh, name):
-    h = sh.hypothesis(name)
-    return list(h.scan) if h.scan is not None else [h.value]
-
-
 def main(out):
     mat_hash = hashlib.sha256((ROOT / "src/dis-donors/dis_donors.py").read_bytes()).hexdigest()
     try: commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     except Exception: commit = "?"
     rows = []
     for name in SAMPLES:
-        sh = sheets.load(ROOT / f"data/samples/{name}/sheet.toml")
-        n = sh.input_si("electrons.n_per_cm2"); w = sh.input_si("structure.well_width_nm"); mu_st = sh.input("electrons.mobility_cm2_per_Vs")
-        if name == "chung-2021-n1.0":   # donor distance is calculated from the stated layers (H_donor_plane); both sides identical
-            d_list = [sh.calculated("donor_layer_centre_from_well_edge_nm").value]
-        elif name == "csathy-711":
-            d_list = scan_of(sh, "H_spacer")
-        else:
-            d_list = scan_of(sh, "H_spacer_plane")
-        nd_list = scan_of(sh, "H_donor_sheet")
-        for d_nm, nd, (tag, bg) in itertools.product(d_list, nd_list, (("low", BG_LOW), ("high", BG_HIGH))):
-            res = dis_donors_mobility(n, w, d_nm * 1e-9, nd * 1e4, bg[0], bg[1])
-            # C22 uses the spacer from the well edge (s) with the sheet at s + w/2 from the centre; d_nm is the well-edge distance
-            ind = c22_mobility(n, w, d_nm * 1e-9, nd * 1e4, bg[0], bg[1])
-            rows.append(dict(sample=name, n_cm2=n / 1e4, w_nm=w * 1e9, d_s_nm=d_nm, N_d_cm2=nd, bg=tag,
-                             nBI_GaAs=bg[0], nBI_AlGaAs=bg[1], mu_stated=mu_st,
-                             mu_dd=res["mu_total"], mu_dd_remote=res["mu_remote"], mu_dd_bg=res["mu_bg"], tauq_dd_ps=res["tau_q_ps"],
+        path = ROOT / f"data/samples/{name}/sheet.toml"
+        sh = sheets.load(path); sp = disorder.spec(sh)            # the SAME specification the consumer (disorder.load_sheet) uses
+        mu_st = sh.input("electrons.mobility_cm2_per_Vs")
+        d_list = sp.distance[1] if sp.distance[1] is not None else [sh.calculated(sp.distance[2]).value]
+        nd_list = sp.donor_sheet[1]
+        for d_nm, nd, (ip, (g, a_)) in itertools.product(d_list, nd_list, list(enumerate(sp.bg_pairs))):
+            ch = {sp.donor_sheet[0]: nd, sp.bg_names[0]: g, sp.bg_names[1]: a_}
+            if sp.distance[1] is not None: ch[sp.distance[0]] = d_nm
+            model = disorder.load_sheet(path, ch)                  # validated against the declared scans, regions from the hypotheses
+            res = disorder.rates(model)
+            n = model.sheet.n; w = model.sheet.width
+            # C22 uses the spacer from the well edge (s) with the sheet at s + w/2 from the centre; d_nm is the well-edge distance; infinite barrier
+            ind = c22_mobility(n, w, d_nm * 1e-9, nd * 1e4, g, a_)
+            rows.append(dict(sample=name, n_cm2=n / 1e4, w_nm=w * 1e9, d_s_nm=d_nm, N_d_cm2=nd, bg_pair=ip, bg=("low", "high")[ip] if len(sp.bg_pairs) == 2 else str(ip),
+                             nBI_GaAs=g, nBI_AlGaAs=a_, barrier_depth_nm=sp.barrier_depth_nm, mu_stated=mu_st,
+                             mu_dd=res["mu_total"], mu_dd_remote=res["mu_remote"], mu_dd_bg=res["mu_bg"], remote_fraction=res["remote_fraction_t"],
+                             tauq_dd_ps=res["tau_q_ps"],
                              mu_c22=ind["mu_total"], mu_c22_remote=ind["mu_remote"], mu_c22_bg=ind["mu_bg"]))
     hdr = list(rows[0].keys())
     with open(out, "w") as f:

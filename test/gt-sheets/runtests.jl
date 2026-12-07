@@ -22,8 +22,11 @@ end
         @test Sheets.input(SH["csathy-711"], "electrons.n_per_cm2") == 1.01e11
         @test Sheets.input_si(SH["csathy-711"], "electrons.n_per_cm2") ≈ 1.01e15
         @test Sheets.input_si(SH["csathy-711"], "measurement.temperature_mK") ≈ 7.6e-3
-        @test Sheets.input_si(SH["chung-2021-n1.0"], "structure.growth_substrate_temperature_C") ≈ 913.15
-        @test Sheets.input_si(SH["chung-2021-n1.0"], "measurement.piece_size_mm") ≈ [4e-3, 4e-3]
+        # Chung's 4 x 4 mm and 640 C are TYPICAL values (Methods), not stated for the device: not inputs
+        @test Sheets.get_si(SH["chung-2021-n1.0"], "structure.growth_substrate_temperature_C") === nothing
+        @test Sheets.get_si(SH["chung-2021-n1.0"], "measurement.piece_size_mm") === nothing
+        @test occursin("typical size of 4 mm x 4 mm", SH["chung-2021-n1.0"].context["typical_sample_size"])
+        @test Sheets.input_si(SH["pan-2003-n1.0"], "measurement.piece_size_mm") ≈ [5e-3, 5e-3]
     end
     @testset "unknown inputs are never filled; modelled never returned as input" begin
         for s in SAMPLES
@@ -45,6 +48,7 @@ end
         @test Sheets.calculated(c, "donor_layer_centre_from_well_edge_nm").value ≈ 259.395
         @test Sheets.calculated(n, "delta_plane_to_primary_well_edge_nm").value == 87.0
         @test Sheets.calculated(n, "screening_well_setback_centre_to_centre_nm").value == 48.5
+        @test Sheets.calculated(n, "delta_plane_bottom_to_primary_well_edge_nm").value == 87.0
         @test Sheets.input(n, "structure.screening_well_setback_centre_to_centre_nm") == 48.0
     end
     @testset "hypotheses: names, checks, fills only unstated inputs" begin
@@ -52,7 +56,7 @@ end
             @test startswith(name, "H_")
             @test all(k -> haskey(h.check, k) && !isempty(h.check[k]), ("method", "against", "status", "result"))
             @test !isempty(h.basis) && !isempty(h.error) && !isempty(h.reasoning)
-            @test all(p -> p in SH[s].not_stated || p == "structure.layers", h.fills)
+            @test all(p -> p in SH[s].not_stated, h.fills)
         end
     end
     @testset "schema refuses violations" begin
@@ -65,5 +69,62 @@ end
         @test refuses(raw -> delete!(raw["modelled"]["H_donor_sheet"], "check"))
         @test refuses(raw -> raw["calculated"]["barrier_thickness_sum_nm"]["value"] = 257.0)
         @test refuses(raw -> raw["schema"]["version"] = 2)
+    end
+    @testset "fills only paths marked not stated (review r1 issue 2)" begin
+        @test refuses(raw -> raw["modelled"]["H_donor_sheet"]["fills"] = ["structure.layers"])          # stated layer stack
+        @test refuses(raw -> raw["modelled"]["H_donor_sheet"]["fills"] = ["structure.well_width_nm"])    # stated scalar
+        @test refuses(raw -> raw["modelled"]["H_donor_sheet"]["fills"] = ["structure.delta_doping_distance_nm"])   # optional key the sheet does not list
+        @test refuses(raw -> raw["modelled"]["H_donor_sheet"]["fills"] = ["structure.nonsense"])
+        @test refuses(raw -> raw["modelled"]["H_donor_sheet"]["supplies"] = ["something_else"])
+        @test refuses(raw -> raw["modelled"]["H_donor_mirror"]["supplies"] = ["donor_distance_from_well_edge_nm"])   # second supplier
+        @test refuses(raw -> raw["modelled"]["H_donor_plane"]["uses_calculated"] = "nonexistent")
+        @test refuses(raw -> raw["modelled"]["H_donor_plane"]["bogus"] = 1)
+        cs = Sheets.load(path("csathy-711"))
+        @test isempty(cs.hypotheses["H_spacer"].fills) && cs.hypotheses["H_spacer"].supplies == ["donor_distance_from_well_edge_nm"]
+        @test !any(h -> "structure.layers" in h.fills || "measurement.piece_size_mm" in h.fills, values(cs.hypotheses))
+        # the same fills on a sheet where layers are 'not stated' is accepted
+        @test begin
+            raw = TOML.parsefile(path("csathy-711")); raw["modelled"]["H_donor_sheet"]["fills"] = ["structure.layers"]
+            tmp = tempname() * ".toml"; open(tmp, "w") do io; TOML.print(io, raw); end
+            ok = try Sheets.load(tmp); true catch; false finally rm(tmp; force = true) end
+            ok
+        end
+    end
+    @testset "calibrated kind: supported, never populated" begin
+        for s in SAMPLES; @test isempty(Sheets.calibrated(SH[s])); end
+        function cal!(raw; over...)
+            for h in ("H_background_GaAs", "H_background_AlGaAs"); delete!(raw["modelled"], h); end
+            ent = Dict{String,Any}("kind" => "calibrated", "fills" => ["structure.background_impurity_density_per_cm3"],
+                "supplies" => ["background_density_GaAs_per_cm3", "background_density_AlGaAs_per_cm3"], "unit" => "cm^-3", "value" => 7.0e12,
+                "params" => Dict{String,Any}("barrier_over_well" => 2.0),
+                "calibrated_on" => Dict{String,Any}("quantity" => "electrons.mobility_cm2_per_Vs", "label" => "mu(B=0)", "source" => "C21-SI Table S1, row n = 1.00 (mu = 36.0 x 10^6 cm^2/Vs)"),
+                "statement" => "SYNTHETIC", "reasoning" => "synthetic", "basis" => ["C22 Sec. V.1, text after Eq. (1) (p. 4)"], "error" => "synthetic",
+                "independent_of_stated_mobility" => false,
+                "check" => Dict{String,Any}("method" => "none", "against" => "none stated", "status" => "not possible: calibrated on mu(B=0)", "result" => "n/a"))
+            for (k, v) in over; ent[String(k)] = v; end
+            raw["modelled"]["H_background_calibrated"] = ent
+            for (n, h) in raw["modelled"]
+                n != "H_background_calibrated" && h["check"]["against"] == "input:electrons.mobility_cm2_per_Vs" &&
+                    (h["check"]["against"] = "none stated"; h["check"]["status"] = "not possible: the stated mobility is the calibration")
+            end
+        end
+        @test !refuses(raw -> cal!(raw))
+        tmp = tempname() * ".toml"
+        raw = TOML.parsefile(path("chung-2021-n1.0")); cal!(raw); open(tmp, "w") do io; TOML.print(io, raw); end
+        sh = Sheets.load(tmp); rm(tmp; force = true)
+        h = Sheets.calibrated(sh)["H_background_calibrated"]
+        @test h.entry_kind == "calibrated" && h.value == 7.0e12 && h.calibrated_on["label"] == "mu(B=0)"
+        @test Sheets.supplier_of(sh, "background_density_GaAs_per_cm3").name == "H_background_calibrated"
+        @test occursin("calibrated_on=electrons.mobility_cm2_per_Vs", Sheets.dump(sh))
+        @test refuses(raw -> cal!(raw; calibrated_on = Dict{String,Any}("quantity" => "electrons.mobility_cm2_per_Vs", "label" => "mu")))
+        @test refuses(raw -> cal!(raw; calibrated_on = Dict{String,Any}("quantity" => "electrons.quantum_lifetime_ps", "label" => "tau_q", "source" => "C21 Methods")))
+        @test refuses(raw -> (cal!(raw); delete!(raw["modelled"]["H_background_calibrated"], "calibrated_on")))
+        @test refuses(raw -> (cal!(raw); delete!(raw["modelled"]["H_background_calibrated"], "value"); raw["modelled"]["H_background_calibrated"]["scan"] = [1e12, 2e12]))
+        @test refuses(raw -> cal!(raw; independent_of_stated_mobility = true))
+        @test refuses(raw -> (cal!(raw); raw["modelled"]["H_background_calibrated"]["check"]["against"] = "input:electrons.mobility_cm2_per_Vs"))
+        @test refuses(raw -> (cal!(raw); raw["modelled"]["H_donor_sheet"]["check"]["against"] = "input:electrons.mobility_cm2_per_Vs"))
+        @test refuses(raw -> cal!(raw; kind = "hypothesis"))
+        @test refuses(raw -> cal!(raw; kind = "fitted"))
+        @test refuses(raw -> (cal!(raw); raw["modelled"]["H_background_GaAs"] = deepcopy(TOML.parsefile(path("chung-2021-n1.0"))["modelled"]["H_background_GaAs"])))
     end
 end

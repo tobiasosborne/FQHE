@@ -42,7 +42,18 @@ gates                             = { kind = "text",    core = false }
 [layers]
 # Allowed fields of one entry of [[inputs.structure.layers]] (growth order: surface first, substrate last, as the sources draw them).
 required = ["name", "role", "material", "source"]
-optional = ["thickness_nm", "al_fraction", "repeat", "period", "approx", "note", "species"]
+optional = ["thickness_nm", "al_fraction", "repeat", "period", "approx", "note", "species", "printed_total_nm"]
 roles    = ["cap", "buffer", "barrier", "spacer", "well", "screening_well", "doping_AlAs", "doping_SiGaAs", "delta_doping", "superlattice", "substrate"]
 # role "well" = the primary well (exactly one, its thickness must equal inputs.structure.well_width_nm when both are stated); further wells are "screening_well".
-# thickness_nm is required for every role except delta_doping (a plane; its thickness is not a stated quantity) and substrate.
+# thickness_nm is required for every role except delta_doping (a plane; its thickness is not a stated quantity), substrate and a superlattice given by `period`;
+# thickness_nm is always the thickness of ONE layer; an aggregate printed in a figure (e.g. "~1,100 nm" for a whole superlattice) goes in `printed_total_nm`.
+
+[model_quantities]
+# Closed list of model quantities a hypothesis can SUPPLY although no input key exists for them (a hypothesis lists them in `supplies`).
+# A model quantity may be supplied by at most one entry of a sheet.  `fills` is reserved for input keys marked "not stated".
+donor_distance_from_well_edge_nm   = { unit = "nm" }
+background_density_GaAs_per_cm3    = { unit = "cm^-3" }
+background_density_AlGaAs_per_cm3  = { unit = "cm^-3" }
+background_regions                 = { unit = "" }
+donor_statistics                   = { unit = "" }
+donor_reduction                    = { unit = "" }

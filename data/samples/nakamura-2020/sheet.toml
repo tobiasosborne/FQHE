@@ -60,9 +60,9 @@ source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: 65 nm
 [[inputs.structure.layers]]
 name = "delta_top"
 role = "delta_doping"
-material = "GaAs:Si delta"
+material = "Si plane (dashed boundary inside the AlGaAs; no host layer drawn or labelled)"
 species = "Si"
-source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: Si delta-doping (upper), dashed line"
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: Si delta-doping (upper), a dashed line between the 65 nm and 45 nm Al0.36Ga0.64As layers; no GaAs doping-well layer is drawn"
 
 [[inputs.structure.layers]]
 name = "AlGaAs_45_top"
@@ -148,9 +148,9 @@ source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: 45 nm
 [[inputs.structure.layers]]
 name = "delta_bottom"
 role = "delta_doping"
-material = "GaAs:Si delta"
+material = "Si plane (dashed boundary inside the AlGaAs; no host layer drawn or labelled)"
 species = "Si"
-source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: Si delta-doping (lower), dashed line; no AlGaAs thickness is labelled between it and the substrate"
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: Si delta-doping (lower), a dashed line between the 45 nm Al0.36Ga0.64As layer and the substrate; no GaAs doping-well layer is drawn; no thickness is labelled between it and the substrate"
 
 [[inputs.structure.layers]]
 name = "substrate"
@@ -193,6 +193,13 @@ unit = "nm"
 expr = 'T("primary_well") / 2 + T("AlGaAs_25_top") + T("AlAs_top_inner") + T("screen_top") / 2'
 uses = ["layer:primary_well", "layer:AlGaAs_25_top", "layer:AlAs_top_inner", "layer:screen_top"]
 reference_plane = "primary-well centre to upper screening-well centre; the stated value is 48 nm (inputs.structure.screening_well_setback_centre_to_centre_nm): the labelled layer thicknesses give 48.5 nm"
+
+[calculated.delta_plane_bottom_to_primary_well_edge_nm]
+value = 87.0
+unit = "nm"
+expr = 'T("AlGaAs_45_bottom") + T("AlAs_bottom_outer") + T("screen_bottom") + T("AlAs_bottom_inner") + T("AlGaAs_25_bottom")'
+uses = ["layer:AlGaAs_45_bottom", "layer:AlAs_bottom_outer", "layer:screen_bottom", "layer:AlAs_bottom_inner", "layer:AlGaAs_25_bottom"]
+reference_plane = "from the lower Si plane to the lower edge of the primary well, through the lower screening well (nominal thicknesses); equal to the upper-side value"
 
 # ----------------------------------------------------------------------------- TRACE metadata and trace-derived values (never inputs)
 [trace.rxx]
@@ -272,7 +279,7 @@ simulation_density_assumption = "[N20-SI] Supplementary Discussion 2: 'A 2DES of
 measured_gap = "[N20-SI] Supp. Fig. 3 = ED Fig. 3: Delta = 5.5 K from R_xx = R0 exp(-Delta/2kT) at 334-757 mK (a measured activation gap of the 1/3 state; a validation number, not an input)"
 interferometer_temperatures = "[N20J] Methods, second paragraph: mixing-chamber T ~ 10 mK; electron temperature ~ 22 mK from Coulomb-blockade measurements of DIFFERENT quantum-dot devices; not stated to apply to the bulk sweeps"
 donor_distance_estimate = "[N20J] main text, journal p. 932 (PDF page 2): 'd = 85 nm the distance between the donors and the 2DES' in an estimate of the disorder broadening; the reference plane is not specified (compare calculated.delta_plane_to_primary_well_edge_nm = 87 nm and ..._centre_nm = 102 nm)"
-bulk_transport_caveat = "the stack has three wells, whether the two screening wells are occupied in the bulk transport region is not stated; a one-well disorder model of the primary well is not the structure that was measured unless they are shown to be empty or decoupled there"
+bulk_transport_caveat = "the stack has three wells; the source does not state whether the two screening wells are occupied away from the contact gates. Carriers there could screen the donor potential of the primary well WITHOUT forming a parallel conduction path between the Ohmic contacts (the gates deplete them near the contacts), so a one-well, unscreened disorder model of the primary well is not the structure that was measured unless the wells are shown to be empty or decoupled in the bulk region"
 matters_arising = "a Matters Arising (doi:10.1038/s41567-023-02309-8, 27 Nov 2023) exists and has NOT been read; its bearing on the bulk transport is unknown"
 
 # ----------------------------------------------------------------------------- MODELLED
@@ -309,17 +316,33 @@ result = "not run"
 [modelled.H_screening_wells_empty]
 interprets = ["structure.bulk_parallel_conduction_statement"]
 fills = []
-statement = "In the bulk transport region of the sweeps the two 13 nm screening wells carry no electrons and neither screen the donor potential nor conduct in parallel; only the 30 nm primary well is probed."
+statement = "MODEL CHOICE for the single-well stage-1 model: in the bulk region the two 13 nm screening wells are taken as EMPTY, i.e. they do not screen the donor potential of the primary well (and a fortiori carry no parallel current). This is a simplification, not a reading of the source."
 value = "screening wells empty in the bulk region"
-reasoning = "The Methods state that the screening layers are depleted by surface and back gates in the vicinity of the Ohmic contacts so that transport probes the primary well without parallel conduction; they do not state the occupation of the screening wells away from the contacts."
+reasoning = "The Methods state that gates deplete the screening layers in the vicinity of the Ohmic contacts so that no parallel conduction through them is present between the contacts. That statement concerns the contact vicinity; it does not state the occupation of the screening wells away from the gates, and carriers there could screen the primary well without any parallel path between the contacts. The empty-well choice is the only one that a single-well model can implement without a multi-well solver."
 basis = ["N20J Methods, first paragraph (p. 7)", "N20 Methods, step (6) (arXiv v1)"]
-error = "OPEN. The statement covers the vicinity of the Ohmic contacts only. If the screening wells are occupied away from the contacts they screen the donor potential and carry parallel conduction (different disorder statistics and a parallel Hall conductance); the stated purpose of the screening layers is to screen the interferometer edge (N20 p. 1-2). The Fig. 3a plateau lies 1.9% ABOVE 3h/e^2 (trace.derived_checks), the opposite sign from what an extra parallel Hall channel of the same sign would give; the cause is not stated."
+error = "OPEN. The occupation of the screening wells away from the gates is not stated. If they are occupied there they screen the donor potential of the primary well (the screened disorder, hence tau_q and the potential statistics, would differ from the empty-well model), without being a conduction path between the Ohmic contacts; the stated purpose of the screening layers is to screen the interferometer edge (N20 p. 1-2). The sign of the Fig. 3a offset of the Hall plateau (1.9% above 3h/e^2, trace.derived_checks) CANNOT establish whether the wells are occupied: its cause is not stated, and it is not used as evidence here."
 independent_of_stated_mobility = true
 [modelled.H_screening_wells_empty.check]
-method = "none possible from the source: no per-well density or mobility is stated; a multi-well stage-1 solver would test self-consistent occupation"
+method = "none possible from the source: no per-well density or mobility is stated; a multi-well self-consistent stage-1 solver would give the occupation and the screening of the donor potential"
 against = "none stated"
 status = "pending"
-result = "no check run; occupation of the screening wells away from the contacts remains open"
+result = "no check run; the occupation of the screening wells away from the gates, and whether they screen the primary well, remain open"
+
+[modelled.H_donor_plane]
+fills = []
+supplies = ["donor_distance_from_well_edge_nm"]
+uses_calculated = "delta_plane_to_primary_well_edge_nm"
+statement = "Supplies the distance d_s of the effective donor sheet (H_donor_mirror): 87 nm, from each Si plane to the nearest primary-well edge, calculated from the labelled layers (45 + 2 + 13 + 2 + 25 nm). The screening wells and AlAs layers lying between plane and well are treated as barrier material of the same dielectric constant (and, under H_screening_wells_empty, as empty)."
+value = "87 nm from the plane to the well edge (calculated.delta_plane_to_primary_well_edge_nm); lower side calculated equal"
+reasoning = "The stack is drawn with a Si plane at each end; the labelled thicknesses give 87 nm to the well edge on both sides (calculated values, nominal). The source's own 'd = 85 nm donor-2DES distance' (journal main text) has an unspecified reference plane and is kept in context only; 87 nm (edge) and 102 nm (centre) are the calculated alternatives for the reference plane."
+basis = ["N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version) layer labels (through calculated.delta_plane_to_primary_well_edge_nm)", "N20J main text p. 932: 'd = 85 nm the distance between the donors and the 2DES' (context; reference plane unspecified)"]
+error = "Nominal thicknesses; the Si plane is a dashed boundary in the figure, its exact position and spread are not stated. Using 102 nm (to the well centre) instead of 87 nm would be a different reference plane; the 85 nm of the source lies between. Dielectric screening by the occupied screening wells is not included (H_screening_wells_empty)."
+independent_of_stated_mobility = true
+[modelled.H_donor_plane.check]
+method = "none possible: no mobility or tau_q is stated for the device; equality of the upper and lower calculated setbacks is tested in test_sheets.py"
+against = "none stated"
+status = "not possible: no mobility or quantum lifetime is stated"
+result = "calculated upper = lower = 87 nm"
 
 [modelled.H_envelope]
 fills = []
@@ -337,6 +360,7 @@ result = "no check run"
 
 [modelled.H_background_GaAs]
 fills = ["structure.background_impurity_density_per_cm3"]
+supplies = ["background_density_GaAs_per_cm3"]
 unit = "cm^-3"
 scan = [1.0e13, 1.25e13]
 central = 1.25e13
@@ -353,6 +377,7 @@ result = "not run"
 
 [modelled.H_background_AlGaAs]
 fills = ["structure.background_impurity_density_per_cm3"]
+supplies = ["background_density_AlGaAs_per_cm3"]
 unit = "cm^-3"
 scan = [2.0e13, 2.5e13]
 central = 2.5e13
@@ -366,6 +391,55 @@ method = "none possible: no mobility or tau_q is stated"
 against = "none stated"
 status = "not possible: no mobility or quantum lifetime is stated"
 result = "not run"
+
+
+[modelled.H_background_regions]
+fills = []
+supplies = ["background_regions"]
+statement = "Geometry and pairing of the background-impurity model: the GaAs density applies in the well slab (0, w); the AlGaAs density applies in a barrier slab of depth 200 nm on EACH side of the well (z in (-200 nm, 0) and (w, w + 200 nm)); both regions are uniform; the scan values of H_background_GaAs and H_background_AlGaAs are PAIRED BY INDEX (first with first, second with second), so a scan has two pairs, not four combinations."
+value = "well slab (0, w); barrier slabs 200 nm deep on both sides; densities paired by scan index"
+params = { barrier_depth_nm = 200.0, pairing = "by_index" }
+reasoning = "C22 writes the same two regions (Eqs. (2) and (3)) and truncates the barrier effectively at about 200 nm for the scattering rate. The pairs follow its (1.0e13, 2.0e13)-(1.25e13, 2.5e13) cm^-3 structure with the barrier density twice the well density (Al as getter)."
+basis = ["C22 Sec. V.1, Eqs. (2)-(3) and the text after Eq. (3) (p. 5): barrier taken as infinite, 'contributions from layers with z >~ 200 nm have minimal impact on the scattering rate' (a statement about the scattering rate, i.e. transport; not about the quantum lifetime)", "C22 Fig. 2 caption (p. 4): (1.25e13, 2.5e13) cm^-3 for GaAs QW and AlGaAs barriers"]
+error = "The 200 nm cutoff is C22's statement for the TRANSPORT rate; the quantum-lifetime rate has no (1 - cos theta) weight and is not covered by that statement (measured with dis-donors for this model, nodes/gt-sheets.md, Depth cutoff). TRANSPORT: cutoff 200 nm -> 3200 nm lowers the central mobility by 0.056% (converged); the finite well thickness, not the cutoff, accounts for the bulk of the thin-limit gap. QUANTUM LIFETIME: NOT converged: not run for this sheet (no mobility or tau_q is stated); expected of the same size, since the cutoff acts on the same slabs; tau_q from this model is therefore labelled with its barrier depth and has no meaning as a limit. No mobility or quantum lifetime is stated for the device: no check exists for the background hypotheses (nothing is checked here)."
+independent_of_stated_mobility = true
+[modelled.H_background_regions.check]
+method = "convergence of the dis-donors transport and quantum rates with the barrier depth (200, 400, 800, 1600 nm) for the central hypothesis; scratch/gt-sheets/depth_cutoff.py"
+against = "none stated"
+status = "pending: depth convergence not run for this sheet; for the three sheets with a stated mobility the transport rate is converged by 200 nm and the quantum rate is not (nodes/gt-sheets.md)"
+result = "not run"
+
+[modelled.H_donor_statistics]
+fills = []
+supplies = ["donor_statistics"]
+statement = "Remote donors and background impurities are independent (uncorrelated, Poisson) charges: the structure factor of both is 1 at all q (dis-donors corr_model = 'uncorrelated')."
+value = "uncorrelated"
+params = { model = "uncorrelated" }
+reasoning = "The rate formulas of C22 Eqs. (1)-(4) are linear in the impurity density, i.e. independent scatterers; no correlation of donors or impurities is stated for any sample."
+basis = ["C22 Eqs. (1)-(4) (rates linear in the impurity density n_imp; p. 4-5)", "C22 Sec. V.2, text around Eq. (4) (remote impurities as an isolated layer of n_RI impurities)"]
+error = "Spatial correlation among ionised donors (ordering, charge compensation) suppresses long-wavelength scattering and raises both tau_q and mu; dis-donors supports it only as a labelled rate sensitivity (corr_model 'suppressed-longwave'), which is not run here. Not stated for any sample; the size of the effect is not quantified."
+independent_of_stated_mobility = true
+[modelled.H_donor_statistics.check]
+method = "none possible from the source; dis-donors rate sensitivity with a suppressed-longwave structure factor would bound it"
+against = "none stated"
+status = "pending"
+result = "not run"
+
+[modelled.H_donor_mirror]
+fills = []
+supplies = ["donor_reduction"]
+statement = "The doping planes on the two sides of the well are replaced by ONE effective sheet carrying the total N_d at the single distance d_s: exact for a mirror-symmetric (square-well) envelope when the two planes have equal setbacks and equal densities N_d/2 and are independent."
+value = "single effective sheet (total N_d at d_s)"
+params = { reduction = "single_effective_sheet" }
+reasoning = "The stack has a Si plane at each end with equal calculated setbacks to the primary-well edge (calculated.delta_plane_to_primary_well_edge_nm = calculated.delta_plane_bottom_to_primary_well_edge_nm = 87 nm). The two planes are assumed to carry N_d/2 each."
+basis = ["N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version): Si delta-doping at both ends of the stack", "N20-SI Supplementary Discussion 2 (0.7e11 cm^-2 sets the background charge q_donor)"]
+error = "Equal planar densities are not stated; the screening wells are neglected (H_screening_wells_empty); an unequal split would change the sum of the two form factors by an amount not quantified here."
+independent_of_stated_mobility = true
+[modelled.H_donor_mirror.check]
+method = "algebra: for rho_z(z) = rho_z(w - z) the form factor of a plane at -d_s and of a plane at w + d_s are equal, so the rates add (checked numerically in test_sheets.py::test_mirror_reduction)"
+against = "none stated"
+status = "pass: the reduction is exact under the stated conditions (equal setbacks, equal N_d/2, independent planes); the conditions themselves are hypotheses"
+result = "the equal-setback and equal-density conditions are not stated by the source of every sample (see error)"
 
 [modelled.H_roughness_omitted]
 fills = []
