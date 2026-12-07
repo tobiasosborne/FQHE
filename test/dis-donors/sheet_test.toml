@@ -1,0 +1,27 @@
+# TEST-ONLY generic delta-doped single heterojunction sheet for dis-donors.
+# NOT a real sample (node gt-experiment owns data/samples/). No measured
+# mobility is given here on purpose: nothing measured may feed the model.
+name = "test-sheet"
+n_cm2 = 1.0e11            # electron areal density
+spacer_nm = 80.0          # d_s: donor sheet to interface distance
+donor_sheet_cm2 = 1.0e11  # ionised donor sheet density n_d (= n here)
+# background 3D impurity density: a parameter (sheet does not give it)
+n_bg_cm3 = 1.0e14
+bg_slab_nm = [-200.0, 200.0]  # z range (nm, interface z=0, electrons z>=0 side modelled by envelope) over which background impurities are distributed
+temperature_K = 0.3
+
+[subband]
+type = "fang-howard"      # or "square-well" with width_nm
+# Fang-Howard b (1/nm); if absent, estimated variationally in code (modelled)
+b_per_nm = 0.20
+
+[roughness]
+delta_nm = 0.3            # rms height Delta (modelled)
+lambda_nm = 5.0           # correlation length Lambda (modelled)
+# coupling dE/d(height) in meV/nm; if absent estimated from well (modelled)
+coupling_meV_per_nm = 5.0
+
+[donor_correlation]
+model = "uncorrelated"    # base case; alternative "suppressed-longwave"
+amplitude = 0.0           # a in S(q)=1-a*exp(-q^2 xi^2/2), modelled
+xi_nm = 20.0

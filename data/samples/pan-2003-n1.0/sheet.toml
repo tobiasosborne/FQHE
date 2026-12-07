@@ -1,0 +1,32 @@
+# Growth / measurement sheet: sample of Pan et al., PRL 90, 016801 (2003) = arXiv:cond-mat/0303429 (refs/pan-2003-cf-fqhe-cond-mat-0303429). Source code [P03]. Missing = "not stated".
+[sample]
+name = "pan-2003-n1.0"
+material = "GaAs/AlGaAs, electron gas (2DEG)"
+carrier = "electrons"
+open_dataset = "none; trace digitised EXACTLY from the vector Fig. 1 (see digitise.py)"
+grown_by = "Pfeiffer, Baldwin (Bell Labs) [P03 affiliations]; growth details not given in the paper"
+
+[electrons]
+n_cm2 = 1.0e11             # [P03] 'n ~ 1.0 x 10^11 cm^-2' (after illumination)
+n_note = "R_xx minima in the digitised trace: nu=2/5 at B~10.35 T gives n~1.0e11 (check only)"
+mobility_cm2Vs = 10e6      # [P03] 'mu ~ 10 x 10^6 cm^2/Vs after illumination'; temperature of mobility not stated
+quantum_lifetime = "not stated"
+
+[structure]
+type = "single GaAs quantum well, symmetric, modulation (delta) doped from both sides"
+well_width_nm = 50         # [P03] '500 Angstrom-wide'
+Al_fraction_barrier = "not stated"
+spacer_nm = 220            # [P03] 'delta-doped with silicon from both sides at a distance of ~ 2200 Angstrom' (distance measured from what: well edge or centre, not stated; '~')
+doping_scheme = "Si delta-doping in the barrier, both sides ([P03]); doping-well scheme NOT mentioned"
+donor_density_cm2 = "not stated"
+background_impurity = "not stated"
+subbands = "one subband occupied at this density (self-consistent calculation, [P03])"
+
+[measurement]
+temperature_mK = 35        # [P03] T ~ 35 mK (Fig. 1); R_xx(T) data at 35, 70, 95 mK in Fig. 2
+geometry = "square sample ~5 mm x 5 mm, indium-bead contacts annealed along the edge (rapid thermal annealing) [P03]; van der Pauw vs Hall-bar configuration not stated"
+Hall_bar_W_L = "not stated"
+illumination = "red LED at low temperature [P03]"
+excitation = "low-frequency (~7 Hz) lock-in; current not stated"
+B_range_T = [6.0, 14.6]    # of the published trace
+Rxy = "Only dashed R_xy segments near nu=7/11 and 4/11 on an unlabelled, offset axis: NOT usable in absolute units; not extracted."

@@ -1,0 +1,38 @@
+# Growth / measurement sheet: sample of Huang et al. (Nat. Commun. 15, 1461, 2024) and Hussain et al. (PNAS Nexus 4, pgaf254, 2025).
+# Every field: value + source, or "not stated". Provenance: nodes/gt-experiment.md. Nothing here is a model parameter; items marked [inferred] are NOT stated for this sample.
+# Source codes: [H25] Hussain et al. 2025 (refs/hussain-2025-711-pnasnexus, Methods paragraph "Materials and Methods");
+#   [H24] Huang et al. 2024 (refs/huang-2024-sixflux-natcomm, Intro and Methods); [C21] Chung et al. 2021 + SI (refs/chung-2021-ultrahq-2010.02283).
+[sample]
+name = "csathy-711"
+material = "GaAs/AlGaAs, electron gas (2DEG)"
+carrier = "electrons"
+open_dataset = "Zenodo doi:10.5281/zenodo.16236508 (CC-BY-4.0); trace = Fig. 1"
+grown_by = "L.N. Pfeiffer, K.W. West, K.W. Baldwin (Princeton); 'newest generation of samples of the highest quality' [H24], citing [C21]"
+
+[electrons]
+n_cm2 = 1.01e11            # [H25] 'a density of 1.01 x 10^11 /cm^2'; [H24] same
+n_note = "crude check from the nu=1 plateau centre in the Fig.1 data (3.45-5.01 T window of |Rxy-h/e2|<2e-4): 1.016e11 cm^-2 (convert.py output; consistency check only)"
+mobility_cm2Vs = 35e6      # [H25] 'low-temperature mobility 35 x 10^6 cm^2/Vs'; [H24] same. Temperature of the mobility measurement: not stated (C21 measure mobility at 0.3 K, in this family)
+quantum_lifetime = "not stated"
+Dingle_ratio = "not stated"
+
+[structure]
+type = "single GaAs quantum well, symmetric"
+well_width_nm = 49         # [H25], [H24] 'width of the quantum well is 49 nm'
+Al_fraction_barrier = "not stated for this sample. [inferred, NOT stated] family of C21: stepped barrier x=0.12 next to the well (spacer s2), x=0.24 further out (spacer s1, buffers)"
+spacer_nm = "not stated for this sample. [inferred, NOT stated] The nearest row of C21 SI Table S1 (n=1.00e11, mu=36e6, w=50.0 nm) has s1=136 nm, s2=120 nm (total well-edge to doping well 256 nm, DWS layer order in SI Fig. S3). Sample here is 49 nm wide, 35e6, 1.01e11: same family but NOT shown to be the same wafer."
+doping_scheme = "not stated for this sample. [inferred, NOT stated] doping-well structure of C21 SI Fig. S3: Si-doped GaAs 2.83 nm between two AlAs 1.98 nm layers, on both sides of the well (symmetric)"
+donor_density_cm2 = "not stated (also not stated in C21 / SI). Chung et al. 2022 (refs/chung-2022-understanding-limits-2206.13902) only *assume* n_RI in {0.5 n, n, 3e11 cm^-2} in a mobility model - a model assumption, not a measurement"
+background_impurity = "not stated for this sample. Family-level model estimate (C21 main text): residual impurity ~1e13 cm^-3 in the GaAs QW; Chung 2022 Fig.2 caption: 1.25e13 (GaAs) and 2.5e13 cm^-3 (AlGaAs) fitted to mobility data = modelled, not measured"
+cap_and_buffers = "not stated for this sample; C21 SI Fig. S3 family: 10 nm GaAs cap, 300 nm Al0.24Ga0.76As buffers, ~1100 nm Al0.24Ga0.76As/GaAs superlattice, 500 nm GaAs buffer (family-level only)"
+growth_temperature = "not stated for this sample; C21 Methods: substrate ~640 C"
+
+[measurement]
+temperature_mK = 7.6       # [H25]/[H24] Fig. 1 caption: T = 7.6 mK; He-3 immersion cell
+geometry = "van der Pauw (square piece) [H24 Methods]; size not stated for this sample (C21 family: ~4 mm x 4 mm)"
+contacts = "not stated for this sample"
+Hall_bar_W_L = "not applicable: no Hall bar. R_xx is a van der Pauw configuration resistance; R_xy likewise. Contact configuration not stated."
+illumination = "none: 'our sample was cooled in dark' [H24 Methods]; [H25] says no illumination mentioned"
+excitation = "3 nA, 13 Hz lock-in [H25]"
+B_range_T = [2.0, 8.0]     # dataset Fig1.xlsx; does NOT include nu=1/3 (12.4 T) nor B<2 T
+thermal_cycles = "two cooldowns, 0.5% density change between them; lowest-T data rescaled by that amount (Zenodo description)"

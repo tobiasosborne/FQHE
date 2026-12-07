@@ -1,0 +1,7 @@
+# TEST-ONLY placeholder material constants for node dis-donors.
+# NOT data/materials/gaas.toml (node gt-materials owns that, with sources).
+# Values are the commonly quoted GaAs numbers, used only so tests/runs can
+# execute before gt-materials lands. Do not cite as established.
+m_star_over_me = 0.067
+epsilon_r = 12.9
+g_star = -0.44

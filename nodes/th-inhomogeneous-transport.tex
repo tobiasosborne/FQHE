@@ -1,0 +1,451 @@
+\nodehead{th-inhomogeneous-transport}{Local transport in an inhomogeneous Hall bar}{draft}
+{\texttt{th-no-plateau} (clean limit), dictionary (Transport, Disorder, Filling factor).
+Dykhne (1971a), Eqs.~(1)--(9), and (1971b), Eq.~(14).
+Dykhne--Ruzin (1994), Eqs.~(8)--(23). Simon--Halperin (1994), Eqs.~(1)--(4).}
+
+\subsection*{1. From microscopic response to a Hall-bar problem}
+\hyp{IT1}{Work in stationary, isothermal, linear dc response. A bath and reservoirs maintain
+local equilibrium with one electrochemical potential and one temperature per bulk patch.
+Use the transport sheet current (equilibrium magnetization currents subtracted).
+Let $\xi_d$ be the shortest appreciably varying scale of the \emph{screened} disorder or local filling.
+Let $a$ bound $\ellB$, the relevant quasiparticle radius, phase-coherence length
+$L_\phi$, the inelastic energy-relaxation length $L_{\rm in}$ and distribution
+equilibration length, and the range of nonlocal current
+response (including a transport mean free path or hopping length if applicable).
+There is a patch size $b$ with $a\ll b\ll\min(\xi_d,\xi_E,W,L)$, where $\xi_E$ is the
+variation length of the driving field in the region used. For bulk homogenization the bar
+must also be large compared with the relevant correlation lengths. These are sufficient
+modelling conditions. Local equilibration requires relaxation in addition to dephasing. The Hamiltonian
+and growth sheet supply no general estimate of these inequalities.}
+\hyp{IT2}{In a bulk patch let $K(\vr,\vr')$ be the static nonlocal transport kernel relating
+the sheet current to the electrochemical field. For a conductance scale $S_0$ assume
+$\int\norm{K}\,|\vr'-\vr|\,\dd^2r'\le S_0 a$ and
+$\norm{\int K\,\dd^2r'-\sigma(\vr)}\le S_0\eta$.
+Here $\sigma$ is the patch response at the local density and disorder state at $B,T$, and
+$\eta$ is the error in using this response. The averaged driving field has
+$|\mathbf E(\vr')-\mathbf E(\vr)|\le E_0|\vr'-\vr|/\xi_E$ for pairs sampled
+by the kernel.
+These extra assumptions quantify locality when verified. Neither $\eta$ nor a moment
+bound for the disordered interacting model is known here. In particular a clean gap
+or density map alone does not supply $\sigma_{xx}(\vr)$.}
+\hyp{IT3}{For the classical boundary problem take a bounded, connected Lipschitz bar,
+bounded measurable local tensors with symmetric part $\succeq s_{\min}\mathbf1$,
+$s_{\min}>0$, and ideal equilibrating equipotential electrodes of positive length,
+separated by insulating boundary arcs. Source/drain currents balance. A voltage probe
+can be a floating electrode or a noninvasive point readout where the trace is continuous.
+Physical contact impedances and incomplete equilibration are additional sample inputs.
+A limit $s_{\min}\downarrow0$ is taken after solving the regularized problems.}
+
+\begin{statement}
+In the bulk, IT1--IT2 imply $\mathbf j=\sigma(\vr)\mathbf E+\delta\mathbf j$ with
+$\norm{\delta\mathbf j}\le S_0 E_0(a/\xi_E+\eta)$ when $\norm{\mathbf E}_\infty\le E_0$.
+Retaining the local term gives the stationary boundary problem
+\[
+ \mathbf E=-\nabla\phi,\qquad \mathbf j=-\sigma\nabla\phi,\qquad
+ \nabla\!\cdot\mathbf j=0 .                                          \tag{IT.1}
+\]
+Here $\phi$ is electrochemical voltage (electron electrochemical energy divided by $-e$
+for the transport driving force), $\mathbf j$ is in A/m, $\mathbf E$ in V/m, and
+$\sigma$ in S per square. Its isotropic form is $s\mathbf1+H J$, where
+$J(v_x,v_y)=(v_y,-v_x)$, $s=\sigma_{xx}$ and $H=\sigma_{xy}$ in dictionary signs.
+\end{statement}
+\begin{proof}
+\step{1}{1} The kernel reduces to its zeroth moment at the stated absolute accuracy.
+\pf In $\int K(\vr,\vr')\mathbf E(\vr')\dd^2r'$ add and subtract $\mathbf E(\vr)$
+under the integral. The mean-value bound and the first moment in IT2 control the
+difference. The zeroth-moment mismatch contributes at most $S_0E_0\eta$.
+\step{1}{2} Charge conservation gives the divergence equation. The stationary
+electrochemical force per unit charge is a potential gradient under IT1.
+\pf Integrate the continuity equation over each test region. At ideal internal phase
+interfaces the resulting weak conditions are continuity of normal current and continuity
+of tangential field (single-valued continuous $\phi$, no separate interface impedance).
+\step{1}{3} On an insulating edge $\mathbf j\cdot\mathbf n=0$.
+On a metal contact $C_k$, $\phi=V_k$ is constant. Prescribe either $V_k$ or the total
+current $I_k=-\int_{C_k}\mathbf j\cdot\mathbf n\,\dd l$ into the sample. In a current-biased
+bar these currents are $+I,-I,0,\ldots,0$. A floating voltage probe has zero
+\emph{total} current. One voltage fixes the gauge.
+\pf In the weak formulation, test functions $v$ are constant ($v_k$) on each electrode
+and vanish on prescribed-voltage electrodes after lifting the data.
+Integration by parts gives $\int\nabla v\cdot\sigma\nabla\phi=\sum_k v_k I_k$.
+The skew part gives zero quadratic form. IT3 gives coercivity modulo constants and
+boundedness, hence existence and uniqueness with a voltage reference.
+\qedstep{1} \pf Contact voltage differences divided by $I$ give the dictionary's
+four-terminal resistances. The absolute bulk constitutive bound in step 1 is conditional.
+It supplies no uniform relative accuracy for a tiny $R_{xx}$, sharp interfaces, fields
+near hot spots, or a vanishing $s_{\min}$. We have no controlled derivation of the patch
+tensor or of a measured-trace error from the model of record.
+\end{proof}
+
+\subsection*{2. Planar duality and the phase-exchange fixed point}
+\hyp{IT4}{For bulk statements use a planar stationary two-phase medium with constant
+isotropic phase tensors $s_i\mathbf1+H_iJ$, $s_i>0$, finite coefficients, and ideal interfaces
+as in (IT.1). Assume a deterministic homogenized relation for two independent mean drives
+and self-averaging (for example an ergodic homogenizing ensemble), or a periodic cell
+with periodic correctors. Macroscopic rotational isotropy is required. Invariance under
+a quarter-turn suffices for a rank-two tensor. Apply duality to these bulk ensembles/cells.
+A particular finite contacted Hall bar has its own boundary response.}
+\hyp{IT5}{For the equal-fraction formula only, the full phase-indicator law is invariant
+under exchange $1\leftrightarrow2$, possibly followed by a translation or proper rotation
+under which the homogenized isotropic tensor is unchanged. This entails equal area
+fractions. A measured ratio $1:1$ alone gives no error bound for this symmetry.}
+
+\begin{statement}
+Write $z=H+\ii s$, in siemens, for an isotropic sheet tensor. Under IT4 the field
+transformation below sends both phase and effective conductivities through the same map.
+With IT5, the unique passive fixed point has components
+\begin{align}
+ H_*&=\frac{s_1 H_2+s_2 H_1}{s_1+s_2},&
+ s_*&=\sqrt{s_1s_2}\sqrt{1+\left(\frac{H_1-H_2}{s_1+s_2}\right)^2}. \tag{IT.2}
+\end{align}
+Thus at zero field ($H_1=H_2=0$), $\sigma_{\rm eff}=\sqrt{s_1s_2}\,\mathbf1$.
+\end{statement}
+\begin{proof}
+\step{1}{1} A real linear transformation has the following action on dc solutions.
+\[
+ \mathbf j'=A\mathbf j+D J\mathbf E,\quad \mathbf E'=C\mathbf E+F J\mathbf j,
+ \qquad z'=T(z)=\frac{Az+D}{C-Fz},\qquad AC+DF>0 .                 \tag{IT.3}
+\]
+Here $A,C$ are dimensionless, $D$ is a conductance and $F$ a resistance.
+\step{2}{1} \pf $\operatorname{div}(J\mathbf E)=\operatorname{curl}\mathbf E$
+and $\operatorname{curl}(J\mathbf j)=-\operatorname{div}\mathbf j$ in two dimensions.
+Thus the primed fields also solve the distributional interface equations.
+\step{2}{2} \pf Represent a vector by $v_x+\ii v_y$. Then $J$ acts as $-\ii$ and the
+conductivity acts as $-\ii z$. Substitution gives (IT.3), with
+$\operatorname{Im} T(z)=(AC+DF)\operatorname{Im}z/|C-Fz|^2>0$. Averaging these same
+constant-coefficient field transformations gives $z_*'=T(z_*)$ using the two independent
+drives in IT4. Dykhne (1971b), Eq.~(14), uses the opposite rotation $\hat z\times$.
+Dykhne--Ruzin, Eqs.~(8)--(11), give the component transformation.
+\step{1}{2} There is a duality exchanging the two tensors.
+\pf Put $H_0=(s_1H_2+s_2H_1)/(s_1+s_2)$, and
+$Q=s_1s_2[1+((H_1-H_2)/(s_1+s_2))^2]>0$. Multiplication gives
+$(z_1-H_0)(z_2-H_0)=-Q$. Thus $T(z)=H_0-Q/(z-H_0)$ exchanges $z_1,z_2$.
+This map is a composition of permitted Hall shifts and inversion in (IT.3).
+\step{1}{3} $z_*=T(z_*)$.
+\pf IT5 gives the same macroscopic tensor for the exchanged arrangement. IT4
+identifies this deterministic value with the transformed bulk response.
+\qedstep{1} \pf The bulk power identity gives $\langle\mathbf E\cdot\mathbf j\rangle
+=\langle\mathbf E\rangle\cdot\langle\mathbf j\rangle
+\ge\min_i s_i\,|\langle\mathbf E\rangle|^2$ by positivity and gradient--flux orthogonality.
+Thus $\operatorname{Im}z_*>0$. Solving $(z_*-H_0)^2=-Q$ gives
+(IT.2). Dykhne (1971a), Eqs.~(4)--(9), gives the zero-field result.
+Dykhne--Ruzin, Eqs.~(22)--(23), give the finite-field components. For comparison,
+equal-area parallel stripes at zero field have arithmetic and harmonic conductivities
+along and across the stripes by continuity of tangential field and normal current.
+\end{proof}
+
+\subsection*{3. Two Hall phases, arbitrary fractions}
+\hyp{IT6}{For a plateau-to-plateau application take the two distinct local Hall values to
+approach $H_i=-\nu_i e^2/h$ (or zero for an insulating endpoint).
+Take $s_i/|H_1-H_2|\to0^+$ after homogenization. For each regularization the local
+response consists of only two constant tensors. More generally the same proof works
+if all local tensors lie on the same circle specified below. A finite transition layer
+with independent coefficients, additional phases off that circle, or varying contact
+voltages can affect a measured trajectory. No rate for the approach of an actual
+sample to these hypotheses is known. For an attained peak equal to the full arc radius, additionally assume a continuous sweep between both endpoints.}
+\begin{statement}
+With IT4, at any composition and $H_1\ne H_2$, set
+\[
+ c=\frac{H_1^2+s_1^2-H_2^2-s_2^2}{2(H_1-H_2)},\qquad
+ R^2=(H_1-c)^2+s_1^2 .
+\]
+Then $(H_*-c)^2+s_*^2=R^2$. Under IT6 every limiting effective point lies on
+\[
+ (\sigma_{xx}^*)^2+
+ \left(\sigma_{xy}^*-\frac{H_1+H_2}{2}\right)^2
+    =\left(\frac{H_1-H_2}{2}\right)^2,\qquad \sigma_{xx}^*\ge0,        \tag{IT.4}
+\]
+where $H_i$ now denote the limiting plateau values. IT5 is unnecessary.
+\end{statement}
+\begin{proof}
+\step{1}{1} Both regularized phase points are on the upper semicircle centered at $c$.
+\pf Equality of their squared distances to a real center gives the stated $c$ and $R$.
+With endpoints $u=c-R,v=c+R$, take $T(z)=G(z-u)/(v-z)$, $G>0$ in siemens.
+Its determinant has the positive sign in (IT.3) and
+$\operatorname{Re}T(z)=G[(H-u)(v-H)-s^2]/|v-z|^2$.
+Hence both transformed local tensors are positive scalar conductivities.
+\step{1}{2} The transformed effective tensor is scalar.
+\pf For a scalar local conductivity $k$, the bilinear effective response to mean fields
+$e,f$ is $\langle \mathbf E_e\cdot k\mathbf E_f\rangle=e\cdot\sigma'_*f$.
+The fluctuation of $\mathbf E_e$ is a mean-zero gradient and the flux for $f$ is
+divergence-free, so their pairing vanishes (cell integration by parts or its stationary
+limit). This expression is symmetric in $e,f$. Rotational isotropy from IT4 then makes
+$\sigma'_*$ a scalar. Thus $\operatorname{Re}T(z_*)=0$, giving the exact
+finite-loss circle. See Dykhne--Ruzin, Eqs.~(15)--(16).
+\step{1}{3} The centers and radii converge to $(H_1+H_2)/2$ and $|H_1-H_2|/2$.
+\pf Use IT6 in step 1. This proves (IT.4) for each accumulation point, including
+endpoints, even if composition changes while dissipation decreases.
+The location on the arc, transition width in $B$, and existence of a continuous sweep
+of the entire arc do not follow from the identity. Setting both $s_i=0$ in the PDE
+at the outset loses ellipticity. Dykhne--Ruzin, Eqs.~(17)--(18), and Ruzin--Feng, Eq.~(1).
+\step{1}{4} For two nonzero endpoints, $P_i=-1/H_i$, tensor inversion gives
+\[
+ (\rho_{xx}^*)^2+\left(\rho_{xy}^*-(P_1+P_2)/2\right)^2
+       =[(P_1-P_2)/2]^2 .                                            \tag{IT.5}
+\]
+\pf In dictionary signs $\rho_{xy}^*+\ii\rho_{xx}^*=-1/z_*$. Substitute into (IT.4)
+or use $s_*^2+H_*^2-(H_1+H_2)H_*+H_1H_2=0$.
+\qedstep{1} \pf If the sweep is continuous between both plateau endpoints (an additional
+condition for equality), the peak sheet resistivity is $|P_1-P_2|/2=
+(R_K/2)|\nu_1^{-1}-\nu_2^{-1}|$ at $\rho_{xy}^*=(P_1+P_2)/2$.
+Otherwise (IT.5) gives this number as an upper bound. The peaks of conductivity and
+resistivity generally occur at different points. At phase exchange, if
+$s_1/s_2\to k\in(0,\infty)$, (IT.2) gives $H_*=(H_1+kH_2)/(1+k)$ and
+$s_*=|H_1-H_2|\sqrt k/(1+k)$ in the limit. The conductivity apex then requires $k=1$.
+If $H_2=0$, (IT.4) gives $|z_*|^2=H_1 H_*$, so
+$\rho_{xy}^*=-1/H_1$ wherever $z_*\ne0$ and there is no finite universal
+$\rho_{xx}$ peak. See Dykhne--Ruzin, Eqs.~(19)--(21), and Hilke et al.\ (Nature
+preprint), Eq.~(1) and Fig.~3, for the measured $\nu=1$--insulator case
+(the figure plots the positive Hall-conductivity convention).
+\end{proof}
+
+\subsection*{4. Density inhomogeneity and the resistivity rule}
+\hyp{IT7}{At fixed $T$, let the local Hall sheet resistivity be $P=f(\nu)$ with no
+independent $B$ dependence. The local longitudinal sheet resistivity $r>0$ is spatially
+constant and may depend on $B$. The density pattern is field independent. Take $f$
+twice differentiable with bounded $f''$ and $f'(\nu_0)\ne0$ over the contrast about $n_0$.
+A derivative rule requires the Taylor remainder to be small compared with the linear Hall
+contrast. This can fail on a flat plateau or across an unresolved sharp step.}
+\hyp{IT8}{For an explicit longitudinal gradient take $0<y<W$, insulating sides,
+$P=P_0+gx$ with constant signed $g$ (in $\Omega$/m) on the section of interest, and
+noninvasive probes a distance $L$ apart on each edge. Use a fully developed current
+with $j_y=0$ and $j_x=j_x(y)$, exact in a strip with compatible injection/extraction,
+or as an interior approximation sufficiently far from the contacts. The gradient-dominated
+regime has $|g|W/r\gg1$. For a physical local treatment the current-carrying layer
+of width $r/|g|$ must still be resolved by IT1--IT2. Contact corrections for an
+arbitrary finite sample have no bound here.}
+
+\begin{statement}
+Under IT7--IT8 the voltage drop in the current direction on the more resistive side is
+\[
+ R_{xx}^{\rm high}=\frac{|g|L}{1-e^{-|g|W/r}},\qquad
+ R_{xx}^{\rm low}=R_{xx}^{\rm high}e^{-|g|W/r}.                        \tag{IT.6}
+\]
+For a small longitudinal density contrast $\Delta n_\parallel=n(x+L)-n(x)$,
+the first-order Hall drop is
+\[
+ |g|L \simeq \frac{|\Delta n_\parallel|}{n_0}\,|B\partial_B f(\nu_0)|.
+\]
+This gives a four-terminal \emph{resistance} on a specified edge.
+\end{statement}
+\begin{proof}
+\step{1}{1} The transverse profile is fixed by the Hall slope.
+\pf For $\mathbf E=(r\mathbf1+PJ)\mathbf j$ one has $E_x=rj_x$ and $E_y=-Pj_x$.
+Then $\operatorname{curl}\mathbf E=0$ gives $r\partial_y j_x=-gj_x$.
+Normalization $\int_0^W j_x\,\dd y=I$ yields
+$j_x=I(g/r)e^{-gy/r}/(1-e^{-gW/r})$. In the uniform limit it gives $I/W$.
+\step{1}{2} The two probe readings differ by exactly $gL$ with a fixed ordering.
+\pf Integrate $E_x$ along each edge and divide by $I$ to obtain
+$R_{\rm bottom}=gL/(1-e^{-gW/r})$ and $R_{\rm top}=R_{\rm bottom}e^{-gW/r}$.
+Their difference is $gL$, and sorting them gives (IT.6). Integrating $-E_y$ across
+the bar gives $\phi(x,W)-\phi(x,0)=IP(x)$. Reversing $g$ interchanges the edges.
+\step{1}{3} $n_0\partial_{n_0} f(\nu_0)=\nu_0 f'(\nu_0)=-B\partial_B f(\nu_0)$.
+\pf Differentiate $\nu_0=n_0 h/(eB)$ at fixed $B$ and at fixed density, respectively.
+Between probes the leading Hall contrast is $|\nu_0 f'(\nu_0)\Delta n_\parallel/n_0|$.
+Expanding at one probe bounds the remainder by $\tfrac12\sup|f''|\,
+(\nu_0\Delta n_\parallel/n_0)^2$. Replacing $P(x)$ by its tangent is the
+affine-profile approximation in IT8.
+\qedstep{1} \pf The leading coefficient for the larger edge reading is
+$\alpha_{\rm edge}=L|\partial_x n|/n_0$ for a constant density gradient. The relative
+correction from finite $r$ in (IT.6) is $e^{-|g|W/r}/(1-e^{-|g|W/r})$.
+Averaging the two edges gives half the gradient-dominated peak. Converting an edge
+reading to an apparent sheet resistivity adds the factor $W/L$. The intrinsic local
+dissipative coefficient is still $r$. Pan et al., Figs.~2--3, compare the Hall
+finite difference at two densities with the measured longitudinal resistance.
+\end{proof}
+
+\hyp{IT9}{For the Simon--Halperin bulk model take a stationary, statistically
+isotropic, self-averaging smooth density field with mean $n_0$, rms $\delta n_{\rm rms}\ll n_0$,
+finite fourth moment, normalized covariance
+$g_n(|\vr|)=\langle\delta n(\vr)\delta n(0)\rangle/\delta n_{\rm rms}^2$,
+and fixed normalized statistics. The sample is large relative to the current-path
+correlation length. Write $\lambda$ for the rms of the linearized Hall fluctuation and
+assume $r\ll\lambda$. For the scaling version suppose the dimensionless response
+has small-$t$ behavior $C t^\omega[1+o(1)]$, $t=r/\lambda$. This percolation
+hypothesis has no uniform remainder estimate. To replace the nominal Hall derivative
+by the measured bulk derivative assume $B\partial_B(\rho_{xy}^*-f(\nu_0))$ is small
+on the scale of $B\partial_B f(\nu_0)$. Small amplitude errors alone do not control
+derivatives.}
+
+\begin{statement}
+Under IT7 and IT9, to the accuracy of the linearization and the stated scaling,
+\[
+ \rho_{xx}^*\simeq C\lambda^{1-\omega}r^\omega
+   \simeq \underbrace{C\,\frac{\delta n_{\rm rms}}{n_0}
+                 \left(\frac r\lambda\right)^\omega}_{\alpha_{\rm bulk}(B)}
+                 \left|B\frac{\dd\rho_{xy}^*}{\dd B}\right|.             \tag{IT.7}
+\]
+The usual signed derivative applies on a monotone Hall rise. A nearly field-independent
+coefficient requires weak field dependence of $(r/\lambda)^\omega$ and of the normalized
+statistics.
+\end{statement}
+\begin{proof}
+\step{1}{1} The Hall fluctuation has a known leading amplitude.
+\pf Taylor-expand $P=f(\nu_0)+f'(\nu_0)\nu_0\delta n/n_0+O((\delta \nu)^2)$.
+The rms norm of the remainder is at most
+$\tfrac12\sup|f''|\langle\delta\nu^4\rangle^{1/2}$. The rms linear amplitude is
+$\lambda=|\nu_0 f'(\nu_0)|\delta n_{\rm rms}/n_0$.
+\step{1}{2} The linearized problem depends on $r/\lambda$ and the normalized density law.
+\pf Write $P=f(\nu_0)+\lambda u$ with $u$ centered and of unit variance.
+Current conservation reduces the curl equation to
+$r\,\operatorname{curl}\mathbf j=\mathbf j\cdot\nabla P$. A constant Hall offset drops
+out. At nonzero mean current $\bar{\mathbf j}$ the bulk power identity gives
+$\rho_{xx}^*|\bar{\mathbf j}|^2=r\langle|\mathbf j|^2\rangle$ because the mean-zero
+potential-gradient correction pairs to zero with divergence-free flux. Therefore
+$\rho_{xx}^*/\lambda=t\langle|\mathbf j|^2\rangle/|\bar{\mathbf j}|^2$ depends only on
+$t$ and the normalized spatial law. Under IT9,
+$C=\lim_{t\downarrow0}t^{1-\omega}\langle|\mathbf j|^2\rangle/|\bar{\mathbf j}|^2$.
+For Gaussian disorder $g_n$ specifies the statistics. For other distributions higher spatial statistics can
+matter. The variance alone does not determine $C$.
+\step{1}{3} The empirical derivative follows in the indicated scaling regime.
+\pf Combine steps 1--2 with the chain rule in the strip proof and the Hall-derivative
+condition in IT9. Simon--Halperin, Eqs.~(1)--(4), use $R_{xx}$ for macroscopic
+sheet resistivity and $\mu$ for rms density. Their filling convention contains the Gaussian
+unit factor $c$. Differentiating the SI filling at fixed density gives the minus sign above.
+For $\omega=0$, $\alpha=C\delta n_{\rm rms}/n_0$. Approximating this same \emph{value} at
+small nonzero $\omega$ needs $|\omega\log(r/\lambda)|\ll1$. An approximately constant
+but different value only requires a slowly varying factor.
+\qedstep{1} \pf Simon--Halperin's single-scale percolation estimate uses correlation-length
+exponent $4/3$ and hull dimension $7/4$, giving $\omega=1/[2+(4/3)(7/4)]=3/13$.
+Treating successive well-separated disorder scales by the same scaling step multiplies
+exponents (two scales give $9/169$ in their example). These are scaling arguments
+following their Eqs.~(4)--(5). Smooth fluctuations by themselves do not yield an exact
+derivative law. The empirical observations of Chang--Tsui, St\"ormer et al.\ and
+R\"otger et al.\ are identified in their Refs.~1--2.
+\end{proof}
+
+\subsection*{Scope of the bulk model}
+\begin{remark}
+Equation (IT.1) evolves classical currents and voltages. Quantum interference between
+saddles, localization and the coherent plateau-transition critical exponent on scales
+shorter than $L_\phi$ require quantum amplitudes. Increasing $L_\phi$ until it reaches
+a domain or saddle separation removes the locality window in IT1. Ruzin--Feng,
+Eqs.~(3)--(8), relate the semicircle in their network to perpendicular mean phase
+currents. Their coherent-network extension uses scattering amplitudes and numerical
+evidence. The coincidence of a bulk arc does not identify a quantum critical exponent.
+Chklovskii--Shklovskii--Glazman, Fig.~1 and Eqs.~(25)--(27), resolve electrostatic
+edge strips at a smooth boundary. Chklovskii--Matveev--Shklovskii, Eq.~(2), treat
+short ballistic channels under distinct assumptions. A scalar contact voltage contains
+no channel-resolved occupations, selective transmission, or edge equilibration length.
+Shimshoni--Auerbach, Eqs.~(4), (6)--(10), obtain a quantized antisymmetrized Hall
+resistance for incoherently coupled puddles of the same filling in a separate
+network argument. A growth-sheet prediction still needs a local dissipative response,
+the actual density statistics and a justified contact model.
+\end{remark}
+
+\subsection*{Numerical checks}
+\noindent\texttt{scratch/th-inhomogeneous-transport/check.py} solves the following
+dimensionless test problems. Conductivities are in $G_0=e^2/h$ and resistivities and
+resistances in $R_K=1/G_0$. These synthetic checks do not use sample data.
+\begin{itemize}
+\item \emph{Equal fractions at zero field.} On each of 32 independently shuffled
+$48\times48$ periodic square bond networks, half the bonds had conductance 1 and
+half 9 (NumPy seed 1971). Two imposed mean fields and Kirchhoff's node equations
+gave mean $\Tr(\sigma_*)/2=3.005409$ with seed-to-seed standard error $0.004533$.
+The isotropic infinite-network prediction is $\sqrt{1\cdot9}=3$ by square-lattice
+duality, the bond version of (IT.2). The $0.18\%$ discrepancy includes finite size, whereas
+the standard error measures only sampling.
+\item \emph{Hall fixed point.} In a periodic four-square checkerboard with
+$(s_1,H_1)=(0.8,-1)$, $(s_2,H_2)=(1.2,-1/3)$, solve the two potential correctors by
+bilinear finite elements and integrate the flux. Equation (IT.2) predicts
+$(s_*,H_*)=(1.03279556,-0.73333333)$. Meshes of $16^2,32^2,64^2$ elements gave
+maximum absolute tensor-component errors $1.90\,10^{-3},6.27\,10^{-4},2.06\,10^{-4}$.
+At $64^2$ the pair was $(1.03278768,-0.73312709)$.
+\item \emph{Semicircle at unequal fractions.} Use a circular core of area fraction $p$
+inside a concentric unit disk, with affine boundary voltage. The harmonic dipole
+potentials have the form $-\mathbf a\cdot\vr$ in the core and
+$-\mathbf b\cdot\vr-\mathbf d\cdot\vr/|\vr|^2$ in the shell. Match voltage and
+normal current at $|\vr|=\sqrt p$ for both imposed fields. The outer normal flux
+is the normal component of one constant vector per drive, so the disk has the same
+boundary response to affine fields as an isotropic homogeneous disk. Such disks
+may also fill the plane up to zero area in a coated-disk assemblage. This test
+solves the interfaces directly. In zero field a core of conductance 1 and shell
+of conductance 9 at $p=1/2$ gave $3.857142857$. Matching the two dipoles at
+zero field gives $s_2[(s_1+s_2)+p(s_1-s_2)]/[(s_1+s_2)-p(s_1-s_2)]=27/7$. This isotropic
+medium has equal fractions but its law changes under phase exchange.
+At $p=0.37$ with the checkerboard's constituent tensors, applying
+$T(z)=(1.3z+0.2)/(0.9-0.4z)$ to both constituents gave a disk response within
+$1.57\,10^{-16}$ of $T(z_*)$ in the stated reduced units.
+With $H_1=-1$, $H_2=-1/3$, $s_1=s_2=\epsilon$, the squared-radius residual in
+the limiting circle is exactly $\epsilon^2$ by the finite-loss formula. The table
+gives maximum absolute residuals over 241 core fractions
+($1-p$ logarithmically spaced from $0.01\epsilon$ to 1). The peak is optimized
+separately over $p$. Equation (IT.5) predicts a limiting peak of $1\,R_K$.
+\[
+\begin{array}{c|c|c|c}
+\epsilon & \text{limiting circle} & \text{finite-loss circle} &
+   \max_p\rho_{xx}/R_K\\ \hline
+10^{-2}&1.0000\,10^{-4}&1.4\,10^{-15}&1.000750124\\
+10^{-3}&1.0000\,10^{-6}&6.74\,10^{-15}&1.000007500\\
+10^{-4}&1.00001\,10^{-8}&7.54\,10^{-14}&1.000000075
+\end{array}
+\]
+For a distinct Hall--insulator check choose $H_1=-1/3$, $H_2=0$, $p=1-3\epsilon$.
+At $\epsilon=10^{-3},10^{-4}$ inversion gave $\rho_{xy}/R_K=2.99996615,2.99999966$
+against 3, with finite $\rho_{xx}/R_K=1.51127,1.50113$.
+\item \emph{Longitudinal density gradient.} With $W=1,L=2$ in a common length unit,
+$r=0.01$, $gW=0.1$, a 1000-interval trapezoidal discretization of the normalized strip
+current equation gave bottom/top readings $0.200009080$ and $0.00000907964$.
+Equation (IT.6) gives $0.200009080$ and $0.00000908040$. Reversing $g$ interchanged
+the probes. For the independent curved Hall step $f(\nu)=2-\tanh[3(\nu-1)]$ evaluated
+about $\nu_0=0.9$, dividing its two-probe Hall difference by
+$|B\partial_B f|$ gave $0.019996378,0.009999547,0.004999943$ for imposed fractional
+density differences $0.02,0.01,0.005$. These tests check the strip solution and
+the Taylor coefficient. They do not measure a random-disorder percolation exponent.
+\end{itemize}
+
+\subsection*{References fetched}
+\noindent The names below are subdirectories of \texttt{refs/}. Each contains
+\texttt{paper.pdf}. The stated equation numbers refer to those local copies.
+\begin{itemize}
+\item \path{dykhne-1971-two-phase}.
+A.~M. Dykhne, \emph{Conductivity of a Two-dimensional Two-phase System},
+Sov. Phys. JETP 32, 63 (Russian original 1970), Eqs.~(1)--(9).
+\href{https://www.jetp.ras.ru/cgi-bin/dn/e_032_01_0063.pdf}{JETP PDF}.
+\item \path{dykhne-1971-anomalous-plasma}.
+A.~M. Dykhne, \emph{Anomalous Plasma Resistance in a Strong Magnetic Field},
+Sov. Phys. JETP 32, 348 (Russian original 1970), Eqs.~(3)--(5), (14), (22)--(23).
+\href{https://www.jetp.ras.ru/cgi-bin/dn/e_032_02_0348.pdf}{JETP PDF}.
+\item \path{dykhne-1994-two-phase}.
+A.~M. Dykhne and I.~M. Ruzin, Phys. Rev. B 50, 2369 (1994), Eqs.~(8)--(23).
+\href{https://journals.aps.org/prb/pdf/10.1103/PhysRevB.50.2369}{Publisher PDF}.
+\item \path{ruzin-1995-semicircle-cond-mat-9408043}.
+I.~Ruzin and S.~Feng, Phys. Rev. Lett. 74, 154 (1995), Eqs.~(1)--(8).
+\href{https://arxiv.org/abs/cond-mat/9408043}{Preprint and \texttt{source.tex.gz}}.
+\item \path{simon-1994-resistivity-cond-mat-9406031}.
+S.~H. Simon and B.~I. Halperin, Phys. Rev. Lett. 73, 3278 (1994), Eqs.~(1)--(5).
+\href{https://arxiv.org/abs/cond-mat/9406031}{Preprint and \texttt{source.tex.gz}}.
+\item \path{pan-2005-density-gradient-cond-mat-0506623}.
+W.~Pan et al., Phys. Rev. Lett. 95, 066808 (2005), Figs.~2--3.
+\href{https://arxiv.org/abs/cond-mat/0506623}{Preprint and \texttt{source.tar.gz}}.
+\item \path{chklovskii-1992-edge}.
+D.~B. Chklovskii, B.~I. Shklovskii and L.~I. Glazman, Phys. Rev. B 46, 4026 (1992),
+Fig.~1 and Eqs.~(25)--(27).
+\href{https://bpb-us-w2.wpmucdn.com/campuspress.yale.edu/dist/0/1149/files/2015/10/prb-46-4026-261nu26.pdf}{Yale copy}.
+\item \path{chklovskii-1993-strips}.
+D.~B. Chklovskii, K.~A. Matveev and B.~I. Shklovskii, Phys. Rev. B 47, 12605
+(1993), Eq.~(2) and Fig.~1.
+\href{https://journals.aps.org/prb/pdf/10.1103/PhysRevB.47.12605}{Publisher PDF}.
+\item \path{shimshoni-1997-hall-insulator-cond-mat-9607031}.
+E.~Shimshoni and A.~Auerbach, Phys. Rev. B 55, 9817 (1997), Eqs.~(4), (6)--(10).
+\href{https://arxiv.org/abs/cond-mat/9607031}{Preprint and \texttt{source.tar.gz}}.
+\item \path{hilke-1998-hall-insulator-cond-mat-9810172}.
+M.~Hilke et al., Nature 395, 675 (1998), Eq.~(1) and Fig.~3.
+\href{https://arxiv.org/abs/cond-mat/9810172}{Preprint and \texttt{source.tar.gz}}.
+\item \path{hilke-1998-semicircle-cond-mat-9810217}.
+M.~Hilke et al., companion preprint, Figs.~1--2 (integer and fractional transitions).
+\href{https://arxiv.org/abs/cond-mat/9810217}{Preprint and \texttt{source.tar.gz}}.
+\end{itemize}
+
+\subsection*{Proposed dictionary entries}
+\begin{description}
+\item[Electrochemical voltage $\phi$.] In-plane force per unit charge
+$\mathbf E=-\nabla\phi$, in V/m. The sign corresponds to electron charge $-e$.
+\item[$J$ and $z$.] Clockwise quarter-turn $J(v_x,v_y)=(v_y,-v_x)$. For the dictionary
+conductivity tensor define $z=\sigma_{xy}+\ii\sigma_{xx}$ (S) and for its inverse
+$z_\rho=\rho_{xy}+\ii\rho_{xx}=-1/z$ ($\Omega$).
+\item[Bulk effective tensor $\sigma_*$.] Relation
+$\langle\mathbf j\rangle=\sigma_*\langle\mathbf E\rangle$ for an infinite homogenized
+medium or a periodic cell. Four-terminal resistances additionally specify contacts and geometry.
+\item[Locality scales.] $\xi_d$ is the screened-disorder variation length, $L_\phi$
+the phase-coherence length, and $b$ the averaging length used to define a local patch.
+\end{description}

@@ -1,0 +1,26 @@
+# dis-donors bare potential realisation. Electron potential energy, q=0 removed.
+sample = "test-sheet"  # TEST SHEET unless sheet path is data/samples/
+materials = "data/materials/gaas.toml"
+sheet = "test/dis-donors/sheet_test.toml"
+code = "src/dis-donors/dis_donors.py + make_run.py"
+commit = "6d84baa"
+seed = 1
+box_nm = 4000.0
+grid = 256
+dx_nm = 15.625
+units = "potential_bare_meV.npy in meV; donor_positions_nm.csv in nm; periodic box"
+B_reference_T = 5.0
+lB_nm_at_Bref = 11.4736
+EC_meV_at_Bref = 9.96055
+box_over_lB_at_Bref = 348.628
+potential_std_meV = 9.27266
+potential_std_analytic_meV = 10.2862  # (1/L^2) sum_q S(q), same discrete modes
+donor_placement = "explicit Poisson positions binned to grid for the FFT (shift <= dx/2); unbinned positions in donor_positions_nm.csv; background+roughness are Gaussian-spectrum realisations (modelled)"
+potential_std_over_EC = 0.930939
+n_cm2 = 1e+11
+spacer_nm = 80.0
+n_d_cm2 = 1e+11
+n_bg_cm3 = 1e+14
+subband = "fang-howard"
+donor_correlation_model = "uncorrelated"  # uncorrelated Poisson = base case
+screening_for_lifetimes = "T=0 RPA, no local-field correction (modelled); potential file is BARE/unscreened"
