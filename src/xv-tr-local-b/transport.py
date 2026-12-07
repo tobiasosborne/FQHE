@@ -71,11 +71,12 @@ def _warn_current_layers(xy, gradients, r, hall):
         warnings.warn(
             f'Mesh may under-resolve low-loss current layers: '
             f'max h_parallel |grad(P)| / min(r) = {ratio:.3g} exceeds 1',
-            RuntimeWarning, stacklevel=5,
+            RuntimeWarning, stacklevel=4,
         )
+    return float(ratio)
 
 
-def _elements(mesh, field, *, stream):
+def _elements(mesh, field):
     xy = mesh.points[mesh.triangles]
     edges = np.roll(xy, -2, axis=1) - np.roll(xy, -1, axis=1)
     a, b = xy[:, 1] - xy[:, 0], xy[:, 2] - xy[:, 0]
@@ -83,11 +84,7 @@ def _elements(mesh, field, *, stream):
     gradients = np.stack((edges[:, :, 1], -edges[:, :, 0]), axis=-1) / (2 * area[:, None, None])
     quadrature = (xy + xy.sum(axis=1, keepdims=True) / 3) / 2
     s, hall = _coefficients(field, quadrature)
-    if stream:
-        norm = s**2 + hall**2
-        s, hall = s / norm, -hall / norm
-        _warn_current_layers(xy, gradients, s, hall)
-    return area, gradients, s.mean(axis=1), hall.mean(axis=1)
+    return xy, area, gradients, s, hall
 
 
 def _assemble(mesh, area, gradients, s, hall, *, periodic):
@@ -127,7 +124,8 @@ def _solve_free(matrix, fixed, fixed_values, source):
 
 def effective_tensor(mesh, field):
     """Volume-averaged σ for the two Cartesian mean electric fields on a torus."""
-    area, gradients, s, hall = _elements(mesh, field, stream=False)
+    _, area, gradients, s, hall = _elements(mesh, field)
+    s, hall = s.mean(axis=1), hall.mean(axis=1)
     matrix = _assemble(mesh, area, gradients, s, hall, periodic=True)
     sigma = np.stack((s, hall, -hall, s), axis=1).reshape(-1, 2, 2)
     # The constant Hall offset pairs to zero with periodic test gradients.
@@ -142,7 +140,12 @@ def effective_tensor(mesh, field):
 
 
 def _stream_matrix(mesh, field):
-    return _assemble(mesh, *_elements(mesh, field, stream=True), periodic=False)
+    xy, area, gradients, s, hall = _elements(mesh, field)
+    norm = s**2 + hall**2
+    r, p = s / norm, -hall / norm
+    ratio = _warn_current_layers(xy, gradients, r, p)
+    matrix = _assemble(mesh, area, gradients, r.mean(axis=1), p.mean(axis=1), periodic=False)
+    return matrix, ratio
 
 
 @dataclass(frozen=True)
@@ -150,6 +153,8 @@ class StreamSolution:
     mesh: Mesh
     stream: np.ndarray
     reaction: np.ndarray
+    warning_ratio: float
+    stream_overshoot: bool
 
     def voltage_drop(self, positive, negative):
         """V(positive)−V(negative) for point probes on insulating boundary nodes."""
@@ -169,15 +174,31 @@ class StreamSolution:
         return weights @ self.reaction[self.mesh.boundary]
 
 
+def _solve_stream(mesh, matrix, fixed, fixed_values, warning_ratio):
+    load = np.zeros((len(mesh.points), fixed_values.shape[1]))
+    stream = _solve_free(matrix, fixed, fixed_values, load)
+    # P1 extrema are nodal. Compare each drive with its Dirichlet lift and
+    # allow roundoff at the scale of that drive's boundary values.
+    low, high = fixed_values.min(axis=0), fixed_values.max(axis=0)
+    tolerance = 1e-12 * np.maximum(abs(low), abs(high))
+    overshoot = bool(np.any(
+        (stream.min(axis=0) < low - tolerance) | (stream.max(axis=0) > high + tolerance)
+    ))
+    if overshoot:
+        warnings.warn(
+            'Mesh may under-resolve the stream function: values exceed the Dirichlet range',
+            RuntimeWarning, stacklevel=3,
+        )
+    return StreamSolution(mesh, stream, matrix @ stream, warning_ratio, overshoot)
+
+
 def prescribed_stream(mesh, field, boundary_values):
     """Solve for a prescribed normal current via its boundary stream primitive."""
     boundary_values = np.asarray(boundary_values, dtype=float)
     if boundary_values.ndim == 1:
         boundary_values = boundary_values[:, None]
-    matrix = _stream_matrix(mesh, field)
-    load = np.zeros((len(mesh.points), boundary_values.shape[1]))
-    stream = _solve_free(matrix, mesh.boundary, boundary_values, load)
-    return StreamSolution(mesh, stream, matrix @ stream)
+    matrix, ratio = _stream_matrix(mesh, field)
+    return _solve_stream(mesh, matrix, mesh.boundary, boundary_values, ratio)
 
 
 def corner_contacts(side, arm):
@@ -250,6 +271,14 @@ class ElectrodeSolution:
     solution: StreamSolution
     voltages: np.ndarray  # electrode index by drive index, last electrode grounded
 
+    @property
+    def warning_ratio(self):
+        return self.solution.warning_ratio
+
+    @property
+    def stream_overshoot(self):
+        return self.solution.stream_overshoot
+
     def resistance(self, positive, negative, drive=0):
         """Voltage difference for a unit current drive."""
         return self.voltages[positive, drive] - self.voltages[negative, drive]
@@ -272,15 +301,13 @@ def electrodes(mesh, field, contacts, currents, *, stabilize=True):
     fixed_mask = (arc == -1) | (np.roll(arc, 1) == -1)
     fixed = mesh.boundary[label[fixed_mask]]
     lift = lifts[fixed_mask]
-    matrix = _stream_matrix(mesh, field)
+    matrix, ratio = _stream_matrix(mesh, field)
     if stabilize:
         matrix = _contact_diffusion(matrix, mesh, field, edges >= 0)
-    load = np.zeros((len(mesh.points), len(currents)))
-    stream = _solve_free(matrix, fixed, lift @ currents.T, load)
-    reaction = matrix @ stream
-    voltage = lift.T @ reaction[fixed]
+    solution = _solve_stream(mesh, matrix, fixed, lift @ currents.T, ratio)
+    voltage = lift.T @ solution.reaction[fixed]
     voltage -= voltage[-1].copy()
-    return ElectrodeSolution(StreamSolution(mesh, stream, reaction), voltage)
+    return ElectrodeSolution(solution, voltage)
 
 
 def current_pairs(count, pairs):

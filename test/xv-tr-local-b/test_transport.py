@@ -41,13 +41,35 @@ def test_current_layer_warning_uses_mesh_width_in_drift_direction():
         return as_conductivity(.001, 1 + .1 * x)
 
     coarse = contact_mesh(1, 1, 8, 8, contacts)
-    with pytest.warns(RuntimeWarning, match=r'low-loss current layers.*12\.5 exceeds 1'):
-        electrodes(coarse, field, contacts, DRIVES)
+    with pytest.warns(RuntimeWarning) as coarse_warnings:
+        coarse_result = electrodes(coarse, field, contacts, DRIVES)
+    assert coarse_result.warning_ratio == pytest.approx(12.5)
+    assert any('12.5 exceeds 1' in str(warning.message) for warning in coarse_warnings)
 
     fine = contact_mesh(1, 1, 8, 128, contacts)
+    with pytest.warns(RuntimeWarning, match='values exceed the Dirichlet range') as fine_warnings:
+        fine_result = electrodes(fine, field, contacts, DRIVES)
+    assert fine_result.warning_ratio == pytest.approx(.78125)
+    assert len(fine_warnings) == 1
+
+
+def test_stream_overshoot_warns_on_aligned_pixel_step():
+    contacts = corner_contacts(1, .125)
+    mesh = contact_mesh(1, 1, 8, 8, contacts)
+
+    def field(x, y):
+        return as_conductivity(.001, np.where(x < .5, 1., 1.1))
+
+    with pytest.warns(RuntimeWarning, match='values exceed the Dirichlet range'):
+        result = electrodes(mesh, field, contacts, DRIVES)
+
+    assert result.warning_ratio == 0
+    assert result.stream_overshoot is True
+
     with warnings.catch_warnings():
         warnings.simplefilter('error', RuntimeWarning)
-        electrodes(fine, field, contacts, DRIVES)
+        uniform_result = electrodes(mesh, constant(1., 0.), contacts, DRIVES)
+    assert uniform_result.stream_overshoot is False
 
 
 def test_zero_field_vdp_finite_contact_and_point_limit():

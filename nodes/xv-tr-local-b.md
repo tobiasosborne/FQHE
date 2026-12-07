@@ -73,9 +73,13 @@ screening map. Its contact dimensions are model choices.
    layer scale `r/|∇P|`. For a linear `P(x)` and constant `r`, this reduces to
    `Δy |∂x P| / r`. The uniform `gW/r=50000` bar triggers at `2500`. The graded
    run still triggers in the coarse interior, though it resolves the strip's edge
-   layer. This diagnostic samples gradients within stream elements. Grid-aligned
-   jumps, sub-element variations missed by quadrature and the periodic potential
-   solve fall outside its scope.
+   layer. The ratio samples gradients within stream elements and misses jumps
+   aligned with element edges. A second check compares the nodal stream extrema
+   with the Dirichlet lift for each drive. It warns if a value falls outside the
+   lift's range beyond roundoff, which can catch under-resolution at aligned
+   pixel steps. Stream and electrode results expose the maximum gradient ratio
+   as `warning_ratio` and the range flag as `stream_overshoot`. Both checks apply
+   to stream solves.
 
 ### Homogeneous square reference
 
@@ -109,12 +113,14 @@ screening map. Its contact dimensions are model choices.
 
 ## How it was checked
 
-`bin/light -- .venv/bin/python -m pytest test/xv-tr-local-b` passed all 9 tests
-in 5.18 s on two threads. The tests use the dictionary Hall-bar
+`bin/light -- .venv/bin/python -m pytest test/xv-tr-local-b` passed all 10 tests
+on two threads. The tests use the dictionary Hall-bar
 formulas, the point-contact van der Pauw identity, the finite-contact reference
 above, IT.2, IT.4, IT.6 and the discrete Onsager identity. The current-layer test
 triggers at a ratio of `12.5` on an `8×8` mesh and clears at `0.78125` on an
-`8×128` mesh. The `N=48` screening reciprocity case warns with a ratio of `2.00`.
+`8×128` mesh, where the stream still overshoots. An aligned pixel step sets
+`stream_overshoot` at a ratio of zero. The `N=48` screening reciprocity case
+warns with a ratio of `2.00` and also overshoots.
 Mesh-dependent errors are deterministic and are reported against the analytic
 value or as successive mesh differences.
 
@@ -212,9 +218,11 @@ piecewise field representation matters even at the original map resolution.
 
 `electrodes(mesh, field, contacts, currents)` accepts any array-valued
 `field(x, y) -> (σ_xx, σ_xy)` with finite coefficients and strictly positive
-`σ_xx`. The caller loads `dis-screening`'s `nu.csv`, interpolates with x along
-rows and y along columns as indicated in the sidecar, and applies its local
-`σ(ν)` law. `contact_mesh(side, side, nx, ny, contacts)` uses the same coordinate
+`σ_xx`. The caller loads `dis-screening`'s `nu.csv` and passes a continuous
+filling map, for example via bilinear interpolation, before applying its local
+`σ(ν)` law. The sidecar specifies x along rows and y along columns. The
+gradient ratio misses jumps at aligned pixel boundaries.
+`contact_mesh(side, side, nx, ny, contacts)` uses the same coordinate
 units as the field. For the square-corner model, `corner_contacts(side, arm)`
 takes a positive arm length per edge. Drive A→B and read D−C for `R_xx` in
 this model. Drive A→C and take the field-odd part of D−B for `R_xy` in the
@@ -226,11 +234,31 @@ The reader gives stated van der Pauw wiring through
 `sheet.input('measurement.wiring')` and the modelled square corner-contact
 layout through `sheet.hypothesis('H_vdp_corner_contacts')`. The source leaves
 piece shape and size, contact locations and dimensions, and trace leads unstated.
-Route A needs explicit choices for the physical map-to-piece mapping, finite
-contact arm, and positive local loss law. With A=1, B=2, C=3, D=4, the
-hypothesis label `R_13,24` reverses the voltage order used for the positive
-digitized Hall resistance. The simulation API takes
-explicit geometry and field inputs, so these choices belong to the caller.
+
+Laptop meshes leave small-loss plateau `R_xx` unresolved for Hall variations
+on the scale of the screening map. In the round 2 check at `σ_xx=10⁻³ G₀`,
+the gradient ratio falls from 9.83 at `N=64` to 4.59 at `N=128`. At
+`σ_xx=10⁻⁵ G₀`, `R_xx` changes from `3.53e−3` to `2.26e−3 R_K` on
+the same meshes. [Round 2 review](../reviews/xv-tr-local-b.md#round-2)
+
+## Notes for int-first-trace
+
+1. **Scale separation.** Name the assumption that the disorder correlation
+   length is much smaller than the piece and contact sizes. The piece size is
+   unstated. Treat the `4 μm × 4 μm` screening tile as a representative periodic
+   cell, average it with `effective_tensor`, and use the averaged tensor in the
+   homogeneous van der Pauw model.
+2. **Contact arm.** Use corner arms of length `≤ 0.01W` per edge. An arm of
+   `0.04W` shifts `R_xy` by about `0.25%` in the homogeneous reference above.
+3. **Lead polarity.** Number A, B, C, D as 1, 2, 3, 4 counterclockwise from the
+   bottom-left corner. The sheet's `R_13,24 = −R_AC,DB`. The longitudinal
+   `R_12,43 = R_AB,DC` uses the same sign.
+4. **Loss law and diagnostics.** Specify the local loss law and its positive
+   `σ_xx` floor. Log `warning_ratio` and `stream_overshoot` at each field point.
+   Report `R_xx` as unresolved wherever the ratio exceeds 1 or the overshoot
+   flag is set.
+5. **Field reversal.** Reverse the Hall coefficient for the solver at `−B` and
+   take `[R_xy(B) − R_xy(−B)]/2` in the chosen lead order.
 
 ## Changes after round 1
 
