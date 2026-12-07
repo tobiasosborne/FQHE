@@ -4,6 +4,74 @@ Status: **open → draft in progress** (worker Opus 5.5, 2026-12-07). Nothing he
 Every link of the chain is draft, provisional or modelled (see the provenance table); the trace is a
 diagnostic of where Route A fails, not a prediction.
 
+## HANDOFF (stopped by the advisor, 2026-12-07 14:20; status draft, unreviewed)
+
+**Result = the central run (n_bg × 1, cl-gaps steps tables, 2.00–8.00 T every 0.02 T, 301 fields).**
+Figure `runs/int-first-trace/figure/first_trace.{png,pdf}` (+ `maps.{png,pdf}`); data
+`runs/int-first-trace/trace/bg1.00_steps.{csv,json}`, `runs/int-first-trace/screening/bg1.00_steps/`,
+`runs/int-first-trace/potential/`. The ν maps themselves are in `scratch/int-first-trace/maps/` (not runs/).
+
+(1) **Against the measurement.**
+- *Plateau heights:* every computed plateau is at R_K/ν_k to ≤ 5 × 10⁻⁸ relative, for 2, 5/3, 8/5,
+  11/7, 10/7, 7/5, 4/3, 1, 2/3, 3/5 and 4/7. The measured heights agree with these values to 2 × 10⁻³
+  (they are where the measurement is, by construction).
+- *Plateau widths* (|R_xy·ν − 1| < 2 × 10⁻³, measured vs computed, T):
+  - ν = 1: 1.56 (3.45–5.01) vs 0.14 (4.12–4.26), **11× too narrow**.
+  - 2/3: 0.41 vs 0.22.
+  - 5/3: 0.10 vs 0.06.
+  - 10/7: 0.03 vs 0.08.
+  - 4/3: 0.13 vs 0.10.
+  - 3/5: 0.25 vs 0.24.
+  - 4/7: 0.18 vs 0.22.
+  - 8/5, 11/7, 7/5: within 0.01–0.02 T.
+  - **7/11 (6.59 T), 4/5 (5.22 T), 5/9 (7.52 T), 6/11 (7.66 T) are absent**: there is no clean energy,
+    hence no jump.
+  - These are one 4 µm tile and draft inputs, so the agreement for the fractions is not evidence that
+    Route A is right (full table under Results).
+- *R_xx:* computed 157–169 Ω, nearly flat, at fully compressible fields; ≈ 100–270 Ω between
+  plateaus; 0.01–0.04 Ω inside plateaus. The measured R_xx is 10–4000 Ω and structured.
+  - **R_xx is flagged UNRESOLVED at 301/301 fields.** The tile current-layer ratio
+    h_∥|∇ρ_xy|/min ρ_xx is 1.3 × 10³–8.5 × 10³ (xv-tr-local-b note 4). The current layers have width
+    r/|∇ρ_xy| ≲ 0.1 nm with the local Drude loss 1/(n̄eμ₀) = 1.77 Ω, far below the 15.6 nm mesh and
+    below ℓ_B, so IT1 also fails physically.
+  - In the smoke checks the value changes by a factor 3–30 between pixel and bilinear ν. It is
+    driven by Hall gradients from grid-scale noise in ν(r), which comes from the in-well background
+    term of V_dis (see "Grid-scale structure").
+  - *Classical limit:* R_xy = B/(1.0029 n̄ e) at the 19 fully compressible fields (cause not settled).
+  - *SdH τ_q check impossible:* the trace starts at 2 T, where ω_cτ_q ≈ 41; predicted τ_q = 7.8 ps.
+
+(2) **Provenance:** the full table is in the section "Provenance table" below (also drawn in the figure).
+
+(3) **Unfinished, with exact resume commands** (repo root; heavy queue).
+- *Done:* the sensitivity *screening* scans `bg0.50_steps`, `bg1.25_steps`, `bg2.00_steps`,
+  `bg1.00_steps_plus` and `bg1.00_steps_minus` (0.05 T; `runs/int-first-trace/screening/<case>/stats.csv`;
+  maps in `scratch/int-first-trace/maps/<case>/`).
+- *Not done (cancelled):* their transport, and the numerical checks (pixel, ε = 10⁻³, r_c × 1000,
+  mesh 512).
+
+      HEAVY_PRIO=5 bin/heavy ift-tr-sens 6 6 -- src/int-first-trace/jobs_transport.sh sens
+      HEAVY_PRIO=7 bin/heavy ift-tr-checks 10 6 -- src/int-first-trace/jobs_transport.sh checks
+      .venv/bin/python src/int-first-trace/plot.py        # redraws with the n_bg band and checks once those traces exist
+      .venv/bin/python src/int-first-trace/plateaus.py bg1.00_steps bg0.50_steps bg1.25_steps bg2.00_steps
+      .venv/bin/python src/int-first-trace/summarise.py bg1.00_steps
+
+  If the maps in scratch/ are lost, regenerate them first:
+
+      HEAVY_PRIO=5 bin/heavy ift-screen-bg1 4 6 -- julia --project=. -t 6 src/int-first-trace/run_screening.jl bg1.00_steps 1.00 steps 2.00 8.00 0.02
+      HEAVY_PRIO=6 bin/heavy ift-screen-sens 4 6 -- src/int-first-trace/jobs_sens.sh
+
+- *Tests:* `bin/light -m 6 -- julia --project=. test/int-first-trace/runtests.jl` (67 Julia + 12
+  Python, all pass).
+- *Next steps:*
+  0. Requested by the orchestrator, not run: one field with the full `central` table on a grid
+     coarse enough for H4 (h ≳ 30 ℓ_B, e.g. 16² on the 4 µm tile), against `steps` on the same grid,
+     to size LC-S.
+  1. Run the sensitivity transport.
+  2. Coarse-grain V_dis at ≈ ℓ_B (or treat in-well impurities beyond LDA) and rerun.
+  3. Use an ensemble of tiles.
+  4. Get clean energies for 7/11, 4/5 and 5/9.
+  5. Find a local loss law with justification, or replace it (Route B).
+
 ## Statement
 
 Run Route A for target T-A: sample sheet → clean energy function μ(ν) (cl-gaps, draft) → bare disorder
@@ -82,7 +150,12 @@ is established.
 | Background impurity density n_bg | well 7.230 × 10¹² cm⁻³, AlGaAs 200 nm each side at 2 n_bg; **calibrated on μ(B=0), provisional (Born)** (cal-csathy-711, `runs/cal-csathy-711/born.json`, read before that node was draft); trace also at n_bg × {0.5, 1.25, 2}; ×1.25 represents the beyond-Born bias ×1.16–1.27 measured by xv-mobility (unreviewed) | **calibrated (provisional)** — μ(B=0) is no longer a check |
 | Roughness | omitted (H_roughness_omitted) | modelled |
 | Bare potential V_dis on the tile | dis-donors-2 `realise` (accepted code), 4 µm × 4 µm, 256², seed 1; one realisation | computed (one sample of the ensemble; no ensemble error bar) |
-| Clean energy function μ(ν) | cl-gaps `steps` tables (jumps D·Δ_c from sphere ED, κ = 0, polarised, PH and H-spin copies; ν = 1, 2 jumps HF/single-flip models); ± tables for the spread (LC-S, LC0) | **draft** (cl-gaps unreviewed); steps = modelled |
+| Clean energy function μ(ν) | cl-gaps `steps` tables (commit of the tables: cl-gaps 5171e27 sidecar; jumps D·Δ_c from sphere ED, κ = 0 central, LL mixing only as a band); ± tables for the spread, linear in B between tabulated fields (LC0) | **draft** (cl-gaps unreviewed) |
+| — hypothesis LC-S | "negative compressibility between fractions dropped; μ flat between jumps". The full tables have −dμ/dν ≈ 7–8.5 E_C, refused by dis-screening H4 on grids finer than ≈ 30 ℓ_B; the convex hull loses every fractional jump (cl-gaps), so no other convexification is used. Error unknown; ruling pending with the advisor. The coarse-grid single-field comparison with the full table was **not run** (stopped by the advisor) | modelled |
+| — missing fractions | 4/9, 5/9, 6/11, 7/11, 4/5, 5/7 (no jump → no plateau possible); 7/11 at 6.59 T is a measured feature | absent |
+| — ν = 1 jump | X₀₀ + E_Z, single spin flip: an **upper bound** (skyrmions not computed) | modelled |
+| — ν = 2 jump | ħω_c − E_Z + X₀₀ − X₀₁, Hartree–Fock only | modelled |
+| — spin | fully polarised for ν < 1; 1 < ν < 2 fractions are H-spin copies of the LLL fractions (spin-unpolarised 2/3, 4/3, 8/5 not considered) | modelled |
 | Screening map ν(r) | dis-screening convex solver, T = 0, certified ‖δν‖₂ < 10⁻⁶ per field | **draft** (dis-screening round 2 pending) |
 | Local conductivity law | LC1–LC3 of this node: ρ_xy = R_K/ν(r); ρ_xx = 1/(n̄eμ₀) in compressible cells; 10⁻²·that in pinned cells | **modelled** (no derivation; outside IT1 in compressible regions) |
 | Homogenisation | xv-tr-local-b `effective_tensor` on the periodic tile, bilinear ν (LC4) | computed (accepted code); mesh error measured, current layers **unresolved** |

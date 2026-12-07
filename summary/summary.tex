@@ -3,9 +3,10 @@
 \usepackage{amsmath,amssymb}
 \usepackage[margin=1in]{geometry}
 \usepackage{microtype,enumitem}
+\usepackage{graphicx}
 \usepackage[hidelinks]{hyperref}
 \title{Computing the fractional quantum Hall plot: summary of the current state}
-\author{}\date{Version 1, 7 December 2026}
+\author{}\date{Version 2, end of wave 1, 7 December 2026}
 \begin{document}\maketitle
 
 \section*{The goal}
@@ -32,8 +33,12 @@ the sample's geometry.
 
 \section*{What is established}
 A result counts as established only when its node in \texttt{dag.md} is \emph{accepted}: it was
-written by one model and checked by a different one. Eleven nodes are accepted so far (including \texttt{th-screening} and \texttt{gt-experiment-data}, below). None of them
-is yet a computed resistance curve.
+written by one model and checked by a different one. At the end of wave 1, 27 nodes are accepted. They
+include the theory nodes below, the disorder model (\texttt{dis-donors-2}), the table of clean energies
+and gaps (\texttt{cl-gaps}), the Route~A transport solver (\texttt{xv-tr-local-b}), several
+independent cross-checks, and a \emph{provisional} calibration of the background impurity density
+of sample~A (\texttt{cal-csathy-711}). None of them is a computed resistance curve; the first curve
+(below) is an unreviewed draft.
 
 \paragraph{The model and its constants.} \texttt{gt-materials} fixes the gallium-arsenide constants
 with sources: band mass, $g$ factor and dielectric constant, with $\varepsilon=12.35$ as the default
@@ -78,13 +83,48 @@ states the classical equations used by Route~A: if the conductivity varies slowl
 current flows as in an ordinary conductor with a position-dependent conductivity tensor, and it
 names the conditions under which that is valid.
 
+\section*{The first computed curve (draft, unreviewed)}
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{../runs/int-first-trace/figure/first_trace.png}
+\caption{Route~A for sample~A (\texttt{int-first-trace}, draft, unreviewed): computed $R_{xy}$ and
+$R_{xx}$ from 2 to 8~T over the measured curves. Central background density, one $4\,\mu$m patch of
+disorder, one random realisation. The computed $R_{xx}$ is \emph{not resolved} at any field.}
+\end{figure}
+The chain from the growth record to a resistance curve has been run once, for sample~A. The disorder
+potential of the donors and background impurities is screened by the electrons using a simplified
+energy function (perfect screening between fractions, jumps of the computed size at each fraction).
+Each small region is then given a local conductivity (quantised Hall response where the electron
+density is locked at a fraction, an ordinary resistive response elsewhere), and the current flow
+through the square sample is solved.
+
+What it shows. The steps of $R_{xy}$ at $5/3$, $8/5$, $11/7$, $10/7$, $7/5$, $4/3$, $2/3$, $3/5$ and
+$4/7$ appear with widths within about a factor of two of the measured ones. That their \emph{positions}
+match is not a test: they are fixed by the stated density. The width agreement comes from one small
+patch of disorder and an energy function with large uncertainties, so it is not evidence that the
+approach is right. The $\nu=1$ step is eleven times too narrow (0.14~T against 1.56~T); a likely
+reason, not demonstrated, is that the model lets every compressible region conduct, whereas in the
+real sample the charges there can be localised by disorder. The measured steps at $7/11$, $4/5$,
+$5/9$ and $6/11$ are missing, because no clean energies were computed for those fractions. The
+computed $R_{xx}$ depends on details of the numerical grid by large factors, because the currents
+concentrate in layers far thinner than the grid and than the magnetic length; it is not a result.
+The screening runs with the background density halved and doubled were done, but their current-flow (transport) step was not run.
+
 \section*{What is being worked on}
-Exact diagonalisation on the sphere (two independent codes, one of which agrees with Fano et al.\
-to their printed precision and is in review) and on the torus; DMRG on the cylinder;
-composite-fermion Monte Carlo; the donor-disorder model and its screening; three transport routes
-(a local-conductivity Hall-bar solver, now in review; a composite-fermion Kubo calculation; and
-brute-force Chern-number calculations); and open-ended research nodes. The literature library and
-the benchmark tables are being corrected after review.
+Wave~1 ended on 7 December 2026 with these nodes as unreviewed drafts: exact diagonalisation on the
+sphere and on the torus (both agreeing with independent codes to all printed digits), DMRG on the
+cylinder, composite-fermion Monte Carlo (code only, no production results), a diffusion Monte Carlo
+solver with Landau-level mixing (its gaps at $1/3$ and $2/5$ agree with \texttt{cl-gaps} within the
+errors), the Kubo calculation of Route~B and the brute-force Chern numbers of Route~C (which needs a
+fix). Many of their large runs never ran; the commands to resume them are recorded.
+
+Open findings, each from two of our own calculations or a calculation and a measurement disagreeing:
+(i) the usual weak-scattering (Born) formula underestimates the mobility by a factor 1.14--1.36 when
+impurities sit inside the electron layer, so the calibrated impurity density is provisional;
+(ii) for sample~B the model's quantum lifetime is 2.4--3.9 times longer than the one read from the
+measured low-field oscillations; (iii) the clean energy as a function of density bends the wrong way
+between fractions (negative compressibility), so it cannot be used locally on scales below about
+50 magnetic lengths. Wave~2 will treat the compressible regions by several routes, including a
+non-local functional built from the computed density response of the clean system.
 
 \section*{The target samples}
 No published sample has both resistance curves over the whole field range together with a complete
@@ -94,9 +134,10 @@ record and never combined with another: (A, primary) the Cs\'athy-group sample o
 from 0 to 12.6~T; (C, secondary) the Nakamura et al.\ (2020) device, both curves between 7.6 and
 9.9~T, through $\nu=1/3$. All three were measured with contacts on the edge of a roughly square piece
 (van der Pauw wiring), not on a Hall bar, so the calculation must model that configuration. The
-converted data files (\texttt{gt-experiment-data}) are accepted; their growth records are being
-redone so that only what each paper states counts as an input (\texttt{gt-sheets}), and missing
-inputs such as the donor density become named, modelled assumptions.
+converted data files (\texttt{gt-experiment-data}) and the growth records (\texttt{gt-sheets-2}, as
+records of what each paper states) are accepted. Missing inputs, such as the density of background
+impurities, are named modelled assumptions; for samples A and B it is calibrated, provisionally, on
+the stated zero-field mobility, so that mobility is no longer a check for them.
 
 \section*{What failed}
 \texttt{th-screening} (the statistics of the potential of remote donors) was correct except for one
@@ -105,4 +146,8 @@ only up to sets of zero area; that question is ill-posed as stated. The advisor 
 accepted the rest; connectivity on a grid is now a separate diagnostic (\texttt{th-spanning}), and
 nothing depends on it. \texttt{gt-experiment} found no ideal sample and mislabelled the provenance of
 some of its data; it was split, its data accepted after relabelling, and the target chosen as above.
+Eleven nodes in all were rejected at the second and final review round. Most were rejected for
+interfaces and bookkeeping (data readers, guards, numerical certificates outside the physical range),
+and in several of them the physics was confirmed in the same review. Each was restated by the advisor
+and replaced; the list is in \texttt{waves/wave-01-report.md}.
 \end{document}
