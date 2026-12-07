@@ -1,38 +1,57 @@
 # Growth / measurement sheet: sample of Huang et al. (Nat. Commun. 15, 1461, 2024) and Hussain et al. (PNAS Nexus 4, pgaf254, 2025).
-# Every field: value + source, or "not stated". Provenance: nodes/gt-experiment.md. Nothing here is a model parameter; items marked [inferred] are NOT stated for this sample.
-# Source codes: [H25] Hussain et al. 2025 (refs/hussain-2025-711-pnasnexus, Methods paragraph "Materials and Methods");
-#   [H24] Huang et al. 2024 (refs/huang-2024-sixflux-natcomm, Intro and Methods); [C21] Chung et al. 2021 + SI (refs/chung-2021-ultrahq-2010.02283).
+# Provenance: nodes/gt-experiment.md (revised after round-1 review).
+# RULES FOR THIS FILE.  (1) Fields in [sample], [electrons], [structure], [measurement] are INPUT fields: a number or text appears there ONLY if the sample's own
+#   source states it; otherwise the value is the string "not stated" (an unknown input; nothing is filled in, fitted or inferred).
+#   (2) Everything that is a modelled estimate, a value from another sample of the same growth series, or a published calculation is in [source_notes] or
+#   [validation_references] and must never be read as an input.
+# Source codes: [H25] Hussain et al. 2025 (refs/hussain-2025-711-pnasnexus, Methods); [H24] Huang et al. 2024 (refs/huang-2024-sixflux-natcomm);
+#   [C21] Chung et al. 2021 + SI (refs/chung-2021-ultrahq-2010.02283).
+
 [sample]
 name = "csathy-711"
 material = "GaAs/AlGaAs, electron gas (2DEG)"
 carrier = "electrons"
-open_dataset = "Zenodo doi:10.5281/zenodo.16236508 (CC-BY-4.0); trace = Fig. 1"
-grown_by = "L.N. Pfeiffer, K.W. West, K.W. Baldwin (Princeton); 'newest generation of samples of the highest quality' [H24], citing [C21]"
+open_dataset = "Zenodo doi:10.5281/zenodo.16236508 (CC-BY-4.0); trace = Fig. 1 (Fig1.xlsx); Fig. 2 (fig2.xlsx) is the 5.90-6.95 T window at four temperatures"
+grown_by = "L.N. Pfeiffer, K.W. West, K.W. Baldwin (Princeton); [H24] calls it 'the newest generation of samples of the highest quality' and cites [C21]"
+same_wafer_as_chung_2021 = "NOT established (same growth series, similar density and well width; wafer identity not stated in any source)"
 
 [electrons]
-n_cm2 = 1.01e11            # [H25] 'a density of 1.01 x 10^11 /cm^2'; [H24] same
-n_note = "crude check from the nu=1 plateau centre in the Fig.1 data (3.45-5.01 T window of |Rxy-h/e2|<2e-4): 1.016e11 cm^-2 (convert.py output; consistency check only)"
-mobility_cm2Vs = 35e6      # [H25] 'low-temperature mobility 35 x 10^6 cm^2/Vs'; [H24] same. Temperature of the mobility measurement: not stated (C21 measure mobility at 0.3 K, in this family)
+n_cm2 = 1.01e11            # [H25] Methods: 'a density of 1.01 x 10^11 /cm^2'; [H24] same
+mobility_cm2Vs = 35e6      # [H25] Methods: 'low-temperature mobility 35 x 10^6 cm^2/Vs'; [H24] same. Temperature of the mobility measurement: not stated
 quantum_lifetime = "not stated"
 Dingle_ratio = "not stated"
 
 [structure]
-type = "single GaAs quantum well, symmetric"
-well_width_nm = 49         # [H25], [H24] 'width of the quantum well is 49 nm'
-Al_fraction_barrier = "not stated for this sample. [inferred, NOT stated] family of C21: stepped barrier x=0.12 next to the well (spacer s2), x=0.24 further out (spacer s1, buffers)"
-spacer_nm = "not stated for this sample. [inferred, NOT stated] The nearest row of C21 SI Table S1 (n=1.00e11, mu=36e6, w=50.0 nm) has s1=136 nm, s2=120 nm (total well-edge to doping well 256 nm, DWS layer order in SI Fig. S3). Sample here is 49 nm wide, 35e6, 1.01e11: same family but NOT shown to be the same wafer."
-doping_scheme = "not stated for this sample. [inferred, NOT stated] doping-well structure of C21 SI Fig. S3: Si-doped GaAs 2.83 nm between two AlAs 1.98 nm layers, on both sides of the well (symmetric)"
-donor_density_cm2 = "not stated (also not stated in C21 / SI). Chung et al. 2022 (refs/chung-2022-understanding-limits-2206.13902) only *assume* n_RI in {0.5 n, n, 3e11 cm^-2} in a mobility model - a model assumption, not a measurement"
-background_impurity = "not stated for this sample. Family-level model estimate (C21 main text): residual impurity ~1e13 cm^-3 in the GaAs QW; Chung 2022 Fig.2 caption: 1.25e13 (GaAs) and 2.5e13 cm^-3 (AlGaAs) fitted to mobility data = modelled, not measured"
-cap_and_buffers = "not stated for this sample; C21 SI Fig. S3 family: 10 nm GaAs cap, 300 nm Al0.24Ga0.76As buffers, ~1100 nm Al0.24Ga0.76As/GaAs superlattice, 500 nm GaAs buffer (family-level only)"
-growth_temperature = "not stated for this sample; C21 Methods: substrate ~640 C"
+type = "single GaAs quantum well; symmetry not stated"       # [H24]/[H25] state 'a 49 nm wide quantum well' only
+well_width_nm = 49         # [H25], [H24]
+Al_fraction_barrier = "not stated"
+spacer_nm = "not stated"
+doping_scheme = "not stated"
+donor_density_cm2 = "not stated"
+background_impurity = "not stated"
+cap_and_buffers = "not stated"
+growth_temperature = "not stated"
 
 [measurement]
-temperature_mK = 7.6       # [H25]/[H24] Fig. 1 caption: T = 7.6 mK; He-3 immersion cell
-geometry = "van der Pauw (square piece) [H24 Methods]; size not stated for this sample (C21 family: ~4 mm x 4 mm)"
-contacts = "not stated for this sample"
-Hall_bar_W_L = "not applicable: no Hall bar. R_xx is a van der Pauw configuration resistance; R_xy likewise. Contact configuration not stated."
-illumination = "none: 'our sample was cooled in dark' [H24 Methods]; [H25] says no illumination mentioned"
+temperature_mK = 7.6       # [H25] Fig. 1: T = 7.6 mK (He-3 immersion cell); carbon thermometer calibrated against a quartz-fork He-3 viscometer
+geometry = "van der Pauw wiring [H24 Methods]; shape and size of the piece NOT stated"
+contacts = "not stated"
+contact_configuration_of_Rxx_and_Rxy = "not stated"
+Hall_bar_W_L = "not applicable: not a Hall bar"
+illumination = "none: 'our sample was cooled in dark' [H24 Methods]"
 excitation = "3 nA, 13 Hz lock-in [H25]"
-B_range_T = [2.0, 8.0]     # dataset Fig1.xlsx; does NOT include nu=1/3 (12.4 T) nor B<2 T
-thermal_cycles = "two cooldowns, 0.5% density change between them; lowest-T data rescaled by that amount (Zenodo description)"
+B_range_T = [2.0, 8.0]     # Fig1.xlsx; does NOT include nu = 1/3 (about 12.5 T = 3 n h/e) nor B < 2 T
+Rxy_sign = "positive for B > 0 in the file (dictionary sign); laboratory voltage-lead polarity not stated by [H24]/[H25]"
+thermal_cycles = "two cooldowns with 0.5% density difference [H25]; only the 7.6 mK panel of Fig. 2 (Fig. 2d) is rescaled by that amount; the delivered Fig. 1 B axis is as published (the same 7/11 point is at 6.590 T in Fig. 1 and 6.555 T in Fig. 2d)"
+
+[source_notes]
+# NOT inputs.  Values below describe OTHER samples of the same growth series or modelled estimates, kept for orientation and validation only.
+flagged_family_values_from_chung_2021 = "barrier Al fraction (stepped 0.12 / 0.24), spacer (s1 = 136 nm, s2 = 120 nm in the Table S1 row n = 1.00e11, mu = 36e6, w = 50.0 nm), doping scheme (doping well AlAs / Si:GaAs / AlAs on both sides), cap and buffers (10 nm GaAs cap, 300 nm Al0.24Ga0.76As, ~1100 nm AlGaAs/GaAs superlattice, 500 nm GaAs buffer) and growth temperature (~640 C) are NOT stated for this sample; the values quoted here are from the C21 growth series. Only a shared growth series is established, not a shared structure."
+symmetric_type_note = "'symmetric' for this device is unverified (not stated in H24/H25); it is true only of the C21 structure"
+donor_and_background_note = "no source states the donor sheet density or the residual impurity density for this sample; the model estimates of C21 (~1e13 cm^-3) and Chung 2022 (1.25e13 / 2.5e13 cm^-3) were fitted to mobilities of other samples and are modelled, not measured"
+
+[validation_references]
+# Checks of the delivered trace against its own stated density (never fed back), with Fig. 1 fields; see nodes/gt-experiment.md.
+n_h_over_e_T = 4.177024    # n h/e for n = 1.01e11 cm^-2; nu = 1/3 would be at 12.531 T
+nu1_contiguous_plateau_window_T = [4.128, 4.187]   # |Rxy - h/e^2| < 2e-4 (units h/e^2), contiguous around n h/e; midpoint implies n = 1.005e11 cm^-2 (0.5% below stated)
+Rxx_noise_window_T = [4.1, 4.3]                     # central nu = 1 plateau; Rxx in -1.08 .. +1.03 Ohm there

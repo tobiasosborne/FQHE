@@ -1,39 +1,56 @@
-# Growth / measurement sheet: sample of Chung et al., Nature Materials 20, 632 (2021) Fig. 3 (n ~ 1.0e11 /cm^2).  Source code [C21] = main text + Methods;
-#   [C21-SI] = Supplementary Information (refs/chung-2021-ultrahq-2010.02283/supplement.txt, Fig. S3, Table S1). Missing = "not stated". Items marked [inferred] are NOT stated.
+# Growth / measurement sheet: sample of Chung et al., Nature Materials 20, 632 (2021) Fig. 3 (n ~ 1.0e11 /cm^2).
+# Source codes: [C21] main text + Methods (refs/chung-2021-ultrahq-2010.02283/paper.txt); [C21-SI] Supplementary Information (supplement_nmat_MOESM1.pdf; Fig. S3, Table S1);
+#   [C22] Chung et al. 2022 (refs/chung-2022-understanding-limits-2206.13902), a DIFFERENT study (mobility samples).
+# RULES: fields in [sample], [electrons], [structure], [measurement] are INPUT fields: stated numbers or the string "not stated".  Modelled estimates, assumptions of other papers
+#   and details stated only for other samples/studies are in [source_notes] / [validation_references] and are never inputs.
+
 [sample]
 name = "chung-2021-n1.0"
 material = "GaAs/AlGaAs, electron gas (2DEG)"
 carrier = "electrons"
 open_dataset = "Nature Materials Source Data (CSV, MOESM4) for Fig. 3; local copy raw/moesm4.csv"
-grown_by = "L.N. Pfeiffer, K.W. West, K.W. Baldwin (Princeton), MBE with 17 K cold plates, 'ultra-high-quality' growth [C21]"
+grown_by = "L.N. Pfeiffer, K.W. West, K.W. Baldwin (Princeton), MBE with 17 K cold plates [C21]; Y.J. Chung designed, grew and evaluated all samples [C21 Author Contributions]"
+sheet_row_match = "the main text points to SI Table 1 for 'the specific layer structure for this sample'; the only row with n ~ 1.0e11 is n = 1.00e11 (matched by density; the correspondence of the Fig. 3 trace to that row is stated only in that form)"
 
 [electrons]
-n_cm2 = 1.0e11             # [C21] main text: 'n ~ 1.0 x 10^11 /cm^2'; SI Table S1 row 1.00; density deduced from quantum Hall features [C21 Methods]
-n_note = "check from the R_xx minimum of nu=1/3 in the source data: B=12.378 T -> n=0.998e11 cm^-2 (convert.py output; consistency check only)"
-mobility_cm2Vs = 36e6      # [C21-SI] Table S1 row n=1.00: 36.0 x 10^6; measured at T ~ 0.3 K in a He-3 cryostat in vdP geometry, mu = 1/(rho n e), rho = pi R_ave / ln 2 [C21 Methods]
-mobility_note = "the row n=1.00e11 of Table S1 is matched to the Fig. 3 sample by density only (main text points to 'Supplementary Information Table 1' for 'the specific layer structure for this sample')"
-quantum_lifetime = "not stated (low-field SdH to nu=106 shown, Fig. 3(b), but no Dingle analysis for this sample)"
+n_cm2 = 1.0e11             # [C21] main text 'n ~ 1.0e11 /cm^2' (one significant figure); [C21-SI] Table S1 row 1.00; density deduced from quantum Hall features [C21 Methods]
+mobility_cm2Vs = 36e6      # [C21-SI] Table S1 row n = 1.00: 36.0e6; measured at ~0.3 K (3He cryostat, van der Pauw), mu = 1/(rho n e), rho = pi R_ave / ln 2 [C21 Methods]
+quantum_lifetime = "not stated"       # low-field SdH to nu = 106 is shown (Fig. 3b) but not analysed for tau_q in [C21]
 
 [structure]
-type = "single GaAs quantum well, symmetric, doping-well structure (DWS)"
+type = "single GaAs quantum well; doping-well structure (DWS) on both sides per [C21-SI] Fig. S3 (symmetric as drawn; the SI states the structure of all samples follows Fig. S3)"
 well_width_nm = 50.0       # [C21-SI] Table S1 row 1.00
-Al_fraction_barrier = "stepped barrier: Al0.12Ga0.88As next to the well (thickness s2), Al0.24Ga0.76As outside (s1) [C21-SI Fig. S3]"
-spacer_s1_nm = 136         # [C21-SI] Table S1 row 1.00 (Al0.24 spacer, outer)
-spacer_s2_nm = 120         # [C21-SI] Table S1 row 1.00 (Al0.12 spacer, inner, next to the well)
-spacer_total_nm = 256      # s1+s2: well edge to the doping well (sum is arithmetic; Chung 2022 quotes s=213 nm for n=1.2e11, which equals s1+s2=214 of the 1.15e11 row, consistent)
-doping_scheme = "doping well on BOTH sides: AlAs 1.98 nm / Si-doped GaAs 2.83 nm / AlAs 1.98 nm, then Al0.24Ga0.76As 300 nm buffer [C21 Fig. 2(b), C21-SI Fig. S3]"
-donor_density_cm2 = "not stated. (Chung 2022 only assumes n_RI = 0.5n, n or 3e11 cm^-2 in a mobility model.)"
+Al_fraction_inner = 0.12   # [C21-SI] Fig. S3 / text: 12%/24% stepped barrier; inner (next to the well) layer thickness s2
+Al_fraction_outer = 0.24   # outer layer thickness s1
+spacer_s1_nm = 136         # [C21-SI] Table S1 row 1.00 (Al0.24Ga0.76As, outer)
+spacer_s2_nm = 120         # [C21-SI] Table S1 row 1.00 (Al0.12Ga0.88As, inner, adjacent to the well)
+barrier_thickness_sum_nm = 256     # s1 + s2 = sum of the two AlGaAs barrier layers, well edge to the edge of the AlAs/Si:GaAs/AlAs stack (arithmetic sum of the table values)
+doping_stack = "AlAs 1.98 nm / Si-doped GaAs 2.83 nm / AlAs 1.98 nm, both sides, then Al0.24Ga0.76As buffer [C21-SI] Fig. S3 (thicknesses nominal)"
+doping_layer_centre_from_well_edge_nm = 259.395   # = 256 + 1.98 + 2.83/2 (nominal; assumes the well edge is the first AlGaAs interface and the stack order of Fig. S3). Reference plane for model use: well edge = interface of the 50.0 nm GaAs well with the Al0.12 barrier; the distance to the nominal centre of the Si:GaAs layer is 259.395 nm; the well-centre to doping-centre distance is 259.395 + 25.0 = 284.395 nm
+donor_density_cm2 = "not stated"
 silicon_cell_temp_or_flux = "not stated"
-background_impurity = "model estimate in [C21]: ~1e13 /cm^3 (GaAs QW), 'roughly one impurity per 10 billion atoms' from mu(n) models of Refs 38, 46: modelled, not measured"
-cap_and_buffers = "10 nm GaAs cap; 300 nm Al0.24Ga0.76As; ~1100 nm Al0.24Ga0.76As/GaAs SL (100 x (10 nm + 1.4 nm)); 500 nm GaAs buffer; GaAs(001) substrate [C21-SI Fig. S3]"
-growth_temperature = "substrate ~640 C; GaAs rate 2.83 A/s [C21 Methods]"
+background_impurity = "not stated"      # no measurement; the ~1e13 cm^-3 figure of [C21] is a mobility-based model estimate, see [source_notes]
+cap_and_buffers = "10 nm GaAs cap; 300 nm Al0.24Ga0.76As; ~1100 nm Al0.24Ga0.76As/GaAs superlattice (100 x (10 nm + 1.4 nm)); 500 nm GaAs buffer; GaAs(001) substrate [C21-SI Fig. S3]"
+growth_temperature = "substrate ~640 C; GaAs growth rate 2.83 A/s [C21 Methods]"
 
 [measurement]
-temperature_mK = 30        # [C21] 'T ~ 30 mK' dilution refrigerator
-geometry = "van der Pauw, square ~4 mm x 4 mm, alloyed contacts at corners and edge midpoints (In/Sn, 425 C anneal; stated for the mobility samples in Chung 2022 Section IV; [C21 Methods] states 'square shape, typical size 4 mm x 4 mm')"
+temperature_mK = 30        # [C21] 'T ~ 30 mK' (dilution refrigerator, magnetotransport of the main text)
+geometry = "van der Pauw configuration, square piece of typical size 4 mm x 4 mm [C21 Methods, stated for the samples of the paper]"
+contacts = "not stated for the Fig. 3 device in [C21]. (Corner and midpoint In/Sn contacts annealed at 425 C are from the 2022 mobility study [C22 Sec. IV] and are not established for this device.)"
+contact_configuration_of_Rxx = "not stated"
 Hall_bar_W_L = "not applicable (no Hall bar)"
-illumination = "red LED, 5 min at ~4 K (dilution fridge; 10 K for the 3He mobility measurements), 6 mA through the LED, then 30 min wait [C21 Methods]"
+illumination = "red LED, 5 min at ~4 K in the dilution refrigerator (6 mA through the LED), then 30 min wait [C21 Methods]; the 3He mobility measurements use ~10 K"
 excitation = "not stated for Fig. 3"
 sweep_rate = "1 T/h [C21 Methods]"
 B_range_T = [0.0, 12.6]
-Rxy = "NOT in this source (only R_xx; Source Data Fig. 3 has no R_xy)"
+Rxy = "NOT in this source (Source Data Fig. 3 has R_xx only)"
+vdP_conversion = "[C21 Methods] give rho = pi R_ave/ln 2 for the ZERO-FIELD mobility (average over all four-probe configurations); this is no finite-field conversion and no statement about the contact configuration of the Fig. 3 R_xx trace"
+
+[source_notes]
+# NOT inputs.
+background_impurity_model_estimate = "[C21] ~1e13 cm^-3 GaAs, from mu(n) models (Refs 38, 46 of [C21]); based on mobility, so a mobility prediction from it is not an independent check"
+C22_mobility_model_assumptions = "[C22] Fig. 2 / Sec. V assume n_BI = 1.25e13 cm^-3 (GaAs) and 2.5e13 cm^-3 (AlGaAs) and vary n_RI in {0.5 n, n, 3e11 cm^-2}: model assumptions fitted to mobilities of a different sample set"
+donor_density_comment = "no donor sheet density, Si cell data or background profile is given for this sample in [C21]/[C21-SI]"
+
+[validation_references]
+n_check_from_nu_one_third_minimum = "R_xx minimum at B = 12.3784 T gives n = 0.9977e11 cm^-2 for nu = 1/3 (convert.py output; consistency check only, never fed)"
