@@ -63,6 +63,13 @@ Route notation: node · method · model · language. Draft routes count only onc
   RPA off-shell kernel ×1.14, repulsive background ×1.36 (csathy-711 central μ 23.99 / 26.09 / 28.53e6 for RPA-attractive /
   TF-attractive / TF-repulsive vs Born 21.01e6). Route (a) (time propagation) is a diagnostic only; its well-centre disagreement with (b)
   is being chased. Consequence handled by the advisor's two-stage calibration (cal-csathy-711 provisional on Born). **Open.**
+- **Quantum lifetime: model vs measurement for T-B (finding, 2026-12-07; cal-chung-2021 draft, unreviewed).** With n_bg calibrated
+  (Born, provisional) on the stated μ = 36e6, dis-donors-2 predicts τ_q = 7.91 ps (7.68–8.03 over n_bg ×2…×½). A Dingle analysis of the
+  measured low-field R_xx envelope gives 3.29 ± 0.19 ps (field offset inferred from the oscillation phase) or 2.05 ± 0.11 ps (nominal
+  field); regression-only errors. The model's τ_q is ×2.4–3.9 too long: this is the independent check kept by the advisor's
+  calibration ruling, and it fails. Not explained by the n_bg uncertainty (τ_q moves 4% over ×½…×2) nor by the Born bias (xv-mobility:
+  τ_q agrees exact vs Born to 0.1–2%). Candidate causes (unexamined): a missing short-range or small-angle scattering mechanism,
+  inhomogeneous density broadening of the Dingle envelope, the Dingle method itself. **Open.**
 - **Negative compressibility vs local screening (finding, 2026-12-07; cl-gaps draft).** The ED energies at adjacent fractions plus jumps
   D·Δ_c force μ(ν) to fall between fractions (input-based bound 3.9–4.9 E_C per unit ν; 6.9–8.5 in the published central tables).
   dis-screening's convexity hypothesis H4 admits such tables only on grids coarser than ~35–40 ℓ_B. Advisor: wave 1 uses the convex

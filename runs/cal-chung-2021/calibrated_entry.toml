@@ -1,0 +1,18 @@
+[modelled.H_background_calibrated]
+kind = "calibrated"
+value = 6955218509892.768
+unit = "cm^-3"
+fills = ["structure.background_impurity_density_per_cm3"]
+calibrated_on = { quantity = "electrons.mobility_cm2_per_Vs", label = "mu(B=0)", source = "C21-SI Table S1, row n = 1.00 (mu = 36.0 x 10^6 cm^2/Vs); identified with the Fig. 3 sample through the main-text pointer to SI Table 1" }
+independent_of_stated_mobility = false
+statement = "CALIBRATED (PROVISIONAL) on the stated zero-field mobility with the fixed donor density and calculated setback specified below."
+reasoning = "Invert the linear background transport rate with the other model inputs fixed. The T=0 Born/RPA model includes remote, background and excludes roughness (no explicit [roughness] table). The uncorrelated effective donor sheet has total H_donor_sheet = 1e+11 cm^-2 at H_donor_plane = 259.395 nm from the well edge. The GaAs well and 200 nm of AlGaAs on each side contribute to the background, with the AlGaAs density 2 times the GaAs density. H_roughness_omitted covers interface and alloy roughness. The advisor's provisional gate ruling (2026-12-07) uses the independent Born agreement in xv-mobility with dis-donors-2 over the 16 matched Chung points (relative mobility error ≤ 2.3e-4)."
+basis = ["C21-SI Table S1, row n = 1.00 (mu = 36.0 x 10^6 cm^2/Vs); identified with the Fig. 3 sample through the main-text pointer to SI Table 1"]
+error = "Model-dependent density. The donor sensitivity is quantified over the declared scan in nodes/cal-chung-2021.md. The mobility deficit from the excluded mechanisms is absorbed into n_bg. H_Born_in_well: Born approximation for in-well background scatterers; xv-mobility (unreviewed) measures a bias in n_bg of ×1.16–1.27. The round-1 review finds model-dependent shifts, with illustrative T-A density factors ×1.26 (attractive TF) and ×1.39 (repulsive TF), and a smaller mobility correction with attractive static RPA (xv.md, mobility row)."
+supplies = ["background_density_GaAs_per_cm3", "background_density_AlGaAs_per_cm3"]
+params = { barrier_over_well = 2.0, barrier_depth_nm = 200.0 }
+[modelled.H_background_calibrated.check]
+method = "Compare the predicted quantum lifetime with the low-field SdH envelope"
+against = "trace.derived_checks"
+status = "pending: exploratory comparison awaits wave-2 review"
+result = "Trace-derived Dingle comparison in nodes/cal-chung-2021.md."
