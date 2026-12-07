@@ -23,3 +23,72 @@ Found by reading the archived code on 2026-12-07 (nothing was re-run):
 - **Almost no tests.** One materials test; five other test files were never written.
 - **The experimental overlay was a hole gas** with B rescaled to match filling factors, not the
   electron-gas sample the model described.
+
+## From wave 1 (2026-12-07)
+
+Sources: `waves/wave-01-report.md`, `xv.md`. A learning that rests on a draft node says so.
+
+### Physics
+
+- **Plateau positions are not a test of a trace.** They are fixed by the stated density. The tests
+  are plateau widths, R_xx, and which fractions appear.
+- **Electrostatics alone gets the integer plateau badly wrong.** In the first Route A trace (draft)
+  the fractional plateau widths are within about a factor two of the measured ones, but ν = 1 is
+  eleven times too narrow (0.14 T against 1.56 T). The model lets every compressible region
+  conduct. A wide plateau needs the dilute carriers away from exact filling to be localised, and
+  that has to come from a quantum calculation with the short-range disorder. *Lesson: Route A
+  needs a local conductivity law that knows about localisation; it cannot be a Drude loss.*
+- **The lowest-Landau-level energy function cannot be a local-density functional below about
+  35–50 ℓ_B.** The gaps force the chemical potential to fall steeply between fractions (negative
+  compressibility), and that length is the same as the disorder correlation length. Taking the
+  convex hull is no fix: it removes the fractional jumps. Wave 1 used flat steps between jumps
+  (perfect screening in compressible regions), as a named hypothesis.
+- **Born fails for impurities inside the well.** They are strong scatterers (phase shifts of order
+  one). Exact scattering changes the mobility by ×1.14–1.36, depending on the screening model and
+  the sign of the impurity charge (draft). Remote donors are fine on Born. *Lesson: a correction
+  that depends on a modelled choice is a range, not a number.*
+- **Mobility cannot be both input and check.** No growth sheet states the background impurity
+  density, so it is calibrated on the zero-field mobility and the mobility stops being a check.
+- **The calibrated disorder model fails its one independent check.** For the Chung sample it
+  predicts a quantum lifetime 2.4–3.9 times longer than the measured low-field oscillations give
+  (draft). Unexplained. Candidates: density inhomogeneity across the sample, a missing small-angle
+  mechanism, or the extraction method.
+- **An exact force-balance identity** (accepted) ties both resistances to the force the disorder
+  exerts under current. It is an untested second route to the resistivity.
+- **Small systems alias.** On the sphere and on small tori the same finite system can belong to
+  two fillings. Check for this before extrapolating, and do not count aliased rows as independent.
+- **A source can contradict itself.** Two published composite-fermion energies miss the same
+  paper's stated correction. A benchmark row that fails its own source's arithmetic is marked
+  unverified and never decides a test.
+
+### Method
+
+- **Cross-validation must differ in method, not only in code.** Two codes sharing the Born
+  approximation agreed to 2×10⁻⁴ and were both 20% off. The findings of this wave all came from
+  routes that differed in method.
+- **When a reviewer keeps finding new holes in a guard, remove the freedom the guard polices.**
+  Two rejections in a row came from patching checks on a flexible reader. Bind by construction:
+  frozen, hashed sample models; one validating implementation.
+- **Code nodes declare a domain of validity and refuse input outside it.** Reviews judge inside the
+  domain and at its boundary. Before this rule, edge cases far outside physical use cost whole
+  review rounds.
+- **Most second-round rejections were about interfaces, guards and bookkeeping, not physics**
+  (seven of eleven). The physics or data were often confirmed right in the same review. Rule on
+  these quickly by splitting the node: accept what was verified, restate the rest.
+- **A fit hidden in a writer is a circular check.** The donor code silently fitted the background
+  density to the measured mobility. Calibration is a separate, explicit, labelled step.
+- **Nothing is quoted from memory**, including by reviewers and fixers.
+
+### Running a wave
+
+- **Compute, not model quota, limited the numerics.** Of the heavy jobs, 66 never started. The
+  queue needs priorities and two slots from the first minute, with the critical path at the front.
+- **Measured quota for one wave of about five hours:** Claude +11 points (about a dozen Opus and
+  Sonnet workers plus the orchestrator), Codex +9, Gemini +18 from three Neon workers, Muse +16
+  from two nodes. Gemini and Muse cannot carry more than one or two nodes each per wave.
+- **Jobs launched from an agent's shell die with its session**, queue waiters included. Long jobs
+  need a launcher that outlives the agent, and owners must re-check their tickets.
+- **Shared machine:** never kill processes by name pattern; cap every run's memory.
+- **Resume scripts live in tracked paths**, and work in progress on an input node is committed
+  before a consumer of it is reviewed.
+- **A worker may keep working after its handoff.** Stop the task explicitly at wind-up.
