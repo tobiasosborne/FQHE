@@ -148,3 +148,105 @@ minor.
   ≤ 6.2e−15.
 - **Not checked.** I did not re-run `benchmarks.py` / `compare.py` in full (load). I reproduced
   the CSV values I relied on directly as above.
+
+# Round 2
+Reviewer: Claude Opus 5.5
+Verdict: **ACCEPT** (final round; the minor items below are fixed by the author without re-review)
+
+All round-1 issues are resolved. The solver is unchanged in substance. The new run-time
+diagnostic is correct and tested. The node's claims now match what it shows.
+
+## Verification of the round-1 fixes
+
+1. **Like-for-like probe: fixed.** `compare.py::metal_bar` now reads R_xy at
+   `x_hall = (x1+x2)/2 = 5`, and R_xx over 4→6. `comparison.csv` row 19 gives β = 1, 100×10:
+   0.7071066264517, which is −1.906e−8 R_K from the Rendell–Girvin finite-contact value
+   0.7071066455073. Row 28 gives β = 10: −4.36e−9. These match my round-1 rerun
+   (0.707106626452). The −1.61e−6 "mesh bias" claim is withdrawn in the table and in
+   "Changes after round 1".
+2. **End effect: fixed and tested.** The node gives length 8 −2.06e−6 and length 16 −5.83e−12 R_K.
+   The new test asserts length 16 to 1e−11, and it passes. This agrees with my primal FEM from
+   round 1 (length 16 below 1e−11). The node now attributes the shift to physical shorting, not
+   to solver error.
+3. **Pixel-map wording: fixed.** The node says the aligned P1 pixel problem *is* the central
+   discretisation (code consistency). It explains why: zero symmetric coupling across the shared
+   diagonal and cancelling constant-Hall terms. The independent comparison is against SG. The
+   N = 512 row (ρ_xx 0.52942866, ρ_xy 2.97962320) matches my round-1 run (0.5294287,
+   2.9796232). Δρ_xx against SG dual goes 1.701e−4 → 1.049e−4 R_K, so the gap shrinks with N
+   and is discretisation error.
+4. **Under-resolution warning: adequate, with a stated scope.** I checked
+   `_warn_current_layers`. The three quadrature points are the vertex images under
+   x ↦ (x + c)/2, so Σ∇λ_i P(q_i) = ∇P/2, and the factor 2 is right. `drift = J∇P`, and the ptp
+   of the projections is h_∥|∇P|. The ratio uses min r over the element's samples. The criterion
+   is measurable, and it is tested both ways (12.5 on 8×8 triggers; 0.78 on 8×128 clears). It
+   also fires in the N = 48 screening test (ratio 2.00). My own plateau-like runs
+   (`scratch/review-xv-tr-local-b/r2_warn.py`) used the bilinear `nu0.325` map with s = const
+   and H = −(1/3 + 0.1(ν − ν̄)):
+   - s = 1e−3: ratio 9.83 at N = 64 and 4.59 at N = 128. It warns.
+   - s = 1e−5: ratio 983 at N = 64 and 459 at N = 128. It warns. R_xx = 3.53e−3 → 2.26e−3
+     R_K (unconverged), and the stream overshoots to [−3.0, 3.7] against [−1, 1]. The warning is
+     doing its job.
+   - **The same map pixel-constant at N = 256, s = 1e−5, gives no warning**, but the stream
+     overshoots to [−2.47, 1.88], so it is just as unresolved. The node says this
+     ("grid-aligned jumps … fall outside its scope"), so this is not a false claim. It is the
+     main practical gap (minor 1). The chessboard mechanism is left open, as asked: "The
+     mechanism behind the large direct P1 value remains open." `xv.md` has been softened to
+     "not demonstrated".
+5. **Minors: fixed.** Reciprocity is now "an exact algebraic identity of the method … checks
+   signs and reaction pairing". The synthetic-square Hall value is now 2.9847 ± 0.0005 R_K, with
+   the N = 128→256 change of 4.81e−4 stated. The conformal reference is labelled quadrature
+   stability, with FEM confirmation only to ~3e−5. The O(h|P|) contact-stabilisation
+   perturbation that persists as r → 0 is now stated. The contacts are cited as "hypothesis IT3".
+
+**Tests.** `bin/light -- env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -p no:cacheprovider -q test/xv-tr-local-b`
+passed 9 tests in 4.72 s. The one RuntimeWarning is the intended under-resolution warning in
+the N = 48 Onsager test.
+
+## Remaining minor items (author fixes, no re-review)
+
+1. **Add the stream maximum-principle check to the diagnostic.** div(ρ∇ψ) = 0 obeys a maximum
+   principle, so any ψ outside the range of its Dirichlet lift shows under-resolution. This
+   catches grid-aligned pixel jumps, which the ∇P criterion misses (item 4 above). It costs one
+   min/max per solve.
+2. **Return the diagnostic value as well as warning.** Put the ratio (and overshoot) on
+   `ElectrodeSolution`. A B-scan can then log it per field point. Python's warning registry
+   collapses repeated identical messages, so a warning alone can be lost.
+3. **Route A section.** Say that the caller should pass a continuous (e.g. bilinear) ν map,
+   since the ∇P criterion is blind to pixel steps. Also state the consequence shown above: at
+   plateau-like loss (s ≲ 1e−3 G₀ with ν gradients of the screening-map size), laptop meshes
+   do not resolve R_xx. The warning says so, but the node should say it in words.
+
+## Route A interface: what int-first-trace must decide
+
+Nothing blocks int-first-trace. The API takes explicit geometry, field and drives, and the sign
+conventions are documented. I confirmed against `data/samples/csathy-711/sheet.toml` that:
+- the wiring is stated only as "van der Pauw geometry";
+- shape, size, contacts and trace leads are "not stated";
+- `H_vdp_corner_contacts` (modelled) fixes square + corner contacts, R_xx = R_12,43, and
+  R_xy = odd part of R_13,24.
+
+int-first-trace must choose and name the following:
+
+1. **Map-to-piece scale.** The `dis-screening` tile is 4 µm × 4 µm. The piece size is not
+   stated; the group's typical 4 mm is noted but not adopted. Choose explicitly between:
+   - (a) scale separation: the tile is a representative cell. Use `effective_tensor` on the
+     periodic tile, then the homogeneous van der Pauw relations. The finite-contact square adds
+     only the contact correction. This needs the hypothesis "disorder correlation length ≪ piece
+     and contact size".
+   - (b) stretching the tile to the whole piece. This is a modelled hypothesis that changes the
+     disorder-to-contact length ratio by ~10³ and must be named as such.
+   I recommend (a) as the primary route and (b) at most as a sensitivity check.
+2. **Contact arm.** The modelled hypothesis says "point-like". At arm 0.04W the Hall
+   correction is −1.97e−3 R_K at R_xy = 0.8 (0.25%), which is comparable to the 0.2% plateau
+   quantisation in the sheet. Use arm ≤ 0.01W (−1.2e−4) or quote the correction from the node's
+   results table.
+3. **Lead polarity.** The node labels A, B, C, D counterclockwise from bottom-left, and
+   R_AC,DB = V_D − V_B = +ρ_xy at B > 0 for electrons (dictionary). Mapping 1, 2, 3, 4 = A, B, C, D,
+   the sheet's R_13,24 = V_2 − V_4 = −R_AC,DB. int-first-trace must state the numbering
+   orientation and the sign map so the result is compared with the positive digitised R_xy.
+   R_12,43 = drive A→B, read D − C needs no sign change.
+4. **Local loss law and floor.** The solver needs σ_xx > 0 everywhere. The chosen floor sets
+   whether plateau R_xx is resolvable (see minor 3). Record the diagnostic ratio for each field
+   point, and report R_xx as unresolved wherever it exceeds ~1.
+5. **Field reversal.** Antisymmetrise R_xy over ±B with H reversed (as the node does). The even
+   part is not small: −2.3e−3 R_K on the synthetic square.
