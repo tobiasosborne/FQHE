@@ -45,7 +45,7 @@ COMMON = """# Source: J. Nakamura, S. Liang, G.C. Gardner, M.J. Manfra, Nature P
 #   for the interferometer measurements; it does not say these apply to the bulk sweep). 4-terminal lock-in, f = 13 Hz, excitation typically 50 pA (Methods).
 # Resistances in ohm: the ED Fig. 6/8 files label the columns 'Ohms'; the Fig. 3 file labels them 'Rxx', 'Rxy' without units (the figure axes are in kOhm; the values are ~1e4-1e5, so ohm).
 #   Sign: R_xy > 0 for B > 0 as in the file.
-# Values are kept as published (negative R_xx values are instrument offsets). {extra}"""
+# Values are kept as published (negative R_xx values are kept; their cause is not stated by the source). {extra}"""
 
 
 def write(path, hdr, cols, data, fmt):
@@ -80,7 +80,7 @@ print('ED8b', len(xx), xx[:, 0].min(), xx[:, 0].max(), len(xy), xy[:, 0].min(), 
 r = rows('MOESM9.csv')
 assert r[1][:5] == ['B (T)', 'Rxx (Ohms)', '', 'B (T)', 'Rxy (Ohms)']
 xx1 = sorted_pairs([[f(x[0]), f(x[1])] for x in r[2:]]); xy1 = sorted_pairs([[f(x[3]), f(x[4])] for x in r[2:]])
-dev = "main device (ED Fig. 6 is the nu = 1 interference measurement on the device of the main text; the bulk panel is assumed to be the same device, not stated explicitly)."
+dev = "DEVICE NOT IDENTIFIED: the ED Fig. 6 caption gives no chip ID for the bulk nu = 1 traces; they are not established to come from the Fig. 3a device."
 for nm, d in (('rxx_nu1.csv', xx1), ('rxy_nu1.csv', xy1)):
     extra = f"Range B = {d[:,0].min():.5f}..{d[:,0].max():.5f} T, {len(d)} points; separate field grids for R_xx and R_xy."
     write(nm, COMMON.format(fig='Extended Data Fig. 6a (bulk transport around nu = 1)', moesm='MOESM9', device=dev, extra=extra), ['B_T', 'R_ohm'], d, ['%.5f', '%.4f'])
@@ -104,9 +104,9 @@ for k, lab in enumerate(labels):
         out.append((float(lab[:-2]), b, y))
     print('ED3', lab, len(d), d[:, 0].min(), d[:, 0].max())
 out = np.array(out)
-dev = "bulk region 'away from the interferometer' of the main device (ED Fig. 3 caption)."
+dev = "DEVICE NOT IDENTIFIED: ED Fig. 3 caption says 'bulk region away from the interferometer' and gives no chip ID; not established to be the Fig. 3a device (its two full sweeps share all field coordinates with the ED Fig. 8b Hall sweep, which cannot identify the device either)."
 extra = ("Six R_xx(B) sweeps; T_mK is the label of the source column group (334, 475, 543, 655, 705, 757 mK). The paper fits R_xx = R0 exp(-Delta/2kT) at the nu = 1/3 minimum "
-         "and quotes Delta = 5.5 K; the fit's Arrhenius points (cols A, B of the source) are not reproduced. Higher T than the Fig. 3a sweep (T not stated).")
+         "and quotes Delta = 5.5 K; the fit's Arrhenius points (cols A, B of the source) are not reproduced. Temperature series 334, 475, 543, 655, 705, 757 mK (source column labels); the Fig. 3a sweep temperature is not stated, so no comparison is made.")
 write('rxx_T.csv', COMMON.format(fig='Extended Data Fig. 3 inset', moesm='MOESM6', device=dev, extra=extra), ['T_mK', 'B_T', 'R_ohm'], out, ['%.0f', '%.5f', '%.4f'])
 
 # ---- printed consistency numbers (checks only; not fed anywhere) ---------------------------------------------------------------------------------

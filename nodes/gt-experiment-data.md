@@ -1,6 +1,9 @@
-# gt-experiment — measured R_xx, R_xy of GaAs electron gases, with growth sheets
+# gt-experiment-data — measured R_xx, R_xy traces of GaAs electron gases and their raw provenance
 
-Status: **draft** (worker: Sonnet 5.5; revised after the round-1 review by GPT-6.2 Sol, see "Changes after round-1 review"). Nothing here is `accepted`.
+Status: **accepted (advisor split after round 2)**. Worker: Sonnet 5.5; reviewer GPT-6.2 Sol (round 1 FIX NEEDED, round 2 REJECT). By advisor ruling the node `gt-experiment` was split:
+this node keeps the converted traces and raw provenance (the reviewer reproduced all 11 CSVs byte for byte and all 21 raw digests), with the round-2 labelling fixes applied by the orchestrator
+(see "Advisor split and round-2 labelling fixes" at the end). The four `sheet.toml` files and the sheet schema are now the separate node **`gt-sheets`**; the sheet descriptions below are
+historical context only and are not accepted. The target is an advisor decision, recorded under "Target (advisor decision)"; the original "Recommendation" section is superseded.
 Dates: first search 2026-12-07; revision and re-search 2026-12-07.
 
 ## Statement
@@ -11,11 +14,11 @@ recommend a target sample. Result, stated at its true strength:
 * **Four electron-gas candidates are delivered** in `data/samples/`: `nakamura-2020` (open Source Data; **R_xx and R_xy of the same device through ν = 1/3**, 7.60–9.90 T),
   `csathy-711` (open data, R_xx and R_xy, 2–8 T, 7.6 mK), `chung-2021-n1.0` (open data, R_xx only, 0–12.6 T, ~30 mK), `pan-2003-n1.0` (R_xx only, 6.0–14.6 T, vector-path digitisation).
 * **No single published sample has everything the project asked for.** None is shown to be a Hall bar with stated dimensions, and none states the donor sheet density.
-  The geometry of the bulk R_xx / R_xy measurement is **not stated** for Nakamura; for the other three it is van der Pauw wiring (Csáthy: wiring only; Chung: van der Pauw, typical size 4 × 4 mm²
-  for the paper's samples; Pan: a ~5 × 5 mm piece with edge contacts, wiring not stated).
-* **Open R_xy through ν = 1/3 does exist** (Nakamura et al. 2020, Fig. 3a and Extended Data Fig. 8b, same-device bulk R_xx and R_xy). The earlier statement "no open R_xy through 1/3" was wrong and is withdrawn.
+  The geometry of the bulk R_xx / R_xy measurement is **not stated** for Nakamura. Van der Pauw wiring is documented for two samples: Csáthy (Huang et al. 2024, Methods; shape and size not stated) and Chung (Methods: van der Pauw, typical size 4 × 4 mm²
+  for the paper's samples). Pan: an approximately 5 × 5 mm piece with indium contacts annealed along the edge; the wiring is **not documented**.
+* **Open R_xy through ν = 1/3 does exist** (Nakamura et al. 2020: Fig. 3a gives bulk R_xx and R_xy of one device; Extended Data Fig. 8b gives R_xx and R_xy of device B, a second chip from the same wafer). The earlier statement "no open R_xy through 1/3" was wrong and is withdrawn.
   What I did **not** find (within a limited search, see "Re-search") is an open numerical sweep that covers **low field up to ν = 1/3 with both R_xx and R_xy on one device together with a usable same-device growth sheet**.
-  The nearest is the Nakamura device: R_xx and R_xy in 7.60–9.90 T (ν ≈ 0.39–0.30), plus a ν = 1 window (2.39–3.81 T) on the same device; nothing between 3.81 and 7.60 T and nothing below 2.39 T.
+  The nearest is the Nakamura Fig. 3a device: R_xx and R_xy in 7.59899–9.90000 T (ν ≈ 0.39–0.30). A ν = 1 window (2.39–3.81 T, ED Fig. 6a) and an R_xx(T) series (ED Fig. 3) exist, but **the device of those traces is not identified** by the source (no chip ID in either caption).
 * The Chung (R_xx) and Csáthy (R_xy + R_xx) data are **not** one target: they are same-growth-series samples of similar density (1.0 × 10¹¹ cm⁻²) and well width (49–50 nm), the wafer identity is not established,
   and they differ in cooldown (Csáthy dark, 7.6 mK; Chung illuminated, ~30 mK). Chung is delivered as a provisional same-sample R_xx comparison, Csáthy as a separate Hall benchmark.
 * A first-attempt trap is avoided: the PNAS 2023 dataset that the archive overlaid is a **hole** system (Wang et al., PNAS 2023, "ultrahigh-quality GaAs 2D hole system"); it is not used, and I downloaded then deleted its data file.
@@ -24,7 +27,7 @@ recommend a target sample. Result, stated at its true strength:
 
 | Path | Content |
 |---|---|
-| `data/samples/nakamura-2020/` | `sheet.toml`; `rxx.csv`, `rxy.csv` (Fig. 3a, 4603 points, 7.59899–9.90000 T); `rxx_chipB.csv`, `rxy_chipB.csv` (ED Fig. 8b, other chip, same wafer, 4997 points each, separate field grids); `rxx_nu1.csv`, `rxy_nu1.csv` (ED Fig. 6a, ν = 1 window); `rxx_T.csv` (ED Fig. 3, R_xx(B) at 334…757 mK); `convert.py`; `raw/` (Springer Source Data CSVs MOESM2–11 + SI PDF, `PROVENANCE.md` with sha256) |
+| `data/samples/nakamura-2020/` | `sheet.toml`; `rxx.csv`, `rxy.csv` (Fig. 3a, 4603 points, 7.59899–9.90000 T); `rxx_chipB.csv`, `rxy_chipB.csv` (ED Fig. 8b, other chip, same wafer, 4997 points each, separate field grids); `rxx_nu1.csv`, `rxy_nu1.csv` (ED Fig. 6a, ν = 1 window, **device not identified**); `rxx_T.csv` (ED Fig. 3, R_xx(B) at 334…757 mK, **device not identified**); `convert.py`; `raw/` (Springer Source Data CSVs MOESM2–11 + SI PDF, `PROVENANCE.md` with sha256) |
 | `data/samples/csathy-711/` | `sheet.toml`, `rxx.csv`, `rxy.csv` (7.6 mK, 2–8 T, 6001 points), `convert.py`, `raw/` (Zenodo xlsx ×4 with `PROVENANCE.md`) |
 | `data/samples/chung-2021-n1.0/` | `sheet.toml`, `rxx.csv` (~30 mK, 0–12.6 T, 41 875 points), `convert.py`, `raw/` (Nature Materials Source Data CSV ×4 + `PROVENANCE.md`) |
 | `data/samples/pan-2003-n1.0/` | `sheet.toml`, `rxx.csv` (35 mK, 6.0–14.6 T, 897 vertices, vector-path digitisation), `digitise.py` (same as `scratch/gt-experiment/digitise_pan.py`), `raw/` |
@@ -74,19 +77,19 @@ the Csáthy, Chung and Pan data lines are byte-identical to the first delivery (
 4. **`nakamura-2020`** (`convert.py` prints these; all from the delivered CSVs):
    * Fig. 3a (main device): 4603 points, 7.59899–9.90000 T, file order decreasing B. At B = 8.81999 T: R_xx = −7.50 Ω, R_xy = 78 934.2 Ω (= 1.0193 × 3h/e², 3h/e² = 77 438.4 Ω). The median R_xy over
      the stretch |R_xx| < 50 Ω (8.673–9.152 T, not contiguous) is 1.0195 × 3h/e²: **the Fig. 3a Hall plateau sits ≈ 1.9 % above 3h/e²**; the cause is not stated in the paper and is not diagnosed here.
-     R_xx there is as low as −40.9 Ω (offset). R_xx at 7.60 T is 24.4 kΩ and R_xy/(3h/e²) = 0.841 at 7.60 T and 1.165 at 9.90 T.
+     R_xx there is as low as −40.9 Ω (negative value kept; cause not stated by the source). R_xx at 7.60 T is 24.4 kΩ and R_xy/(3h/e²) = 0.841 at 7.60 T and 1.165 at 9.90 T.
    * ED Fig. 8b (device B, second chip of the same wafer): R_xy = 77 423.9 Ω at B = 8.8199 T (= 0.99981 × 3h/e²); R_xy is within 0.3 % of 3h/e² contiguously over 8.015–9.136 T; R_xx < 60 Ω over 8.315–9.071 T,
      minimum 18.5 Ω at 8.727 T. (The reviewer quotes 77.424 kΩ at 8.8199 T; reproduced.) Position of the smoothed R_xx minimum, 8.751 T, gives n ≈ 0.705 × 10¹¹ cm⁻² if ν = 1/3 there (check only).
-   * The two chips differ: at 7.80 T device B has R_xx ≈ 3.0 kΩ, while in Fig. 3a R_xy has already crossed 3h/e² at ≈ 7.8 T with R_xx ≈ 14.8 kΩ, and the Fig. 3a low-R_xx window (0.48 T wide) is narrower than that of chip B (0.76 T).
+   * The two chips differ: at 7.80 T device B has R_xx ≈ 3.0 kΩ, while in Fig. 3a R_xy has already crossed 3h/e² at ≈ 7.8 T with R_xx ≈ 14.8 kΩ. With one common cutoff |R_xx| < 50 Ω, the longest **contiguous** run is 8.69749–9.14700 T (0.44951 T) for Fig. 3a and 8.51549–8.96389 T (0.44840 T) for chip B (orchestrator recomputation, matching the round-2 review): the plateau widths at this cutoff are equal to within 0.3 %, and no width ordering is claimed. (The earlier 0.48 T / 0.76 T comparison used different cutoffs and a non-contiguous interval and is withdrawn.)
      Same wafer does not mean the same device (even the density is not stated for either).
-   * ED Fig. 6a (ν = 1 window, assumed the same device as the main text, not stated explicitly): R_xx within ±40 Ω of zero over 2.7–3.5 T (≈ 90 Ω at 2.6 and 3.6 T), and R_xy = 0.987 h/e² over 2.6–3.2 T (0.984–0.985 at 3.3–3.5 T), i.e. **≈ 1.3 % below h/e²** on the plateau.
+   * ED Fig. 6a (ν = 1 window; **device not identified** by the source): over 2.7–3.5 T R_xx lies between −51.56 Ω (at 3.338 T) and +11.08 Ω (≈ 90 Ω at 2.6 and 3.6 T), and R_xy = 0.987 h/e² over 2.6–3.2 T (0.984–0.985 at 3.3–3.5 T), i.e. **≈ 1.3 % below h/e²** on the plateau.
    * Density check: the paper assumes n = 0.7 × 10¹¹ cm⁻² in its interferometer simulation (SI); no measured density or mobility is quoted. The paper's ℓ_B ≈ 9 nm at ν = 1/3 is consistent (ℓ_B = 25.66 nm/√(B/T) = 8.6 nm at 8.9 T).
-   * ED Fig. 3 / `rxx_T.csv`: six R_xx(B) sweeps at 334, 475, 543, 655, 705, 757 mK over ≈ 7.8–9.8 T (the paper fits R_xx = R₀ exp(−Δ/2kT) and quotes Δ = 5.5 K); the fit's Arrhenius points are not reproduced.
+   * ED Fig. 3 / `rxx_T.csv` (**device not identified**; its two full sweeps share all 4,997 field coordinates with the ED Fig. 8b Hall sweep, which does not identify the device either): six R_xx(B) sweeps at 334, 475, 543, 655, 705, 757 mK over ≈ 7.8–9.8 T; the Fig. 3a sweep temperature is not stated, so no temperature ordering relative to Fig. 3a is claimed (the paper fits R_xx = R₀ exp(−Δ/2kT) and quotes Δ = 5.5 K); the fit's Arrhenius points are not reproduced.
 5. **Cross-sample.** Chung (~30 mK), Pan (35 mK), Csáthy (7.6 mK) are all at n ≈ 1.0 × 10¹¹ cm⁻². Pan's mobility (~10 × 10⁶) is 3.5× below Csáthy/Chung (35–36 × 10⁶ cm²/Vs); the R_xx peaks in the same ν range
    are larger in Pan's trace (≈ 0.5–1.5 kΩ vs ≈ 0.1–0.3 kΩ in Chung), qualitatively as expected for a more disordered sample. The contact configurations are unknown for all of them and the Chung zero-field
    conversion ρ = πR_ave/ln 2 gives **no** finite-field conversion, so this is **not** a quantitative check; any comparison of absolute R_xx amplitudes needs a justified measurement model first.
 
-No error bars on the **measured** values are given by any source; instrument offsets are visible (R_xx down to −3.7 Ω in Chung's data, −6.8 Ω in Pan's extraction near the zero baseline, −15 Ω at 2 T in Csáthy, −41 Ω in Nakamura Fig. 3a) and are kept as published.
+No error bars on the **measured** values are given by any source; negative R_xx values occur (down to −3.7 Ω in Chung's data, −6.8 Ω in Pan's extraction near the zero baseline, −15 Ω at 2 T in Csáthy, −41 Ω in Nakamura Fig. 3a) and are kept as published; their cause is not stated by the sources and is left open.
 
 ## Results — candidates
 
@@ -95,7 +98,7 @@ No error bars on the **measured** values are given by any source; instrument off
 | Source | Nakamura et al., Nat. Phys. 16, 931 (2020), Fig. 3a (+ ED Figs 1, 3, 6a, 8b) | Hussain et al., PNAS Nexus 4 pgaf254 (2025) Fig. 1; same sample as Huang et al., Nat. Commun. 15, 1461 (2024) | Chung et al., Nat. Mater. 20, 632 (2021), Fig. 3(a) | Pan et al., PRL 90, 016801 (2003), Fig. 1 |
 | Open data / digitised | **open** (Springer Source Data CSV) | **open** (Zenodo 10.5281/zenodo.16236508, CC-BY-4.0) | **open** (journal Source Data CSV) | vector-path digitisation |
 | Traces | R_xx **and** R_xy (same device); ED 8b second chip; ν = 1 window; R_xx(T) | R_xx **and** R_xy | R_xx only | R_xx only (unlabelled dashed Hall segments, not usable) |
-| B range / ν coverage | 7.60–9.90 T (ν ≈ 0.39–0.30, **includes 1/3**); ν = 1 window 2.39–3.81 T; **nothing at 3.81–7.60 T, nothing < 2.39 T; no 2/5, 2/3, 3/5** | 2–8 T (ν = 2 … 0.52: 2, 1, 2/3, 3/5, 7/11, 8/13, 11/17, 5/8 features); **no ν = 1/3 (12.5 T), no B < 2 T** | 0–12.6 T: SdH to ν = 106, IQH, 1, 2/3, 3/5 … 2/5, ν = 1/3 (12.38 T) at the edge | 6.0–14.6 T: 2/3 … 2/7 incl. 1/3; no low field |
+| B range / ν coverage | 7.60–9.90 T (ν ≈ 0.39–0.30, **includes 1/3**); ν = 1 window 2.39–3.81 T (ED 6a, device not identified); **nothing at 3.81–7.60 T, nothing < 2.39 T; no 2/5, 2/3, 3/5** | 2–8 T (ν = 2 … 0.52: 2, 1, 2/3, 3/5, 7/11, 8/13, 11/17, 5/8 features); **no ν = 1/3 (12.5 T), no B < 2 T** | 0–12.6 T: SdH to ν = 106, IQH, 1, 2/3, 3/5 … 2/5, ν = 1/3 (12.38 T) at the edge | 6.0–14.6 T: 2/3 … 2/7 incl. 1/3; no low field |
 | Temperature | **not stated** for bulk sweeps (interferometer: mixing chamber ~ 10 mK, electron T ~ 22 mK from other devices); ED 3: 334–757 mK | 7.6 mK (He-3 immersion cell) | ~30 mK | ~35 mK |
 | n (cm⁻²) | **not stated**; data give ~0.70–0.72 × 10¹¹ (check); simulation assumes 0.7 × 10¹¹ | 1.01 × 10¹¹ | ≃ 1.0 × 10¹¹ (Table S1 row 1.00) | ~1.0 × 10¹¹ |
 | μ (10⁶ cm²/Vs) | not stated | 35 (T not stated) | 36.0 (0.3 K, Table S1, density-matched row) | ~10 (after illumination) |
@@ -105,7 +108,7 @@ No error bars on the **measured** values are given by any source; instrument off
 | τ_q | not stated | not stated | not stated (SdH in the source could give it: needs analysis) | not stated |
 | Geometry of the bulk measurement | **not stated** (Ni/Au/Ge Ohmic contacts on a mesa) | van der Pauw wiring (Huang Methods); shape, size, contacts not stated | van der Pauw, typical size 4 × 4 mm² (paper Methods); contacts and R_xx configuration of Fig. 3 not stated | ~5 × 5 mm piece, indium beads annealed along the edge; wiring not stated |
 | Illumination | not stated | none (dark cooldown; Huang Methods) | red LED, 5 min at ~4 K (dilution refrigerator) | red LED at low T |
-| Quantisation of the measured Hall plateau | Fig. 3a: 1.9 % above 3h/e²; ED 8b chip: −0.02 %; ED 6a ν = 1: −1.3 % | within 0.2 % at ν = 2, 1, 2/3, 3/5 (table above) | — | — |
+| Quantisation of the measured Hall plateau | Fig. 3a: 1.9 % above 3h/e²; ED 8b chip: −0.02 %; ED 6a ν = 1 (device not identified): −1.3 % | within 0.2 % at ν = 2, 1, 2/3, 3/5 (table above) | — | — |
 | Sheet completeness (0–5) | 3 (stack complete; n, μ, T, geometry missing) | 1 | 4 (stack complete; donor density, contacts missing) | 2 |
 | Trace quality | good; 4603–4997 points, ~0.3–0.6 mT step | excellent (6001 pts, 1 mT step) | excellent (41 875 pts, 0.3 mT step) | good (897 vertices; unknown downsampling) |
 
@@ -131,7 +134,7 @@ Other things I found and **rejected** (so nobody repeats the search):
 * Tsui and Störmer Nobel lectures: Fig. 18 in Störmer is an idealised schematic, the 1981 originals are scans of chart paper, and Tsui's Fig. 5 (n = 3.0 × 10¹¹, μ = 1.3 × 10⁶) stops at 30 T above ν = 1/3. Sheet of the discovery sample: n = 1.23 × 10¹¹, μ = 90 000 cm²/Vs (Störmer p. 306), 6 × 1.5 mm, nothing else.
 * Graphene Fabry–Pérot Zenodo sets (see above): not GaAs.
 
-## Recommendation
+## Recommendation (superseded — see "Target (advisor decision)")
 
 **Target for the first end-to-end overlay: the device of Nakamura et al. 2020 (`nakamura-2020`, Fig. 3a, with ED Fig. 8b as a same-wafer cross-check)**, because it is the only candidate for which
 (i) R_xx **and** R_xy are published numerically on the **same device** through ν = 1/3, and (ii) the layer stack of **that device** is stated (SI Fig. 1), i.e. trace and sheet belong together.
@@ -193,8 +196,8 @@ an open R_xy sweep through 1/3 from the Chung/Csáthy family, or a decision to a
 
 ## Proposed dictionary entries
 
-* **Bulk-transport resistance of a non-Hall-bar sample.** A quoted R_xx or R_xy from a sample whose geometry is not a Hall bar of known W, L is a four-terminal resistance of a specific contact configuration; ρ ≈ πR_ave/ln 2 holds for an isotropic sample at B = 0 only, and
-  there is no such conversion at B > 0 or on FQH plateaus. Sheet fields: `geometry`, `contact_configuration_of_Rxx…`, `Hall_bar_W_L`.
+* **Bulk-transport resistance of a non-Hall-bar sample.** A quoted R_xx or R_xy from a sample whose geometry is not a Hall bar of known W, L is a four-terminal resistance of a specific contact configuration. For the datasets delivered here, the sources give no justified
+  finite-field conversion to resistivity (Chung's Methods give only the zero-field calibration ρ = πR_ave/ln 2 for an isotropic sample); a comparison must therefore model the measured contact configuration. Sheet fields: `geometry`, `contact_configuration_of_Rxx…`, `Hall_bar_W_L`.
 * **n_RI, n_BI (model symbols).** Remote-ionised-impurity sheet density and background impurity volume density *as used in a mobility model*, always labelled modelled; never a sheet input.
 * **Spacer.** Distance from the well edge (nearest interface of the quantum well) to a stated reference plane of the donor layer; for the stepped-barrier doping-well samples the sum s = s₁ + s₂ reaches the **edge** of the AlAs/Si:GaAs/AlAs stack, and the distance to the nominal centre of the Si:GaAs layer is listed separately. For a multi-well structure (Nakamura) a single spacer is not defined; the layer stack is given instead.
 
@@ -209,3 +212,32 @@ an open R_xy sweep through 1/3 from the Chung/Csáthy family, or a decision to a
 * Read in `scratch/gt-experiment/dl/` and `dl2/` and **not** added to `refs/` (rejected or used only to exclude/check): Kronmüller 1998 (cond-mat/9804283), Madathil 2023 (2306.03704), Manfra review (1309.2717), Gardner 2016 (1601.05401), PTB 2017 (1703.05213),
   Murzin et al. (cond-mat/0603835, cond-mat/0504235; gate sweeps, not B sweeps), Tsui and Störmer Nobel lectures (scans), Chung 2022 1/7 (2203.10715), Singh 2023 (2309.00111), MIT 6.732 lecture notes (raster reproduction of Tsui et al. 1982 Fig. 1, `dl2/mit.pdf`).
   The 1982 Tsui–Störmer–Gossard paper itself was not obtained (paywall; the download was an HTML page).
+
+## Advisor split and round-2 labelling fixes (orchestrator, 2026-12-07)
+
+Round 2 (GPT-6.2 Sol, `reviews/gt-experiment-data.md`, formerly `reviews/gt-experiment.md`) rejected `gt-experiment` for four issues while reproducing all 11 CSVs byte for byte and all 21 raw
+SHA-256 digests. By advisor ruling the node was split. Applied here mechanically, without further review:
+
+1. ED Fig. 3 and ED Fig. 6a traces are labelled **device not identified** in the Statement, the file table, the checks and the CSV headers (`convert.py` changed only in header text; re-run under
+   `bin/light`; every non-comment line of all nine Nakamura and Csáthy CSVs is unchanged). The confirmed pairing is Fig. 3a, 7.59899–9.90000 T, with ED Fig. 8b as a same-wafer second chip.
+2. Plateau widths restated with one common cutoff (|R_xx| < 50 Ω) and explicit contiguity: 0.44951 T (Fig. 3a) and 0.44840 T (chip B). The ED Fig. 6a ±40 Ω bound was false and is replaced by
+   the measured range −51.56 … +11.08 Ω over 2.7–3.5 T.
+3. Pan's wiring stated as not documented; the umbrella van der Pauw statement now lists only Csáthy and Chung.
+4. Proposed dictionary entry narrowed to these datasets' lack of a justified finite-field conversion.
+5. Nits: the Csáthy converter names `fig2.xlsx`; the ν = 1 Hall selection is written |R_xy/R_K − 1| < 2 × 10⁻⁴; negative resistance values are reported with cause open; the ED Fig. 3
+   header gives its temperature series and no longer claims it is hotter than Fig. 3a. Nakamura's main text uses an approximate 85 nm donor-to-2DES distance in a disorder estimate,
+   with the reference plane unspecified; it is an estimate, distinct from the 87 nm well-edge figure computed from ED Fig. 1 (that calculation belongs to `gt-sheets`).
+
+Moved to `gt-sheets` (round-2 issue 3): input sections holding calculated values (Nakamura 87 nm setback, Chung 256 nm / 259.395 nm), trace metadata in input sections, the Nakamura `type`
+field's barrier description (ED Fig. 1: 45 nm AlGaAs on both sides between Si plane and adjacent 2 nm AlAs; 65 nm cap-side AlGaAs beyond the upper Si plane), the Methods statement that gates
+deplete the screening layers near the contacts, and the `dis_donors.load_sheet` schema mismatch.
+
+## Target (advisor decision, 2026-12-07)
+
+No open dataset has a full trace in both channels with a complete growth sheet. The target is a small set; each sample is compared only with a trace computed from its own sheet, and samples are never spliced:
+
+* **T-A, primary: `csathy-711`** — R_xx and R_xy on one sample, 2–8 T, 7.6 mK, n = 1.01 × 10¹¹ cm⁻²; the first overlay for both channels (ν = 2 down to ≈ 0.52).
+* **T-B: `chung-2021-n1.0`** — R_xx only, 0–12.6 T, ≈ 30 mK; extends R_xx to low field and through ν = 1/2 towards 1/3. A different sample from T-A, computed separately.
+* **T-C, secondary: `nakamura-2020` Fig. 3a** (7.60–9.90 T) — the only open same-device R_xx and R_xy through ν = 1/3; screening wells and an incomplete sheet, so it comes after T-A and T-B.
+* These samples are measured in van der Pauw wiring (documented for T-A and T-B), not on a Hall bar: stage 4 computes the configuration of the sample it is compared with.
+* `pan-2003-n1.0` remains a delivered dataset without a target role.

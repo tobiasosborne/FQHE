@@ -6,7 +6,7 @@
 #   for the interferometer measurements; it does not say these apply to the bulk sweep). 4-terminal lock-in, f = 13 Hz, excitation typically 50 pA (Methods).
 # Resistances in ohm: the ED Fig. 6/8 files label the columns 'Ohms'; the Fig. 3 file labels them 'Rxx', 'Rxy' without units (the figure axes are in kOhm; the values are ~1e4-1e5, so ohm).
 #   Sign: R_xy > 0 for B > 0 as in the file.
-# Values are kept as published (negative R_xx values are instrument offsets). Range B = 7.80109..9.79949 T, 4997 points; R_xx and R_xy have separate field grids in the source.
+# Values are kept as published (negative R_xx values are kept; their cause is not stated by the source). Range B = 7.80109..9.79949 T, 4997 points; R_xx and R_xy have separate field grids in the source.
 B_T,R_ohm
 7.80109,74719.1558
 7.80150,74731.2483

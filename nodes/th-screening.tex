@@ -1,4 +1,4 @@
-\nodehead{th-screening}{Growth-sheet disorder and self-consistent screening}{draft}
+\nodehead{th-screening}{Growth-sheet disorder and self-consistent screening}{accepted}
 {\texttt{th-model}, dictionary (Fourier convention, subband, gaps and lifetimes);
 \texttt{th-gaps} and \texttt{cl-gaps} for a clean equation of state.
 Source equations appear at the steps that use them.}
@@ -694,13 +694,16 @@ and discussion after Eq.~(12). A one-point fraction counts strip area
 but does not decide which strips join at saddles. No universal finite
 narrow-gap interval or critical area fraction follows from
 \eqref{sc:frac}. For arbitrary $\gamma$, samples, correlated dopants
-or several cusps, if the model or discretisation admits a unique minimiser
-of \eqref{sc:functional} (e.g.\ under S8), compute
-$Q_\star=A^{-1}\int\mathbf{1}_{n(\vr)=n_\star}\dd^2r$ and test connected
-spanning (wrapping on a torus) for that density. If several minimisers
-exist, report any dependence on their selection. For a random ensemble
-specify the geometry, crossing probability, ensemble and size extrapolation. This is a
-geometric observable; deriving $R_{xx},R_{xy}$ also requires transport
+or several cusps, under S8 the minimiser of \eqref{sc:functional} is unique
+almost everywhere, so the pinned area fraction
+$Q_\star=A^{-1}\int\mathbf{1}_{n(\vr)=n_\star}\dd^2r$ is well defined
+(changing $n$ on a set of zero area does not change it). If several minimisers
+exist, report any dependence on their selection. This node makes no claim
+about the connectivity (spanning or wrapping) of the pinned set: in the
+continuum that set is defined only up to sets of zero area, on which
+connectivity depends. Connectivity on a discretisation with declared
+adjacency is the separate diagnostic node \texttt{th-spanning}; nothing in
+the pipeline depends on it. Deriving $R_{xx},R_{xy}$ requires transport
 and localisation physics.
 
 \qedstep{1} \pf Equations \eqref{sc:proj}--\eqref{sc:short} construct the
@@ -776,8 +779,24 @@ is the rms sheet charge in electron-number units required for perfect
 screening, $W_d=b\sqrt{n_d}$ (J) is the disorder energy scale in
 \eqref{sc:scales}, and $Q_\star$ is
 the area fraction pinned at $n_\star$ at $T=0$. Specify the full charge
-ensemble and the connectivity criterion for any percolation claim.
+ensemble for any area claim; connectivity is not defined in this node (see
+\texttt{th-spanning}).
 \end{description}
+
+\begin{remark}[Advisor restatement after round 2]
+Round 2 (GPT-6.2 Sol) verified every step except the continuum spanning
+prescription in step $\langle2\rangle3$ of $\langle1\rangle6$: wrapping of
+the pinned set is undefined for a minimiser unique only almost everywhere,
+since changing the density on two curves of zero area can remove all wrapping
+without changing the minimiser's equivalence class or $Q_\star$. By advisor
+ruling that prescription is excised (above); the node is accepted as
+restated, without further review. Connectivity on a grid with declared
+adjacency is the diagnostic node \texttt{th-spanning}. No other step of this
+node and no other node used the excised prescription. The words
+``percolation'' and ``spans'' in the Efros benchmarks (S9 and the steps that
+cite Efros 1992, 1999 and Pikus--Efros 1993) report those sources'
+geometric pictures under S9 and are not claims derived here.
+\end{remark}
 
 \begin{remark}[Changes after round-1 review]
 The bare confinement derivative now fixes roughness in both Born lifetimes
@@ -785,5 +804,5 @@ and the high-field functional. S1, S4 and S5 specify the boundary extensions,
 height covariance, isotropy and all-$q$ Thomas--Fermi approximation. The
 revision bounds the variance error, reconciles the donor and disorder-scale
 conventions, checks the finite-gap strip width and states the conditions
-for two-sided pinning, stability and spanning.
+for two-sided pinning and stability (the spanning conditions were later excised).
 \end{remark}

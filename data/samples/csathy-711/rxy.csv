@@ -4,10 +4,10 @@
 # van der Pauw wiring [Huang 2024 Methods]; sample shape and size, contact positions and the contact configuration of R_xx and R_xy are NOT stated. R_xx is a van der Pauw-configuration
 #   resistance, NOT rho_xx*L/W of a Hall bar.
 # Range 2.000-8.000 T, 6001 points, 1 mT step (decreasing sweep in the file; sorted ascending here). The dataset does NOT reach nu = 1/3 (about 12.5 T) nor B < 2 T.
-# B axis: exactly as in Fig1.xlsx. NO rescaling is applied here. (Hussain et al. rescale by 0.5% in density only the 7.6 mK panel of their Fig. 2 (= Fig2.xlsx column 'T=7.6mK-d')
+# B axis: exactly as in Fig1.xlsx. NO rescaling is applied here. (Hussain et al. rescale by 0.5% in density only the 7.6 mK panel of their Fig. 2 (= fig2.xlsx column 'T=7.6mK-d')
 #   to align two cooldowns: the same 7/11 point sits at 6.590 T here (Fig. 1) and at 6.555 T in Fig. 2d; whether Fig. 1 itself is rescaled is not stated in the paper or the Zenodo description.)
 # Zenodo description: 'in our analysis of Rxx data in Fig. 3 and Fig. 4, a small magnetic field dependent offset was subtracted'; whether Fig. 1/2 data carry an offset subtraction is not stated.
-#   R_xx is slightly negative near 2 T (offset), kept as published.
+#   R_xx is slightly negative near 2 T; kept as published (cause not stated by the source).
 # Column R_ohm = R_xy in Ohm = (file column 'Rxy(h/e^2)') x 25812.80745 Ohm. Values are positive in the file for B>0 (the sign of the dictionary convention rho_xy=+B/(ne); the
 #   laboratory voltage-lead polarity is not stated by the source). Column Rxy_h_over_e2 repeats the source value.
 B_T,R_ohm,Rxy_h_over_e2

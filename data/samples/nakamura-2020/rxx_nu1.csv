@@ -1,12 +1,12 @@
 # Source: J. Nakamura, S. Liang, G.C. Gardner, M.J. Manfra, Nature Physics 16, 931-936 (2020), doi:10.1038/s41567-020-1019-1 (arXiv:2006.14115).
 #   Extended Data Fig. 6a (bulk transport around nu = 1); numbers from the journal's Source Data file 41567_2020_1019_MOESM9_ESM.csv (local copy raw/MOESM9.csv). Open data, NOT digitised.
-# Device: main device (ED Fig. 6 is the nu = 1 interference measurement on the device of the main text; the bulk panel is assumed to be the same device, not stated explicitly).
+# Device: DEVICE NOT IDENTIFIED: the ED Fig. 6 caption gives no chip ID for the bulk nu = 1 traces; they are not established to come from the Fig. 3a device.
 # Geometry of the bulk R_xx / R_xy measurement (Hall bar vs van der Pauw, W, L, probe spacing, which contacts): NOT stated in the paper.
 # Temperature of the bulk sweep: NOT stated for this trace (the paper gives a mixing-chamber T ~ 10 mK and a Coulomb-blockade electron temperature ~ 22 mK
 #   for the interferometer measurements; it does not say these apply to the bulk sweep). 4-terminal lock-in, f = 13 Hz, excitation typically 50 pA (Methods).
 # Resistances in ohm: the ED Fig. 6/8 files label the columns 'Ohms'; the Fig. 3 file labels them 'Rxx', 'Rxy' without units (the figure axes are in kOhm; the values are ~1e4-1e5, so ohm).
 #   Sign: R_xy > 0 for B > 0 as in the file.
-# Values are kept as published (negative R_xx values are instrument offsets). Range B = 2.39250..3.80550 T, 2827 points; separate field grids for R_xx and R_xy.
+# Values are kept as published (negative R_xx values are kept; their cause is not stated by the source). Range B = 2.39250..3.80550 T, 2827 points; separate field grids for R_xx and R_xy.
 B_T,R_ohm
 2.39250,2391.0603
 2.39300,2395.8670

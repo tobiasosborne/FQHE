@@ -4,16 +4,21 @@ Status: `open` → `draft` → `accepted` / `rejected`; `input` = literature, wi
 Nothing is established unless its row says `accepted`. Stage numbers refer to the chain in
 `NORTHSTAR.md`. Coders do not wait for theory nodes; "checks" lists what a node is reconciled with.
 
+**Target (advisor decision, 2026-12-07):** T-A `csathy-711` (primary; R_xx and R_xy, 2–8 T); T-B `chung-2021-n1.0` (R_xx, 0–12.6 T); T-C `nakamura-2020` Fig. 3a (7.60–9.90 T, secondary). Each sample is compared only with a trace computed from its own sheet, in its measured (van der Pauw) configuration; samples are never spliced.
+
 | id | statement (one line) | depends on / checks | status | worker | reviewer |
 |---|---|---|---|---|---|
 | **Ground truth** | | | | | |
 | gt-library | Ground-truth literature collected in `refs/` and indexed in `refs/README.md` | — | draft (revised; round-2 review) | GPT-6 Luna | Sonnet 5.5 |
 | gt-benchmarks | `ground-truth/`: benchmark numbers (energies, gaps, pseudopotentials, exponents, measured activation gaps) with sources to the table/equation | gt-library | draft (revised; round-2 review) | Sonnet 5.5 | GPT-6.2 Sol |
-| gt-experiment | Measured R_xx, R_xy traces for GaAs electron gases with growth sheets in `data/samples/`; recommended target sample | — | rejected (r2: Nakamura ED-figure chip assignment unsupported, inconsistent width cutoffs, calculated values in input fields, Pan wiring overstated; data reproduce byte-for-byte — to advisor) | Sonnet 5.5 | GPT-6.2 Sol |
+| gt-experiment-data | Measured R_xx, R_xy traces of GaAs electron gases in `data/samples/*/` (CSVs, converters, raw provenance); file `nodes/gt-experiment-data.md` | — | accepted (advisor split after r2 reject; labelling fixes by orchestrator) | Sonnet 5.5 | GPT-6.2 Sol |
+| gt-sheets | The four `sheet.toml` files under the strict rule (inputs = only what the sample's source states; calculated/trace-derived values outside inputs; modelled assumptions as named hypotheses); one sheet schema shared with dis-donors | gt-experiment-data, dis-donors | open | | |
+| gt-iconic | A classic full-range electron-gas trace with both channels (Willett et al. 1987 or the Störmer/Tsui trace), digitised with its stated sample parameters; third comparison for the final figure | — | open | | |
 | gt-materials | `data/materials/gaas.toml`: m*, ε, g*, band/alloy constants with sources | — | accepted (r2) | GPT-6 Luna | Sonnet 5.5 |
 | **Stage 1 — sample model** | | | | | |
 | th-model | Model of record stated exactly; reduction to a 2D LL-projected Hamiltonian; form factors; energy scales; named hypotheses with errors | gt-materials | accepted (r2) | GPT-6.2 Astra | GPT-6.2 Sol |
-| th-screening | Remote-donor potential statistics from the growth sheet; linear and nonlinear screening with a cusped energy function; incompressible regions | th-model | rejected (r2: only the continuum-spanning step ⟨1⟩6⟨2⟩3 fails — undefined on null sets; all other steps verified in r2; to advisor, split proposed) | GPT-6.2 Astra | GPT-6.2 Sol |
+| th-screening | Remote-donor potential statistics from the growth sheet; linear and nonlinear screening with a cusped energy function; incompressible regions | th-model | accepted (restated by advisor: spanning step excised) | GPT-6.2 Astra | GPT-6.2 Sol |
+| th-spanning | Diagnostic only: connectivity of the incompressible set on the dis-screening grid with declared adjacency, and its dependence on grid spacing (nothing in the pipeline depends on it) | dis-screening, th-screening | open (not on critical path) | | |
 | dis-donors | Donor configurations → potential in the electron plane; zero-field mobility and τ_q from the same model vs the sample's | th-screening (checks), gt-experiment, gt-materials | draft (r1 FIX NEEDED; author fixing) | Muse Wonder Full | GPT-6.2 Sol |
 | dis-screening | Nonlinear screening solver: local filling map at T for a donor configuration and an energy function | dis-donors, cl-gaps (energy function) | draft (in review) | Opus 5.5 | GPT-6.2 Sol |
 | **Stage 2 — clean many-body physics** | | | | | |
@@ -30,7 +35,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | th-no-plateau | Linear-response ρ; translation invariance ⇒ ρ_xy = B/(ne), ρ_xx = 0; what is rigorous about quantisation given a mobility gap | th-model | accepted (r2) | GPT-6.2 Astra | GPT-6.2 Sol |
 | th-cf-transport | CF mapping, CF→electron resistivity rule, effective-field fluctuations from density fluctuations; approximations named | th-model; soft: th-screening, th-no-plateau, cl-gaps | accepted (r1; minor fixes by orchestrator) | GPT-6.2 Astra | Sonnet 5.5 |
 | th-inhomogeneous-transport | Local-conductivity description and when it follows; Dykhne duality; Dykhne–Ruzin semicircle; Simon–Halperin resistivity law | th-no-plateau | accepted (r1; minor fixes applied) | GPT-6.2 Astra | Sonnet 5.5 |
-| tr-local | Route A back end: current flow through an inhomogeneous σ(r) on a Hall bar; checked against exact duality results | th-inhomogeneous-transport (checks), dis-screening | draft (r1 FIX NEEDED; fixer Muse — Gemini over pace) | Gemini 4 Neon | GPT-6.2 Sol |
+| tr-local | Route A back end: current flow through an inhomogeneous σ(r) on a Hall bar and (advisor, added scope) a van der Pauw square; checked against exact duality results | th-inhomogeneous-transport (checks), dis-screening | draft (r1 FIX NEEDED; fixer Muse — Gemini over pace) | Gemini 4 Neon | GPT-6.2 Sol |
 | tr-kubo | Route B engine: Kubo conductivities of non-interacting fermions in B with disorder incl. random magnetic field; integer-effect checks | th-cf-transport (checks) | open (worker running) | Opus 5.5 | |
 | tr-brute | Route C: interacting electrons with explicit disorder on small tori/cylinders; Hall conductance from many-body Chern numbers or flux pumping | cl-ed-torus (checks) | open (worker running) | Opus 5.5 | |
 | **Speculative research** | | | | | |
@@ -38,4 +43,4 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | sp-transport-theory | What can be derived or proved about stage 3 from the microscopic model | — | accepted (r2) | GPT-6.2 Astra | GPT-6.2 Sol |
 | sp-solver | A clean many-body solver beyond ED/DMRG reach on this laptop, with thickness and LL mixing | — | open (worker running) | Gemini 4 Neon | |
 | **Stage 4 — integration** | | | | | |
-| int-first-trace | End-to-end run of any route for the target sample; R_xy, R_xx over the measured trace with provenance table | everything available | open (waits for a route) | Opus 5.5 | |
+| int-first-trace | End-to-end run of any route for target T-A (csathy-711; then T-B, T-C) in the sample's measured configuration (van der Pauw); R_xy, R_xx over the measured trace with provenance table | everything available | open (waits for a route) | Opus 5.5 | |

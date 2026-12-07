@@ -1,12 +1,12 @@
 # Source: J. Nakamura, S. Liang, G.C. Gardner, M.J. Manfra, Nature Physics 16, 931-936 (2020), doi:10.1038/s41567-020-1019-1 (arXiv:2006.14115).
 #   Extended Data Fig. 3 inset; numbers from the journal's Source Data file 41567_2020_1019_MOESM6_ESM.csv (local copy raw/MOESM6.csv). Open data, NOT digitised.
-# Device: bulk region 'away from the interferometer' of the main device (ED Fig. 3 caption).
+# Device: DEVICE NOT IDENTIFIED: ED Fig. 3 caption says 'bulk region away from the interferometer' and gives no chip ID; not established to be the Fig. 3a device (its two full sweeps share all field coordinates with the ED Fig. 8b Hall sweep, which cannot identify the device either).
 # Geometry of the bulk R_xx / R_xy measurement (Hall bar vs van der Pauw, W, L, probe spacing, which contacts): NOT stated in the paper.
 # Temperature of the bulk sweep: NOT stated for this trace (the paper gives a mixing-chamber T ~ 10 mK and a Coulomb-blockade electron temperature ~ 22 mK
 #   for the interferometer measurements; it does not say these apply to the bulk sweep). 4-terminal lock-in, f = 13 Hz, excitation typically 50 pA (Methods).
 # Resistances in ohm: the ED Fig. 6/8 files label the columns 'Ohms'; the Fig. 3 file labels them 'Rxx', 'Rxy' without units (the figure axes are in kOhm; the values are ~1e4-1e5, so ohm).
 #   Sign: R_xy > 0 for B > 0 as in the file.
-# Values are kept as published (negative R_xx values are instrument offsets). Six R_xx(B) sweeps; T_mK is the label of the source column group (334, 475, 543, 655, 705, 757 mK). The paper fits R_xx = R0 exp(-Delta/2kT) at the nu = 1/3 minimum and quotes Delta = 5.5 K; the fit's Arrhenius points (cols A, B of the source) are not reproduced. Higher T than the Fig. 3a sweep (T not stated).
+# Values are kept as published (negative R_xx values are kept; their cause is not stated by the source). Six R_xx(B) sweeps; T_mK is the label of the source column group (334, 475, 543, 655, 705, 757 mK). The paper fits R_xx = R0 exp(-Delta/2kT) at the nu = 1/3 minimum and quotes Delta = 5.5 K; the fit's Arrhenius points (cols A, B of the source) are not reproduced. Temperature series 334, 475, 543, 655, 705, 757 mK (source column labels); the Fig. 3a sweep temperature is not stated, so no comparison is made.
 T_mK,B_T,R_ohm
 334,7.80109,4309.8427
 334,7.80150,4304.9138

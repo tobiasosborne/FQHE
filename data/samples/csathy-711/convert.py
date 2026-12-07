@@ -12,10 +12,10 @@ src="""# Source: W. Hussain, H. Huang, L.N. Pfeiffer, K.W. West, K.W. Baldwin, G
 # van der Pauw wiring [Huang 2024 Methods]; sample shape and size, contact positions and the contact configuration of R_xx and R_xy are NOT stated. R_xx is a van der Pauw-configuration
 #   resistance, NOT rho_xx*L/W of a Hall bar.
 # Range 2.000-8.000 T, 6001 points, 1 mT step (decreasing sweep in the file; sorted ascending here). The dataset does NOT reach nu = 1/3 (about 12.5 T) nor B < 2 T.
-# B axis: exactly as in Fig1.xlsx. NO rescaling is applied here. (Hussain et al. rescale by 0.5% in density only the 7.6 mK panel of their Fig. 2 (= Fig2.xlsx column 'T=7.6mK-d')
+# B axis: exactly as in Fig1.xlsx. NO rescaling is applied here. (Hussain et al. rescale by 0.5% in density only the 7.6 mK panel of their Fig. 2 (= fig2.xlsx column 'T=7.6mK-d')
 #   to align two cooldowns: the same 7/11 point sits at 6.590 T here (Fig. 1) and at 6.555 T in Fig. 2d; whether Fig. 1 itself is rescaled is not stated in the paper or the Zenodo description.)
 # Zenodo description: 'in our analysis of Rxx data in Fig. 3 and Fig. 4, a small magnetic field dependent offset was subtracted'; whether Fig. 1/2 data carry an offset subtraction is not stated.
-#   R_xx is slightly negative near 2 T (offset), kept as published."""
+#   R_xx is slightly negative near 2 T; kept as published (cause not stated by the source)."""
 with open(os.path.join(here,'rxx.csv'),'w') as f:
     f.write(src+"\n# Column R_ohm = R_xx in Ohm (file column 'Rxx(kohms)' x 1000).\nB_T,R_ohm\n")
     for b,r in zip(B,Rxx): f.write(f"{b:.4f},{r:.3f}\n")
@@ -30,7 +30,7 @@ i0=np.argmin(abs(B-nhe)); m=np.abs(Rxy_h-1.0)<2e-4
 lo=hi=i0
 while lo>0 and m[lo-1]: lo-=1
 while hi<len(B)-1 and m[hi+1]: hi+=1
-print('nu=1: contiguous window |Rxy-h/e2|<2e-4 around n h/e: %.3f-%.3f T (midpoint %.4f T -> n = %.4fe11 cm^-2); the full set of such points is not contiguous (%d points, Rxx up to %.1f Ohm) and is NOT used'%(
+print('nu=1: contiguous window |Rxy/R_K - 1|<2e-4 around n h/e: %.3f-%.3f T (midpoint %.4f T -> n = %.4fe11 cm^-2); the full set of such points is not contiguous (%d points, Rxx up to %.1f Ohm) and is NOT used'%(
     B[lo],B[hi],0.5*(B[lo]+B[hi]),0.5*(B[lo]+B[hi])*e/h/1e15,m.sum(),Rxx[m].max()))
 w=(B>=4.1)&(B<=4.3)
 print('R_xx noise window 4.1-4.3 T (central nu=1 plateau): min %.2f, max %.2f Ohm; Rxy/(h/e2) in %.5f..%.5f'%(Rxx[w].min(),Rxx[w].max(),Rxy_h[w].min(),Rxy_h[w].max()))
