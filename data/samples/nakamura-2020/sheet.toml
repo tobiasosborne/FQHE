@@ -1,59 +1,412 @@
-# Growth / measurement sheet: device of Nakamura, Liang, Gardner, Manfra, Nature Physics 16, 931-936 (2020), doi:10.1038/s41567-020-1019-1 (arXiv:2006.14115).
-# Source codes: [N20] main text and Methods (refs/nakamura-2020-bulk-edge-natphys/paper.txt = arXiv v1; nature_fulltext.txt = the journal page: figure and Extended Data captions);
-#   [N20-SI] Supplementary Information in arXiv v1 (Supp. Fig. 1 = Extended Data Fig. 1 of the journal version, layer stack; Supp. Fig. 3 = ED Fig. 3).
-# RULES: input fields hold stated values or "not stated"; modelled assumptions and numbers derived from the delivered traces are in [source_notes] / [validation_references] and are NEVER inputs.
+# Sample sheet, schema v1 (data/samples/SCHEMA.md; reader src/gt-sheets/sheets.py).  Node: gt-sheets.
+# Device of Nakamura, Liang, Gardner, Manfra, Nature Physics 16, 931-936 (2020), doi:10.1038/s41567-020-1019-1 (arXiv:2006.14115).  Target T-C (secondary; Fig. 3a).
+# RULES (SCHEMA.md): [inputs.*] holds only what the sample's own source states, each value with its source location; unknown = the string "not stated".
+#   Calculated, trace-derived and modelled values live in [calculated], [trace.*], [modelled.*]; [context] holds other devices' values and is never used.
 
-[sample]
+[schema]
+version = 1
+
+[sources]
+N20 = { cite = "J. Nakamura, S. Liang, G.C. Gardner, M.J. Manfra, arXiv:2006.14115 v1: main text, Methods and Supplementary Information (Supp. Fig. 1 = Extended Data Fig. 1 of the journal version)", local = "refs/nakamura-2020-bulk-edge-natphys/paper.txt" }
+N20-SI = { cite = "same, Supplementary Information in arXiv v1 (Supp. Fig. 1, Supp. Fig. 3, Supplementary Discussion 2)", local = "refs/nakamura-2020-bulk-edge-natphys/paper.txt" }
+N20J = { cite = "same, Nature Physics 16, 931-936 (2020), journal PDF (Methods p. 7; Ext. Data captions)", local = "refs/nakamura-2020-bulk-edge-natphys/journal_manfragroup.pdf (public copy of the journal article, fetched from manfragroup.org; pymupdf text in journal_manfragroup.txt); captions also in refs/nakamura-2020-bulk-edge-natphys/nature_fulltext.txt" }
+C22 = { cite = "Y.J. Chung, A. Gupta, K.W. Baldwin, K.W. West, M. Shayegan, L.N. Pfeiffer, Phys. Rev. B 106, 075134 (2022)", local = "refs/chung-2022-understanding-limits-2206.13902/paper.txt" }
+GAAS = { cite = "data/materials/gaas.toml (node gt-materials)", local = "data/materials/gaas.toml" }
+
+[identity]
 name = "nakamura-2020"
 material = "GaAs/AlGaAs, electron gas (2DEG)"
 carrier = "electrons"
-open_dataset = "Springer ESM Source Data (CSV, MOESM3 = Fig. 3 [bulk R_xx, R_xy, 7.60-9.90 T]; MOESM11 = ED Fig. 8 [bulk R_xx, R_xy of a second chip]; MOESM9 = ED Fig. 6a [nu = 1 window]; MOESM6 = ED Fig. 3 [R_xx(B) at 334-757 mK])"
-grown_by = "S. Liang, G.C. Gardner (MBE, Purdue/Birck) [N20 Contributions]; heterostructure designed by J. Nakamura and M.J. Manfra"
-device_nature = "triple-quantum-well heterostructure (30 nm primary well + two 13 nm screening wells) in which a Fabry-Perot interferometer is defined by surface gates; bulk R_xx and R_xy are measured on the same chip (Fig. 3a) or a second chip of the same wafer (ED Fig. 8b)"
+open_dataset = "Springer ESM Source Data (CSV): MOESM3 = Fig. 3a [bulk R_xx, R_xy, 7.60-9.90 T]; MOESM11 = ED Fig. 8b [second chip]; MOESM9 = ED Fig. 6a [nu = 1 window, device not identified]; MOESM6 = ED Fig. 3 [R_xx(B) at 334-757 mK, device not identified]"
+grown_by_stated = "S. Liang, G.C. Gardner (MBE, Purdue/Birck) [N20 Contributions]; heterostructure designed by J. Nakamura and M.J. Manfra"
+device_nature = "triple-quantum-well heterostructure (30 nm primary well + two 13 nm screening wells) in which a Fabry-Perot interferometer is defined by surface gates; bulk R_xx and R_xy of Fig. 3a are measured on the same chip, ED Fig. 8b is a second chip of the same wafer"
 same_wafer_as_other_samples = "NOT related to chung-2021-n1.0 or csathy-711 (different group, different structure)"
+traces = ["rxx.csv", "rxy.csv", "rxx_chipB.csv", "rxy_chipB.csv", "rxx_nu1.csv", "rxy_nu1.csv", "rxx_T.csv"]
 
-[electrons]
-n_cm2 = "not stated"                  # no density is quoted for the device in [N20]; the interferometer text says only 'lower electron density n' than a previous device
-mobility_cm2Vs = "not stated"        # [N20] says 'unique high-mobility GaAs/AlGaAs heterostructure [59, 60]' (growth refs, mobility > 35e6 in Gardner 2016 for other samples); not given for this device
-quantum_lifetime = "not stated"
-carriers_in_screening_wells = "not stated (whether the two 13 nm screening wells are populated in the bulk transport region is not stated; the Methods say a back gate depletes the bottom screening well around the Ohmic contacts)"
+# ----------------------------------------------------------------------------- INPUTS: only what the source states
+[inputs.electrons]
+n_per_cm2 = "not stated"                # no density is quoted for the device; see modelled.H_density
+mobility_cm2_per_Vs = "not stated"      # 'unique high-mobility GaAs-AlGaAs heterostructure' (Methods) is not a number
+mobility_temperature_K = "not stated"
+quantum_lifetime_ps = "not stated"
 
-[structure]
-type = "three GaAs quantum wells; symmetric layer stack apart from the 65 nm / 45 nm top / bottom outer barrier thicknesses [N20-SI Supp. Fig. 1]"
-growth_stack_top_to_bottom = "10 nm GaAs cap; 65 nm Al0.36Ga0.64As; Si delta-doping; 45 nm Al0.36Ga0.64As; 2 nm AlAs; 13 nm GaAs (top screening well); 2 nm AlAs; 25 nm Al0.36Ga0.64As; 30 nm GaAs (primary well); 25 nm Al0.36Ga0.64As; 2 nm AlAs; 13 nm GaAs (bottom screening well); 2 nm AlAs; 45 nm Al0.36Ga0.64As; Si delta-doping; substrate [N20-SI Supp. Fig. 1, read from the figure]"
-well_width_nm = 30         # primary well
-screening_well_width_nm = 13
-screening_barrier_nm = 25  # AlGaAs between primary and each screening well (plus 2 nm AlAs layers on the screening-well sides)
-screening_setback_center_to_center_nm = 48     # [N20-SI Supp. Fig. 1 caption]; the layer thicknesses of the figure give 15 + 25 + 2 + 6.5 = 48.5 nm for the same quantity
-Al_fraction_barrier = 0.36
-delta_doping_to_primary_well_edge_nm = 87      # 45 + 2 + 13 + 2 + 25, arithmetic from Supp. Fig. 1 (nominal); the delta planes are NOT separated from the primary well by a single spacer: two screening wells lie between
-donor_density_cm2 = "not stated"
-background_impurity = "not stated"
-growth_temperature = "not stated"
+[inputs.structure]
+description = { value = "three GaAs quantum wells: a primary 30 nm well flanked by two 13 nm screening wells (25 nm Al0.36Ga0.64As barriers between the primary and each screening well, 2 nm AlAs layers at the screening wells), Si delta-doping planes above the upper and below the lower screening well; layer stack as in ED Fig. 1", source = "N20-SI Supp. Fig. 1 and caption (= ED Fig. 1 of the journal version); N20J Methods, first paragraph" }
+well_width_nm = { value = 30.0, source = "N20-SI Supp. Fig. 1 caption ('a primary 30nm well')" }
+donor_sheet_density_per_cm2 = "not stated"
+background_impurity_density_per_cm3 = "not stated"
+growth_substrate_temperature_C = "not stated"
+screening_well_setback_centre_to_centre_nm = { value = 48.0, source = "N20-SI Supp. Fig. 1 caption ('the total center-to-center setback of the screening wells from the main well is 48nm'); N20 main text, p. 6, 'd = 48nm the setback of the screening layers from the quantum well'" }
+bulk_parallel_conduction_statement = { value = "Additional metal gates on the surface and back side of the chip are used to deplete the screening layers in the vicinity of the Ohmic contacts, which enables transport to be probed in the main quantum well without parallel conduction through the screening layers", source = "N20J Methods, first paragraph (p. 7); arXiv v1 Methods step (6): the backgates deplete the bottom screening well around the Ohmic contacts so that only the primary quantum well is probed", note = "the statement concerns the vicinity of the Ohmic contacts; whether the screening wells are occupied away from the contacts, in the region of the bulk sweeps, is NOT stated" }
 
-[measurement]
-temperature_mK = "not stated for the bulk sweeps"   # [N20]: mixing chamber ~ 10 mK, electron temperature ~ 22 mK from Coulomb blockade of OTHER quantum-dot devices, for the interferometer measurements
-bulk_Rxx_Rxy_temperature_series = "ED Fig. 3 / MOESM6: R_xx(B) at 334, 475, 543, 655, 705, 757 mK in 7.80-9.80 T"
-geometry = "mesa with Ni/Au/Ge Ohmic contacts (optical lithography, wet etch) [N20 Methods]; Hall bar vs van der Pauw, W, L, probe spacing and which contacts form R_xx and R_xy for the bulk sweeps: NOT stated"
-contact_configuration_of_Rxx_and_Rxy = "not stated"
-Hall_bar_W_L = "not stated"
-excitation = "13 Hz lock-in, typically 50 pA [N20 Methods]"
+# Layers, growth order (surface first), as drawn in ED Fig. 1 (read from the figure; the labels 65 nm / 45 nm are as printed).  The figure labels a 65 nm AlGaAs layer on the cap side
+# only; the layer below the lower Si plane down to the substrate carries no thickness label.
+
+[[inputs.structure.layers]]
+name = "cap"
+role = "cap"
+material = "GaAs"
+thickness_nm = 10.0
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: 10 nm GaAs"
+
+[[inputs.structure.layers]]
+name = "AlGaAs_65_cap_side"
+role = "barrier"
+material = "AlGaAs"
+al_fraction = 0.36
+thickness_nm = 65.0
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: 65 nm Al0.36Ga0.64As, between the cap and the upper Si delta plane"
+
+[[inputs.structure.layers]]
+name = "delta_top"
+role = "delta_doping"
+material = "GaAs:Si delta"
+species = "Si"
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: Si delta-doping (upper), dashed line"
+
+[[inputs.structure.layers]]
+name = "AlGaAs_45_top"
+role = "barrier"
+material = "AlGaAs"
+al_fraction = 0.36
+thickness_nm = 45.0
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: 45 nm Al0.36Ga0.64As between the upper Si plane and the adjacent 2 nm AlAs layer"
+
+[[inputs.structure.layers]]
+name = "AlAs_top_outer"
+role = "barrier"
+material = "AlAs"
+thickness_nm = 2.0
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: 2 nm AlAs (upper screening well, outer side)"
+
+[[inputs.structure.layers]]
+name = "screen_top"
+role = "screening_well"
+material = "GaAs"
+thickness_nm = 13.0
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: 13 nm GaAs, 'Top Screening Well'"
+
+[[inputs.structure.layers]]
+name = "AlAs_top_inner"
+role = "barrier"
+material = "AlAs"
+thickness_nm = 2.0
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: 2 nm AlAs (upper screening well, primary-well side)"
+
+[[inputs.structure.layers]]
+name = "AlGaAs_25_top"
+role = "barrier"
+material = "AlGaAs"
+al_fraction = 0.36
+thickness_nm = 25.0
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: 25 nm Al0.36Ga0.64As between the upper screening well's AlAs and the primary well"
+
+[[inputs.structure.layers]]
+name = "primary_well"
+role = "well"
+material = "GaAs"
+thickness_nm = 30.0
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: 30 nm GaAs, 'Primary Well'"
+
+[[inputs.structure.layers]]
+name = "AlGaAs_25_bottom"
+role = "barrier"
+material = "AlGaAs"
+al_fraction = 0.36
+thickness_nm = 25.0
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: 25 nm Al0.36Ga0.64As between the primary well and the lower screening well's AlAs"
+
+[[inputs.structure.layers]]
+name = "AlAs_bottom_inner"
+role = "barrier"
+material = "AlAs"
+thickness_nm = 2.0
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: 2 nm AlAs (lower screening well, primary-well side)"
+
+[[inputs.structure.layers]]
+name = "screen_bottom"
+role = "screening_well"
+material = "GaAs"
+thickness_nm = 13.0
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: 13 nm GaAs, 'Bottom Screening Well'"
+
+[[inputs.structure.layers]]
+name = "AlAs_bottom_outer"
+role = "barrier"
+material = "AlAs"
+thickness_nm = 2.0
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: 2 nm AlAs (lower screening well, outer side)"
+
+[[inputs.structure.layers]]
+name = "AlGaAs_45_bottom"
+role = "barrier"
+material = "AlGaAs"
+al_fraction = 0.36
+thickness_nm = 45.0
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: 45 nm Al0.36Ga0.64As between the adjacent 2 nm AlAs layer and the lower Si plane"
+
+[[inputs.structure.layers]]
+name = "delta_bottom"
+role = "delta_doping"
+material = "GaAs:Si delta"
+species = "Si"
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: Si delta-doping (lower), dashed line; no AlGaAs thickness is labelled between it and the substrate"
+
+[[inputs.structure.layers]]
+name = "substrate"
+role = "substrate"
+material = "GaAs"
+source = "N20-SI Supp. Fig. 1 (= ED Fig. 1 of the journal version), label: Substrate"
+
+[inputs.measurement]
+temperature_mK = "not stated"      # for the bulk sweeps; the interferometer temperatures are in [context]
+wiring = "not stated"
+piece_shape = "not stated"
+piece_size_mm = "not stated"
+contacts = { value = "Ni/Au/Ge Ohmic contacts on a wet-etched mesa; number and positions not stated for the bulk sweeps", source = "N20 Methods, fabrication steps (1)-(2) (arXiv v1); N20J Methods, fourth paragraph" }
+contact_configuration_of_traces = "not stated"
+hall_bar_width_um = "not stated"
+hall_bar_length_um = "not stated"
 illumination = "not stated"
-B_range_T = [7.59899, 9.9]                      # Fig. 3a file; nu = 1/3 only
-other_ranges_T = "ED Fig. 6a (nu = 1 window): R_xx 2.3925-3.8055 T, R_xy 2.388-3.80319 T; ED Fig. 8b (chip B): R_xx 7.80039-9.79909 T, R_xy 7.80109-9.79949 T"
-low_field_data = "none: nothing below 2.39 T; nothing between 3.81 and 7.59 T (nu = 2/3, 3/5, 2/5 not covered)"
+excitation_current_nA = { value = 0.05, approx = true, source = "N20J Methods, third paragraph ('Typically, a 50 pA excitation current was used for the measurements')", note = "stated for the measurements of the paper; not stated for the bulk sweeps specifically" }
+excitation_frequency_Hz = { value = 13.0, source = "N20J Methods, third paragraph (f = 13 Hz lock-in, 4-terminal and 2-terminal)" }
+gates = { value = "+600 mV bias applied to the QPC and side gates while cooling from 300 K (bias-cool, about 600 mV built-in bias); global backgate underneath the mesa held at ground potential; surface and back gates around the Ohmic contacts deplete the screening layers there", source = "N20J Methods, second and third paragraphs", note = "effect on the density in the bulk region is not stated" }
+
+# ----------------------------------------------------------------------------- CALCULATED: arithmetic on the stated layers (expr is re-evaluated by the reader)
+[calculated.delta_plane_to_primary_well_edge_nm]
+value = 87.0
+unit = "nm"
+expr = 'T("AlGaAs_45_top") + T("AlAs_top_outer") + T("screen_top") + T("AlAs_top_inner") + T("AlGaAs_25_top")'
+uses = ["layer:AlGaAs_45_top", "layer:AlAs_top_outer", "layer:screen_top", "layer:AlAs_top_inner", "layer:AlGaAs_25_top"]
+reference_plane = "from the upper Si delta plane to the upper edge of the primary well; the plane is NOT separated from the primary well by a single spacer: the upper screening well lies between (nominal thicknesses)"
+
+[calculated.delta_plane_to_primary_well_centre_nm]
+value = 102.0
+unit = "nm"
+expr = 'T("AlGaAs_45_top") + T("AlAs_top_outer") + T("screen_top") + T("AlAs_top_inner") + T("AlGaAs_25_top") + T("primary_well") / 2'
+uses = ["layer:AlGaAs_45_top", "layer:AlAs_top_outer", "layer:screen_top", "layer:AlAs_top_inner", "layer:AlGaAs_25_top", "layer:primary_well"]
+reference_plane = "from the upper Si delta plane to the primary-well centre"
+
+[calculated.screening_well_setback_centre_to_centre_nm]
+value = 48.5
+unit = "nm"
+expr = 'T("primary_well") / 2 + T("AlGaAs_25_top") + T("AlAs_top_inner") + T("screen_top") / 2'
+uses = ["layer:primary_well", "layer:AlGaAs_25_top", "layer:AlAs_top_inner", "layer:screen_top"]
+reference_plane = "primary-well centre to upper screening-well centre; the stated value is 48 nm (inputs.structure.screening_well_setback_centre_to_centre_nm): the labelled layer thicknesses give 48.5 nm"
+
+# ----------------------------------------------------------------------------- TRACE metadata and trace-derived values (never inputs)
+[trace.rxx]
+file = "rxx.csv"
+channel = "R_xx"
+B_min_T = 7.59899
+B_max_T = 9.9
+n_points = 4603
+note = "Fig. 3a (MOESM3), bulk R_xx; nu = 1/3 only; file order decreasing B"
+
+[trace.rxy]
+file = "rxy.csv"
+channel = "R_xy"
+B_min_T = 7.59899
+B_max_T = 9.9
+n_points = 4603
 Rxy_sign = "positive for B > 0 in the files"
-gates = "bias-cool: +600 mV applied to QPC and side gates during cooldown [N20 Methods]; effect on the bulk density not stated"
+note = "Fig. 3a (MOESM3), same device as rxx.csv"
 
-[source_notes]
-# NOT inputs.
-simulation_density_assumption = "[N20-SI] simulation text: 'A 2DES of 0.7e11 cm^-2 is assumed, which sets the background charge' - an assumption of the interferometer simulation, not a measured sheet value"
-measured_gap = "[N20-SI Supp. Fig. 3 = ED Fig. 3]: Delta = 5.5 K from R_xx = R0 exp(-Delta/2kT) at 334-757 mK (a measured activation gap of the 1/3 state; usable as a validation number, not an input)"
-bulk_transport_caveat = "the stack has three populated-or-not wells; a one-well disorder model of the primary well is not the structure that was measured unless the screening wells are shown to be empty or decoupled in the bulk region"
+[trace.rxx_chipB]
+file = "rxx_chipB.csv"
+channel = "R_xx"
+B_min_T = 7.80039
+B_max_T = 9.79909
+n_points = 4997
+note = "ED Fig. 8b (MOESM11): a SECOND chip from the same wafer; separate field grids for R_xx and R_xy"
 
-[validation_references]
-# Derived from the delivered traces (convert.py output); consistency checks only, never inputs.
-fig3a_Rxx_below_50_ohm_window_T = [8.673, 9.152]       # not contiguous; midpoint 8.912 T -> n = 0.718e11 cm^-2 if nu = 1/3 there
-fig3a_Rxy_plateau_over_3he2 = 1.0195                   # median Rxy over |Rxx| < 50 ohm; i.e. 1.9% above 3h/e^2; cause not stated
-edfig8b_Rxy_at_8.8199T_ohm = 77423.9                   # = 0.99981 x 3h/e^2 (77438.4 ohm)
-edfig6a_Rxy_nu1_plateau_over_h_e2 = 0.987              # ~1.3% below h/e^2 over 2.6-3.2 T (0.984-0.985 at 3.3-3.5 T); R_xx within +-40 ohm of zero over 2.7-3.5 T
+[trace.rxy_chipB]
+file = "rxy_chipB.csv"
+channel = "R_xy"
+B_min_T = 7.80109
+B_max_T = 9.79949
+n_points = 4997
+note = "ED Fig. 8b (MOESM11): second chip"
+
+[trace.rxx_nu1]
+file = "rxx_nu1.csv"
+channel = "R_xx"
+B_min_T = 2.3925
+B_max_T = 3.8055
+n_points = 2827
+note = "ED Fig. 6a (MOESM9), nu = 1 window; device NOT identified by the source"
+
+[trace.rxy_nu1]
+file = "rxy_nu1.csv"
+channel = "R_xy"
+B_min_T = 2.388
+B_max_T = 3.80319
+n_points = 3953
+note = "ED Fig. 6a (MOESM9), nu = 1 window; device NOT identified by the source"
+
+[trace.rxx_T]
+file = "rxx_T.csv"
+channel = "R_xx"
+B_min_T = 7.80069
+B_max_T = 9.79949
+n_points = 25904
+temperatures_mK = [334, 475, 543, 655, 705, 757]
+note = "ED Fig. 3 (MOESM6): R_xx(B) at six temperatures, 7.80-9.80 T; device NOT identified; the Fig. 3a sweep temperature is not stated"
+
+[trace.coverage]
+file = "rxx.csv, rxy.csv, rxx_nu1.csv, rxy_nu1.csv"
+low_field_data = "none: nothing below 2.39 T; nothing between 3.81 and 7.59 T (nu = 2/3, 3/5, 2/5 not covered)"
+
+[trace.derived_checks]
+file = "rxx.csv, rxy.csv, rxx_chipB.csv, rxy_chipB.csv, rxy_nu1.csv"
+fig3a_Rxx_below_50_ohm_window_T = [8.673, 9.152]      # not contiguous; midpoint 8.912 T -> n = 0.718e11 cm^-2 if nu = 1/3 there (a CHECK of modelled.H_density, never fed)
+fig3a_Rxy_plateau_over_3he2 = 1.0195                  # median Rxy over |Rxx| < 50 Ohm, i.e. 1.9% above 3h/e^2; cause not stated
+edfig8b_Rxy_at_8.8199T_ohm = 77423.9                  # = 0.99981 x 3h/e^2 (77438.4 Ohm)
+edfig6a_Rxy_nu1_plateau_over_h_e2 = 0.987             # ~1.3% below h/e^2 over 2.6-3.2 T; R_xx between -51.56 and +11.08 Ohm over 2.7-3.5 T; device not identified
+longest_contiguous_Rxx_below_50_ohm_T = "8.69749-9.14700 (Fig. 3a); 8.51549-8.96389 (chip B)"
+
+# ----------------------------------------------------------------------------- CONTEXT (other devices / assumptions of the source; never used as input)
+[context]
+used_as_input = false
+simulation_density_assumption = "[N20-SI] Supplementary Discussion 2: 'A 2DES of 0.7 x 10^11 cm^-2 is assumed, which sets the background charge q_donor' - an assumption of the interferometer simulation, not a measured value"
+measured_gap = "[N20-SI] Supp. Fig. 3 = ED Fig. 3: Delta = 5.5 K from R_xx = R0 exp(-Delta/2kT) at 334-757 mK (a measured activation gap of the 1/3 state; a validation number, not an input)"
+interferometer_temperatures = "[N20J] Methods, second paragraph: mixing-chamber T ~ 10 mK; electron temperature ~ 22 mK from Coulomb-blockade measurements of DIFFERENT quantum-dot devices; not stated to apply to the bulk sweeps"
+donor_distance_estimate = "[N20J] main text, journal p. 932 (PDF page 2): 'd = 85 nm the distance between the donors and the 2DES' in an estimate of the disorder broadening; the reference plane is not specified (compare calculated.delta_plane_to_primary_well_edge_nm = 87 nm and ..._centre_nm = 102 nm)"
+bulk_transport_caveat = "the stack has three wells, whether the two screening wells are occupied in the bulk transport region is not stated; a one-well disorder model of the primary well is not the structure that was measured unless they are shown to be empty or decoupled there"
+matters_arising = "a Matters Arising (doi:10.1038/s41567-023-02309-8, 27 Nov 2023) exists and has NOT been read; its bearing on the bulk transport is unknown"
+
+# ----------------------------------------------------------------------------- MODELLED
+[modelled.H_density]
+fills = ["electrons.n_per_cm2"]
+unit = "cm^-2"
+value = 0.7e11
+statement = "Electron density of the primary well in the bulk region: 0.7e11 cm^-2."
+reasoning = "No density is stated for the device. The source's own interferometer simulation assumes a 2DES of 0.7e11 cm^-2; the main text says the device has a lower density than the earlier device of its ref. 46 (N20J Methods, first paragraph). The density that centres nu = 1/3 in the measured R_xx window of Fig. 3a (0.718e11 cm^-2, trace.derived_checks) is NOT used: it comes from the trace to be predicted and would calibrate the field axis on it."
+basis = ["N20-SI Supplementary Discussion 2 ('A 2DES of 0.7 x 10^11 cm^-2 is assumed')", "N20J Methods, first paragraph (lower density than ref. 46)"]
+error = "A 2.6% shortfall against the density implied by the measured R_xx window (0.718e11): the predicted nu = 1/3 field is 3nh/e = 8.685 T, at the LOWER EDGE of the measured low-R_xx window 8.673-9.152 T (longest contiguous run 8.697-9.147 T); all computed feature positions inherit this offset. If a measured density is later found it replaces this hypothesis."
+independent_of_stated_mobility = true
+[modelled.H_density.check]
+method = "consistency with the trace-derived density (a check, not an input): n = 0.718e11 cm^-2 from the window midpoint; compare also the Hall plateau of ED Fig. 8b"
+against = "trace.derived_checks (no stated density or mobility)"
+status = "not possible: no density or mobility is stated, so no independent check exists; the trace-derived value differs by 2.6%"
+result = "n(H_density) = 0.700e11; trace-derived 0.718e11 (window midpoint) and 0.705e11 (smoothed R_xx minimum of chip B, ED Fig. 8b)"
+
+[modelled.H_donor_sheet]
+fills = ["structure.donor_sheet_density_per_cm2"]
+unit = "cm^-2"
+value = 0.7e11
+statement = "Total ionised donor sheet density of the two Si delta planes together equals the density of the primary 2DES (screening wells empty)."
+reasoning = "The source's simulation sets the background charge q_donor by the assumed 0.7e11 cm^-2 2DES; with the screening wells empty (H_screening_wells_empty) charge neutrality requires ionised donors = electrons."
+basis = ["N20-SI Supplementary Discussion 2 (0.7e11 cm^-2 'sets the background charge q_donor')"]
+error = "If the screening wells carry electrons, N_d = n + (electrons in the screening wells) and the donor potential is screened by them; that scenario is not modelled (needs a multi-well stage 1)."
+independent_of_stated_mobility = true
+[modelled.H_donor_sheet.check]
+method = "none possible: no mobility or tau_q is stated for the device"
+against = "none stated"
+status = "not possible: no mobility or quantum lifetime is stated"
+result = "not run"
+
+[modelled.H_screening_wells_empty]
+interprets = ["structure.bulk_parallel_conduction_statement"]
+fills = []
+statement = "In the bulk transport region of the sweeps the two 13 nm screening wells carry no electrons and neither screen the donor potential nor conduct in parallel; only the 30 nm primary well is probed."
+value = "screening wells empty in the bulk region"
+reasoning = "The Methods state that the screening layers are depleted by surface and back gates in the vicinity of the Ohmic contacts so that transport probes the primary well without parallel conduction; they do not state the occupation of the screening wells away from the contacts."
+basis = ["N20J Methods, first paragraph (p. 7)", "N20 Methods, step (6) (arXiv v1)"]
+error = "OPEN. The statement covers the vicinity of the Ohmic contacts only. If the screening wells are occupied away from the contacts they screen the donor potential and carry parallel conduction (different disorder statistics and a parallel Hall conductance); the stated purpose of the screening layers is to screen the interferometer edge (N20 p. 1-2). The Fig. 3a plateau lies 1.9% ABOVE 3h/e^2 (trace.derived_checks), the opposite sign from what an extra parallel Hall channel of the same sign would give; the cause is not stated."
+independent_of_stated_mobility = true
+[modelled.H_screening_wells_empty.check]
+method = "none possible from the source: no per-well density or mobility is stated; a multi-well stage-1 solver would test self-consistent occupation"
+against = "none stated"
+status = "pending"
+result = "no check run; occupation of the screening wells away from the contacts remains open"
+
+[modelled.H_envelope]
+fills = []
+statement = "The electron envelope in the primary well is the ground state of an infinite square well of width inputs.structure.well_width_nm (30 nm); barrier penetration (Al0.36 barriers, 25 nm thick, then AlAs/screening well) and the Hartree potential are neglected."
+value = "infinite square well, width = inputs.structure.well_width_nm"
+reasoning = "The simplest envelope that needs no self-consistent solver (dis-donors 'square-well'); the thinner well (30 nm) makes E_1 = 6.2 meV larger than E_F = 2.5 meV at the assumed n = 0.7e11 cm^-2."
+basis = ["C22 Sec. V.1, text after Eq. (1) (p. 4)", "GAAS gaAs_band_edge_electron_mass"]
+error = "Neglects the finite-barrier leakage towards the screening wells (25 nm barrier, then a 13 nm well) and the Hartree potential; unquantified."
+independent_of_stated_mobility = true
+[modelled.H_envelope.check]
+method = "compare with a self-consistent multi-well envelope when available"
+against = "none stated"
+status = "pending"
+result = "no check run"
+
+[modelled.H_background_GaAs]
+fills = ["structure.background_impurity_density_per_cm3"]
+unit = "cm^-3"
+scan = [1.0e13, 1.25e13]
+central = 1.25e13
+statement = "Residual ionised impurity density inside the GaAs wells, uniform, scanned between 1.0e13 and 1.25e13 cm^-3."
+reasoning = "No residual impurity density is stated for this wafer. The only values available are those of the Princeton MBE chamber (C22). Their transfer to the Purdue MBE has NO source."
+basis = ["C22 Fig. 2 caption (p. 4) and Eq. (2) (1.25e13 /cm^3 in the GaAs QW)", "C22 Sec. V.1, text after Eq. (1)"]
+error = "Different growth facility; the true value may differ by an unknown factor."
+independent_of_stated_mobility = true
+[modelled.H_background_GaAs.check]
+method = "none possible: no mobility or tau_q is stated"
+against = "none stated"
+status = "not possible: no mobility or quantum lifetime is stated"
+result = "not run"
+
+[modelled.H_background_AlGaAs]
+fills = ["structure.background_impurity_density_per_cm3"]
+unit = "cm^-3"
+scan = [2.0e13, 2.5e13]
+central = 2.5e13
+statement = "Residual ionised impurity density in the AlGaAs barriers, uniform, scanned between 2.0e13 and 2.5e13 cm^-3."
+reasoning = "As H_background_GaAs; the barrier value of C22 is twice its well value (Al as getter); the lower scan value 2.0e13 has no source."
+basis = ["C22 Sec. V.1, text after Eq. (1) (Al as getter) and Fig. 2 caption, p. 4 (2.5e13 /cm^3 in the AlGaAs barrier)"]
+error = "As H_background_GaAs."
+independent_of_stated_mobility = true
+[modelled.H_background_AlGaAs.check]
+method = "none possible: no mobility or tau_q is stated"
+against = "none stated"
+status = "not possible: no mobility or quantum lifetime is stated"
+result = "not run"
+
+[modelled.H_roughness_omitted]
+fills = []
+statement = "Interface and alloy roughness scattering are not included in the disorder model."
+value = "omitted"
+reasoning = "No roughness parameters are stated; dis-donors has no defaults. For a 30 nm well roughness is larger than for 50 nm wells (the roughness-limited mobility depends steeply on width)."
+basis = ["C22 Sec. V.3, p. 6, and Fig. 2(c)"]
+error = "Omission can only increase the predicted mobility; for w = 30 nm the neglected term is not shown to be small."
+independent_of_stated_mobility = true
+[modelled.H_roughness_omitted.check]
+method = "none possible: no mobility is stated"
+against = "none stated"
+status = "not possible: no mobility is stated"
+result = "not run"
+
+[modelled.H_temperature]
+fills = ["measurement.temperature_mK"]
+unit = "mK"
+scan = [10.0, 22.0]
+central = 22.0
+statement = "Temperature of the bulk Fig. 3a sweep, scanned between the mixing-chamber temperature (10 mK) and the electron temperature of the interferometer experiments (22 mK)."
+reasoning = "The temperature of the bulk sweep is not stated. The interferometer measurements were at a mixing-chamber T ~ 10 mK with an electron temperature ~ 22 mK (from other devices)."
+basis = ["N20J Methods, second paragraph (T ~ 10 mK mixing chamber; ~ 22 mK electron temperature from Coulomb blockade of different quantum-dot devices)"]
+error = "Whether the bulk sweep was taken at base temperature is not stated; ED Fig. 3 R_xx(B) at 334-757 mK (device not identified) shows that the source also swept the bulk at much higher temperature. At 10-22 mK the 1/3 state (Delta = 5.5 K) is deep in the low-temperature limit, so the scan is expected to matter little for R_xx plateau values; this is not checked."
+independent_of_stated_mobility = true
+[modelled.H_temperature.check]
+method = "run the transport back end at both scan values and report the difference"
+against = "none stated"
+status = "pending"
+result = "not run"
+
+[modelled.H_geometry]
+fills = ["measurement.wiring", "measurement.piece_shape", "measurement.piece_size_mm", "measurement.contact_configuration_of_traces"]
+scan = ["van der Pauw square, point contacts at the corners", "Hall bar with L/W as a free parameter"]
+statement = "The wiring and shape of the bulk R_xx / R_xy measurement are not stated; two cases are to be run and the R_xx amplitude is not compared quantitatively until one is justified."
+reasoning = "The source says only 'Standard low-frequency 4-terminal and 2-terminal lock-in techniques were used to probe the diagonal resistance and conductance across the device' and that the device is a wet-etched mesa with Ni/Au/Ge Ohmic contacts."
+basis = ["N20J Methods, third and fourth paragraphs"]
+error = "Unknown. The R_xy plateau of an ideal Hall configuration does not depend on the geometry; R_xx does."
+independent_of_stated_mobility = true
+[modelled.H_geometry.check]
+method = "none possible from the source"
+against = "none stated"
+status = "not possible: the source gives no geometry"
+result = "not run"

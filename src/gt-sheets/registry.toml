@@ -1,0 +1,48 @@
+# gt-sheets: the closed registry of INPUT keys (data/samples/SCHEMA.md is the human contract; this file is read by sheets.py AND Sheets.jl).
+# Every key of [inputs.<section>] in a sheet must be listed here.  `core = true` keys must appear in every sheet, either as a value record or as the string "not stated".
+# `unit` is the unit of the stored number (it is also the suffix of the key name); `si_factor`/`si_offset` convert it to SI: x_SI = si_factor * x + si_offset.
+# kind: number | numbers (list of numbers) | text | layers.
+
+[schema]
+version = 1
+not_stated = "not stated"
+
+[inputs.electrons]
+n_per_cm2                  = { kind = "number", unit = "cm^-2",   si_factor = 1.0e4,   si_unit = "m^-2",      core = true }
+mobility_cm2_per_Vs        = { kind = "number", unit = "cm^2/Vs", si_factor = 1.0e-4,  si_unit = "m^2/(V s)", core = true }
+mobility_temperature_K     = { kind = "number", unit = "K",       si_factor = 1.0,     si_unit = "K",         core = true }
+quantum_lifetime_ps        = { kind = "number", unit = "ps",      si_factor = 1.0e-12, si_unit = "s",         core = true }
+
+[inputs.structure]
+description                                 = { kind = "text",   core = true }
+well_width_nm                               = { kind = "number", unit = "nm", si_factor = 1.0e-9, si_unit = "m", core = true }
+layers                                      = { kind = "layers", core = true }
+donor_sheet_density_per_cm2                 = { kind = "number", unit = "cm^-2", si_factor = 1.0e4, si_unit = "m^-2", core = true }
+background_impurity_density_per_cm3         = { kind = "number", unit = "cm^-3", si_factor = 1.0e6, si_unit = "m^-3", core = true }
+growth_substrate_temperature_C              = { kind = "number", unit = "degC", si_factor = 1.0, si_offset = 273.15, si_unit = "K", core = true }
+delta_doping_distance_nm                    = { kind = "number", unit = "nm", si_factor = 1.0e-9, si_unit = "m", core = false }
+screening_well_setback_centre_to_centre_nm  = { kind = "number", unit = "nm", si_factor = 1.0e-9, si_unit = "m", core = false }
+bulk_parallel_conduction_statement          = { kind = "text",   core = false }
+
+[inputs.measurement]
+temperature_mK                    = { kind = "number",  unit = "mK", si_factor = 1.0e-3, si_unit = "K", core = true }
+wiring                            = { kind = "text",    core = true }
+piece_shape                       = { kind = "text",    core = true }
+piece_size_mm                     = { kind = "numbers", unit = "mm", si_factor = 1.0e-3, si_unit = "m", core = true }
+contacts                          = { kind = "text",    core = true }
+contact_configuration_of_traces   = { kind = "text",    core = true }
+hall_bar_width_um                 = { kind = "number",  unit = "um", si_factor = 1.0e-6, si_unit = "m", core = true }
+hall_bar_length_um                = { kind = "number",  unit = "um", si_factor = 1.0e-6, si_unit = "m", core = true }
+illumination                      = { kind = "text",    core = true }
+excitation_current_nA             = { kind = "number",  unit = "nA", si_factor = 1.0e-9, si_unit = "A", core = true }
+excitation_frequency_Hz           = { kind = "number",  unit = "Hz", si_factor = 1.0, si_unit = "Hz", core = true }
+sweep_rate_T_per_h                = { kind = "number",  unit = "T/h", si_factor = 2.7777777777777778e-4, si_unit = "T/s", core = false }
+gates                             = { kind = "text",    core = false }
+
+[layers]
+# Allowed fields of one entry of [[inputs.structure.layers]] (growth order: surface first, substrate last, as the sources draw them).
+required = ["name", "role", "material", "source"]
+optional = ["thickness_nm", "al_fraction", "repeat", "period", "approx", "note", "species"]
+roles    = ["cap", "buffer", "barrier", "spacer", "well", "screening_well", "doping_AlAs", "doping_SiGaAs", "delta_doping", "superlattice", "substrate"]
+# role "well" = the primary well (exactly one, its thickness must equal inputs.structure.well_width_nm when both are stated); further wells are "screening_well".
+# thickness_nm is required for every role except delta_doping (a plane; its thickness is not a stated quantity) and substrate.
