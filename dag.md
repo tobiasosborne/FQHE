@@ -35,7 +35,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | tr-brute | Route C: interacting electrons with explicit disorder on small tori/cylinders; Hall conductance from many-body Chern numbers or flux pumping | cl-ed-torus (checks) | open (worker running) | Opus 5.5 | |
 | **Speculative research** | | | | | |
 | sp-transport | Most faithful computable path from the disordered interacting H to ρ(B,T) | — | open (worker running) | Gemini 4 Neon | |
-| sp-transport-theory | What can be derived or proved about stage 3 from the microscopic model | — | draft (r1 FIX NEEDED; author fixing) | GPT-6.2 Astra | GPT-6.2 Sol |
+| sp-transport-theory | What can be derived or proved about stage 3 from the microscopic model | — | draft (revised; round-2 review) | GPT-6.2 Astra | GPT-6.2 Sol |
 | sp-solver | A clean many-body solver beyond ED/DMRG reach on this laptop, with thickness and LL mixing | — | open (worker running) | Gemini 4 Neon | |
 | **Stage 4 — integration** | | | | | |
 | int-first-trace | End-to-end run of any route for the target sample; R_xy, R_xx over the measured trace with provenance table | everything available | open (waits for a route) | Opus 5.5 | |
