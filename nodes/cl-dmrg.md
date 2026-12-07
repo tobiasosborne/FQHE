@@ -2,6 +2,58 @@
 
 Status: **draft, in progress** (worker Opus 5.5). Nothing here is accepted.
 
+## HANDOFF (wind-up, 2026-12-07 ~13:50)
+
+**(1) Done and checked (numbers):**
+* Code in `src/cl-dmrg/`: interaction (Coulomb + square-well thickness, LL n=0,1; pseudopotentials),
+  ERA compression, FSM MPO, independent ED, iDMRG (two-site, McCulloch prediction, U(1) charge),
+  ES with measured momenta, density correlations, checkpointed driver `run_idmrg.jl`, `jobs.sh`,
+  `analyze.jl` (written, **never run**).
+* MPO = ED to ≤ 4.4e-15 (4 cases). Filled LL identity to 9e-11. V1 Laughlin zero mode: finite 2e-10,
+  iDMRG 9e-13. ν=1 Coulomb iDMRG E/N + √(π/8) = 5.7e-15 (after raising the iterations to 14; this
+  testset re-checked standalone, the **full suite was not re-run after that edit**; the earlier full
+  run gave 26/27 pass, the failure being this testset). The suite takes ~12 min wall on the loaded
+  machine, mostly compilation: **over the 2-min target**.
+* ES machinery on exact V1 Laughlin, L=8, χ=13: one-sided counting 1,1,2,(2, truncated) for
+  K = 0..3 in Q=0; off-diagonal momentum weight 1e-8.
+* Density correlations validated against independent finite DMRG (ITensorMPS `expect` and
+  `correlation_matrix`, V1, L=8, N_e=12, bulk site): C(1) 0.17054 vs iDMRG 0.17068, C(2) −0.10860
+  vs −0.10878, C(3) −0.06428 vs −0.06423. Bulk occupations 0.4925/0.2534/0.2534 in both (strong
+  CDW at L=8 is real, not a bug). Scripts: `scratch/cl-dmrg/esv1.jl`, `scratch/cl-dmrg/dens_fin.jl`.
+* First Coulomb numbers (light runs, LLL, w=0, ν=1/3, L_y=8, in `runs/cl-dmrg/energies.csv`):
+  μ=0.1: E/N = −0.4102748153 (χ=87, trunc 1e-12, iteration-convergence error 4e-11/ν);
+  μ=0.05: E/N = −0.4101558427 (χ=86). The **μ→0 limit is open**: the two points differ by 1.2e-4
+  and the extrapolation depends on the assumed form (μ²: −0.410116; μ² ln μ: −0.410098; the spread
+  is ~2e-5 between these, larger if the form is different). A third μ (0.025, and 0.2) is needed.
+  **No agreement with DM033 (−0.410164(4)) is claimed**; L_y=8 is also far from L_y→∞.
+  Coulomb ES at L=8: Q=0 levels at K=0: 0.35, K=1: 3.9, K=2: 6.8, plus non-chiral levels
+  K=−1: 6.8 and K=−2: 15.1; the counting is not resolvable at L=8 (needs larger L_y).
+
+**(2) Half-done:** μ→0 extrapolation (needs μ=0.025); the ES counting at larger L_y; the
+correlation length (`analyze.jl` fit never run); ν=2/5 and 1/2, the thickness case, and L_y ≥ 10
+(all only queued); comparison with cl-ed-torus/sphere; charge gap (**not attempted, open**); a test
+reading ground-truth (not written).
+
+**(3) Heavy jobs, all queued (prio 50, none started), `runs/logs/heavy-q/waiting/`:**
+`cl-dmrg-n13a`, `-n13b`, `-n13c`, `-n13d`, `-n13w`, `-n25a`, `-n12a`. Each was launched as
+`nohup bin/heavy cl-dmrg-<job> 8 4 -- src/cl-dmrg/jobs.sh <job> &` (`<job>` = n13a…). Configs in
+`src/cl-dmrg/jobs.sh`. Re-running the same command resumes from `scratch/cl-dmrg/ckpt/<label>.jls`.
+At L=8 one iteration takes 1–5 s, so L≤12 jobs will probably finish well inside their walltime.
+Suggest adding `nu13_L8_mu0.025` (and `mu0.2`) to n13a, with `maxits=150`.
+
+**(4) Resume commands:**
+* Tests: `OPENBLAS_NUM_THREADS=1 bin/light -- julia --project=. test/cl-dmrg/runtests.jl`
+* One config, light: `OPENBLAS_NUM_THREADS=1 bin/light -- julia --project=. src/cl-dmrg/run_idmrg.jl p=1 q=3 L=8 root=100 chis=60,120 mu=0.025 maxits=150 label=lt_nu13_L8_mu0.025 walltime=540`
+* Analysis: `julia --project=. src/cl-dmrg/analyze.jl` (fix the μ→0 step first: use three μ
+  values and fit E0 + aμ² ln μ + bμ²; the `nrow == 1` filter breaks if `lt_` and heavy rows
+  coexist for the same μ).
+* Always set `OPENBLAS_NUM_THREADS=1` (12 BLAS threads made it 13× slower).
+
+**(5) Next steps, in order:** run the full test suite; add μ=0.025/0.2 and settle μ→0; let the
+queued jobs run and run `analyze.jl`; ES counting and ξ at L_y ≥ 12 vs DM034 (2.5 ℓ_B); compare
+with cl-ed-torus/sphere; write a ground-truth validation test; charge gap (domain-wall/segment
+method, open); fill the Results section; ask for review.
+
 ## Statement
 
 Infinite-cylinder DMRG (McCulloch-style iDMRG with two-site updates, White's density-matrix
@@ -52,11 +104,18 @@ Approximations (named):
   exponentials (eigensystem realisation, Hankel SVD; Zaletel et al. 2015, Sec. II.A.2) with max
   error ≤ tol. Error in energy per orbital ≲ (number of terms)·tol·⟨|operator|⟩; measured by
   varying tol.
-* **H2 (direct-term range regulator).** The Coulomb direct term W(d) (growing like −(2/L_y) ln d) is
-  kept exactly for d ≤ r_c and rolled off with cos² to zero at 2r_c (exact shift-register MPO, no
-  fit — exponential fits of W failed to compress, see Unresolved). For a gapped state the error is
-  O(ln r_c · e^{−r_c/ξ_orb}) plus the residual charge-density-wave amplitude squared; measured by
-  varying r_c.
+* **H2 (regulator of the direct line).** The bare direct term W(d) grows like −(2/L_y) ln d, so the
+  MPO needs a range regulator. On the q_y = 0 line only, 1/|q_x| in Ṽ is replaced by
+  1/√(q_x² + μ²): W_μ(s) = (1/L_y)∫dq_x/(2π) (q_xṼ(q_x,0)) cos(q_xκs)/√(q_x²+μ²), plus the constant
+  ½W_μ(0)ν(1−ν) per orbital from the k = k' term. Ṽ stays ≥ 0 on every line, so H stays positive
+  semidefinite; W_μ decays like e^{−μκd} and compresses to ~10 exponentials. μ → 0 recovers the
+  Coulomb energy (the divergent constant multiplies ⟨(δN)²⟩ = 0). Small-μ form: the change is
+  (1/L_y)∫dq [Ṽ_μ−Ṽ](q,0) S(q,0) with S ∝ q² for a gapped state, i.e. O(μ² ln μ); extrapolated
+  from μ = 0.1 and 0.05 assuming E_0 + bμ² with error bar |E_0 − E(0.05)|.
+  *Failed first attempt, recorded:* tapering the background-subtracted W(d) to zero beyond a range
+  r_c (cos² roll-off) makes the kernel's small-k Fourier transform large and negative (the
+  subtracted constant times the window), so H is unbounded below in the neutral sector; iDMRG then
+  ran away (e/orbital −0.48 at L_y = 6 against a finite-DMRG bulk value −0.0234 for the same MPO).
 * **H3 (no LL mixing, spin-polarised, single LL).** As in the dictionary's projected interaction.
 
 ## What was built
@@ -87,6 +146,17 @@ Approximations (named):
   ‖H‖ ≈ 5–13).
 * iDMRG, pure V_1 at ν=1/3, L=8: energy per orbital → −1e-10 (zero within the MPO fit tolerance
   1e-8), χ = 13 at cutoff 1e-12.
+* iDMRG energy estimator vs finite DMRG (ITensorMPS `dmrg`, same bulk FSM, open chains, bulk
+  energy from E(N₂) − E(N₁)), Coulomb ν=1/3, L_y = 6, μ = 0.1, χ ≤ 60:
+  iDMRG e/orbital = −0.1093623800 (24 iterations, converging geometrically with ratio 0.53 ≈
+  e^{−6μκ}); finite (E₆₀−E₃₀)/30 = −0.1092935, (E₉₀−E₆₀)/30 = −0.1093603 (approaching the iDMRG
+  value; residual 2e-6 shrinks with length as expected for the e^{−μκd} range).
+* Short-range model V_1 = 1, V_3 = 0.4 (gapped, not exactly solvable), L_y = 7: iDMRG e/orbital
+  converged to 0.13095399795 (χ = 120, 40 iterations; finite-DMRG comparison timed out on the
+  loaded machine, not done).
+* Momentum of Schmidt states: diagonal of X = Σ_{k≤0} k δn_k in the Schmidt basis comes out as
+  exact integers with zero off-diagonal weight (L_y = 6 smoke run), confirming K conservation of
+  the iDMRG state although K is not imposed.
 
 ## Results
 
@@ -95,8 +165,9 @@ Approximations (named):
 ## Unresolved / failed
 
 * Sum-of-exponentials compression of the Coulomb direct term W(d) (log growth) did not compress
-  (exponential taper e^{−d/20}: 79 exponentials, error 2.8e-6) — replaced by an exact shift
-  register of length 2r_c (MPO bond dimension grows by 2r_c).
+  (exponential taper e^{−d/20}: 79 exponentials, error 2.8e-6); the taper also made H unbounded
+  below (H2). Replaced by the μ-screened direct line (H2), which compresses to Λ≈10 (MPO w=54 at
+  L_y=8, tol 1e-8).
 * No momentum quantum number in the MPS (only U(1) charge): costs a factor in speed, and momenta
   of Schmidt states are measured, not imposed.
 

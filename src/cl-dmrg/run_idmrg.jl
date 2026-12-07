@@ -86,7 +86,7 @@ for (k, χ) in enumerate(chis)
     nnoise = 6
     for it in 1:maxits
         noise = it <= nnoise ? noise0 : 0.0
-        ti = @elapsed e = CD.iterate!(st; maxdim=χ, cutoff=1e-12, noise=noise, krylovdim=5, maxiter=2,
+        ti = @elapsed e = CD.iterate!(st; maxdim=χ, cutoff=1e-12, noise=noise, krylovdim=4, maxiter=1,
                                        keepA=(k == length(chis) ? 6 : 0))
         it > nnoise && push!(es_stage, e)
         ea = length(es_stage) >= 3 ? aitken(es_stage) : NaN

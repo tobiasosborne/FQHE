@@ -185,7 +185,7 @@ function iterate!(st::IDMRG; maxdim=100, cutoff=1e-10, noise=0.0, krylovdim=4, m
     ERn = RE[Lc+2]
     ERn = _rstep(ERn, M[Lc+1], W[Lc+1])
     # momentum of left Schmidt states (positions relative to the new left boundary: site j at j−Lc)
-    _update_xmom!(st, M[1:Lc])
+    _update_xmom!(st, M[1:Lc], commonind(M[1], st.EL))
     if keepA > 0
         push!(st.lastA, copy(M[1:Lc]))
         length(st.lastA) > keepA && popfirst!(st.lastA)
@@ -238,7 +238,7 @@ function _pinv_diag(S::ITensor)
     return map(x -> abs(x) > 1e-7 * smax ? 1 / x : 0.0, S)
 end
 
-function _update_xmom!(st::IDMRG, A::Vector{ITensor})
+function _update_xmom!(st::IDMRG, A::Vector{ITensor}, lin::Index)
     # Positions relative to the new boundary: site j of the absorbed cell sits at j − Lc.
     #   X_new = T(X_old) − Lc·T(Z_old) + Σ_j (j−Lc) T_j(δn),   Z_new = T(Z_old) + Σ_j T_j(δn)
     # (T = transfer through the cell, T_j = transfer with δn inserted at site j).
@@ -250,7 +250,6 @@ function _update_xmom!(st::IDMRG, A::Vector{ITensor})
         end
         Y
     end
-    lin = first(filter(i -> hastags(i, "Link"), uniqueinds(A[1], A[2])))
     sidx(T) = first(filter(i -> hastags(i, "Site"), inds(T)))
     Xn = nothing; Zn = nothing
     if norm(st.Zmom) > 0 || norm(st.Xmom) > 0
@@ -345,7 +344,7 @@ function density_correlations(st::IDMRG)
     sidx(T) = first(filter(i -> hastags(i, "Site"), inds(T)))
     Sv = st.S
     u = commonind(A[end], Sv)
-    Svd = dense(Sv)
+    Svd = denseblocks(Sv)
     ρR = (Svd * dag(prime(Svd, u)))       # (u, u') Λ² on the right boundary — contract over v
     # transfer from the left with identity (left-canonical), insert ops
     lin = first(filter(i -> hastags(i, "Link") && !hasind(A[2], i), inds(A[1])))

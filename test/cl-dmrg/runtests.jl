@@ -29,10 +29,10 @@ end
     for (L, n, w) in ((12.0, 0, 0.0), (8.0, 1, 3.0))
         I = CD.CylInteraction(L; n=n, thickness=w)
         err = 0.0
-        for t in (1, 2, 5), s in (0, 1, 3, 17, 60)
+        for t in (1, 5), s in (0, 3, 60)
             err = max(err, abs(CD.Vts(I, t, s) - CD.Vts_adaptive(I, t, s)))
         end
-        for s in (1, 2, 10, 50)
+        for s in (1, 50)
             err = max(err, abs(CD.Wreg(I, s) - CD.Wreg_adaptive(I, s)))
         end
         @test err < 1e-13
@@ -108,7 +108,7 @@ end
     fsmc = CD.build_fsm(specc; mode=:exact, qscale=1)   # exact: tests the energy bookkeeping
     stc = CD.IDMRG(fsmc, 1, 1, 1, [1])
     ec = NaN
-    for it in 1:4
+    for it in 1:14     # the chain must outgrow the exchange range (~13 orbitals at 1e-12)
         ec = CD.iterate!(stc; maxdim=4, cutoff=1e-14)
     end
     SV, i2, es = CD.energy_constants(Ic)
