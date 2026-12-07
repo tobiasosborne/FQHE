@@ -19,7 +19,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | **Stage 2 — clean many-body physics** | | | | | |
 | th-pseudopotentials | Haldane pseudopotentials and two-body matrix elements on plane, sphere, torus, cylinder, any LL and form factor; background and self-energy terms | th-model | open (worker running) | GPT-6.2 Astra | |
 | th-llmixing | LL-mixing corrections: induced two- and three-body terms, checked against published tables | th-pseudopotentials | open (worker running) | GPT-6.2 Astra | |
-| th-gaps | Exact definitions of charge, neutral, activation gaps per geometry; finite-size corrections; activation law | th-model | open (worker running) | GPT-6.2 Astra | |
+| th-gaps | Exact definitions of charge, neutral, activation gaps per geometry; finite-size corrections; activation law | th-model | draft (in review) | GPT-6.2 Astra | GPT-6.2 Sol |
 | cl-ed-sphere | Sphere ED, any filling with correct shift, L-resolved; ground-state energies, neutral and charge gaps | th-pseudopotentials, th-gaps (checks) | open (worker running) | Opus 5.5 | |
 | cl-ed-sphere-b | Independent second sphere ED (separate code, separate pseudopotentials) for cross-checks | — | open (worker running) | Muse Wonder Full | |
 | cl-ed-torus | Torus ED with full magnetic-translation symmetry | th-pseudopotentials (checks) | open (worker running) | Opus 5.5 | |

@@ -1,0 +1,554 @@
+\nodehead{th-gaps}{Bulk neutral, charge and transport activation gaps}{draft}
+{\texttt{th-model}; dictionary entries on units, geometry, shift, gaps and transport;
+Morf--d'Ambrumenil--Das Sarma (MDS), Eqs.~(3)--(9);
+Zhao et al., Eqs.~(1)--(2). Local source locators appear below.}
+
+\begin{statement}
+At fixed Hamiltonian parameters the neutral gap is the bottom of the bulk neutral
+spectrum above the ground space. The elementary charge gap is the energy of a
+quasiparticle (qp, charge $-e^*$) and a quasihole (qh, $+e^*$) at infinite
+separation. For $\nu=p/D$ in lowest terms, $e^*=e/D$ for the Laughlin and
+single-component Jain phases considered here. One extra sphere flux quantum
+at fixed $N$ has the charge of $p$ holes. Equations
+\eqref{eq:thgaps-defect}, \eqref{eq:thgaps-triplet} and \eqref{eq:thgaps-ed}
+give integer sectors and a total-energy estimator using one elementary defect
+per charged system. A neutral pair at antipodes requires a different finite-size
+correction. The clean thermodynamic neutral gap obeys $\Delta_n\leq\Delta_c$
+under the separation hypothesis below. A measured Arrhenius slope yields a
+mobility gap only in the transport regime specified below.
+\end{statement}
+
+\hyp{G1}{A clean, homogeneous, incompressible Laughlin or Jain bulk exists at
+the stated filling and shift. The lowest isolated defects being compared have
+charges $\pm e^*$, are conjugate, and can be created as a neutral pair. For a
+spin-resolved answer specify the allowed spin states and include their Zeeman
+energy. A fully polarised calculation can miss cheaper spin textures.
+These phase and excitation assignments have no general microscopic proof at
+the sample parameters. Check quantum numbers, density profiles, spin and competing phases.}
+\hyp{G2}{The defect cores have size $a$ small compared with their separation
+and each relevant system dimension. Outside the cores the interaction has the
+specified electrostatic tail. Separated, unbound defects have additive core
+energies, and their neutral pair states can be made orthogonal to the bulk
+ground space with vanishing energy cost. For a $1/r$ tail, point-charge subtraction is leading order at large
+distance; a centred bounded distribution with zero dipole has multipole error
+of order $e^{*2}a^2/(4\pi\varepsilon\varepsilon_0 d^3)$, absent
+polarisation or longer tails. Core overlap, response and curvature need separate
+size checks. Using a many-defect ground state further assumes no bound
+like-charge complex with a lower energy per unit charge.}
+\hyp{G3}{Along a single phase sequence the background-neutralised bulk energy
+has a smooth extensive part; its centred second difference along that sequence
+tends to zero. After explicit electrostatic subtraction a fit linear in $1/N$
+is a working extrapolation on the sphere. The fit has no universal remainder
+bound. Vary size windows and fit orders and compare independent estimators.}
+\hyp{G4}{For a momentum-resolved large-wave-vector statement, a family of
+neutral states with a deconfined pair exists at the specified momenta, with
+separation diverging and excess energy tending to $\Delta_c$. To identify the
+lowest branch itself with this limit requires exclusion of a lower threshold in
+that channel. Neither spectral isolation nor density-response weight is assured.}
+\hyp{G5}{In an intrinsic activation window the bulk is at equilibrium, effectively
+charge neutral and large enough for macroscopic thermal populations. Mobile
+qp and qh are dilute, nondegenerate, effectively independent and unbound.
+Their two mobility thresholds have a common equilibrium chemical potential
+near the midpoint. Localised reservoirs, uncompensated doping, strong binding
+or a second carrier species can invalidate this description. Dilute-gas
+corrections vanish with fugacity for an ideal gas; an interacting sample
+requires small interaction free energy per carrier compared with $k_{\rm B}T$.}
+\hyp{G6}{Disorder permits dissipative transport by thermally populated carriers
+over a mobility threshold; their longitudinal mobilities and state-count
+prefactors vary slowly on an Arrhenius plot. The plateau has approximately
+constant nonzero $\sigma_{xy}$ and $\sigma_{xx}\ll|\sigma_{xy}|$. Geometry
+probes bulk resistivity in linear response. There is no universal accuracy
+for this mobility model, or for representing disorder by a constant broadening.}
+\hyp{G7}{If hopping dominates at lower temperature, there are localised states
+near the chemical potential, a finite localisation length, and an inelastic
+mechanism for hops. The hopping exponent depends on the density of states and
+screening; its crossover temperature and prefactor are sample dependent.}
+
+\begin{proof}
+\step{1}{1} Take excitation energies at fixed particle number and perpendicular
+flux. Let $P_0$ project onto the identified bulk ground space. The neutral
+threshold is the infimum of $\langle H\rangle-E_0$ over normalised bulk
+neutral states orthogonal to that space, $E_0$ the lowest energy. On a
+closed finite system this prescription is just the min--max principle.
+\step{2}{1} On a rotationally invariant sphere with a singlet of orbital
+angular momentum $L=0$, take the smallest $E_j(L)-E_0$ over all distinct
+excited multiplets, including excited $L=0$ states. Resolve the appropriate
+spin sectors under \usehyp{G1}. Count each $2L+1$ multiplet once.
+\pf For a finite-wave-vector magnetoroton the spherical wave number is
+conventionally plotted as $L/R$ (the Laplacian convention is
+$\sqrt{L(L+1)}/R$). Thus $L_{\rm rot}\sim k_{\rm rot}R$, and its actual
+integer is found by minimising the dispersion. In the zero-width polarised
+Coulomb LLL at $1/3$, Fano--Ortolani--Colombo (FOC), Table~IV, gives
+\[
+\begin{array}{c|rrrrrrr}
+ N&3&4&5&6&7&8&9\\\hline
+ L_{\rm rot}&2&3&3&4&4&5&5
+\end{array}
+\]
+Balram--Pu, Table~I, find $k_{\rm rot}\ellB\simeq1.40$ at $N=50$.
+Other fillings can have multiple minima; other Hamiltonians or spin branches
+can have a different lowest neutral excitation.
+\step{2}{2} There is no $L=1$ member of the Laughlin projected-density
+branch. \pf Within one orbital shell the projected one-particle rank-one
+spherical tensor is proportional to the angular momentum by the uniqueness
+of the rank-one tensor in $l\otimes l^*$. Hence
+$\bar\rho_{1M}|0\rangle\propto (L_{\rm tot})_M|0\rangle=0$.
+This selection rule applies to the density probe. The entire $L=1$ block can
+also be empty at small $N$. An independent exact count for spin-polarised
+electrons at $F=\Nphi=3(N-1)$ gives $0,0,1,2$ distinct $L=1$
+multiplets for $N=3,4,5,6$. To reproduce it, take the difference of the
+numbers of Slater determinants at $L_z/\hbar=1$ and $2$, obtained from
+the coefficients of $z^N x^{NF/2+M}$ in $\prod_{j=0}^F(1+z x^j)$.
+Each multiplet with $L\ge2$ contributes to both counts. In ED retain all
+existing eigenstates, including density-dark $L=1$ states.
+\step{2}{3} On an untwisted rectangular torus at $F=DN/p$, identify the
+ground multiplet before taking the minimum over \emph{all} magnetic momenta,
+including excitations in ground-state momentum blocks.
+\pf In Landau gauge with orbitals $j$ cyclic modulo $F$, $K_y=\sum_j j n_j
+\bmod F$. A common one-orbital translation adds $N$ to $K_y$; its orbit has
+$F/\gcd(N,F)=D$ momenta $K_y^0+rN\bmod F$, $0\le r<D$. These are exact
+centre-of-mass partners of each energy in the translation-invariant continuum.
+The usual Laughlin/Jain liquid has one ground multiplet in the relative
+momentum $\mathbf k=0$ convention of Haldane (1985, pp.~2096--97 and Fig.~1).
+In a raw orbital convention the origin can shift with parity and twists.
+For example the Laughlin root $j=0,D,\ldots,(N-1)D$ gives
+$K_y^0=DN(N-1)/2\bmod F$; its translates give all partners.
+If centre-of-mass degeneracy has already been factored out, remove one state
+for this multiplet. With weak perturbations, identify a separated manifold
+by continuity or flux spectral flow. For sorted energies and $g$ identified
+ground states, report $E_{g+1}-E_1$, the width $E_g-E_1$, and optionally
+the isolation gap $E_{g+1}-E_g$. Vary both periods at fixed aspect ratio;
+finite momentum spacing $2\pi/L_i$ can miss the roton minimum.
+\step{2}{4} On a finite open cylinder distinguish the global spectral gap
+from the bulk threshold. \pf Edge excitations can be cheaper, with level
+spacing set by the circumference for a propagating edge mode. Use states
+excited in the interior, verify their density or local spectral weight and
+separation from both ends, and converge length and circumference. Define
+the bulk threshold by moving the ends to infinity before taking the planar
+limit. On an infinite cylinder use neutral excitation energies in a fixed
+asymptotic ground sector, scanning continuous axial and quantised transverse
+momenta, including multi-excitation thresholds. Increase circumference and
+DMRG bond dimension. A ground-state transfer-matrix correlation length alone
+does not determine an excitation energy.
+
+\step{1}{2} Count defects before selecting a sphere Hamiltonian. For $F$ flux
+quanta define the integer
+\begin{equation}
+ h=p(F+\mathcal S)-DN,\qquad
+ F_0(N)=DN/p-\mathcal S,\qquad F_h(N)=F_0(N)+h/p .
+ \label{eq:thgaps-defect}
+\end{equation}
+Here $h=+1$ is one qh and $h=-1$ one qp if \usehyp{G1} holds and no extra
+neutral excitations are present.
+\pf The parent has $h=0$ by the dictionary shift. Relative to the reference
+electron number $\nu(F+\mathcal S)$ the localised charge is
+$e[\nu(F+\mathcal S)-N]=h e/D$, balanced by the uniform compensation on
+a neutral finite sphere. A unit change in $F$ gives $p$ elementary charges;
+adding one electron at fixed $F$ gives $D$ negative elementary charges.
+Equivalently, for the Jain shell construction $2Q^*=F-2(N-1)$, $p$ filled
+effective shells contain $p(2|Q^*|+p)$ orbitals. This gives
+$\mathcal S=p+2$ on the forward sequence and $2-p$ on the reverse one.
+On the reverse branch a hole of electric charge $+e^*$ can correspond to
+an extra CF relative to these shells: use the sign of electric charge in
+\eqref{eq:thgaps-defect}. Haldane (1983), p.~607 (unnumbered defect
+operators), and MDS Eqs.~(3)--(5); MDS write $X=-\mathcal S$.
+\step{2}{1} For Laughlin use $p=1,D=m,\mathcal S=m$ ($m\ge3$ odd) at the same $N$,
+with $F_0=m(N-1)$, $F_{\rm qh}=F_0+1$, $F_{\rm qp}=F_0-1$.
+For Jain write $D=2p+s$, $s=+1$ or $-1$, $p>1$. Choose a parent
+$N_0$ divisible by $p$ and sufficiently large for the intended shell filling.
+A centred set of integer ED inputs, ordered as (electrons, flux), is
+\begin{equation}
+ C=(N_0,F_0),\quad H=(N_0-s,F_0-2s),\quad P=(N_0+s,F_0+2s),
+ \qquad F_0=DN_0/p-\mathcal S .
+ \label{eq:thgaps-triplet}
+\end{equation}
+\pf Substitution gives $h(H)=s(D-2p)=+1$, $h(P)=-1$.
+More generally $N_{\rm qh}\equiv-s$ and $N_{\rm qp}\equiv s\pmod p$.
+For example
+\[
+\begin{array}{c|r|c|c|c}
+ \nu&\mathcal S&C&H\ (+e/D)&P\ (-e/D)\\\hline
+ 1/3&3&(8,21)&(8,22)&(8,20)\\
+ 2/5&4&(10,21)&(9,19)&(11,23)\\
+ 3/7&5&(12,23)&(11,21)&(13,25)\\
+ 2/3&0&(10,15)&(11,17)&(9,13)\\
+ 3/5&-1&(12,21)&(13,23)&(11,19)
+\end{array}
+\]
+At $p=2$ both single-defect sectors also exist at the same odd $N$, at two
+adjacent integer fluxes about a half-integer formal parent. Never
+diagonalise at a rounded $F_0$ or interpret $F_0\pm1$ at $N_0$ as
+single-defect sectors for $p>1$.
+
+\step{1}{3} Put every sphere total energy in the same units. Choose target
+field $B_{\infty}$, length $\ell_\infty$ and density
+$n_\infty=\nu/(2\pi\ell_\infty^2)$. In the fixed-density prescription choose
+$4\pi R_N^2=N/n_\infty$ separately for each sector. Then
+\begin{equation}
+ R_N=\ell_\infty\sqrt{N/(2\nu)},\qquad
+ \ell_F=R_N/\sqrt{F/2}=\ell_\infty\sqrt{N/(F\nu)},\qquad
+ c(N,F)=\frac{E_C(\ell_F)}{E_C(\ell_\infty)}
+       =\sqrt{F\nu/N}.
+ \label{eq:thgaps-units}
+\end{equation}
+\pf These are the sphere flux-area relation and the dictionary Coulomb
+unit. Apply $c$ to each sector's total energy expressed in its own local
+unit \emph{before} taking differences. At fixed physical $B$ all sectors
+instead have the same $\ellB$, $R=\sqrt{F/2}\ellB$, and different densities.
+One can extrapolate that sequence directly. For a homogeneous $1/r$
+interaction the fixed-density prescription follows by scaling all lengths;
+multiplying an energy computed at fixed $B$ by $c$ implements this scaling.
+At fixed physical width, subband profile, sample screening lengths and material
+constants, recompute the form factors, $\kappa$, Zeeman and other
+field-dependent terms at the sector's actual field if using fixed density.
+A universal multiplier on a fixed-parameter realistic spectrum supplies no
+such parameter change. Expressing an already dimensional energy in the
+common unit involves only division by $E_C(\ell_\infty)$. Subtract any inert
+filled-level or one-body reference consistently, or retain it throughout.
+
+\step{2}{1} Let $u(N,F)$ be the ED \emph{total} electronic energy, including
+the specified one-body terms and the two-electron sum over $i<j$, in
+$E_C(\ell_F)$. For thin-layer Coulomb and a uniform $+Ne$ shell define
+\begin{equation}
+ b(N,F)=c(N,F)\left[u(N,F)-\frac{N^2}{2\sqrt{F/2}}\right].
+ \label{eq:thgaps-background}
+\end{equation}
+\pf Write $K=(4\pi\varepsilon\varepsilon_0)^{-1}$. A uniform shell produces
+constant potential $KNe/R$ on its surface. Electron--background and
+background--background terms are respectively $-KN^2e^2/R$ and
+$+KN^2e^2/(2R)$. The electron self-interaction is excluded by $i<j$.
+A density-squared implementation must remove its own one-particle contraction.
+If ED already includes the neutralising shell, use $b=cu_{\rm neutral}$
+without adding another background. For a specified softened kernel, replace
+the shell terms by their actual integrals. In physical units, with normalised
+uniform surface measure $\dd\omega$, the background contribution for identical
+radial profiles and a rotationally invariant pair kernel $v$ (including $e^2$)
+is $-N^2\iint v\,\dd\omega\,\dd\omega'/2$. Distinct background profiles
+require their own electron--background and background--background kernels.
+Use the electrostatics of the physical charge density even if the electron
+Hamiltonian uses projected pseudopotentials. For a parent pseudopotential
+model with no Coulomb tail or background, specify its energy zero and omit
+the Coulomb corrections. See FOC, Sec.~II preceding Eq.~(23), and Table~IV.
+
+\step{2}{2} A single charged core on a neutral sphere interacts with its
+compensating uniform charge. Its leading spurious energy, relative to the
+isolated core, is negative:
+\begin{equation}
+ A_z(N)=-\frac{K(ze)^2}{2R_N E_C(\ell_\infty)}
+       =-z^2\sqrt{\frac{\nu}{2N}},\qquad z=e^*/e=1/D .
+ \label{eq:thgaps-self}
+\end{equation}
+\pf For a core of charge $q$ and shell $-q$, the cross term is
+$-Kq^2/R_N$ and the shell self-energy is $+Kq^2/(2R_N)$. Keep the
+physical core energy. Rotating a localised representative restores symmetry;
+a uniform one-body expectation in an angular-momentum eigenstate does not
+cancel this finite-size term in the energy. MDS Eqs.~(6)--(9) check the sign
+and scaling against the analytically soluble single hole at $\nu=1$.
+For Laughlin, the FOC alternative background of total charge $(N\pm z)e$
+changes Eq.~\eqref{eq:thgaps-background} by $+K(ze)^2/(2R_N)$ in physical
+units, since $-N(N\pm z)+(N\pm z)^2/2=-N^2/2+z^2/2$.
+Count this correction once.
+
+\step{2}{3} Diagonalise the ground energies in $C,H,P$ of step
+$\langle2\rangle1$ under $\langle1\rangle2$, verify the defect assignments,
+and form the following dimensionless estimator:
+\begin{equation}
+ \boxed{\widehat\delta_c=b(H)+b(P)-2b(C)-A_z(N_H)-A_z(N_P),\qquad
+ \Delta_c=E_C(\ell_\infty)\lim_{N_0\to\infty}\widehat\delta_c .}
+ \label{eq:thgaps-ed}
+\end{equation}
+\pf For Laughlin these are the two fixed-$N$ flux differences with the
+ground energy subtracted in each. For Jain, write $b(H)$ as a
+smooth parent total $B_0(N_H)$ plus its qh formation energy and $A_z(N_H)$,
+up to terms vanishing by \usehyp{G2}; likewise for $P$. The constant
+and linear parts of $B_0(N_H)+B_0(N_P)-2B_0(N_0)$ cancel identically.
+The remaining second difference tends to zero by \usehyp{G3}.
+This gives an implementable sum without a noninteger-flux eigenvalue.
+To quote individual formation energies use, for example,
+$b(H)-B_0^{\rm int}(N_H)-A_z(N_H)$, where $B_0^{\rm int}$ is a linear
+interpolation of \emph{total}, density-corrected parent energies at the
+two adjacent closed shells. Repeat for $P$ and vary the interpolation or
+extrapolate each subsequence separately (MDS Eqs.~(4)--(8)).
+An electron chemical-potential convention changes the separately assigned
+charged energies by opposite amounts in the pair. Morf--Halperin (1986),
+Eqs.~(2.24)--(2.27), demonstrate this for the Laughlin disk; their $+$
+labels a quasielectron, whereas MDS's $+$ denotes added flux and a hole.
+
+For a finite-size numerical check we formed the $L_z=0$ Slater block
+at $F_0$ and the smallest $|L_z|$ blocks at $F_0\pm1$, summing the
+two-body Coulomb projectors with the matrix elements of FOC
+Eqs.~(24)--(25). At $1/3$ the neutral gaps for $N=3,4$ in the parent
+magnetic-length unit are $0.11899158,0.09353321$ ($L=2,3$).
+Equation~\eqref{eq:thgaps-ed} gives $0.13258011,0.12342016$ in the
+target-density unit. Dividing by $c(N,F_0)=\sqrt{(N-1)/N}$ to compare
+in FOC's parent unit gives $0.16237681,0.14251333$. All four comparisons
+agree with FOC Table~IV to its printed precision.
+
+\step{2}{4} A fixed-$N$ alternative for Jain uses the two $F_0\pm1$
+energies and divides the second difference by $p$. Adding and removing an
+electron at fixed $F_0$ instead gives a second difference to divide by $D$.
+\pf By \eqref{eq:thgaps-defect}, these sectors contain $t=p$ or $t=D$
+like-charge defects on each side under \usehyp{G1}--\usehyp{G2}. In either
+case take the two $b$'s minus $2b(C)$, correcting each side for its own
+electrostatic energy before dividing by $t$. For point charges of the
+same sign this leading energy, in physical units, is
+\begin{equation}
+ U_t(R)=K(e^*)^2\left[\sum_{i<j}^t\langle d_{ij}^{-1}\rangle
+                            -\frac{t^2}{2R}\right].
+ \label{eq:thgaps-cluster}
+\end{equation}
+Here $d_{ij}$ is a chord length and the expectation refers to the distinct
+cores. It follows by adding their pair repulsions and the uniform-shell
+terms for net core charge $\pm te^*$. Divide $U_t$ by the common energy
+unit before subtracting it from $b$. If the separations are unknown,
+retain an unresolved $O(1/R)$ term in the extrapolation. Assigning the
+single-core correction $t$ times neglects both the cross-background terms
+and mutual repulsion. A bound complex would measure a different formation
+energy. At fixed area and field the electron addition/removal difference
+is the chemical-potential jump in the limit, $D\Delta_c$ under these same
+unbinding hypotheses. A uniform compensating background or an explicit
+capacitance prescription is needed for charged electron sectors.
+
+\step{2}{5} A neutral exciton at antipodes provides a second estimator:
+\begin{equation}
+ \widehat\delta_c^{\rm pair}
+ =c(N,F_0)\left[u_{\rm pair}-u_0+\frac{z^2}{2\sqrt{F_0/2}}\right].
+ \label{eq:thgaps-antipodal}
+\end{equation}
+\pf Opposite charges attract with energy $-K(e^*)^2/d$, where
+$d=2R_N$ is their three-dimensional chord distance. Subtract this
+\emph{negative} energy to remove binding. Both states share $N,F_0$, so
+the uniform electron background cancels. There is one mutual attraction
+in \eqref{eq:thgaps-antipodal}; separate charged systems in
+\eqref{eq:thgaps-ed} have two core--shell corrections and no mutual attraction.
+Identify the pair by its branch or by pinned density profiles. In the
+polarised direct Jain single CF exciton, the particle and hole orbital
+angular momenta are $|Q^*|+p$ and $|Q^*|+p-1$, whence
+$L_{\max}=N/p+p-1$ (Laughlin $1/3$: $L_{\max}=N$).
+A state lower in the same $L$ sector can belong to a different branch. It is distinct from the magnetoroton minimum of step
+$\langle1\rangle1$. Zhao et al., Eqs.~(1)--(2), use precisely this
+antipodal correction and density convention; Jain--Kamilla, Table~III and
+the paragraph leading to Fig.~3, remove the attraction but choose a
+different density convention for their charge-gap extrapolation.
+
+\step{2}{6} Take the planar limit at fixed target filling and parameters.
+\pf Under \usehyp{G2}--\usehyp{G3}, curvature $1/R^2$ is of order $1/N$.
+After the specified $1/R$ subtraction compare a linear fit in $1/N$ with
+curved fits and with omission of the smallest sizes. If the leading
+electrostatic coefficient is unknown, allow a $1/\sqrt N$ term, or measure
+it from actual core profiles; do not force a straight line. Report the
+sizes, constraints, residuals, fit-window and method spread, statistical
+errors separately, and whether the intercept is stable. A competing
+fraction can share $(N,F)$ (aliasing); levels can cross or cores overlap,
+especially at higher $p$. MDS Fig.~6 shows overlapping opposite-pole cores
+at $2/5$ even at $N=14$. Their corrected zero-width Coulomb extrapolations
+give $\Delta_c/E_C=0.1012$ at $1/3$ and $0.0500$ at $2/5$ (Table~II,
+zero-width column). Balram--Pu, Table~II, report variational neutral roton
+energies $0.066(1)$ and $0.040(1)$, respectively. All four are literature
+checks with distinct estimators; no sample gap is inferred here.
+
+\step{1}{4} On a torus, change \emph{perpendicular} flux at fixed $N$,
+or create and separate a pinned neutral pair in the same sector. On an
+infinite cylinder one can also join two different topological ground sectors.
+\step{2}{1} On a flat torus use \eqref{eq:thgaps-defect} with $\mathcal S=0$.
+At fixed $B$ set the area to $2\pi\ellB^2 F$ at each integer $F$ and keep
+aspect ratio and interaction prescription fixed. Use the same single-defect
+triplet or the $t=p$ flux second difference with its divisor. Equally, at
+fixed area vary $B$, and convert all sector energies to one physical unit.
+Threading Aharonov--Bohm flux through a handle at fixed perpendicular $F$
+can cycle ground partners; their splitting is not a bulk creation energy.
+\pf The torus has zero integrated curvature. The balance of particle number
+against $\nu F$ fixes $h$, exactly as on the sphere. For pinning, constrain
+local charges to be $\pm e^*$ at separation $d$, check their integrated
+density and subtract the ground energy in the same geometry. For a state
+obtained with pinning potentials measure the \emph{original} Hamiltonian in
+the pinned state (or subtract the expectation of the pinning terms in both
+states). Check that removing pinning after localisation, or extrapolating
+its strength, gives the same core energies. A strong impurity can distort a
+core or bind a different charge.
+\step{2}{2} Use the electrostatics of the periodic cell. For an Ewald
+interaction define $G(\vr)$ as the potential kernel of a unit point charge
+with its uniform compensator, with the same zero mode removed as in ED and
+with short-distance singularity $1/r$. Set
+$g=\lim_{r\to0}[G(\vr)-1/r]$. Relative to separated isolated
+cores the point-charge contribution in physical units is
+\begin{equation}
+ U_{\rm cell}=K\left[\tfrac12\sum_i q_i^2\,g+
+              \sum_{i<j}q_iq_j G(\vr_i-\vr_j)\right].
+ \label{eq:thgaps-ewald}
+\end{equation}
+\pf Expand the quadratic electrostatic energy and remove the isolated
+core self-energies. Subtract $U_{\rm cell}$ per defect configuration in
+the energy difference with the appropriate scheme for the microscopic
+background and its self images (consistent normal ordering in each sector).
+Use actual charge distributions if the point approximation fails. At fixed
+shape the unscreened electrostatic terms for cell-scale separations are
+$O(1/L_{\min})$; their coefficient is shape dependent. There is no sphere
+antipodal correction on the torus. Increase both periods and test aspect
+ratio, separation, residual core/image interactions and any ground-space
+splitting. A gate or a different regularisation changes $G$.
+\step{2}{3} On an open cylinder use a neutral pinned pair in the bulk, take
+the ends far away, and compare the energy of the original Hamiltonian.
+Changing orbital count or adding electrons can put charge on the ends.
+Verify that both target defects stay in the interior. On an infinite cylinder
+choose semi-infinite ground states $a,b$ whose interface carries $-e^*$,
+and the conjugate interface $b,a$. Optimise the local defect states and sum
+their excess energies, subtracting the appropriate ground energy density
+on each side and using a common chemical potential and background. Equivalently
+prepare $a|b|a$ and separate the walls, subtracting any extensive energy
+of the inserted $b$ region relative to $a$ if the sectors split at finite
+circumference. Check the integrated fractional charge (including its integer
+part), and converge window length, circumference, bond dimension and pinning.
+\pf A domain wall can change fractional charge modulo $e$ even though a
+finite electron-number change is integral. Zaletel--Mong--Pollmann,
+Eq.~(6) and Fig.~4, give the fractional charge and an explicit $1/3$
+construction. A uniform ground-state energy difference between flux sectors
+of an infinite cylinder is not a localised wall energy. Periodic images depend
+on the chosen interaction. For a fully periodised unscreened $1/r$ law,
+a nonneutral line of periodic images has an infrared-divergent potential;
+one cannot send two opposite walls to infinite distance at fixed circumference
+and call the raw result a planar gap. Use neutral configurations and the
+same regulated electrostatics on both sides, or take the planar sequence
+$a\ll d\ll L_y$ with both $d,L_y\to\infty$. Specify any screening or cutoff
+and converge it. No universal $1/N$ fit applies to these cylinders.
+
+\step{1}{5} Under \usehyp{G1}--\usehyp{G2} the thermodynamic neutral
+threshold is at most the cost of the conjugate pair at infinite separation.
+\pf Construct neutral, normalised two-core states with vacuum total
+topological charge; subtract the ground component if necessary. The orthogonality condition in \usehyp{G2} ensures
+that this costs vanishing energy as the system and separation grow. In a compatible spin sector the energy above the ground
+tends to $\Delta_c$. Rayleigh--Ritz bounds the lowest excited energy by
+each trial expectation. Taking the bulk limit, then the separation limit,
+gives $\Delta_n\le\Delta_c$. A bound exciton, spin wave or other neutral
+channel can give strict inequality. Finite-size estimates from different
+Hilbert spaces, backgrounds or fits need not be ordered.
+\step{2}{1} In the planar guiding-centre description of a pair of charges
+$\pm e^*$ in a uniform $B$, the magnitude of the dipole momentum is
+$\hbar k=e^*B d$ (magnetic translation generator of the neutral pair).
+Thus $d=(e/e^*)\ellB^2 k$. With \usehyp{G4} the infimum
+$\omega_{\min}(k)$ of the neutral excitation \emph{energies} at momentum
+$\hbar k$ satisfies $\limsup_{k\to\infty}\omega_{\min}(k)\le\Delta_c$.
+\pf In the single pair channel the point-core energy at large $d$ is
+$\Delta_c-K(e^*)^2/d+o(1/d)$ if subleading core response decays faster than
+$1/d$. Magnetic translations give this family its momentum, and
+Rayleigh--Ritz applies in each such block (along the allowed sequence if only
+discrete momenta are constructed). Girvin--MacDonald--Platzman, Eq.~(8.10),
+give this asymptote at $\nu=1/m$. Equality of the threshold requires this
+channel to remain lowest asymptotically. A projected-density variational mode
+gives only an upper bound where its norm is nonzero and can merge into a
+continuum. Take the thermodynamic limit before the planar large-$k$ limit;
+keeping $L$ fixed on an expanding sphere probes $k\to0$ instead.
+
+\step{1}{6} Derive the factor of two for bulk activation under
+\usehyp{G5}--\usehyp{G6}. Energies below are dimensional. Let $E_u,E_l$
+be upper and lower mobility thresholds in a quasiparticle chemical-potential
+convention (one unit of the conserved imbalance is one elementary carrier),
+$\Delta_{\rm mob}=E_u-E_l$. Let $g_{\rm p,h}(T)$ be the effective densities
+of available one-carrier states, including degeneracies and the thermal
+integrals above their thresholds. Boltzmann occupation gives
+\[
+ n_{\rm p}=g_{\rm p}e^{-(E_u-\mu)/(\kB T)},\quad
+ n_{\rm h}=g_{\rm h}e^{-(\mu-E_l)/(\kB T)},\quad
+ n_{\rm p}n_{\rm h}=g_{\rm p}g_{\rm h}e^{-\Delta_{\rm mob}/(\kB T)} .
+\]
+\pf At intrinsic neutrality $n_{\rm p}=n_{\rm h}$, so each density is
+$\sqrt{g_{\rm p}g_{\rm h}}\exp[-\Delta_{\rm mob}/(2\kB T)]$.
+Equivalently $\mu=(E_u+E_l)/2+(\kB T/2)\ln(g_{\rm h}/g_{\rm p})$.
+The midpoint is exact for equal state counts. The factor of two concerns
+the density of each mobile species in a macroscopic gas. A single thermal
+pair in a small closed cell has pair Boltzmann weight
+$\exp[-\Delta_{\rm mob}/(\kB T)]$. With fixed off-centre $\mu$ or carriers
+already supplied by disorder, the individual barriers can dominate.
+\step{2}{1} For longitudinal drift mobilities $u_{\rm p,h}(T)$ the dilute
+model gives $\sigma_{xx}=e^*(n_{\rm p}u_{\rm p}+n_{\rm h}u_{\rm h})$.
+Tensor inversion and the homogeneous Hall-bar geometry then yield
+\begin{align}
+ R_{xx}&=A(T)\exp[-\Delta_{\rm mob}/(2\kB T)]\,
+         [1+O((\sigma_{xx}/\sigma_{xy})^2)],\nonumber\\
+ A(T)&=\frac{L}{W}\frac{e^*\sqrt{g_{\rm p}g_{\rm h}}\,
+                   (u_{\rm p}+u_{\rm h})}{\sigma_{xy}^2}.
+ \label{eq:thgaps-arrhenius}
+\end{align}
+\pf The exact $\rho_{xx}=\sigma_{xx}/(\sigma_{xy}^2+\sigma_{xx}^2)$
+gives the stated expansion. A temperature-independent barrier gives the
+local fitted slope $-2\kB\,\dd\ln R_{xx}/\dd(1/T)
+=\Delta_{\rm mob}+2\kB T^2\dd\ln A/\dd T$ to this accuracy.
+Thus $A\propto T^\alpha$ shifts the apparent gap by $2\alpha\kB T$.
+State the fitted temperature window, slope uncertainty and prefactor
+assumption. The identification $\Delta_{\rm act}\simeq\Delta_{\rm mob}$
+requires this shift to be small there. A perfectly clean translation-invariant
+fluid alone provides no dissipative mobility law.
+\step{2}{2} A commonly tested model moves the upper and lower mobility
+edges inward by $\gamma_{\rm p}$ and $\gamma_{\rm h}$ relative to the
+clean formation thresholds. It gives
+$\Delta_{\rm act}\simeq\Delta_c-\Gamma$ with
+$\Gamma=\gamma_{\rm p}+\gamma_{\rm h}$, the \emph{total} reduction.
+\pf This is the arithmetic of the assumed edge shifts, not a derivation of
+their magnitude, sign in a general disorder problem, or independence of
+filling. $\Delta_c$ must already include the sample's thickness, LL mixing
+and allowed spin states. A one-particle linewidth alone does not determine
+$\Gamma$. Zhao et al., Eq.~(7) and Fig.~5, find that even clean gaps fitted
+across fillings can yield a nonzero intercept. In the saddle-point model of
+d'Ambrumenil--Halperin--Morf, Eq.~(1) and Fig.~2, tunnelling changes the
+Arrhenius slope and prefactor.
+\step{2}{3} At lower $T$ hops between localised states may carry more current
+than activation to a mobility edge. Under \usehyp{G7} the hopping probability
+contains $\exp[-2r/\xi_{\rm loc}-\epsilon/(\kB T)]$.
+\pf In two dimensions, finding a site within $r$ at roughly constant
+density of states gives $\epsilon\propto r^{-2}$. Minimising the exponent
+gives Mott $R_{xx}\propto\exp[-(T_M/T)^{1/3}]$ on a plateau, up to a
+prefactor. A linear Coulomb gap in the density of states instead gives
+$\epsilon\propto r^{-1}$ and Efros--Shklovskii
+$R_{xx}\propto\exp[-(T_{\rm ES}/T)^{1/2}]$.
+Aleiner--Shklovskii, Eqs.~(1), (2) and (8), discuss the screened and
+unscreened laws for quantum Hall hopping. Applying them to fractional carriers
+requires \usehyp{G7}. Neither a crossover temperature nor a disorder width
+is fixed by the clean spectrum.
+\qedstep{1} \pf The sector counts and unit conversions determine the ED
+inputs; the electrostatic tail determines the leading finite-size subtraction.
+The variational bound and carrier-density law follow under their separate
+hypotheses. The mobility-edge shifts and hopping regime require disorder input.
+\end{proof}
+
+\subsection*{References fetched}
+{\raggedright
+The following local copies supplement the reference index. Folder names below
+are relative to \texttt{refs/}. Equation numbers refer to the local PDF versions.
+\begin{itemize}
+\item \texttt{morf-1986-disk-excitations}, Morf--Halperin, Phys. Rev. B
+\textbf{33}, 2221, Eqs.~(2.24)--(2.27) (PDF).
+\item \texttt{haldane-1985-many-particle-translations}, Haldane,
+Phys. Rev. Lett. \textbf{55}, 2095, pp.~2096--97 and Fig.~1 (PDF);
+\texttt{girvin-1986-magnetoroton}, Girvin--MacDonald--Platzman,
+Phys. Rev. B \textbf{33}, 2481, Eq.~(8.10) (PDF).
+\item \texttt{jain-1997-lll-cond-mat-9704031}, Jain--Kamilla, Tables~III--IV;
+\texttt{balram-2017-magnetoroton-minima-1609.01703}, Balram--Pu, Tables~I--II
+(PDF and arXiv source for each).
+\item \texttt{zhao-2022-excitation-gaps-2205.15962}, Zhao--Kudo--Faugno--Balram--Jain,
+Eqs.~(1), (2), (7) (PDF and arXiv source).
+\item \texttt{dambrumenil-2011-dissipative-conductance-1008.0969},
+d'Ambrumenil--Halperin--Morf, Eq.~(1) (PDF and arXiv source).
+\end{itemize}
+Also used the shared local copies \texttt{haldane-1983-hierarchy} (pp.~605--607,
+unnumbered displayed equations), \texttt{fano-1986-configuration}
+(Sec.~II, Table~IV), \texttt{morf-2002-excitation-gaps-cond-mat-0202407}
+(Eqs.~(3)--(9), Table~II), \texttt{zaletel-2013-topological-characterization-1211.3733}
+(Eq.~(6), Fig.~4), and \texttt{aleiner-1994-hopping} (Eqs.~(1), (2), (8)).\par}
+
+\subsection*{Proposed dictionary entries}
+Replace the charge-gap item with the following text.
+\begin{description}
+\item[Charge gap $\Delta_c$.] Zero-temperature clean bulk energy to create
+one elementary quasiparticle and its conjugate quasihole at infinite
+separation, relative to the homogeneous ground state at the target field and
+Hamiltonian parameters. State the allowed spin sectors. For Laughlin and
+single-component Jain $\nu=p/D$ in lowest terms, their charges are $-e/D$
+and $+e/D$. On the sphere $h=p(\Nphi+\mathcal S)-DN$ is $0$ for the
+parent, $+1$ for one hole and $-1$ for one particle. At fixed electron
+number a whole flux quantum produces $p$ elementary charges of one sign.
+Compare background-neutralised total energies in one common Coulomb unit.
+On the sphere remove the interaction with the compensating background for
+each isolated defect, or remove the mutual Coulomb attraction for an
+antipodal neutral pair, before thermodynamic extrapolation. The ED formulas
+and their conditions are given in \texttt{th-gaps}.
+\end{description}
