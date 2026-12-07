@@ -1,0 +1,554 @@
+\nodehead{th-model}{From a GaAs growth sheet to a projected Hamiltonian}{draft}
+{\texttt{NORTHSTAR.md}, \texttt{dictionary.tex}, \texttt{gt-materials}.
+References and equation numbers appear below.}
+
+\begin{statement}
+For a specified transverse probability density $\rho_z$, the exact compression of the
+model-of-record Coulomb interaction to that orbital and Landau level (LL) $j$ has kernel
+$V(q)F_j(q)^2$. The one-body disorder kernel is
+$F_j(q)\int\dd z\,\rho_z(z)V_{\rm dis}(\vq,z)$. Both spins survive.
+Here $n=N/A$ denotes areal density, $j$ the dictionary's LL index $n$, $A$ the
+planar area, $q=|\vq|$, and $D=\varepsilon_0\varepsilon$ the absolute GaAs permittivity.
+Equations below are in physical SI units unless divided explicitly by $\EC$ or $\ellB$.
+Compression gives matrix elements exactly. Its accuracy as a low-energy Hamiltonian
+requires excitation gaps to discarded states and bounds on the couplings to them.
+\end{statement}
+
+\hyp{M1}{\emph{Model of record (stages 1--4).} Nonrelativistic conduction-band electrons
+in GaAs/AlGaAs have scalar parabolic mass $m^*$, static $\varepsilon$ and band $g^*$.
+Use the sample growth sheet and these material inputs without tuning on the trace.
+The field is perpendicular, the bath specifies $T$, and the observable is four-terminal
+linear response on the sample Hall bar. These are model definitions. Departures of the
+real sample from the envelope description, including nonparabolicity, have no common
+error bar here. Dynamical phonons and microscopic contacts would extend the model.}
+\hyp{M2}{\emph{Planar Hartree reference (stage 1, hence stages 2--4).} Use the
+laterally averaged Schr\"odinger--Poisson saddle point to choose the subband orbitals.
+Adding and subtracting this field is an exact reorganisation. Using its lowest
+orbital as the physical profile neglects correlation-induced reshaping and lateral
+variation. There is no general Hartree accuracy bound. A multiband calculation can
+test the resulting profile. A measure of the form-factor error is given below.}
+\hyp{M3}{\emph{Homogeneous dielectric (stages 1--3).} The specified Coulomb kernel uses
+one $\varepsilon$. Thus all dielectric-contrast images, including self-images, are
+absent in the model of record. For a single flat interface, the relative change of the
+same-side pair kernel is at most the absolute reflection coefficient in step
+$\langle1\rangle2$. This bound concerns the interaction at fixed envelope.}
+\hyp{M4}{\emph{Microscopic disorder statistics (stages 1, 3 and 4).} Use static source
+charges and variations of the conduction-band edge. For a realization the potentials
+in step $\langle1\rangle3$ specify the disorder. An ensemble additionally needs
+ionisation, spatial correlations and interface/alloy statistics from the sample.
+Any adopted law for unreported statistics is an uncontrolled sample model.
+Its effect can be tested against independently measured mobility and quantum lifetime.}
+\hyp{M5}{\emph{Analytic confinement special cases (stages 1--3).}
+M5a uses a hard heterointerface and a one-parameter Fang--Howard trial orbital.
+Its simple density law additionally assumes a remote positive compensating sheet and
+nearly constant depletion field across the electron layer. M5b uses a flat infinite
+square well. M5c uses a hard wall and a strictly linear potential to estimate
+heterojunction subband spacings. Square-well and Airy spectra are exact for those
+specified potentials. Barrier penetration, band bending and the trial-orbital error in
+a real structure must be checked against its finite-barrier profile. M5a bounds the
+variational Hartree minimum from above. A separate calculation is required for an excited
+subband spacing.}
+\hyp{M6}{\emph{Frozen lowest subband (stages 1--4).} The occupied states lie in the
+lowest subband, real excitation out of it is thermally suppressed, and its couplings to
+accessible transverse excitations are small relative to their actual energy denominators.
+Step $\langle1\rangle5$ gives the leading error and the joint subband/LL crossing test.}
+\hyp{M7}{\emph{Isolated orbital LL (stages 2--4).} Restrict the active electrons
+to one orbital LL, keeping the allowed spin states. For an isolated block the
+clean energy error per characteristic matrix element is $O(\kappa\EC)$ and the
+admixture amplitude is $O(\kappa)$, with $\kappa=\EC/(\hw)$.
+Disorder adds its own interlevel matrix elements. Thermal occupation and filled
+lower levels require the qualifications in step $\langle1\rangle7$. The full model
+retains LL mixing.}
+
+\begin{proof}
+\step{1}{1} The microscopic Hamiltonian and the transverse Hartree problem can be written
+with each charge counted once.
+\step{2}{1} Write $\mathbf X=(\vr,z)$ and take $\vA=(0,Bx,0)$, $B>0$. In the
+literal external-potential convention the Hamiltonian on antisymmetric spinors is
+\begin{align}
+ H_{\rm 3D}
+ &=\sum_{i=1}^{N}\left[
+ \frac{(\vp_i+e\vA_i)^2}{2m^*}+V_{\rm conf}^{\rm ext}(z_i)
+ +\tfrac12g^*\mu_B B\sigma_{zi}+V_{\rm dis}(\mathbf X_i)\right]
+ +\frac12\sum_{i\ne l}K(\mathbf X_i,\mathbf X_l)+H_{\rm bg}, \label{eq:thmodel-3d}\\
+ K(\mathbf X,\mathbf X')&=\frac{e^2}{4\pi D|\mathbf X-\mathbf X'|}.
+ \nonumber
+\end{align}
+\pf This is the North Star Hamiltonian under \usehyp{M1} and \usehyp{M3}.
+$V_{\rm conf}^{\rm ext}=E_c^{\rm band}-e\phi_{\rm fix}$ contains the mean band edge
+and the external mean electrostatic potential. For a single junction with GaAs at
+$z<z_I$, the ideal band step is $\Delta E_c\Theta(z-z_I)$, with barrier height
+$\Delta E_c$ in joules. For a square well $z_L<z<z_R$, the band edge is
+$\Delta_L\Theta(z_L-z)+\Delta_R\Theta(z-z_R)$, $w=z_R-z_L$.
+Finite barriers and the supplied profile are allowed. The scalar mass in
+\eqref{eq:thmodel-3d} applies on both sides within the stated model.
+
+\step{2}{2} The physical fixed charges supply the neutralising background. Equivalently,
+for a bulk planar calculation one may introduce a compensating uniform sheet.
+\pf For a positive background number density $n_+(\mathbf X)$ the electron--background
+and background--background terms are
+$-\int\dd^3X\,\dd^3X'\,\hat n(\mathbf X)K(\mathbf X,\mathbf X')n_+(\mathbf X')$
+and $\tfrac12\int n_+K n_+$, where $\hat n=\sum_i\delta^{(3)}(\mathbf X-\mathbf X_i)$
+and the latter notation includes both integrals. When $-e\phi_{\rm fix}$ already
+contains the electron--fixed-charge term, $H_{\rm bg}$ contains only the remaining
+fixed-charge energy and any compensation still required by the boundary conditions.
+Use $\int\dd z\,\rho_{\rm fix}(z)=en$ for an isolated neutral stack, with gates
+counted if present. The planar zero mode also contains finite capacitor energies for
+charges at different depths. At fixed $N,A$ and a fixed orbital these are constants.
+They must be carried consistently when comparing charge sectors or densities.
+
+\step{2}{3} The subband confinement $V_{\rm conf}^{\rm sc}$ includes donors,
+depletion charge and electronic Hartree charge. In the laterally averaged reference,
+\begin{align}
+ -\partial_z(D\partial_z\phi)&=\rho_{\rm fix}(z)-e\bar n_e(z),
+ &\bar n_e(z)&=\sum_a n_a|\xi_a(z)|^2,\quad \sum_a n_a=n, \label{eq:thmodel-poisson}\\
+ \left[-\frac{\hbar^2}{2m^*}\partial_z^2+V_{\rm conf}^{\rm sc}(z)\right]\xi_a
+ &=\epsilon_a\xi_a,\qquad
+ V_{\rm conf}^{\rm sc}=E_c^{\rm band}-e\phi,
+ &\int\dd z\,\xi_a^*\xi_b&=\delta_{ab}. \nonumber
+\end{align}
+\pf Gauss' law with electron charge $-e$ yields the first line. For example
+$\rho_{\rm fix}=eN_D^+(z)-eN_A^-(z)+\rho_{\rm other}(z)$, with a remote ionised
+donor sheet $N_D^+=n_d\delta(z-z_d)$ and negative ionised acceptors in a depleted
+substrate. Include the measured doping profiles and any gate or surface charge through
+sources or equivalent boundary conditions. Impose continuity of potential, the sheet-charge
+jump of $-D\partial_z\phi$, and the growth-sheet potentials or far-field/neutrality
+conditions. Fix the additive potential reference. At finite band steps match $\xi$ and
+$\partial_z\xi$ for the common mass. Use decaying bound-state tails or Dirichlet hard walls.
+Populate subbands to the specified $n,B,T$ and iterate. For one occupied subband
+$\bar n_e=n|\xi_0|^2$. The one-body subband and electrostatic equations correspond to
+Ando--Fowler--Stern (AFS), Eqs.~(3.3), (3.8) and (3.14), in SI with the growth
+coordinate chosen as in the dictionary. This reference potential uses \usehyp{M2}.
+
+\step{2}{4} Using $V_{\rm conf}^{\rm sc}$ in \eqref{eq:thmodel-3d} requires a Hartree
+counterterm in the residual interaction.
+\pf With $U_H=K\bar n_e$ in a common electrostatic reference,
+$V_{\rm conf}^{\rm sc}=V_{\rm conf}^{\rm ext}+U_H$ (up to a choice of constant).
+The exact replacement is
+$\sum_i V_{\rm conf}^{\rm ext}+H_{ee}
+=\sum_i V_{\rm conf}^{\rm sc}+[H_{ee}-\sum_i U_H(z_i)]$.
+Equivalently the term in brackets is
+$\tfrac12(\hat n-\bar n_e)K(\hat n-\bar n_e)
+-\mathrm{self}-\tfrac12\bar n_e K\bar n_e$.
+Define these neutral combinations with the same finite-area regulator. The subtracted
+self term excludes $i=l$ in the bare pair sum. This identity explains precisely which
+pair and background terms accompany a self-consistent one-body confinement.
+
+\step{1}{2} The electrostatic boundary-value problem identifies the images omitted by
+\usehyp{M3}.
+\pf For charges on the well side of one flat interface at $z_I$, write
+$u=|z-z_I|$, $u'=|z'-z_I|$ and
+$r_d=(\varepsilon-\varepsilon_b)/(\varepsilon+\varepsilon_b)$, with barrier relative
+permittivity $\varepsilon_b$. Matching potential and normal displacement yields
+\[
+ K(\vq;z,z')=\frac{e^2}{2Dq}
+ \left[e^{-q|u-u'|}+r_de^{-q(u+u')}\right],\qquad
+ U_{\rm self}^{\rm im}(u)=\frac{r_d e^2}{16\pi D u}.
+\]
+The second expression is half the charge times its own reflected potential (AFS,
+Eq.~(3.17)). The pair correction has relative magnitude at most $|r_d|$, since
+$u+u'\geq|u-u'|$. A source on the other side uses a transmitted kernel with
+$1/(2D)$ replaced by $1/[\varepsilon_0(\varepsilon+\varepsilon_b)]$ in the homogeneous
+Fourier kernel. For a slab $0<u,u'<w$, let $r_L,r_R$ be the two reflection coefficients
+as seen from inside and $d=|u-u'|$. Summing successive reflected paths gives,
+in units $e^2/(2Dq)$,
+\[
+ \frac{e^{-qd}+r_L e^{-q(u+u')}+r_R e^{-q(2w-u-u')}
+       +r_Lr_R e^{-q(2w-d)}}{1-r_Lr_R e^{-2qw}} .
+\]
+Each additional round trip multiplies a path by $r_Lr_Re^{-2qw}$.
+The coincident reflected Green function gives the corresponding half-weight self-energy.
+In the record $r_L=r_R=r_d=0$ throughout, also for the ion fields.
+
+\step{1}{3} The four disorder sources give one-body potentials with distinct
+growth-sheet parameters.
+\pf Define $\delta X=X-\langle X\rangle$ relative to the planar or ensemble mean
+already used in step $\langle1\rangle1$. In a finite device its mean profile and
+boundary field are defined with the same electrostatic convention.
+\step{2}{1} For ionised remote donors or background impurities, let
+$c_s(\vr,z)=\sum_{\lambda\in s} Z_\lambda
+\delta^{(2)}(\vr-\vr_\lambda)\delta(z-z_\lambda)$ be the signed number
+charge density (sites in $\mathrm m^{-3}$, charge $Z_\lambda e$).
+\[
+ V_s(\vq,z)=-\frac{e^2}{2Dq}\int\dd z'\,
+ e^{-q|z-z'|}\delta c_s(\vq,z'),\qquad q>0,\quad s\in\{D,{\rm imp}\}.
+\]
+\pf The potential energy is the electrostatic potential times $-e$.
+For donors the inputs are ionised sheet density $n_d$, spacer $d_s$, layer profile and
+positional/charge correlations. At the single junction $z_d=z_I+d_s$ for a delta
+sheet. For background impurities they are the volume density/profile $n_{\rm bg}(z)$,
+signs, ionisation and correlations on either side. An electron bound to a positive
+donor has negative potential energy. These are bare potentials. Screening is assigned
+to \texttt{th-screening} and \texttt{dis-donors}.
+
+\step{2}{2} For interface $\alpha$ with signed conduction-band step $\Delta_\alpha$
+and random height $h_\alpha(\vr)$,
+\[
+ V_{\rm int}(\vr,z)=\sum_\alpha\Delta_\alpha
+ \,\delta\!\left[\Theta(z-z_\alpha-h_\alpha(\vr))\right].
+\]
+\pf Displacing a band step in step $\langle1\rangle1$ changes its indicator.
+For graded interfaces translate the supplied smooth profile. Heights are measured in metres. Inputs include rms heights, lateral correlation lengths, height statistics and
+cross-correlations between well interfaces. Use the actual finite barriers for
+interface scattering. In the hard-wall limit the displaced wall changes the domain
+of the kinetic operator. Inserting a delta-potential times the zero boundary density
+would incorrectly give zero roughness scattering.
+
+\step{2}{3} Within a given displaced layer, let $x_{\rm loc}(\mathbf X)$ be its local
+Al fraction at the envelope-model resolution. With local band-edge function $E_c(x)$ use
+\[
+ V_{\rm alloy}(\mathbf X)=E_c(x_{\rm loc}(\mathbf X))
+ -\langle E_c(x_{\rm loc}(\mathbf X))\mid \text{local layer}\rangle .
+\]
+\pf This leaves layer displacement in $V_{\rm int}$ and composition fluctuations in
+$V_{\rm alloy}$. Its parameters are nominal $x(z)$, alloy band-edge contrast, cell
+volume or coarse-graining length and composition correlations. For occupation by
+two species on individual cells, the centered site potential is equivalently
+$\Delta U_{\rm alloy}[s_{\rm Al}-x]$ with $s_{\rm Al}=0,1$. Independence of different
+sites is a separate choice under \usehyp{M4}. Set
+$V_{\rm dis}=V_D+V_{\rm imp}+V_{\rm int}+V_{\rm alloy}$.
+A confinement profile, density and spacer alone do not fix every amplitude or covariance.
+
+\step{1}{4} The analytic transverse profiles have different length and energy scales.
+\step{2}{1} For a single junction use depth $u=z_I-z$ into GaAs. The normalized
+Fang--Howard (FH) trial state is
+\[
+ \xi_b(u)=\sqrt{b^3/2}\,u e^{-bu/2}\Theta(u),\qquad
+ \langle u\rangle=3/b,\quad {\rm Var}(u)=3/b^2 .
+\]
+\pf These moments follow by integrating powers of $u$ against $e^{-bu}$.
+$b>0$ has units $\mathrm m^{-1}$. Fang--Howard's Si trial function (Fig.~3,
+p.~798, displayed without an equation number) uses exponent $-a u$, hence $b=2a$.
+AFS Eq.~(3.25) and Zhang--Das Sarma (ZDS) Eq.~(2) use the $-bu/2$ convention. Their positive coordinate points into the electron material.
+
+\step{2}{2} Under the planar electrostatics of \usehyp{M5}a with depletion sheet
+magnitude $n_{\rm dep}\geq0$, variational minimisation gives
+\[
+ b^3=\frac{12m^* e^2}{D\hbar^2}
+       \left(n_{\rm dep}+\frac{11}{32}n\right).
+\]
+\pf The fraction of electronic charge deeper than $u$ is
+$S(u)=e^{-bu}(1+bu+b^2u^2/2)$. Across the layer the displacement along increasing
+$u$ is $e[n_{\rm dep}+n S(u)]$. Integrating the field-energy density $D E^2/2$,
+discarding the $b$-independent depletion term, and adding the transverse kinetic
+energy per particle gives
+\[
+ \mathcal E(b)=\frac{\hbar^2 b^2}{8m^*}
+ +\frac{e^2}{D}\left[n_{\rm dep}\int_0^\infty S\,\dd u
+                  +\frac n2\int_0^\infty S^2\,\dd u\right]
+ =\frac{\hbar^2 b^2}{8m^*}+\frac{3e^2}{Db}
+          \left(n_{\rm dep}+\frac{11}{32}n\right).
+\]
+The two integrals are $3/b$ and $33/(16b)$. Setting $\mathcal E'(b)=0$
+gives the claim, consistent with AFS Eqs.~(3.29)--(3.31) and ZDS Eqs.~(3)--(4)
+under $e^2/\varepsilon\mapsto e^2/(4\pi D)$ from Gaussian to SI units.
+For a specified distributed depletion profile use its actual Poisson field.
+
+\step{2}{3} For a flat infinite well, set $u=z-z_L$, $0<u<w$. The subband
+functions are $\xi_a=\sqrt{2/w}\sin[(a+1)\pi u/w]$ for $a=0,1,\ldots$,
+zero outside. The gap to the first excited subband is
+$\Delta_z=3\pi^2\hbar^2/(2m^*w^2)$.
+\pf The Dirichlet kinetic eigenvalues are $(a+1)^2\pi^2\hbar^2/(2m^*w^2)$.
+For a hard triangular potential $e\mathcal F u$, $\mathcal F>0$ in $\mathrm{V/m}$,
+put $u=(\hbar^2/(2m^*e\mathcal F))^{1/3}v$. The decaying solution is an Airy function,
+and $\Delta_z=(a_2-a_1)[\hbar^2(e\mathcal F)^2/(2m^*)]^{1/3}$, where
+$\mathrm{Ai}(-a_k)=0$ and $0<a_1<a_2$. This gives the density dependence through
+the confining field. The interface field in the sheet model is
+$e(n+n_{\rm dep})/D$, and its variation across the layer is explicit in the
+preceding step. Replacing the whole field by a constant is \usehyp{M5}c
+(AFS Eqs.~(3.21)--(3.23)). For a deep finite flat well, matching the sinusoid to the evanescent tail displaces
+a low-level node by order $\lambda_\alpha=1/k_\alpha$, where
+$k_\alpha=\sqrt{2m^*(E_{{\rm barrier},\alpha}-\epsilon_a)}/\hbar$.
+The relative hard-wall energy error from penetration is $O(\max_\alpha\lambda_\alpha/w)$
+when $\lambda_\alpha\ll w$ for both levels. Band bending separately changes the
+interior eigenfunctions. For the actual growth sheet, $\Delta_z(n,B,T)$ is the
+gap of Eq.~\eqref{eq:thmodel-poisson}, including the continuum edge if it is the
+first available transverse excitation. A single FH trial function supplies no second
+eigenvalue.
+
+\step{1}{5} Freezing the subband yields an interacting two-dimensional Hamiltonian
+that still contains all LLs and spins.
+\step{2}{1} Let $P_z$ put every electron in $\xi=\xi_0$, $\rho_z=|\xi|^2$. For
+$q>0$ the in-plane Fourier transform of $K$ obeys
+$(-\partial_z^2+q^2)K(\vq;z,z')=(e^2/D)\delta(z-z')$.
+\pf Decay at infinity and the derivative jump give
+$K(\vq;z,z')=e^2 e^{-q|z-z'|}/(2Dq)$. The product orbital in $P_z$ therefore gives
+\begin{align}
+ V(q)&=\frac{e^2}{2Dq}\,F(q),&
+ F(q)&=\iint\dd z\,\dd z'\,\rho_z(z)\rho_z(z')e^{-q|z-z'|}, \nonumber\\
+ U(\vq)&=\int\dd z\,\rho_z(z)V_{\rm dis}(\vq,z). &&
+ \label{eq:thmodel-kernels}
+\end{align}
+These are direct matrix elements, also obtained in real space in ZDS Eq.~(1).
+The pair uses two independently weighted coordinates. An impurity at a fixed depth
+has only one $z$ average. $V$ and $U(\vq)$ have units $\mathrm{J\,m^2}$. The factor $F(0)=1$ by normalization, $0<F(q)\leq1$, and $F=1$ for a zero-width layer.
+For two normalized model densities $\rho,\tilde\rho$, expanding the difference of the
+two products gives $|F_\rho-F_{\tilde\rho}|\leq2\|\rho-\tilde\rho\|_1$.
+This provides an a posteriori test of \usehyp{M2} and \usehyp{M5}.
+
+\step{2}{2} On a periodic area $A$, write $\rho(\vq)=\sum_i e^{\ii\vq\cdot\vr_i}$
+for the number-density mode at Fourier argument $-\vq$. Then
+the compressed Hamiltonian is
+\begin{align}
+ H_{\rm 2D}={}&C_z+\sum_i\left[\frac{\bm\pi_{i,\parallel}^2}{2m^*}
+              +\tfrac12g^*\mu_B B\sigma_{zi}\right]
+ +\frac1A\sum_{\vq\ne0} U(\vq)\rho(\vq) \nonumber\\
+ &+\frac{1}{2A}\sum_{\vq\ne0}V(q)
+             [\rho(\vq)\rho(-\vq)-N]. \label{eq:thmodel-2d}
+\end{align}
+\pf Use the dictionary inverse Fourier transform, $A^{-1}\sum_\vq\to
+\int\dd^2q/(2\pi)^2$, in each one- and two-body term. The $-N$ subtracts the $i=l$
+terms. $C_z$ contains the subband energy $N\epsilon_0$, the Hartree counterterm
+$-N\langle \xi|U_H|\xi\rangle$, and the remaining uniform electrostatic
+energies from step $\langle1\rangle1$ (including the regularized pair zero mode).
+Here $\epsilon_0$ is a subband eigenvalue and $\varepsilon_0$ is the vacuum permittivity.
+A uniform one-body disorder offset is absorbed in $C_z$. The bulk Fourier
+representation specifies a kernel. For a Hall bar the same interaction is restricted
+to its geometry with the specified boundaries.
+
+\step{2}{3} The approximation enters when $P_zHP_z$ is used for eigenvalues of $H$.
+\pf For $P=P_z$ and $Q=1-P$, eliminating the $Q$ component of the eigenvalue
+equation adds $PHQ(E-QHQ)^{-1}QHP$ to $PHP$. If the spectral distance is
+$D_z>0$ and the relevant off-block norm is $t_z$, the energy term is bounded
+by $t_z^2/D_z$ and the amplitude by $t_z/D_z$ for an isolated finite block.
+As scale estimates, Coulomb gives $t_z=O(\EC)$ up to transverse overlaps, and
+disorder contributes its intersubband matrix elements. For a low orbital LL well
+below a subband crossing, $D_z$ is of order $\Delta_z$. The clean energy scale
+is then $O(\EC^2/\Delta_z)$. A sufficient hierarchy for a low-lying window spanning
+the first few LLs is $\Delta_z\gg\EC,\hw,\kB T$ and weak off-block disorder,
+with the chemical potential below higher subbands. More precisely check all
+allowed differences $\epsilon_a-\epsilon_0+(j'-j)\hw$ in the window and their
+interacting counterparts, including Pauli blocking. For the LLL, $\hw$ by itself
+does not mix subbands in a perpendicular field. A near coincidence with a lower
+orbital LL invalidates the simple $\Delta_z$ denominator for a higher active LL.
+Thermal occupation is exponentially suppressed only if the energy to populate
+the next subband above the chemical potential is large relative to $\kB T$.
+Applying these finite-block estimates in the thermodynamic limit requires control of
+the matrix elements and denominators as the size grows (\usehyp{M6}).
+
+\step{1}{6} The FH and square-well form factors have closed expressions.
+\step{2}{1} In units $x=q/b$ the FH result is
+\[
+ F_{\rm FH}(x)=\frac{1+9x/8+3x^2/8}{(1+x)^3}.
+\]
+\pf For separation $s\geq0$, order the two depths and integrate over the smaller.
+The autocorrelation is
+$\int_0^\infty\dd u\,\rho_z(u)\rho_z(u+s)
+=b e^{-bs}[3+3bs+(bs)^2]/16$.
+Taking twice its Laplace transform at $q$ yields the displayed rational function
+(ZDS Eq.~(6)). Peterson--Jolicoeur--Das Sarma (PJD) Eq.~(9) uses $d=3/b$
+in physical lengths.
+
+\step{2}{2} For the square well, write $x=qw$, $k=2\pi$. For $x>0$,
+\[
+ F_{\rm SQ}(x)=
+ \frac{3x+2k^2/x}{x^2+k^2}
+ -\frac{2k^4(1-e^{-x})}{x^2(x^2+k^2)^2},\qquad F_{\rm SQ}(0)=1.
+\]
+\pf The dimensionless density on $0<t=u/w<1$ is $f(t)=1-\cos kt$.
+At dimensionless separation $s$, integrating $f(t)f(t+s)$ over $0<t<1-s$
+gives $(1-s)(1+\tfrac12\cos ks)+3\sin(ks)/(2k)$.
+Twice the integral of this expression against $e^{-xs}\dd s$ from 0 to 1 gives
+the stated result, equivalent to PJD Eq.~(8). Their bare momentum-space Coulomb
+normalization differs by $2\pi$ from the dictionary. The dimensionless ratio
+$V/V_{\rm bare}$ agrees. In their centered well the orbital is a cosine.
+
+\step{2}{3} The small- and large-$q$ limits and direct double integrals check both forms.
+\pf In the respective dimensionless $x$, the linear coefficients at zero are $-15/8$
+and $-(1/3-5/(4\pi^2))$. Each is minus the mean absolute separation.
+At large $q$, $q e^{-q|z|}\to2\delta(z)$, so $qF(q)\to2\int\rho_z^2\dd z$,
+namely $3b/8$ or $3/w$. The script
+\texttt{scratch/th-model/check\_form\_factors.py} integrates the original two densities
+at nine $x$ values from $0$ to $10^4$, splitting the domain at equal depths.
+Both give $F(0)=1$. The maximum relative difference from the closed forms was
+$4.7\times10^{-16}$ or less (test tolerance $2\times10^{-11}$).
+At $x=10^4$, numerical $xF(x)$ was $0.37499999875$ and $2.9999996052$,
+respectively. The script also checks both slopes. Use the series or adequate
+precision near $x=0$ where the square-well closed form has cancelling terms.
+
+\step{1}{7} LL projection preserves the guiding centres and the two spin states.
+\step{2}{1} Define $a=\ellB(\pi_x-\ii\pi_y)/(\sqrt{2}\hbar)$.
+\pf The dictionary commutator is $[\pi_x,\pi_y]=-\ii\hbar eB$, so
+$[a,a^\dagger]=1$ and the planar kinetic term is $\hw(a^\dagger a+1/2)$.
+The clean one-body energies for transverse eigenstate $\lambda$ are
+$\epsilon_\lambda+(j+1/2)\hw+g^*\mu_B B s/2$, $s=\pm1$. In Landau gauge an orbital $e^{\ii k_y y}$
+has centre $X=-k_y\ellB^2$. Adjacent $k_y$ on a cylinder differ by
+$2\pi/L_y$, giving $A/(2\pi\ellB^2)=\Nphi$ states per LL per spin
+(integer on a flux-quantized torus). With all spins counted
+$\nu=N/\Nphi=2\pi\ellB^2 n$. Negative $g^*$ places $s=+1$ lower by $E_Z$.
+
+\step{2}{2} Split $\vr=\mathbf R+\bm\eta$, with
+$\bm\eta=(\pi_y,-\pi_x)/(eB)$.
+\pf Direct commutation yields $[R_x,R_y]=+\ii\ellB^2$,
+$[\eta_x,\eta_y]=-\ii\ellB^2$, $[R_\alpha,\eta_\beta]=0$.
+Then $e^{\ii\vq\cdot\bm\eta}$ is an oscillator displacement
+$e^{\alpha a^\dagger-\alpha^*a}$ with $|\alpha|^2=q^2\ellB^2/2$.
+Commuting the raising exponential to the left gives its diagonal element in level $j$,
+\[
+ F_j(q)=e^{-|\alpha|^2/2}\sum_{p=0}^j \binom{j}{p}
+                 \frac{(-|\alpha|^2)^p}{p!}
+       =e^{-q^2\ellB^2/4}L_j(q^2\ellB^2/2).
+\]
+Thus $P_j e^{\ii\vq\cdot\vr_i}P_j=F_j(q)e^{\ii\vq\cdot\mathbf R_i}P_j$.
+This algebra is exact in any LL of the parabolic band.
+
+\step{2}{3} With $\bar\rho(\vq)=\sum_i e^{\ii\vq\cdot\mathbf R_i}$, the exact compression
+of Eq.~\eqref{eq:thmodel-2d} to $N$ electrons in LL $j$ is
+\begin{align}
+ H_j={}& C_z+N(j+\tfrac12)\hw+\tfrac12g^*\mu_BB\sum_i\sigma_{zi}
+    +\frac1A\sum_{\vq\ne0}U(\vq)F_j(q)\bar\rho(\vq) \nonumber\\
+ &+\frac{1}{2A}\sum_{\vq\ne0}V(q)F_j(q)^2
+            [\bar\rho(\vq)\bar\rho(-\vq)-N]. \label{eq:thmodel-ll}
+\end{align}
+\pf Project each distinct-particle term before reinstating the self subtraction.
+The factors from two independent cyclotron coordinates multiply. A one-body vertex
+has a single factor, even for higher LLs where $F_j$ can change sign.
+The dimensionless pair kernel is
+$V(q)F_j(q)^2/(\EC\ellB^2)=2\pi F(q)F_j(q)^2/(q\ellB)$.
+For a filled core, $N$ in the active operators counts active electrons. Then
+contracting a uniform, completely filled lower LL gives a core constant and a
+uniform exchange term for active electrons of the same spin. For a spin-balanced
+core the latter is constant at fixed active $N$. A spin-imbalanced core requires its
+spin-resolved value.
+The filling of the full sample includes the core. Equation~\eqref{eq:thmodel-ll}
+applies directly to the core-free LLL example below. Spin polarization is a many-body
+energy comparison within the allowed spin sectors.
+
+\step{2}{4} Coupling to discarded LLs sets the accuracy of this Hamiltonian under
+\usehyp{M7}.
+\pf Apply the elimination identity of step $\langle1\rangle5$ to $P_j$.
+For separation of order $\hw$, the second-order Coulomb energy is of order
+$\EC^2/(\hw)=\kappa\EC$. With inter-LL disorder element of typical size
+$u_{\rm off}$, the scale is $O((\EC+u_{\rm off})^2/(\hw))$, including mixed
+terms. The relevant amplitude ratio is $(\EC+u_{\rm off})/(\hw)$.
+Use a thermally isolated active LL and account for any filled core. Two particles in an otherwise empty excited LL can scatter to $j-1$
+and $j+1$ at zero kinetic cost. Their formal compression supplies no perturbative
+gap in that setting. The actual many-body accessible spectrum determines the
+denominator. Corrections for isolated LLs are the subject of \texttt{th-llmixing}.
+Fractional gaps and competing spin or orbital states need independent convergence
+checks at these energy scales.
+
+\step{1}{8} The bare energy scales and projected disorder variance have distinct
+dependencies on $B$, density, and sample inputs.
+\step{2}{1} Let $a_B^*=4\pi D\hbar^2/(m^*e^2)$. The dictionary definitions give
+\begin{align*}
+ \ellB&=\sqrt{\hbar/(eB)},&
+ \hw&=\hbar eB/m^*,&
+ \EC&=\frac{e^2}{4\pi D}\sqrt{eB/\hbar},&
+ E_Z&=|g^*|\mu_B B,\\
+ \kappa&=\ellB/a_B^*,&
+ \frac{E_Z}{\EC}&=\frac{|g^*|m^*}{2m_e\,\kappa},&
+ B_\nu&=\frac{nh}{e\nu},&
+ \ellB\big|_\nu&=\sqrt{\frac{\nu}{2\pi n}} .
+\end{align*}
+\pf Use $\mu_B=e\hbar/(2m_e)$ and $\hw=\hbar^2/(m^*\ellB^2)$.
+At fixed filling, $\hw$ and $E_Z$ scale as $n$, $\EC$ as $\sqrt n$,
+$\kappa$ as $n^{-1/2}$ and $E_Z/\EC$ as $\sqrt n$. The subband gap is determined
+in step $\langle1\rangle4$. The ideal flat well has $\Delta_z\propto w^{-2}$,
+and the linear-field example has $\Delta_z\propto\mathcal F^{2/3}$.
+The thermal energy is $\kB T$, with control ratios $\kB T/\EC$,
+$\kB T/(\hw)$ and the thermal occupation condition of step $\langle1\rangle5$.
+Other sample parameters include $b\ellB$, $w/\ellB$, $d_s/\ellB$ and $\Delta_z/\EC$.
+
+\step{2}{2} Define a disorder energy $W_j$ by the rms one-body potential
+in the projected LL, averaged over its orbitals and the stationary disorder ensemble.
+If $\langle U(\vq)U(\vq')\rangle=(2\pi)^2\delta^{(2)}(\vq+\vq')S_U(\vq)$,
+then
+\[
+ W_j^2(B,n)=\int_{\vq\ne0}\frac{\dd^2q}{(2\pi)^2}\,
+                 S_U(\vq;n)\,|F_j(q;B)|^2 .
+\]
+\pf In finite area, take $\Nphi^{-1}\langle\Tr[(P_j U P_j)^2]\rangle$ for
+one spin, omitting the sample mean. The disorder covariance forces opposite
+momenta, and their guiding-centre translations multiply to one. Thus $S_U$
+has dimensions $\mathrm{J^2\,m^2}$ and $W_j$ has units of energy.
+$S_U$ includes the transverse averaging in Eq.~\eqref{eq:thmodel-kernels}, all
+source covariances including cross terms, and any $B$ dependence of the profile.
+$W_j/\EC$ and $W_j/(\hw)$ describe in-level disorder. Interlevel matrix elements
+are needed separately in \usehyp{M6} and \usehyp{M7}.
+For example the bare Poisson sheet of uncorrelated donors has $S_U\propto q^{-2}$
+as $q\to0$, so a finite Hall-bar size, charge correlations or physical screening
+must supply the infrared scale for a finite variance. Specify bare versus screened
+spectrum. No numerical $W_j(B,n)$ or $\Delta_z(B,n)$ follows from density alone.
+
+\step{2}{3} The GaAs defaults give a concrete size for the LL-mixing and Zeeman ratios.
+\pf With $m^*/m_e=0.067$, $\varepsilon=12.6$ (8 K static input) and $g^*=-0.44$
+from \texttt{data/materials/gaas.toml}, put $B_T=B/(1\,\mathrm T)$,
+$T_K=T/(1\,\mathrm K)$ and $w_{\rm nm}=w/(1\,\mathrm{nm})$.
+The resulting scales, in meV, are
+\[
+ \hw=1.728 B_T,\quad \EC=4.454\sqrt{B_T},\quad
+ E_Z=0.02547 B_T,\quad \kB T=0.08617T_K,\quad
+ \Delta_z^{\rm SQ}=1.684\times10^4/w_{\rm nm}^2 .
+\]
+For $n=10^{11}\,\mathrm{cm^{-2}}=10^{15}\,\mathrm{m^{-2}}$ at $\nu=1/3$,
+$B=12.407\,\mathrm T$, $\ellB=7.284\,\mathrm{nm}$, and
+\[
+ (\hw,\EC,E_Z)=(21.44,15.69,0.3160)\,\mathrm{meV},\qquad
+ \boxed{\kappa=0.732,\quad E_Z/\EC=0.0201}.
+\]
+\texttt{scratch/th-model/check\_scales.py} reads the material and fundamental constants
+from that file, checks their units, and verifies both ratios by independent algebraic
+expressions. These are nominal inputs. The dielectric entry alone carries an
+uncertainty of $0.5$ (about $4\%$ in $\EC$ or either ratio at fixed other constants).
+$\kappa=0.732$ does not give a quantitatively small bound on a fractional gap.
+
+\qedstep{1} \pf Steps $\langle1\rangle1$--$\langle1\rangle3$ specify the
+growth-sheet Hamiltonian including its electrostatic accounting. Steps
+$\langle1\rangle4$--$\langle1\rangle7$ give both projections, their kernels and
+the denominators required for a controlled truncation. Step $\langle1\rangle8$
+evaluates the energy ratios without using a transport trace.
+\end{proof}
+\begin{remark}
+This node supplies the bulk Hamiltonian for the finite-temperature, four-terminal
+problem. A sample-specific envelope, disorder statistics and a transport solution
+are needed to turn it into Hall-bar resistances. With translation symmetry the bulk
+dc force balance gives $\rho_{xx}=0$ and $\rho_{xy}=B/(ne)$ at fixed density
+(\texttt{th-no-plateau}). The smooth Hall slope makes disorder essential to the
+sample model. The input file's material defaults
+and the hypothesis labels give the provenance of the illustrative scale calculation.
+\end{remark}
+
+\subsection*{References fetched}
+The following are local copies read for this node. Numbering refers to the listed
+versions. AFS and ZDS write the Coulomb energy in Gaussian units. All energies above
+use $D=\varepsilon_0\varepsilon$ in SI.
+\begin{itemize}
+\item Ando, Fowler and Stern, \emph{Rev.\ Mod.\ Phys.} 54, 437 (1982),
+Eqs.~(3.3), (3.8), (3.14), (3.17), (3.21)--(3.26), (3.29)--(3.31).
+\path{refs/ando-1982-electronic-properties/paper.pdf}.
+\item Fang and Howard, \emph{Phys.\ Rev.\ Lett.} 16, 797 (1966), original trial
+orbital, unnumbered in Fig.~3 and the adjoining text. Its numbered GaAs application
+is ZDS Eq.~(2). \path{refs/fang-1966-negative-field/paper.pdf}.
+\item Zhang and Das Sarma, \emph{Phys.\ Rev.\ B} 33, 2903 (1986),
+Eqs.~(1)--(6). \path{refs/zhang-1986-excitation-gap/paper.pdf}.
+\item Peterson, Jolicoeur and Das Sarma, arXiv:0801.4819, Eqs.~(8)--(9).
+\par\noindent\path{refs/peterson-2008-finite-thickness-0801.4819/}
+contains \path{paper.pdf} and \path{source.tar.gz}.
+\end{itemize}
+
+\subsection*{Proposed dictionary entries}
+\begin{itemize}
+\item Distinguish the external confinement from the reference Hartree confinement
+$V_{\rm conf}^{\rm sc}$ and state the matching counterterm. Define $\Delta_z$ as
+the first accessible transverse excitation gap, $b$ as the FH inverse length in
+$u=z_I-z$ (mean depth $3/b$), and $w$ as the full geometric well width. Reserve
+a symbol such as $j$ for the orbital LL in expressions also using density $n$.
+\item Distinguish $U(\vq)$ (bare subband-averaged one-body disorder),
+$W_j$ (its LL-projected rms energy), $F$ (transverse pair average), and $F_j$
+(cyclotron factor). With $\vr=\mathbf R+\bm\eta$, the guiding centres satisfy
+$[R_x,R_y]=+\ii\ellB^2$ for the dictionary's $B>0$. The effective Bohr radius $a_B^*=4\pi D\hbar^2/(m^*e^2)$
+gives $\kappa=\ellB/a_B^*$.
+\item \emph{Cylinder sign.} In the listed Landau gauge with charge $-e$ and
+$e^{+\ii 2\pi k y/L_y}$ the centre is $x_k=-2\pi k\ellB^2/L_y$.
+The dictionary's positive centre requires the opposite integer label,
+$k_y=-2\pi k/L_y$. Specify the mapping between the integer and the momentum.
+For field-reversal calculations distinguish the positive magnetic length
+$\sqrt{\hbar/(e|B|)}$ and orbital spacing $\hbar e|B|/m^*$ from signed Hall quantities.
+\item \emph{Hall sign.} The dictionary's tensor signs are correct for $B>0$.
+Force balance gives $\mathbf E=-\mathbf v\times\mathbf B=
+\mathbf j\times\mathbf B/(ne)$, hence $\rho_{xy}=+B/(ne)$,
+$\rho_{yx}=-B/(ne)$ and $\sigma_{xy}=-ne/B$. At current along $+x$, the
+voltage convention $V_{xy}=V(+W/2)-V(-W/2)=-E_yW$ gives the dictionary's
+$R_{xy}=+\rho_{xy}$ in a uniform Hall bar. Specify this lead order explicitly.
+\end{itemize}
