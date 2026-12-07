@@ -1,0 +1,85 @@
+# Sample sheet, schema v1 (data/samples/SCHEMA.md; reader src/gt-sheets/sheets.py).  Node: gt-iconic.
+# Sample of Willett, Eisenstein, Stormer, Tsui, Gossard and English, PRL 59, 1776 (1987).  No target role: third comparison (classic full-range electron-gas trace).
+# RULES (SCHEMA.md): [inputs.*] holds only what the sample's own source states, each value with its source location; unknown = the string "not stated".
+#   Calculated, trace-derived and modelled values live in [calculated], [trace.*], [modelled.*]; [context] holds other values and is never used.
+# The paper is four pages: the sample is described in ONE sentence (p. 1776, right column, last paragraph) and in the captions of Figs. 1 and 2.
+# W87 page numbers are the journal pages 1776-1779 (PDF pages 1-4).
+
+[schema]
+version = 1
+
+[sources]
+W87 = { cite = "R. Willett, J.P. Eisenstein, H.L. Stormer, D.C. Tsui, A.C. Gossard, J.H. English, Phys. Rev. Lett. 59, 1776 (1987)", local = "refs/willett-1987-even-denominator/paper.pdf" }
+
+[identity]
+name = "willett-1987"
+material = "GaAs/AlGaAs, electron gas (2DEG)"
+carrier = "electrons"
+grown_by_stated = "not stated in the text; author affiliations only (AT&T Bell Laboratories, Murray Hill, for Eisenstein, Stormer, Gossard, English) [W87 p. 1776, title block]"
+dataset = "none; both traces are digitised from the RASTER Fig. 1 of the paper (data/samples/willett-1987/digitise.py); not measured data"
+traces = ["rxx.csv", "rxy.csv", "rxx_plotted_units.csv"]
+
+# ----------------------------------------------------------------------------- INPUTS: only what the source states
+[inputs.electrons]
+n_per_cm2 = { value = 3.0e11, source = "W87 p. 1776, right column, last paragraph: 'areal density 3.0 x 10^11 cm^-2' (after low-temperature illumination)", note = "'These parameters are found to depend slightly on the precise illumination conditions'" }
+mobility_cm2_per_Vs = { value = 1.3e6, source = "W87 p. 1776, right column, last paragraph: 'mobility 1.3 x 10^6 cm^2/V s' (after low-temperature illumination)" }
+mobility_temperature_K = "not stated"
+quantum_lifetime_ps = "not stated"
+
+[inputs.structure]
+description = { value = "molecular-beam-epitaxy-grown single-interface GaAs/AlGaAs heterostructure; nothing else about the layer structure is stated ('similar to two other samples where weaker structures were observed')", source = "W87 p. 1776, right column, last paragraph" }
+well_width_nm = "not stated"
+layers = "not stated"
+donor_sheet_density_per_cm2 = "not stated"
+background_impurity_density_per_cm3 = "not stated"
+growth_substrate_temperature_C = "not stated"
+
+[inputs.measurement]
+temperature_mK = { value = 150.0, approx = true, source = "W87 Fig. 1 caption ('Temperatures were ~ 150 mK except for the high-field Hall trace at T = 85 mK')", note = "Fig. 2 is at 100, 40 and 25 mK; the text says 'temperatures down to 20 mK with two different dilution-refrigerator-magnet systems' (p. 1777, left column)" }
+wiring = "not stated"
+piece_shape = "not stated"
+piece_size_mm = "not stated"
+contacts = "not stated"
+contact_configuration_of_traces = "not stated"
+hall_bar_width_um = "not stated"
+hall_bar_length_um = "not stated"
+illumination = { value = "low-temperature illumination for several minutes with a light-emitting diode (persistent carrier concentration and mobility)", source = "W87 p. 1776, right column, last paragraph" }
+excitation_current_nA = "not stated"
+excitation_frequency_Hz = "not stated"
+
+# ----------------------------------------------------------------------------- TRACE metadata (never inputs)
+[trace.rxx]
+file = "rxx.csv"
+channel = "R_xx"
+B_min_T = 0.04993
+B_max_T = 30.29251
+n_points = 17218
+note = "DIGITISED from the raster Fig. 1 (about 91.8 px/T). The rho_xx axis of Fig. 1 has NO labelled scale: this file applies an ESTIMATED scale of 1248 Ohm per plotted unit (range 920-1622, from Fig. 2 of the same paper) and the caption's factor 2.5 above the break at 13.1 T; the primary digitised values are rxx_plotted_units.csv. B is non-decreasing (ties on near-vertical flanks)."
+
+[trace.rxx_plotted_units]
+file = "rxx_plotted_units.csv"
+channel = "R_xx (plotted units)"
+B_min_T = 0.04993
+B_max_T = 30.29251
+n_points = 17218
+note = "rho_xx as plotted, in units of the pixels-per-unit of the labelled rho_xy axis; NOT h/e^2 (see rxx.csv header and nodes/gt-iconic.md)"
+
+[trace.rxy]
+file = "rxy.csv"
+channel = "R_xy"
+B_min_T = 0.03904
+B_max_T = 30.20535
+n_points = 2736
+Rxy_sign = "positive for B > 0 as drawn (dictionary sign)"
+note = "DIGITISED from the raster Fig. 1; R in Ohm = (axis value in h/e^2) x 25812.80746 Ohm; composite of traces; the caption puts the high-field Hall trace at 85 mK without saying from which field it starts; columns at the break marks (B = 12.94-13.27 T) omitted"
+
+[trace.derived_checks]
+file = "rxx_plotted_units.csv, rxy.csv"
+note = "plateau values, window centres and the density they imply: checks.json (written by checks.py); consistency checks only, never inputs"
+
+# ----------------------------------------------------------------------------- CONTEXT (never used as input)
+[context]
+used_as_input = false
+fig1_caption_remark = "Fig. 1 is a composite of four traces (hybrid magnet with fixed base field); the caption says 'breaks at ~12 T', the break marks sit at 13.1 T on the axis ticks of the figure"
+rxx_amplitude_remark = "the high-field rho_xx trace is 'reduced in amplitude by a factor 2.5 for clarity' (caption); the rho_xx axis of Fig. 1 carries only its zero"
+rxx_scale_estimate = "rxx_scale.json: 1248 Ohm per plotted unit (920-1622) from the 100 Ohm bar of Fig. 2; an ESTIMATE of this node"

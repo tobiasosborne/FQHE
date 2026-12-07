@@ -1,0 +1,27 @@
+{
+ "method": "Estimate of the (unlabelled) rho_xx scale of Fig. 1 of Willett et al., PRL 59, 1776 (1987), from Fig. 2 of the same paper.",
+ "bar_length_px": 167,
+ "px_per_ohm": 1.67,
+ "peaks": {
+  "left_peak_4.3T": {
+   "fig2_B_T": 4.3321497262908695,
+   "fig2_height_ohm_100mK": 403.2934131736527,
+   "fig1_B_T": 4.25513,
+   "fig1_height_units": 0.39445,
+   "ohm_per_unit": 1022.4196049528525
+  },
+  "right_peak_5.6T": {
+   "fig2_B_T": 5.598017458203874,
+   "fig2_height_ohm_100mK": 750.5988023952096,
+   "fig1_B_T": 5.47529,
+   "fig1_height_units": 0.50913,
+   "ohm_per_unit": 1474.277301269243
+  }
+ },
+ "ohm_per_unit": 1248.3484531110478,
+ "ohm_per_unit_range": [
+  920.1776444575673,
+  1621.7050313961674
+ ],
+ "note": "range = min/max of the two peak ratios widened by 10% for the temperature mismatch (100 mK vs ~150 mK); an estimate, not a calibration"
+}
