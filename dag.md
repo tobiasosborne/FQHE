@@ -7,7 +7,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | id | statement (one line) | depends on / checks | status | worker | reviewer |
 |---|---|---|---|---|---|
 | **Ground truth** | | | | | |
-| gt-library | Ground-truth literature collected in `refs/` and indexed in `refs/README.md` | — | draft (in review) | GPT-6 Luna | Sonnet 5.5 |
+| gt-library | Ground-truth literature collected in `refs/` and indexed in `refs/README.md` | — | draft (r1 FIX NEEDED; author fixing) | GPT-6 Luna | Sonnet 5.5 |
 | gt-benchmarks | `ground-truth/`: benchmark numbers (energies, gaps, pseudopotentials, exponents, measured activation gaps) with sources to the table/equation | gt-library | draft (r1 FIX NEEDED; author fixing) | Sonnet 5.5 | GPT-6.2 Sol |
 | gt-experiment | Measured R_xx, R_xy traces for GaAs electron gases with growth sheets in `data/samples/`; recommended target sample | — | rejected (r2: Nakamura ED-figure chip assignment unsupported, inconsistent width cutoffs, calculated values in input fields, Pan wiring overstated; data reproduce byte-for-byte — to advisor) | Sonnet 5.5 | GPT-6.2 Sol |
 | gt-materials | `data/materials/gaas.toml`: m*, ε, g*, band/alloy constants with sources | — | accepted (r2) | GPT-6 Luna | Sonnet 5.5 |
