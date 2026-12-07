@@ -1,4 +1,4 @@
-# node=tr-local code=src/tr-local/run_benchmarks.jl commit=e864116 utc=2026-12-07T09:09:06Z
+# node=tr-local code=src/tr-local/run_benchmarks.jl commit=9ed38b0 utc=2026-12-07T09:44:08Z
 T_K,B_T,nu_mean,Rxx_bot_ohm,Rxx_top_ohm,Rxx_sym_ohm,Rxy_ohm,dual_primal_diff_Rxx_ohm,dual_primal_diff_Rxy_ohm
 0.100,3.2000,1.292396,2.146544e+03,1.873611e+03,2.010078e+03,19942.453962,2.742685e+01,83.946529
 0.100,3.3982,1.217001,2.389538e+03,2.103174e+03,2.246356e+03,21151.009952,2.968979e+01,92.609501

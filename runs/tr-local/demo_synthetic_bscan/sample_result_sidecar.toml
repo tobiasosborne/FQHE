@@ -1,0 +1,65 @@
+[provenance]
+T_K = 0.12
+code = "src/tr-local/route_a.jl"
+commit = "9ed38b0"
+node = "tr-local"
+output_units = "ohm"
+repeat = [1, 1]
+sign_convention = "dictionary.tex: rho_xy=+B/(ne), sigma_xy=-ne/B; V_xy=V(upper)-V(lower)"
+sxx_reg = 0.0
+sxx_reg_units = "e^2/h (converted to cf units internally; output-unit invariant)"
+
+    [provenance.filling_map]
+    box = [4.0, 1.0]
+    grid = [96, 24]
+    length_unit = "mm"
+    mean_nu = 0.33468909893567717
+    sidecar_box = [4.0, 1.0]
+    sidecar_code = "src/tr-local/route_a.jl"
+    sidecar_commit = "9ed38b0"
+    sidecar_grid = [96, 24]
+    sidecar_layout = "row i <-> x=(i-1)*Lx/Nx, column j <-> y=(j-1)*Ly/Ny"
+    sidecar_seed = 2026
+    sidecar_status = "SYNTHETIC"
+    source_dir = "/home/tobias/Projects/FQHE/runs/tr-local/demo_synthetic_bscan/sample_nu_one_third"
+
+    [provenance.law]
+    B_sign = 1
+    description = "MODELLED smooth plateau lock-in: activated sxx and quantised sxy = -sign(B)*nu_p inside |nu - nu_p| <= halfwidth; compressible sxx=0.12, sxy=-sign(B)*nu between plateaus."
+    name = "plateau_smooth_lockin"
+    status = "modelled"
+    units = "sxx, sxy in e^2/h (dictionary signs)"
+
+        [provenance.law.parameters]
+        mode = "smooth_lockin"
+        plateau_delta_act_K = [6.0, 2.5, 2.0, 5.0, 14.0]
+        plateau_halfwidth = [0.018, 0.012, 0.012, 0.018, 0.035]
+        plateau_nu = [0.3333333333333333, 0.4, 0.6, 0.6666666666666666, 1.0]
+        plateau_sxx_prefactor_e2h = [0.35, 0.35, 0.35, 0.35, 0.35]
+        sxx_compressible_e2h = 0.12
+        sxx_floor_e2h = 1.0e-9
+        transition_width = 0.014
+
+    [provenance.solver_kwargs]
+    x1 = 1.5
+    x2 = 2.5
+
+[result]
+I_total = 1.0
+R2t = 77440.10757959972
+Rxx_bot = 1.5274706682441472
+Rxx_sym = 0.7638861123801766
+Rxx_top = 0.00030155651620589197
+Rxy = 77438.42232555183
+Rxy_x1 = 77438.422393631
+Rxy_x2 = 77439.94956274272
+contact_bc = "equipotential"
+current_discrepancy = nan
+formulation = "dual"
+max_peclet_boundary = 6.666666666666662e8
+max_peclet_interior = 654594.0404516261
+scheme = "sg"
+units = "ohm"
+x1 = 1.5
+x2 = 2.5
+x_hall = 2.0

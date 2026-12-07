@@ -60,22 +60,32 @@ for beta in (0.0, 1.0, 10.0, 100.0, 1e4, 1e8, Inf)
         du = solve_hallbar(cf; x1=x1, x2=x2, formulation=:dual, scheme=:sg, contact_bc=:uniform_current)
         de = solve_hallbar(cf; x1=x1, x2=x2, formulation=:dual, scheme=:sg, contact_bc=:equipotential)
         pe = solve_hallbar(cf; x1=x1, x2=x2, formulation=:primal, scheme=:sg, contact_bc=:equipotential)
-        push!(rows, @sprintf("%.6e,%.12e,%.12e,%.3e,%.3e,%.3e,%.3e,%.3e,%.3e,%.3e",
+        # Finite-contact continuum reference (Rendell-Girvin) for the equipotential
+        # solve; the bulk formulas above are its interior limit. Quadrature is
+        # trustworthy only at moderate beta, hence NaN beyond beta = 10.
+        fc_rxy, fc_dev, fc_err = if beta <= 10.0
+            fc = rendell_girvin_equipotential_exact(Lx, Ly, rxx, rxy, x1, x2, 0.5 * (x1 + x2))
+            (fc.Rxy, fc.Rxy - ex_rxy, abs(de.Rxy - fc.Rxy))
+        else
+            (NaN, NaN, NaN)
+        end
+        push!(rows, @sprintf("%.6e,%.12e,%.12e,%.3e,%.3e,%.3e,%.3e,%.3e,%.3e,%.3e,%.12e,%.3e,%.3e",
             beta, ex_rxx, ex_rxy,
             abs(du.Rxx_bot - ex_rxx) / ex_rxx, abs(du.Rxy - ex_rxy),
             abs(de.Rxx_bot - ex_rxx) / ex_rxx, abs(de.Rxy - ex_rxy),
             de.kvl_residual,
-            abs(pe.Rxx_bot - ex_rxx) / ex_rxx, abs(pe.Rxy - ex_rxy)))
+            abs(pe.Rxx_bot - ex_rxx) / ex_rxx, abs(pe.Rxy - ex_rxy),
+            fc_rxy, fc_dev, fc_err))
     else
         # Strictly dissipationless nu = 1/3 plateau
         cf = homogeneous_field(Nx, Ny, 0.0, -1.0 / 3.0; Lx=Lx, Ly=Ly)
         de = solve_hallbar(cf; x1=x1, x2=x2, formulation=:dual, scheme=:sg, contact_bc=:equipotential)
-        push!(rows, @sprintf("Inf,0.000000000000e+00,3.000000000000e+00,NaN,NaN,%.3e,%.3e,%.3e,NaN,NaN",
+        push!(rows, @sprintf("Inf,0.000000000000e+00,3.000000000000e+00,NaN,NaN,%.3e,%.3e,%.3e,NaN,NaN,NaN,NaN,NaN",
             abs(de.Rxx_bot), abs(de.Rxy - 3.0), de.kvl_residual))
     end
 end
 write_csv(joinpath(BENCH_DIR, "homogeneous_hallbar.csv"),
-    "beta,exact_Rxx_RK,exact_Rxy_RK,dual_uni_relerr_Rxx,dual_uni_abserr_Rxy,dual_eq_relerr_Rxx,dual_eq_abserr_Rxy,dual_eq_kvl,primal_eq_relerr_Rxx,primal_eq_abserr_Rxy",
+    "beta,exact_Rxx_RK,exact_Rxy_RK,dual_uni_relerr_Rxx,dual_uni_abserr_Rxy,dual_eq_relerr_Rxx,dual_eq_abserr_Rxy,dual_eq_kvl,primal_eq_relerr_Rxx,primal_eq_abserr_Rxy,finitecontact_Rxy_RK,finitecontact_minus_bulk_Rxy,dual_eq_abserr_Rxy_vs_finitecontact",
     rows)
 println("  1/8 homogeneous_hallbar.csv done ($(round(time()-t0; digits=1))s)")
 
@@ -92,15 +102,17 @@ for s in (1e-1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-8)
         sp = solve_periodic(cf; formulation=:primal, scheme=:sg)
         sd = solve_periodic(cf; formulation=:dual,   scheme=:sg)
         sq = solve_periodic(cf; formulation=:primal, scheme=:q1)
-        push!(rows, @sprintf("%.1e,%d,%.8f,%.8f,%.8f,%.8f,%.3e,%.8f,%.8f,%.3e,%.6e,%.8f",
+        pt_p = hypot(sp.sigma_xx - ex.sxx, sp.sigma_xy - ex.sxy) / hypot(ex.sxx, ex.sxy)
+        pt_d = hypot(sd.sigma_xx - ex.sxx, sd.sigma_xy - ex.sxy) / hypot(ex.sxx, ex.sxy)
+        push!(rows, @sprintf("%.1e,%d,%.8f,%.8f,%.8f,%.8f,%.3e,%.8f,%.8f,%.3e,%.6e,%.8f,%.3e,%.3e",
             s, m, ex.sxx, ex.sxy,
             sp.sigma_xx, sp.sigma_xy, semicircle_rel_error(sp.sigma_xx, sp.sigma_xy, s, h1, s, h2),
             sd.sigma_xx, sd.sigma_xy, semicircle_rel_error(sd.sigma_xx, sd.sigma_xy, s, h1, s, h2),
-            sq.sigma_xx, sq.sigma_xy))
+            sq.sigma_xx, sq.sigma_xy, pt_p, pt_d))
     end
 end
 write_csv(joinpath(BENCH_DIR, "q1_vs_sg_chessboard.csv"),
-    "sxx_loc,m_per_square,exact_sxx,exact_sxy,sg_primal_sxx,sg_primal_sxy,sg_primal_sc_err,sg_dual_sxx,sg_dual_sxy,sg_dual_sc_err,q1_primal_sxx,q1_primal_sxy",
+    "sxx_loc,m_per_square,exact_sxx,exact_sxy,sg_primal_sxx,sg_primal_sxy,sg_primal_sc_err,sg_dual_sxx,sg_dual_sxy,sg_dual_sc_err,q1_primal_sxx,q1_primal_sxy,sg_primal_tensor_relerr,sg_dual_tensor_relerr",
     rows)
 println("  2/8 q1_vs_sg_chessboard.csv done ($(round(time()-t0; digits=1))s)")
 
@@ -204,8 +216,10 @@ chk_sd = solve_periodic_dual_check(from_resistivity(rt_sd .* exp.(hsd), r0_sd .*
 targ_sd = hypot(r0_sd, rt_sd)
 ep_sd = abs(hypot(chk_sd.primal.rho_xx, chk_sd.primal.rho_xy) - targ_sd) / targ_sd
 ed_sd = abs(hypot(chk_sd.dual.rho_xx,   chk_sd.dual.rho_xy)   - targ_sd) / targ_sd
-push!(rows, @sprintf("smooth_selfdual_beta100,100.0,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.3e,%.3e",
-    targ_sd, 0.0, chk_sd.primal.rho_xx, chk_sd.primal.rho_xy,
+# exact_sxy is inapplicable on this row: only |rho_eff| is exact, the individual
+# components are numerical results. Write NaN (missing), not a computed-looking 0.
+push!(rows, @sprintf("smooth_selfdual_beta100,100.0,%.6f,NaN,%.6f,%.6f,%.6f,%.6f,%.3e,%.3e",
+    targ_sd, chk_sd.primal.rho_xx, chk_sd.primal.rho_xy,
     chk_sd.dual.rho_xx, chk_sd.dual.rho_xy, ep_sd, ed_sd))
 write_csv(joinpath(BENCH_DIR, "dykhne_1971_magneto.csv"),
     "case,param,exact_sxx_or_rmod,exact_sxy,primal_sxx_or_rxx,primal_sxy_or_rxy,dual_sxx_or_rxx,dual_sxy_or_rxy,primal_sc_or_relerr,dual_sc_or_relerr",
@@ -273,7 +287,9 @@ for r_loc in (0.5, 0.1, 0.05, 0.025, 0.01, 0.005, 0.002, 5e-4, 1e-4, 1e-6)
     rd = solve_hallbar(cf; x1=5.0, x2=7.0, formulation=:dual,   scheme=:sg)
     rp = solve_hallbar(cf; x1=5.0, x2=7.0, formulation=:primal, scheme=:sg)
     ex = linear_gradient_hallbar_exact(g_slope, r_loc, Ly_g, 2.0)
-    push!(rows, @sprintf("%.6e,%.6e,%.8f,%.8f,%.8f,%.8f,%.3e,%.8f,%.8f,%.3e",
+    # Scientific format so the exponentially small low edge (exact_Rxx_top,
+    # = high*exp(-gW/r)) is visible instead of printing as 0.00000000.
+    push!(rows, @sprintf("%.6e,%.6e,%.8e,%.8e,%.8e,%.8e,%.3e,%.8e,%.8e,%.3e",
         r_loc, g_slope * Ly_g / r_loc, ex.Rxx_bot, ex.Rxx_top,
         rd.Rxx_bot, rd.Rxx_top, abs(rd.Rxx_bot - ex.Rxx_bot) / ex.Rxx_bot,
         rp.Rxx_bot, rp.Rxx_top, abs(rp.Rxx_bot - ex.Rxx_bot) / ex.Rxx_bot))
@@ -294,8 +310,10 @@ for rt in (1.0, 0.3, 0.1, 0.03, 0.01, 0.005, 0.003)
     cf = from_resistivity(fill(rt, N_sh, N_sh), 10.0 .+ saddle)
     rd = solve_periodic(cf; formulation=:dual, scheme=:sg)
     rp = solve_periodic(cf; formulation=:primal, scheme=:sg)
-    push!(rows, @sprintf("periodic_saddle,%d,%.5f,%.8f,%.8f,%.8f,%.8f",
-        N_sh, rt, rd.rho_xx, 0.0, rp.rho_xx, rd.rho_xy))
+    # Single deterministic field: sem is inapplicable (NaN). dual_rxy / primal_rxx
+    # are the computed values; rho0_imposed is the imposed offset, kept separate.
+    push!(rows, @sprintf("periodic_saddle,%d,%.5f,%.8f,NaN,%.8f,%.2f,%.8f,10.0",
+        N_sh, rt, rd.rho_xx, rp.rho_xx, rd.max_peclet, rd.rho_xy))
 end
 # Single-scale smooth Gaussian random field (4 seeds, N=96, corr_len=0.05)
 rts_rnd = (0.3, 0.15, 0.08, 0.04, 0.02, 0.01)
@@ -321,23 +339,30 @@ for rt in rts_rnd
     v1c = [r.rho_xx for r in res1_c];  v2c = [r.rho_xx for r in res2_c]
     push!(r1_sg, mean(v1s)); push!(r2_sg, mean(v2s))
     push!(r1_c,  mean(v1c)); push!(r2_c,  mean(v2c))
-    push!(rows, @sprintf("random_1scale_4seeds_sg,96,%.5f,%.8f,%.8f,%.2f,10.0", rt, mean(v1s), std(v1s)/2, mean(r.max_peclet for r in res1_sg)))
-    push!(rows, @sprintf("random_1scale_4seeds_central,96,%.5f,%.8f,%.8f,%.2f,10.0", rt, mean(v1c), std(v1c)/2, mean(r.max_peclet for r in res1_c)))
-    push!(rows, @sprintf("random_2scale_4seeds_sg,96,%.5f,%.8f,%.8f,%.2f,10.0", rt, mean(v2s), std(v2s)/2, mean(r.max_peclet for r in res2_sg)))
-    push!(rows, @sprintf("random_2scale_4seeds_central,96,%.5f,%.8f,%.8f,%.2f,10.0", rt, mean(v2c), std(v2c)/2, mean(r.max_peclet for r in res2_c)))
+    # Computed columns hold ONLY computed values: dual_rxy_mean is the four-seed
+    # mean of the computed rho_xy (not the imposed offset 10.0, which lives in
+    # its own rho0_imposed column). primal_rxx is not computed for random rows (NaN).
+    push!(rows, @sprintf("random_1scale_4seeds_sg,96,%.5f,%.8f,%.8f,NaN,%.2f,%.8f,10.0", rt, mean(v1s), std(v1s)/2, mean(r.max_peclet for r in res1_sg), mean(r.rho_xy for r in res1_sg)))
+    push!(rows, @sprintf("random_1scale_4seeds_central,96,%.5f,%.8f,%.8f,NaN,%.2f,%.8f,10.0", rt, mean(v1c), std(v1c)/2, mean(r.max_peclet for r in res1_c), mean(r.rho_xy for r in res1_c)))
+    push!(rows, @sprintf("random_2scale_4seeds_sg,96,%.5f,%.8f,%.8f,NaN,%.2f,%.8f,10.0", rt, mean(v2s), std(v2s)/2, mean(r.max_peclet for r in res2_sg), mean(r.rho_xy for r in res2_sg)))
+    push!(rows, @sprintf("random_2scale_4seeds_central,96,%.5f,%.8f,%.8f,NaN,%.2f,%.8f,10.0", rt, mean(v2c), std(v2c)/2, mean(r.max_peclet for r in res2_c), mean(r.rho_xy for r in res2_c)))
 end
-# Fit power laws on rt in [0.04, 0.30] (resolved regime for central) and full range
+# Power-law fits: SG and central are ALWAYS compared on the same window.
+# Headline window is rt/lam in [0.04, 0.30] (resolved regime); the full-range
+# SG fit is reported separately in the sidecar and never compared across windows.
 lx_r = log.(collect(rts_rnd))
-omega_1scale = cov(lx_r, log.(r1_sg)) / var(lx_r)
-omega_2scale = cov(lx_r, log.(r2_sg)) / var(lx_r)
 idx_res = 1:4 # rt = 0.30, 0.15, 0.08, 0.04
-omega_1scale_central = cov(lx_r[idx_res], log.(r1_c[idx_res])) / var(lx_r[idx_res])
-omega_2scale_central = cov(lx_r[idx_res], log.(r2_c[idx_res])) / var(lx_r[idx_res])
+omega_1scale_sg_resolved      = cov(lx_r[idx_res], log.(r1_sg[idx_res])) / var(lx_r[idx_res])
+omega_2scale_sg_resolved      = cov(lx_r[idx_res], log.(r2_sg[idx_res])) / var(lx_r[idx_res])
+omega_1scale_central          = cov(lx_r[idx_res], log.(r1_c[idx_res])) / var(lx_r[idx_res])
+omega_2scale_central          = cov(lx_r[idx_res], log.(r2_c[idx_res])) / var(lx_r[idx_res])
+omega_1scale_sg_full          = cov(lx_r, log.(r1_sg)) / var(lx_r)
+omega_2scale_sg_full          = cov(lx_r, log.(r2_sg)) / var(lx_r)
 write_csv(joinpath(BENCH_DIR, "simon_halperin_scaling.csv"),
-    "model,N,rt_over_lam,dual_rxx_mean,dual_rxx_sem,primal_rxx_or_max_pe,dual_rxy",
+    "model,N,rt_over_lam,dual_rxx_mean,dual_rxx_sem,primal_rxx,max_pe_mean,dual_rxy_mean,rho0_imposed",
     rows)
-@printf("  7/8 simon_halperin_scaling.csv done (omega_1s: sg=%.3f central=%.3f; omega_2s: sg=%.3f central=%.3f; %.1fs)\n",
-        omega_1scale, omega_1scale_central, omega_2scale, omega_2scale_central, time() - t0)
+@printf("  7/8 simon_halperin_scaling.csv done (same window [0.04,0.30]: omega_1s sg=%.3f central=%.3f; omega_2s sg=%.3f central=%.3f; %.1fs)\n",
+        omega_1scale_sg_resolved, omega_1scale_central, omega_2scale_sg_resolved, omega_2scale_central, time() - t0)
 
 # ---------------------------------------------------------------------------
 # 8. Mesh convergence study (smooth periodic beta=20 & smooth Hall bar)
@@ -396,10 +421,16 @@ open(joinpath(BENCH_DIR, "sidecar.toml"), "w") do io
         "units_conductivity" => "e^2/h (dimensionless)",
         "units_resistivity" => "R_K = h/e^2 (dimensionless)",
         "sign_convention" => "dictionary.tex: rho_xy = +B/(n e) > 0, sigma_xy = -n e / B < 0 for B > 0",
-        "simon_halperin_omega_1scale_sg_fit" => round(omega_1scale; digits=4),
-        "simon_halperin_omega_2scale_sg_fit" => round(omega_2scale; digits=4),
+        "simon_halperin_fit_window_headline" => "rt_over_lam in [0.04, 0.30], same window for sg and central",
+        "simon_halperin_omega_1scale_sg_fit_0p04_0p30" => round(omega_1scale_sg_resolved; digits=4),
+        "simon_halperin_omega_2scale_sg_fit_0p04_0p30" => round(omega_2scale_sg_resolved; digits=4),
         "simon_halperin_omega_1scale_central_fit_0p04_0p30" => round(omega_1scale_central; digits=4),
         "simon_halperin_omega_2scale_central_fit_0p04_0p30" => round(omega_2scale_central; digits=4),
+        "simon_halperin_omega_1scale_sg_fit_full_0p01_0p30" => round(omega_1scale_sg_full; digits=4),
+        "simon_halperin_omega_2scale_sg_fit_full_0p01_0p30" => round(omega_2scale_sg_full; digits=4),
+        "simon_halperin_saddle_note" => "periodic saddle sqrt(rt) law is an asymptotic scaling check (Simon-Halperin pp.5-8), small-loss interval rt in [0.003, 0.1] at N=96; mesh-sensitive below that",
+        "input_runs" => "none (all benchmark fields generated in-driver; synthetic demo generated below)",
+        "parameters" => "see section headers in src/tr-local/run_benchmarks.jl; grids/probes per CSV row",
         "periodic_ref_N" => 128,
         "periodic_ref_sxx" => ref_p.sigma_xx,
         "periodic_ref_sxy" => ref_p.sigma_xy,
@@ -455,6 +486,7 @@ sample_dir = joinpath(DEMO_DIR, "sample_nu_one_third")
 write_filling_map(sample_dir, make_demo_nu(1.0 / 3.0))
 # Verify round-trip read from disk
 r_disk = route_a_hallbar(sample_dir, law_demo, 0.12; x1=1.5, x2=2.5, units=:ohm)
+write_route_a_sidecar(joinpath(DEMO_DIR, "sample_result_sidecar.toml"), r_disk)
 @printf("  Disk round-trip sample (nu=1/3, T=0.12 K): Rxy=%.2f Ohm (%.6f R_K), Rxx_sym=%.4e Ohm\n",
         r_disk.Rxy, r_disk.Rxy / R_K, r_disk.Rxx_sym)
 
@@ -484,6 +516,10 @@ open(joinpath(DEMO_DIR, "sidecar.toml"), "w") do io
         "constitutive_law_provenance" => law_demo.status,
         "constitutive_law_name" => law_demo.name,
         "constitutive_law_description" => law_demo.description,
+        "constitutive_law_parameters" => law_demo.parameters,
+        "input_run_sample" => "runs/tr-local/demo_synthetic_bscan/sample_nu_one_third",
+        "disk_roundtrip_Rxy_ohm_T0p12K" => r_disk.Rxy,
+        "disk_roundtrip_Rxx_sym_ohm_T0p12K" => r_disk.Rxx_sym,
         "nominal_density_m2" => n0_m2,
         "grid" => [Nx_d, Ny_d],
         "hallbar_box_mm" => [Lx_d, Ly_d],

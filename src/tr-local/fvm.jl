@@ -30,11 +30,16 @@ vacuum outside insulating boundaries). Consequently:
 
      yields:
        - exact local conservation `I_{v->u} = -I_{u->v}`,
-       - strict M-matrix property (non-positive off-diagonals, zero row sum) for isotropic
-         media (`tS == 0`), guaranteeing discrete maximum principle and zero checkerboard
-         oscillations at arbitrarily large Hall angle (`|tA| / txx -> Inf`, even `txx == 0`),
-       - second-order accuracy `O(h^2)` in the resolved regime `|c_e| / g_e << 1` since
-         `B(x) = 1 - x/2 + x^2/12 + O(x^4)`,
+       - an M-matrix sign pattern (non-positive off-diagonals, zero row sum) for isotropic
+         media (`tS == 0`), guaranteeing a discrete maximum principle and zero checkerboard
+         oscillations at arbitrarily large Hall angle (`|tA| / txx -> Inf`, even `txx == 0`)
+         on every *connected dissipative* sub-block; in degenerate limits (whole regions
+         with `txx == tyy == 0`, vacuum, isolated chiral loops) rows can be identically
+         zero and the unconstrained matrix is singular — those cases are handled (or
+         rejected) by `harmonic_fill_zero_rows` and the solvers, not by this claim,
+       - second-order accuracy `O(h^2)` for *smooth, resolved* coefficients in the regime
+         `|c_e| / g_e << 1` since `B(x) = 1 - x/2 + x^2/12 + O(x^4)`; at sharp material
+         interfaces the effective-tensor error is generally only `O(h)` (interface layer),
        - exact nodal reproduction of 1D exponential boundary layers (`-r u'' - g u' = 0`),
        - smooth reduction to the chiral edge-state network (`I_{u->v} = max(c_e,0) u_u + min(c_e,0) u_v`)
          as `g_e -> 0^+`.
@@ -106,12 +111,19 @@ end
 end
 
 """
-    assemble_bounded_fvm(txx, tyy, txy, tyx, hx, hy; scheme=:sg) -> (A, max_pe)
+    assemble_bounded_fvm(txx, tyy, txy, tyx, hx, hy; scheme=:sg)
+        -> (A, max_pe_interior, max_pe_boundary)
 
 Assemble the un-constrained `(Nx+1)*(Ny+1)` nodal flux matrix `A` on `[0, Lx] × [0, Ly]`
 with vacuum (`T = 0`) outside all four domain boundaries (natural zero-flux BC `q·n = 0`).
 `(A * u)[k]` is the net flux **leaving** node `k` into the domain (equivalently injected
 externally into node `k`).
+
+`max_pe_interior` is the maximum mesh Péclet number `|c_e|/g_e` over *interior* links
+only (links with material on both sides); `max_pe_boundary` is the corresponding maximum
+over exterior/boundary links (material on one side, vacuum on the other), where the SG
+fitting is typically in its strong-upwind regime even for homogeneous bars. The two are
+reported separately so the interior statistic is never mistaken for a global one.
 """
 function assemble_bounded_fvm(
     txx::Matrix{Float64},
@@ -140,6 +152,7 @@ function assemble_bounded_fvm(
     sizehint!(I_idx, nnz_est); sizehint!(J_idx, nnz_est); sizehint!(V_val, nnz_est)
     diag_val = zeros(Float64, N)
     max_pe = 0.0
+    max_pe_bnd = 0.0
 
     rx = hy / hx
     ry = hx / hy
@@ -152,9 +165,11 @@ function assemble_bounded_fvm(
         hR  = j >= 2  ? 0.5 * (txy[i, j-1] - tyx[i, j-1]) : 0.0
         g = rx * 0.5 * (txL + txR)
         c = hL - hR
+        pe = edge_peclet(g, c)
         if j >= 2 && j <= Ny
-            pe = edge_peclet(g, c)
             pe > max_pe && (max_pe = pe)
+        else
+            pe > max_pe_bnd && (max_pe_bnd = pe)
         end
         auv, avu = edge_weights(g, c, scheme)
         u = idx(i, j); v = idx(i + 1, j)
@@ -176,9 +191,11 @@ function assemble_bounded_fvm(
         hR  = i <= Nx ? 0.5 * (txy[i, j] - tyx[i, j]) : 0.0
         g = ry * 0.5 * (tyL + tyR)
         c = hL - hR
+        pe = edge_peclet(g, c)
         if i >= 2 && i <= Nx
-            pe = edge_peclet(g, c)
             pe > max_pe && (max_pe = pe)
+        else
+            pe > max_pe_bnd && (max_pe_bnd = pe)
         end
         auv, avu = edge_weights(g, c, scheme)
         u = idx(i, j); v = idx(i, j + 1)
@@ -214,7 +231,59 @@ function assemble_bounded_fvm(
     end
 
     A = sparse(I_idx, J_idx, V_val, N, N)
-    return A, max_pe
+    return A, max_pe, max_pe_bnd
+end
+
+"""
+    edge_fluxes_bounded(txx, tyy, txy, tyx, hx, hy, U; scheme=:sg) -> (Fx, Fy)
+
+Conservative axial pair fluxes of the bounded FVM for nodal field `U[i, j]`
+(`(Nx+1) × (Ny+1)`): `Fx[i, j]` is the flux `I_{(i,j)->(i+1,j)}` along the horizontal
+edge in column `i` at node row `j` (`Nx × (Ny+1)`), and `Fy[i, j]` is
+`I_{(i,j)->(i,j+1)}` (`(Nx+1) × Ny`), exactly as assembled in `assemble_bounded_fvm`
+(SG correction included). These pair fluxes are the quantities that are conserved by
+construction: e.g. in the primal formulation `sum_j Fx[c, j]` is the total current
+crossing the transverse cut in column `c`, identical for every `c` in a valid solve.
+Returns `(nothing, nothing)` when off-diagonal symmetric anisotropy (`tS != 0`) is
+present, because the conservative flux then also has diagonal (Q1) edge contributions
+that do not fit the axial `Fx/Fy` layout.
+"""
+function edge_fluxes_bounded(
+    txx::Matrix{Float64}, tyy::Matrix{Float64},
+    txy::Matrix{Float64}, tyx::Matrix{Float64},
+    hx::Float64, hy::Float64, U::Matrix{Float64};
+    scheme::Symbol = :sg,
+)
+    Nx, Ny = size(txx)
+    nx, ny = Nx + 1, Ny + 1
+    @inbounds for k in eachindex(txy)
+        txy[k] != -tyx[k] && return (nothing, nothing)
+    end
+    rx = hy / hx
+    ry = hx / hy
+    Fx = Matrix{Float64}(undef, Nx, ny)
+    Fy = Matrix{Float64}(undef, nx, Ny)
+    @inbounds for j in 1:ny, i in 1:Nx
+        txL = j <= Ny ? txx[i, j] : 0.0
+        txR = j >= 2  ? txx[i, j-1] : 0.0
+        hL  = j <= Ny ? 0.5 * (txy[i, j] - tyx[i, j]) : 0.0
+        hR  = j >= 2  ? 0.5 * (txy[i, j-1] - tyx[i, j-1]) : 0.0
+        g = rx * 0.5 * (txL + txR)
+        c = hL - hR
+        auv, avu = edge_weights(g, c, scheme)
+        Fx[i, j] = auv * U[i, j] - avu * U[i + 1, j]
+    end
+    @inbounds for j in 1:Ny, i in 1:nx
+        tyL = i >= 2  ? tyy[i-1, j] : 0.0
+        tyR = i <= Nx ? tyy[i, j] : 0.0
+        hL  = i >= 2  ? 0.5 * (txy[i-1, j] - tyx[i-1, j]) : 0.0
+        hR  = i <= Nx ? 0.5 * (txy[i, j] - tyx[i, j]) : 0.0
+        g = ry * 0.5 * (tyL + tyR)
+        c = hL - hR
+        auv, avu = edge_weights(g, c, scheme)
+        Fy[i, j] = auv * U[i, j] - avu * U[i, j + 1]
+    end
+    return Fx, Fy
 end
 
 """
@@ -263,6 +332,21 @@ function harmonic_fill_zero_rows(
     zero_rows = findall(==(0.0), row_nnz_norm)
     A_ff = A_full[free_idx, free_idx]
     isempty(zero_rows) && return A_ff, rhs_free, 0
+
+    # A strictly zero row can carry no physical flux. A nonzero source on such a row
+    # (e.g. uniform current injection into an all-vacuum bar) is an impossible drive:
+    # reject it here, before the harmonic fill could mask it with a finite answer.
+    for k in zero_rows
+        if rhs_free[k] != 0.0
+            u = free_idx[k]
+            i = mod1(u, nx); j = fld(u - 1, nx) + 1
+            throw(ArgumentError(
+                "Incompatible source term $(rhs_free[k]) on node (i=$i, j=$j) whose row of the " *
+                "transport operator is identically zero (vacuum / isolated node with no physical " *
+                "flux): the imposed drive cannot be carried. Remove the injection there or add a " *
+                "positive `sxx_reg` / conducting path."))
+        end
+    end
 
     rhs_out = copy(rhs_free)
     I_add = Int[]; J_add = Int[]; V_add = Float64[]

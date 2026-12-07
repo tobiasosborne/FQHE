@@ -45,10 +45,11 @@ export E_CHARGE, H_PLANCK, K_BOLTZMANN, R_K, G_K,
        dykhne_ruzin_fixed_point, dykhne_ruzin_semicircle, semicircle_rel_error,
        semicircle_det_rel_error,
        resistivity_semicircle, mobius_two_phase_scalar, linear_gradient_hallbar_exact,
+       rendell_girvin_equipotential_exact,
        FillingMap, load_filling_map, write_filling_map, tile_to_hallbar,
        PlateauSpec, ModelledConstitutiveLaw,
        make_plateau_constitutive_law, make_drude_constitutive_law,
-       build_conductivity_field, route_a_hallbar, route_a_periodic,
+       build_conductivity_field, route_a_hallbar, route_a_periodic, write_route_a_sidecar,
        synthetic_gaussian_field, synthetic_filling_map
 
 end # module TrLocal

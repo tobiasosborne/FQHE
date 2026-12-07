@@ -52,12 +52,29 @@ struct HallBarResult
     phi_bot::Vector{Float64}
     phi_top::Vector{Float64}
     field::Matrix{Float64}                   # nodal phi (:primal) or nodal psi (:dual)
-    jx::Union{Nothing,Matrix{Float64}}       # optional cell-centred jx
-    jy::Union{Nothing,Matrix{Float64}}       # optional cell-centred jy
+    # Optional cell-centred *constitutive reconstruction* of the current density
+    # (`j = sigma * E` from centred differences of `phi`, resp. `j = J grad psi`).
+    # This is NOT the conservative SG pair flux solved for (see `flux_x`/`flux_y`);
+    # in the primal formulation its transverse-cut integrals can differ appreciably
+    # from `I_total` at high Péclet number — that discrepancy is quantified in
+    # `current_discrepancy`.
+    jx::Union{Nothing,Matrix{Float64}}
+    jy::Union{Nothing,Matrix{Float64}}
+    # Conservative axial pair fluxes actually solved for (SG correction included;
+    # see `edge_fluxes_bounded`). Primal: electric current per edge (A in SI scaling);
+    # dual: rotated electric-field flux `q` per edge (V in SI scaling). `nothing`
+    # when off-diagonal symmetric anisotropy is present.
+    flux_x::Union{Nothing,Matrix{Float64}}
+    flux_y::Union{Nothing,Matrix{Float64}}
+    # If `jx` was computed: max over transverse cuts of
+    # `|sum_j jx[i,j]*hy - I_total| / |I_total|`; `NaN` otherwise.
+    current_discrepancy::Float64
     floating_voltages::Union{Nothing,Vector{Float64}}
-    max_peclet::Float64
+    max_peclet::Float64                      # interior links only (see assemble_bounded_fvm)
+    max_peclet_boundary::Float64             # exterior/boundary links
     n_harmonic_filled::Int
     units::Symbol                            # :R_K or :ohm
+    provenance::Dict{String,Any}             # filled by Route A wrappers; empty for direct solves
 end
 
 """
@@ -74,10 +91,43 @@ struct PeriodicResult
     rho_xx::Float64
     rho_xy::Float64
     anisotropy::Float64
-    max_peclet::Float64
+    max_peclet::Float64                      # all (periodic) links; no boundary links exist
     formulation::Symbol
     scheme::Symbol
     units::Symbol                            # :e2_h or :siemens
+    provenance::Dict{String,Any}             # filled by Route A wrappers; empty for direct solves
+end
+
+"Relative transverse-cut discrepancy of a cell-centred `jx` reconstruction."
+function _cut_discrepancy(jx::Matrix{Float64}, hy::Float64, I_tot::Float64)::Float64
+    scale = max(abs(I_tot), 1e-30)
+    dmax = 0.0
+    @inbounds for i in axes(jx, 1)
+        s = 0.0
+        for j in axes(jx, 2)
+            s += jx[i, j]
+        end
+        d = abs(s * hy - I_tot) / scale
+        d > dmax && (dmax = d)
+    end
+    return dmax
+end
+
+"Return a copy of `res` with Route A provenance attached (see `route_a.jl`)."
+function _with_provenance(res::HallBarResult, prov::Dict{String,Any})
+    return HallBarResult(
+        res.Rxx_bot, res.Rxx_top, res.Rxx_sym, res.Rxy, res.Rxy_x1, res.Rxy_x2, res.R2t,
+        res.I_total, res.I_conservation_rel, res.kvl_residual,
+        res.formulation, res.scheme, res.contact_bc, res.x1, res.x2, res.x_hall,
+        res.x_edge, res.phi_bot, res.phi_top, res.field, res.jx, res.jy,
+        res.flux_x, res.flux_y, res.current_discrepancy, res.floating_voltages,
+        res.max_peclet, res.max_peclet_boundary, res.n_harmonic_filled, res.units, prov)
+end
+
+function _with_provenance(res::PeriodicResult, prov::Dict{String,Any})
+    return PeriodicResult(
+        res.sigma_eff, res.rho_eff, res.sigma_xx, res.sigma_xy, res.rho_xx, res.rho_xy,
+        res.anisotropy, res.max_peclet, res.formulation, res.scheme, res.units, prov)
 end
 
 "Piecewise-linear interpolation on strictly increasing grid `xs`."
@@ -126,6 +176,24 @@ Contact boundary conditions (`contact_bc`):
     `x = 0, Lx` (gives geometry-independent `Rxx = rho_xx L/W`, `Rxy = rho_xy` even on short bars).
   - `:custom_stream` (`:dual` only): requires `psi_profile(y, W) -> [0, 1]` specifying exact
     Dirichlet stream function `psi = I_bias * psi_profile(y, W)` on `x = 0, Lx`.
+
+`sxx_reg` is added to `sigma_xx` and `sigma_yy` **in the units of `cf`**
+(`cf.units === :e2_h` or `:siemens`); the Route A wrappers define and convert their
+own `sxx_reg` (stated in `e^2/h`) — see `route_a_hallbar`.
+
+Dual voltage-readout domain: in `:dual`, the reconstructed edge potentials live at the
+cell-centre abscissae `x = (c - 1/2) hx`. For `:equipotential` contacts the contact
+potential is constant along each contact, so the corner fluxes split unambiguously and
+probes at `x = 0, Lx` (and `R2t`) are supported. For the current-driven contacts
+(`:uniform_current`, `:custom_stream`) a corner reaction mixes the longitudinal edge
+segment with the transverse contact segment and cannot be split from the dual
+reactions alone; probes are therefore restricted to `hx/2 <= x <= Lx - hx/2`
+(an `ArgumentError` is thrown outside), the endpoint entries of `phi_bot`/`phi_top`
+are `NaN`, and `R2t` is `NaN`. Use `:primal` if contact-line potentials are needed.
+
+Impossible drives fail loudly: current injection into nodes/regions that cannot carry
+it (vacuum) throws, and a voltage-biased bar with zero through-conductance (open
+circuit, `I_total == 0`) throws instead of returning infinite/garbage resistances.
 """
 function solve_hallbar(
     cf::ConductivityField;
@@ -185,8 +253,20 @@ function _solve_hallbar_dual(
     N = nx * ny
     @inline idx(i, j) = i + (j - 1) * nx
 
+    if contact_bc in (:uniform_current, :custom_stream)
+        lo = 0.5 * hx
+        hi = cf.Lx - 0.5 * hx
+        for (nm, xv) in (("x1", x1), ("x2", x2), ("x_hall", x_hall))
+            (lo - 1e-12 <= xv <= hi + 1e-12) || throw(ArgumentError(
+                "Dual current-driven readout ($contact_bc) does not support probe $nm=$xv outside " *
+                "the cell-centre range [$lo, $hi]: corner reactions mix longitudinal and contact " *
+                "segments and cannot be split from dual reactions alone. Move the probe inside " *
+                "or use formulation=:primal for contact-line potentials."))
+        end
+    end
+
     rtxx, rtyy, rtxy, rtyx = dual_resistivity_field(cf; sxx_reg=sxx_reg)
-    A0, max_pe = assemble_bounded_fvm(rtxx, rtyy, rtxy, rtyx, hx, hy; scheme=scheme)
+    A0, max_pe, max_pe_bnd = assemble_bounded_fvm(rtxx, rtyy, rtxy, rtyx, hx, hy; scheme=scheme)
 
     is_dir = falses(N)
     dir_val = zeros(Float64, N)
@@ -310,10 +390,23 @@ function _solve_hallbar_dual(
     Rxy     = (_interp1(x_edge, phi_top, x_hall) - _interp1(x_edge, phi_bot, x_hall)) / I_bias
     R2t     = 0.5 * (phi_bot[1] + phi_top[1] - phi_bot[end] - phi_top[end]) / I_bias
 
+    if contact_bc !== :equipotential
+        # Endpoint (corner) potentials mix longitudinal and contact segments and are
+        # not supported for current-driven dual readout (see solve_hallbar docs).
+        # Interior cell-centre values above are unaffected (they are anchored at the
+        # last cell centre through vxy_col, not through the corners).
+        phi_bot[1] = NaN; phi_top[1] = NaN
+        phi_bot[end] = NaN; phi_top[end] = NaN
+        R2t = NaN
+    end
+
     # Current is conserved identically in stream-function formulation
     I_cons = abs(sum(Q)) / max(sum(abs, Q), 1e-30)
 
+    flux_x, flux_y = edge_fluxes_bounded(rtxx, rtyy, rtxy, rtyx, hx, hy, Psi; scheme=scheme)
+
     jx = nothing; jy = nothing
+    curr_disc = NaN
     if compute_current
         jx = Matrix{Float64}(undef, Nx, Ny)
         jy = Matrix{Float64}(undef, Nx, Ny)
@@ -322,14 +415,15 @@ function _solve_hallbar_dual(
             jx[i, j] = 0.5 * ((Psi[i, j + 1] - Psi[i, j]) + (Psi[i + 1, j + 1] - Psi[i + 1, j])) / hy
             jy[i, j] = -0.5 * ((Psi[i + 1, j] - Psi[i, j]) + (Psi[i + 1, j + 1] - Psi[i, j + 1])) / hx
         end
+        curr_disc = _cut_discrepancy(jx, hy, I_bias)
     end
 
     return HallBarResult(
         Rxx_bot, Rxx_top, Rxx_sym, Rxy, Rxy_x1, Rxy_x2, R2t,
         I_bias, I_cons, kvl_res,
         :dual, scheme, contact_bc, x1, x2, x_hall,
-        x_edge, phi_bot, phi_top, Psi, jx, jy, nothing,
-        max_pe, n_filled, resistance_unit(cf),
+        x_edge, phi_bot, phi_top, Psi, jx, jy, flux_x, flux_y, curr_disc, nothing,
+        max_pe, max_pe_bnd, n_filled, resistance_unit(cf), Dict{String,Any}(),
     )
 end
 
@@ -347,7 +441,7 @@ function _solve_hallbar_primal(
 
     sxx = sxx_reg > 0 ? cf.sxx .+ sxx_reg : cf.sxx
     syy = sxx_reg > 0 ? cf.syy .+ sxx_reg : cf.syy
-    A0, max_pe = assemble_bounded_fvm(sxx, syy, cf.sxy, cf.syx, hx, hy; scheme=scheme)
+    A0, max_pe, max_pe_bnd = assemble_bounded_fvm(sxx, syy, cf.sxy, cf.syx, hx, hy; scheme=scheme)
 
     is_dir = falses(N)
     dir_val = zeros(Float64, N)
@@ -435,9 +529,43 @@ function _solve_hallbar_primal(
         I_right = -sum(res[idx(nx, j)] for j in 1:ny)
         I_tot = 0.5 * (I_left + I_right)
         I_cons = abs(I_left - I_right) / max(abs(I_tot), 1e-30)
+        # Open-circuit diagnostic: a voltage-biased bar that carries no current
+        # (all-vacuum, or a spanning vacuum barrier) has undefined (infinite)
+        # resistances; fail loudly instead of returning Inf/garbage quotients.
+        sig_scale = maximum(abs.(sxx) .+ abs.(syy) .+ abs.(cf.sxy) .+ abs.(cf.syx))
+        I_scale = abs(V_bias) * sig_scale * (cf.Ly / cf.Lx)
+        if !(abs(I_tot) > 0.0) || (I_scale > 0.0 && abs(I_tot) <= 1e-13 * I_scale)
+            throw(ErrorException(
+                "Open circuit in solve_hallbar(:primal, :equipotential): total current " *
+                "I_total=$I_tot for V_bias=$V_bias (conductivity scale $sig_scale). The bar has " *
+                "zero through-conductance (vacuum or a spanning insulating barrier), so " *
+                "four-terminal resistances are undefined/infinite. Add a conducting path or " *
+                "a positive `sxx_reg` if a regularised limit is intended."))
+        end
     else
         I_tot = I_bias
         I_cons = abs(res[idx(nx, 1)] + I_bias * 0.5 * hy / cf.Ly) / max(abs(I_tot), 1e-30)
+    end
+
+    flux_x, flux_y = edge_fluxes_bounded(sxx, syy, cf.sxy, cf.syx, hx, hy, Phi; scheme=scheme)
+    # (Floating probes are excluded: a cut through a probe electrode legitimately
+    # differs from I_bias by the net current into the partial electrode.)
+    if contact_bc === :uniform_current && flux_x !== nothing && I_bias != 0.0 &&
+       (floating_probes === nothing || isempty(floating_probes))
+        # The imposed current must cross every transverse cut. A cut carrying ~zero
+        # (e.g. through a spanning vacuum strip) means the drive is impossible,
+        # however the (filled) linear system was made solvable.
+        for c in 1:Nx
+            cut = sum(view(flux_x, c, :))
+            if abs(cut - I_bias) > 1e-6 * max(abs(I_bias), 1e-30)
+                throw(ErrorException(
+                    "Impossible current drive in solve_hallbar(:primal, :uniform_current): " *
+                    "conservative flux across transverse cut in column $c is $cut, but " *
+                    "I_bias=$I_bias was imposed. The current cannot traverse the bar " *
+                    "(vacuum / spanning insulating barrier). Add a conducting path or a " *
+                    "positive `sxx_reg` if a regularised limit is intended."))
+            end
+        end
     end
 
     x_edge = [(i - 1) * hx for i in 1:nx]
@@ -456,6 +584,7 @@ function _solve_hallbar_primal(
     kvl_res = abs((Rxx_bot - Rxx_top) - (Rxy_x2 - Rxy_x1))
 
     jx = nothing; jy = nothing
+    curr_disc = NaN
     if compute_current
         jx = Matrix{Float64}(undef, Nx, Ny)
         jy = Matrix{Float64}(undef, Nx, Ny)
@@ -465,14 +594,15 @@ function _solve_hallbar_primal(
             jx[i, j] = sxx[i, j] * Ex + cf.sxy[i, j] * Ey
             jy[i, j] = cf.syx[i, j] * Ex + syy[i, j] * Ey
         end
+        curr_disc = _cut_discrepancy(jx, hy, I_tot)
     end
 
     return HallBarResult(
         Rxx_bot, Rxx_top, Rxx_sym, Rxy, Rxy_x1, Rxy_x2, R2t,
         I_tot, I_cons, kvl_res,
         :primal, scheme, contact_bc, x1, x2, x_hall,
-        x_edge, phi_bot, phi_top, Phi, jx, jy, probe_voltages,
-        max_pe, n_filled, resistance_unit(cf),
+        x_edge, phi_bot, phi_top, Phi, jx, jy, flux_x, flux_y, curr_disc, probe_voltages,
+        max_pe, max_pe_bnd, n_filled, resistance_unit(cf), Dict{String,Any}(),
     )
 end
 
@@ -506,7 +636,8 @@ function _make_periodic_result(seff::Matrix{Float64}, max_pe::Float64,
     rxy = 0.5 * (reff[1, 2] - reff[2, 1])
     scale = max(hypot(sxx, sxy), 1e-30)
     aniso = hypot(seff[1, 1] - seff[2, 2], seff[1, 2] + seff[2, 1]) / scale
-    return PeriodicResult(seff, reff, sxx, sxy, rxx, rxy, aniso, max_pe, formulation, scheme, units)
+    return PeriodicResult(seff, reff, sxx, sxy, rxx, rxy, aniso, max_pe, formulation, scheme, units,
+                          Dict{String,Any}())
 end
 
 """

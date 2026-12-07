@@ -1,16 +1,29 @@
 code = "src/tr-local/run_benchmarks.jl"
-commit = "e864116"
+commit = "9ed38b0"
 constitutive_law_description = "MODELLED smooth plateau lock-in: activated sxx and quantised sxy = -sign(B)*nu_p inside |nu - nu_p| <= halfwidth; compressible sxx=0.12, sxy=-sign(B)*nu between plateaus."
 constitutive_law_name = "plateau_smooth_lockin"
 constitutive_law_provenance = "modelled"
+disk_roundtrip_Rxx_sym_ohm_T0p12K = 0.7638861123801766
+disk_roundtrip_Rxy_ohm_T0p12K = 77438.42232555183
 filling_map_provenance = "synthetic (Gaussian correlated field with hard plateau pinning, rel_rms=0.06, corr_len=0.22 mm, seed=2026)"
 grid = [96, 24]
 hallbar_box_mm = [4.0, 1.0]
+input_run_sample = "runs/tr-local/demo_synthetic_bscan/sample_nu_one_third"
 nominal_density_m2 = 1.0e15
 probe_L_over_W = 1.0
 probe_x_mm = [1.5, 2.5]
 status = "SYNTHETIC_DEMO"
 temperatures_K = [0.1, 0.3]
 units_R = "ohm (SI); R_K = 25812.8074593045 ohm"
-utc = "2026-12-07T09:09:06Z"
+utc = "2026-12-07T09:44:08Z"
 warning = "Both the filling maps nu(r) and the local constitutive law sigma(nu, T) are SYNTHETIC/MODELLED placeholders demonstrating the Route A interface. Do NOT compare directly with experiment."
+
+[constitutive_law_parameters]
+mode = "smooth_lockin"
+plateau_delta_act_K = [6.0, 2.5, 2.0, 5.0, 14.0]
+plateau_halfwidth = [0.018, 0.012, 0.012, 0.018, 0.035]
+plateau_nu = [0.3333333333333333, 0.4, 0.6, 0.6666666666666666, 1.0]
+plateau_sxx_prefactor_e2h = [0.35, 0.35, 0.35, 0.35, 0.35]
+sxx_compressible_e2h = 0.12
+sxx_floor_e2h = 1.0e-9
+transition_width = 0.014

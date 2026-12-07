@@ -256,7 +256,11 @@ using .TrLocal
             s_b = ifelse.(g .<= thr, s2, s1) # exact phase-exchanged complement (1 - q)
             ra_p = solve_periodic(isotropic_field(s_a, zeros(64, 64)); formulation=:primal)
             rb_d = solve_periodic(isotropic_field(s_b, zeros(64, 64)); formulation=:dual)
-            # Exact discrete Keller-Dykhne identity: sigma_p(A) * sigma_d(B) = s1 * s2
+            # Keller-Dykhne complementary relation is a TENSOR relation between the
+            # two individual (generally anisotropic) boxes; the scalar product
+            # sigma_p(A) * sigma_d(B) = s1 * s2 tested here is exact only under
+            # macroscopic isotropy (as in the C4 chessboard above). For this finite
+            # random box it is therefore an approximate (1%) statement.
             @test isapprox(ra_p.sigma_xx * rb_d.sigma_xx, s1 * s2; rtol=1e-2)
             if q == 0.5
                 @test isapprox(0.5 * (ra_p.sigma_xx + rb_d.sigma_xx), ex; rtol=0.04)
@@ -370,12 +374,23 @@ using .TrLocal
             rd = solve_periodic(cf; formulation=:dual,   scheme=:sg)
             @test isapprox(rp.sigma_xx, ex.sxx; rtol=0.015)
             @test isapprox(rp.sigma_xy, ex.sxy; rtol=1e-12)
-            # Dual SG hits resistivity semicircle top (rxx=1, rxy=2) as s -> 0, ALSO on exact semicircle!
+            # Full-tensor (point) error against the exact Dykhne fixed point, not
+            # only the radial semicircle distance: primal SG is accurate, while
+            # dual SG stays on the semicircle radially but its point error is
+            # large as s -> 0 (mesh-dependent corner-mixing limit in psi; see
+            # testset 10). The radial error alone must never be quoted as tensor
+            # accuracy.
+            pt_p = hypot(rp.sigma_xx - ex.sxx, rp.sigma_xy - ex.sxy) / hypot(ex.sxx, ex.sxy)
+            pt_d = hypot(rd.sigma_xx - ex.sxx, rd.sigma_xy - ex.sxy) / hypot(ex.sxx, ex.sxy)
+            @test pt_p < 0.015
             @test semicircle_rel_error(rp.sigma_xx, rp.sigma_xy, s, h1, s, h2) < 0.015
             @test semicircle_rel_error(rd.sigma_xx, rd.sigma_xy, s, h1, s, h2) < 0.015
             if s <= 1e-4
+                # Documented limiting behaviour (not exactness): dual SG tends to
+                # the resistivity-apex point (rho = (1, 2)) with ~40% tensor error.
                 @test isapprox(rd.rho_xx, 1.0; rtol=1e-3)
                 @test isapprox(rd.rho_xy, 2.0; rtol=1e-3)
+                @test pt_d > 0.3
             end
         end
 
@@ -606,6 +621,176 @@ using .TrLocal
         rp_a = route_a_periodic(fm_sq, (nu, T) -> (0.05, -nu), 0.1)
         @test isapprox(rp_a.sigma_xx, 0.05; rtol=1e-14)
         @test isapprox(rp_a.sigma_xy, -0.5; rtol=1e-14)
+    end
+
+    @testset "10. Round-1 review regressions" begin
+        # (a) Dual current-driven endpoint readout: restricted domain, both field
+        # signs, uniform + custom stream profiles exact in the interior.
+        for sgn in (+1.0, -1.0)
+            r_loc, P_loc = 0.02, sgn * 2.0
+            cf_h = from_resistivity(fill(r_loc, 60, 10), fill(P_loc, 60, 10); Lx=6.0, Ly=1.0)
+            for bc in (:uniform_current, :custom_stream)
+                kw = bc === :custom_stream ? (; psi_profile=(y, W) -> y / W) : (;)
+                ri = solve_hallbar(cf_h; x1=2.0, x2=4.0, x_hall=3.0, formulation=:dual,
+                                   contact_bc=bc, kw...)
+                @test isapprox(ri.Rxx_bot, r_loc * 2.0; rtol=1e-12)
+                @test isapprox(ri.Rxx_top, r_loc * 2.0; rtol=1e-12)
+                @test isapprox(ri.Rxy, P_loc; rtol=1e-12)
+                @test isnan(ri.R2t) && isnan(ri.phi_bot[1]) && isnan(ri.phi_top[end])
+                # Endpoint probes (the reviewer's x1=0, x2=6, x_hall=6 case) throw
+                @test_throws ArgumentError solve_hallbar(cf_h; x1=0.0, x2=6.0, x_hall=6.0,
+                                                         formulation=:dual, contact_bc=bc, kw...)
+                @test_throws ArgumentError solve_hallbar(cf_h; x1=2.0, x2=4.0, x_hall=0.0,
+                                                         formulation=:dual, contact_bc=bc, kw...)
+            end
+            # Equipotential endpoints remain supported: Rxy on the contact is 0
+            # and the full-length Rxx equals the two-terminal resistance.
+            re = solve_hallbar(cf_h; x1=0.0, x2=6.0, x_hall=6.0, formulation=:dual,
+                               contact_bc=:equipotential)
+            @test abs(re.Rxy) < 1e-13
+            @test isapprox(re.Rxx_bot, re.R2t; rtol=1e-12)
+            @test isapprox(re.Rxx_top, re.R2t; rtol=1e-12)
+            # max_peclet is interior-only; the boundary statistic is separate and
+            # large here even though the interior one vanishes identically.
+            @test re.max_peclet == 0.0
+            @test re.max_peclet_boundary > 100.0
+        end
+
+        # Finite-contact continuum (Rendell-Girvin) vs bulk at beta=1, Lx/W=10:
+        # midpoint Rxy differs from bulk rho_xy by ~-1.4e-7; the 100x10 dual
+        # discretisation error against the finite-contact value is ~1.5e-8.
+        r1 = 1 / sqrt(2)
+        fc = rendell_girvin_equipotential_exact(10.0, 1.0, r1, r1, 4.0, 6.0, 5.0)
+        @test isapprox(fc.Rxy, 0.707106645507; atol=2e-9)
+        @test fc.Rxy < r1 && abs(fc.Rxy - r1) > 1e-7
+        cf_fc = from_resistivity(fill(r1, 100, 10), fill(r1, 100, 10); Lx=10.0, Ly=1.0)
+        rd_fc = solve_hallbar(cf_fc; x1=4.0, x2=6.0, formulation=:dual, contact_bc=:equipotential)
+        @test abs(rd_fc.Rxy - fc.Rxy) < 5e-8
+        @test abs(rd_fc.Rxx_bot - fc.Rxx_bot) < 1e-9
+
+        # (b) Impossible drives fail loudly (primal vacuum / spanning barrier).
+        vac = homogeneous_field(8, 4, 0.0, 0.0; Lx=2.0, Ly=1.0)
+        @test_throws ArgumentError solve_hallbar(vac; contact_bc=:uniform_current, formulation=:primal)
+        @test_throws ErrorException solve_hallbar(vac; contact_bc=:equipotential, formulation=:primal)
+        sxx_v = fill(0.1, 20, 6); sxy_v = fill(-1.0, 20, 6)
+        sxx_v[10:11, :] .= 0.0; sxy_v[10:11, :] .= 0.0
+        cf_v = isotropic_field(sxx_v, sxy_v; Lx=4.0, Ly=1.0)
+        @test_throws ErrorException solve_hallbar(cf_v; contact_bc=:uniform_current, formulation=:primal)
+        @test_throws ErrorException solve_hallbar(cf_v; contact_bc=:equipotential, formulation=:primal)
+
+        # Conservative pair flux vs cell-centred reconstruction (reviewer's
+        # 48x16 chessboard Hall bar): flux cuts are exact, jx cuts are not,
+        # and the discrepancy is reported, not hidden.
+        m8 = 8
+        mask_cb = [isodd(fld(i - 1, m8) + fld(j - 1, m8)) for i in 1:6m8, j in 1:2m8]
+        cf_cb = isotropic_field(fill(1e-4, 6m8, 2m8), ifelse.(mask_cb, -1.0, -1/3); Lx=3.0, Ly=1.0)
+        rc_cb = solve_hallbar(cf_cb; formulation=:primal, compute_current=true)
+        flux_cuts = vec(sum(rc_cb.flux_x; dims=2))
+        @test all(isapprox.(flux_cuts, rc_cb.I_total; rtol=1e-10))
+        jx_cuts = vec(sum(rc_cb.jx; dims=2)) .* (1.0 / (2m8))
+        @test rc_cb.current_discrepancy > 0.1
+        @test isapprox(rc_cb.current_discrepancy,
+                       maximum(abs.(jx_cuts .- rc_cb.I_total)) / rc_cb.I_total; rtol=1e-12)
+        @test rc_cb.I_conservation_rel < 1e-12
+
+        # (c) Chessboard full-tensor accuracy under refinement at FIXED positive
+        # loss (s=0.5, resolved corner layer): both formulations converge to the
+        # exact Dykhne tensor; dual point error decreases with refinement.
+        ex05 = dykhne_ruzin_fixed_point(0.5, -1.0, 0.5, -1/3)
+        pterr = function (mm, form)
+            mk = [isodd(fld(i - 1, mm) + fld(j - 1, mm)) for i in 1:2mm, j in 1:2mm]
+            rr = solve_periodic(isotropic_field(fill(0.5, 2mm, 2mm), ifelse.(mk, -1/3, -1.0));
+                                formulation=form, scheme=:sg)
+            hypot(rr.sigma_xx - ex05.sxx, rr.sigma_xy - ex05.sxy) / hypot(ex05.sxx, ex05.sxy)
+        end
+        @test pterr(32, :dual) < pterr(16, :dual) < 0.02
+        @test pterr(32, :dual) < 0.005
+        @test pterr(16, :primal) < 0.005
+
+        # Layered sharp-interface SG error is O(h), not O(h^2) (qualifies the
+        # smooth-data second-order claim): exact sigma_yy = 0.2504.
+        s1L, s2L, H1L, H2L = 0.4, 0.1, -0.1, -0.08
+        ex_yy = (s1L + s2L + H1L^2 / s1L + H2L^2 / s2L) / 2 -
+                ((H1L / s1L + H2L / s2L) / 2)^2 / ((1 / s1L + 1 / s2L) / 2)
+        errsL = Float64[]
+        for NL in (16, 32, 64)
+            sL = [i <= NL ÷ 2 ? s1L : s2L for i in 1:NL, j in 1:NL]
+            HL = [i <= NL ÷ 2 ? H1L : H2L for i in 1:NL, j in 1:NL]
+            push!(errsL, abs(solve_periodic(isotropic_field(sL, HL; Lx=1.0, Ly=1.0)).sigma_eff[2, 2] - ex_yy))
+        end
+        @test errsL[3] < errsL[2] < errsL[1]
+        @test 1.5 < errsL[1] / errsL[2] < 2.5   # first-order at the sharp interface
+
+        # Gradient helper low edge at |z|=50 (no catastrophic cancellation).
+        exg = linear_gradient_hallbar_exact(0.05, 0.001, 1.0, 2.0)
+        @test isapprox(exg.Rxx_top, exg.Rxx_bot * exp(-50.0); rtol=1e-14)
+        @test exg.Rxx_top > 0.0
+        exgn = linear_gradient_hallbar_exact(-0.05, 0.001, 1.0, 2.0)
+        @test isapprox(exgn.Rxx_bot, exgn.Rxx_top * exp(-50.0); rtol=1e-14)
+        @test isapprox(exgn.Rxx_top, exg.Rxx_bot; rtol=1e-14)
+
+        # (d) Route A: screening geometry precedence, tiled reload, unit-invariant
+        # regulariser, provenance.
+        dis_dir = joinpath(@__DIR__, "..", "..", "runs", "dis-screening", "demo-synthetic", "nu0.325")
+        if isdir(dis_dir)
+            fm_dis = load_filling_map(dis_dir)
+            @test fm_dis.length_unit == "nm"
+            @test isapprox(fm_dis.Lx, 4000.0; rtol=1e-12)   # box_nm, not box-in-lB (556.17)
+            @test isapprox(fm_dis.Ly, 4000.0; rtol=1e-12)
+            mktempdir() do tmp
+                write_filling_map(tmp, tile_to_hallbar(fm_dis; repeat_x=2))
+                fm_t = load_filling_map(tmp)   # must not fail on stale [256,256] sidecar
+                @test size(fm_t.nu) == (512, 256)
+                @test isapprox(fm_t.Lx, 8000.0; rtol=1e-12)
+                @test haskey(fm_t.meta, "original_box") || haskey(fm_t.meta, "source_dir")
+            end
+        end
+        # Synthetic dis-screening-style sidecar (box in l_B + box_nm + lB_nm)
+        mktempdir() do tmp
+            nu_s = fill(0.5, 8, 8)
+            open(joinpath(tmp, "nu.csv"), "w") do io
+                for i in 1:8
+                    println(io, join(fill("0.5", 8), ","))
+                end
+            end
+            open(joinpath(tmp, "sidecar.toml"), "w") do io
+                TOML.print(io, Dict("grid" => [8, 8], "box" => [100.0, 100.0],
+                                    "box_nm" => 720.0, "lB_nm" => 7.2,
+                                    "box_units" => "box in l_B at this B; lB_nm gives the conversion",
+                                    "commit" => "deadbeef"); sorted=true)
+            end
+            fm_s = load_filling_map(tmp)
+            @test fm_s.Lx == 720.0 && fm_s.length_unit == "nm"
+        end
+        # sxx_reg defined in e^2/h at the Route A interface: identical physics in
+        # :R_K and :ohm (reviewer's uniform nu=1 plateau reproducer).
+        plateau1 = (nu, T) -> (0.0, -1.0)
+        s_rk = route_a_hallbar(ones(40, 8), plateau1, 0.2; units=:R_K, Lx=4.0, Ly=1.0,
+                               x1=1.5, x2=2.5, contact_bc=:uniform_current, sxx_reg=1e-6)
+        s_oh = route_a_hallbar(ones(40, 8), plateau1, 0.2; units=:ohm, Lx=4.0, Ly=1.0,
+                               x1=1.5, x2=2.5, contact_bc=:uniform_current, sxx_reg=1e-6)
+        @test isapprox(s_rk.Rxx_sym, 1e-6; rtol=1e-6)
+        @test isapprox(s_oh.Rxx_sym, s_rk.Rxx_sym * R_K; rtol=1e-9)
+        @test isapprox(s_oh.Rxy, s_rk.Rxy * R_K; rtol=1e-12)
+        # Provenance carried in both Route A result types + sidecar writer.
+        law_p = make_plateau_constitutive_law([PlateauSpec(1/3, 6.0), PlateauSpec(1.0, 14.0)])
+        fm_p = synthetic_filling_map(24, 8; Lx=4.0, Ly=1.0, nu_mean=1/3, seed=3)
+        rh_p = route_a_hallbar(fm_p, law_p, 0.3; x1=1.0, x2=3.0, sxx_reg=1e-9)
+        @test rh_p.provenance["law"]["status"] == "modelled"
+        @test rh_p.provenance["law"]["parameters"]["plateau_nu"] == [1/3, 1.0]
+        @test rh_p.provenance["sxx_reg"] == 1e-9
+        @test rh_p.provenance["T_K"] == 0.3
+        @test !isempty(rh_p.provenance["commit"])
+        @test rh_p.provenance["filling_map"]["grid"] == [24, 8]
+        rp_p = route_a_periodic(fm_p, law_p, 0.3)
+        @test rp_p.provenance["law"]["name"] == law_p.name
+        mktempdir() do tmp
+            pth = write_route_a_sidecar(joinpath(tmp, "sidecar.toml"), rh_p)
+            sc_p = TOML.parsefile(pth)
+            @test sc_p["provenance"]["law"]["status"] == "modelled"
+            @test sc_p["result"]["units"] == "R_K"
+            @test isapprox(sc_p["result"]["Rxy"], rh_p.Rxy; rtol=1e-15)
+        end
     end
 
 end

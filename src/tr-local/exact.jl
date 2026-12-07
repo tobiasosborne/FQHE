@@ -190,19 +190,81 @@ function linear_gradient_hallbar_exact(g::Real, r::Real, W::Real, L::Real)
     gf, rf, Wf, Lf = Float64(g), Float64(r), Float64(W), Float64(L)
     rf > 0 || throw(ArgumentError("r must be positive"))
     z = gf * Wf / rf
+    # The low edge is high*exp(-|z|): computing it as a difference
+    # (`Rxx_bot - g*L`) cancels catastrophically for |z| >> 1 (it returns exactly
+    # 0.0 already at z = 50, where the true value is ~1e-23 * scale). Form the
+    # high edge stably first, then multiply by exp(-|z|).
     if abs(z) < 1.0e-7
         r_base = rf * Lf / Wf
         Rxx_bot = r_base * (1.0 + 0.5 * z + z * z / 12.0)
         Rxx_top = r_base * (1.0 - 0.5 * z + z * z / 12.0)
-    elseif z > 709.0
-        Rxx_bot = gf * Lf
-        Rxx_top = 0.0
-    elseif z < -709.0
-        Rxx_bot = 0.0
-        Rxx_top = -gf * Lf
+    elseif z >= 0.0
+        Rxx_bot = (gf * Lf) / (-expm1(-z))   # -expm1(-z) -> 1 for large z, no overflow
+        Rxx_top = Rxx_bot * exp(-z)          # underflows to 0 only for z >~ 745 (true underflow)
     else
-        Rxx_bot = (gf * Lf) / (-expm1(-z))
-        Rxx_top = Rxx_bot - gf * Lf
+        Rxx_top = (gf * Lf) / expm1(z)       # expm1(z) -> -1 for large |z|; gf < 0 so this is > 0
+        Rxx_bot = Rxx_top * exp(z)
     end
     return (; Rxx_bot, Rxx_top, Rxx_sym = 0.5 * (Rxx_bot + Rxx_top), delta_Rxy = gf * Lf)
+end
+
+# --- Rendell–Girvin finite-contact homogeneous Hall bar (verification only) ----------------
+# Conformal-series electric field of a homogeneous Hall bar with equipotential end
+# contacts, Rendell & Girvin, "Hall voltage dependence on inversion layer geometry in
+# the quantum Hall effect regime" (NIST), Eqs. (2.5), (3.1)–(3.9), rotated so that
+# +x is longitudinal. Unlike the bulk formulas `Rxx = rho_xx L/W`, `Rxy = rho_xy`
+# (exact for uniform current injection, and the interior limit far from contacts),
+# this gives the finite-contact continuum values at the stated probe positions.
+
+function _rg_electric_field(xc::Float64, y::Float64, Lx::Float64, W::Float64, delta::Float64)
+    a = Lx / 2
+    z = im * delta
+    for n in 1:2:199
+        k = n * π / W
+        normalized_sinh =
+            (exp(k * (xc - a) + im * k * y) - exp(k * (-xc - a) - im * k * y)) / (1 + exp(-2 * k * a))
+        z -= (4 * delta / (n * π)) * normalized_sinh
+    end
+    f = exp(z)
+    return (real(f), -imag(f))
+end
+
+function _simpson(f, a::Float64, b::Float64; n::Int = 2000)
+    h = (b - a) / n
+    s = f(a) + f(b)
+    for i in 1:n-1
+        s += (isodd(i) ? 4.0 : 2.0) * f(a + i * h)
+    end
+    return s * h / 3
+end
+
+"""
+    rendell_girvin_equipotential_exact(Lx, W, rxx, rxy, x1, x2, x_hall)
+        -> (; Rxx_bot, Rxy, R2t)
+
+Finite-contact continuum four-terminal resistances of a *homogeneous* Hall bar
+`[0, Lx] × [0, W]` with local resistivity `(rxx, rxy)` (dictionary signs) and
+equipotential current contacts at `x = 0, Lx`, from the Rendell–Girvin conformal
+series (Eqs. (2.5), (3.1)–(3.9); 100 odd modes, Simpson quadrature). `Rxx_bot` is
+the bottom-edge longitudinal resistance between `x1, x2`; by the `x -> Lx - x`,
+`y -> W - y` symmetry of the homogeneous bar the top-edge value over the mirrored
+interval is the same. Accuracy is ~1e-9 at moderate Hall angle (`|rxy/rxx| <= ~10`);
+at very large Hall angle the corner singularities degrade the quadrature, so treat
+large-`beta` values as indicative only. Used strictly for verification.
+"""
+function rendell_girvin_equipotential_exact(
+    Lx::Real, W::Real, rxx::Real, rxy::Real, x1::Real, x2::Real, x_hall::Real,
+)
+    Lxf, Wf, r, P = Float64(Lx), Float64(W), Float64(rxx), Float64(rxy)
+    delta = atan(P, r)
+    D = r^2 + P^2
+    E(x, y) = _rg_electric_field(x - Lxf / 2, y, Lxf, Wf, delta)
+    I = _simpson(0.0, Wf) do y
+        ex, ey = E(Lxf / 2, y)
+        (r * ex - P * ey) / D
+    end
+    Rxy = -_simpson(y -> last(E(Float64(x_hall), y)), 0.0, Wf) / I
+    Rxx_bot = _simpson(x -> first(E(x, 0.0)), Float64(x1), Float64(x2)) / I
+    R2t = _simpson(x -> first(E(x, Wf / 2)), 0.0, Lxf) / I
+    return (; Rxx_bot, Rxy, R2t)
 end

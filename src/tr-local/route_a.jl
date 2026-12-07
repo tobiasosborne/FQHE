@@ -73,6 +73,14 @@ end
 
 Read a `dis-screening` output directory (`runs/dis-screening/<case>/`) containing
 `sidecar.toml` and `nu.csv` (or `nu.npy`). Compatible with `src/dis-screening/io.jl`.
+
+Geometry precedence (the stored *physical* geometry wins): `dis-screening` writes
+`box = [Lx, Ly]` in magnetic lengths `l_B` together with `box_nm` and `lB_nm`
+(see its `box_units` note), whereas `write_filling_map` writes `box` in the stated
+`length_unit`. Therefore: an explicit `length_unit` sidecar takes `box` in that unit;
+otherwise `box_nm` (nm) takes precedence over a raw `box`, and a raw `box` with
+`lB_nm` present is converted from `l_B` to nm. The original sidecar is preserved
+verbatim in `meta` (plus `meta["_source_dir"]`).
 """
 function load_filling_map(dir::AbstractString)::FillingMap
     sc_path = joinpath(dir, "sidecar.toml")
@@ -100,18 +108,29 @@ function load_filling_map(dir::AbstractString)::FillingMap
         end
     end
 
-    Lx, Ly = if haskey(sc, "box")
-        b = sc["box"]
-        (Float64(b[1]), Float64(b[2]))
+    as_pair(v) = v isa AbstractVector ? (Float64(v[1]), Float64(v[2])) : (Float64(v), Float64(v))
+    Lx, Ly, lunit = if haskey(sc, "length_unit") && haskey(sc, "box")
+        # tr-local format: box is already in length_unit
+        bx, by = as_pair(sc["box"])
+        (bx, by, String(sc["length_unit"]))
     elseif haskey(sc, "box_nm")
-        b = Float64(sc["box_nm"])
-        (b, b)
+        # dis-screening format: box is in l_B, box_nm is the physical size
+        bx, by = as_pair(sc["box_nm"])
+        (bx, by, "nm")
+    elseif haskey(sc, "box") && haskey(sc, "lB_nm")
+        bx, by = as_pair(sc["box"])
+        lB = Float64(sc["lB_nm"])
+        (bx * lB, by * lB, "nm")
+    elseif haskey(sc, "box")
+        bx, by = as_pair(sc["box"])
+        (bx, by, "unknown")
     else
-        (Float64(size(nu, 1)), Float64(size(nu, 2)))
+        (Float64(size(nu, 1)), Float64(size(nu, 2)), "unknown")
     end
 
-    lunit = String(get(sc, "length_unit", haskey(sc, "box_nm") ? "nm" : "unknown"))
-    return FillingMap(nu, Lx, Ly, lunit, sc)
+    meta = copy(sc)
+    meta["_source_dir"] = String(dir)
+    return FillingMap(nu, Lx, Ly, lunit, meta)
 end
 
 function _git_short_head()
@@ -126,6 +145,11 @@ end
     write_filling_map(dir::AbstractString, fm::FillingMap; extra_meta=Dict())
 
 Write `nu.csv` and `sidecar.toml` in the exact format of `src/dis-screening/io.jl`.
+The *stored* geometry of `fm` (`grid`, `box`, `length_unit`, layout, mean filling,
+code path, commit) always takes precedence in the written sidecar; conflicting
+original sidecar entries carried in `fm.meta` are preserved separately under
+`original_<key>` instead of silently overriding the geometry (which previously
+made tiled maps fail to reload).
 """
 function write_filling_map(dir::AbstractString, fm::FillingMap;
                            extra_meta::AbstractDict = Dict{String,Any}())
@@ -135,7 +159,12 @@ function write_filling_map(dir::AbstractString, fm::FillingMap;
             println(io, join((string(round(fm.nu[i, j]; sigdigits=10)) for j in axes(fm.nu, 2)), ","))
         end
     end
-    sc = Dict{String,Any}(
+    sc = Dict{String,Any}()
+    for (k, v) in fm.meta
+        startswith(String(k), "_") && continue   # loader bookkeeping (_source_dir etc.)
+        sc[String(k)] = v
+    end
+    stored = Dict{String,Any}(
         "grid" => [size(fm.nu, 1), size(fm.nu, 2)],
         "box" => [fm.Lx, fm.Ly],
         "length_unit" => fm.length_unit,
@@ -144,7 +173,32 @@ function write_filling_map(dir::AbstractString, fm::FillingMap;
         "code" => "src/tr-local/route_a.jl",
         "commit" => _git_short_head(),
     )
-    merge!(sc, fm.meta)
+    for (k, v) in stored
+        if haskey(sc, k) && sc[k] != v
+            sc["original_" * k] = sc[k]
+        end
+        sc[k] = v
+    end
+    # A stale dis-screening `box_nm`/`box_units` (referring to the original box in
+    # l_B) must not describe the new stored box; preserve and recompute/remove.
+    if haskey(sc, "box_nm")
+        orig_box_nm = sc["box_nm"]
+        new_box_nm = fm.length_unit == "nm" ? (fm.Lx == fm.Ly ? fm.Lx : [fm.Lx, fm.Ly]) : nothing
+        if new_box_nm === nothing
+            sc["original_box_nm"] = orig_box_nm
+            delete!(sc, "box_nm")
+        elseif orig_box_nm != new_box_nm
+            sc["original_box_nm"] = orig_box_nm
+            sc["box_nm"] = new_box_nm
+        end
+    end
+    if haskey(sc, "box_units")
+        sc["original_box_units"] = sc["box_units"]
+        sc["box_units"] = "box in $(fm.length_unit)"
+    end
+    if haskey(fm.meta, "_source_dir")
+        sc["source_dir"] = fm.meta["_source_dir"]
+    end
     for (k, v) in extra_meta
         sc[String(k)] = v
     end
@@ -165,6 +219,10 @@ function tile_to_hallbar(fm::FillingMap; repeat_x::Integer = 1, repeat_y::Intege
     nu_t = repeat(fm.nu, Int(repeat_x), Int(repeat_y))
     meta = copy(fm.meta)
     meta["tiled"] = [Int(repeat_x), Int(repeat_y)]
+    meta["original_grid"] = [size(fm.nu, 1), size(fm.nu, 2)]
+    meta["original_box"] = [fm.Lx, fm.Ly]
+    meta["grid"] = [size(nu_t, 1), size(nu_t, 2)]
+    meta["box"] = [fm.Lx * repeat_x, fm.Ly * repeat_y]
     return FillingMap(nu_t, fm.Lx * repeat_x, fm.Ly * repeat_y, fm.length_unit, meta)
 end
 
@@ -205,6 +263,40 @@ struct ModelledConstitutiveLaw{F}
     name::String
     description::String
     B_sign::Int
+    parameters::Dict{String,Any}   # TOML-serialisable law parameters, for provenance
+end
+
+"TOML-serialisable parameter summary of a law (built-in or custom callable)."
+function _law_provenance(law)
+    if law isa ModelledConstitutiveLaw
+        return Dict{String,Any}(
+            "status" => law.status, "name" => law.name,
+            "description" => law.description, "B_sign" => law.B_sign,
+            "parameters" => law.parameters,
+            "units" => "sxx, sxy in e^2/h (dictionary signs)")
+    else
+        return Dict{String,Any}(
+            "status" => "custom_callable", "name" => string(typeof(law)),
+            "description" => "User-supplied callable (nu, T) -> (sxx, sxy); parameters not introspectable.",
+            "units" => "sxx, sxy in e^2/h (dictionary signs)")
+    end
+end
+
+function _fillingmap_provenance(fm::FillingMap)
+    keep = ("status", "source", "commit", "code", "grid", "box", "box_nm", "box_units",
+            "lB_nm", "B_T", "T_K", "nu_bar", "mean_nu_achieved", "seed", "tiled",
+            "energy_function", "donor_source", "layout")
+    d = Dict{String,Any}(
+        "grid" => [size(fm.nu, 1), size(fm.nu, 2)],
+        "box" => [fm.Lx, fm.Ly],
+        "length_unit" => fm.length_unit,
+        "mean_nu" => sum(fm.nu) / length(fm.nu),
+        "source_dir" => String(get(fm.meta, "_source_dir", "in-memory")),
+    )
+    for k in keep
+        haskey(fm.meta, k) && (d["sidecar_" * k] = fm.meta[k])
+    end
+    return d
 end
 
 (law::ModelledConstitutiveLaw)(nu::Real, T::Real) = law.f(Float64(nu), Float64(T))
@@ -285,7 +377,14 @@ function make_plateau_constitutive_law(
         end
         desc = "MODELLED smooth plateau lock-in: activated sxx and quantised sxy = -sign(B)*nu_p " *
                "inside |nu - nu_p| <= halfwidth; compressible sxx=$s_comp, sxy=-sign(B)*nu between plateaus."
-        return ModelledConstitutiveLaw(fn, "modelled", "plateau_smooth_lockin", desc, Int(B_sign))
+        params = Dict{String,Any}(
+            "mode" => "smooth_lockin", "sxx_compressible_e2h" => s_comp,
+            "transition_width" => tw, "sxx_floor_e2h" => sfl,
+            "plateau_nu" => [p.nu for p in ps],
+            "plateau_delta_act_K" => [p.delta_act_K for p in ps],
+            "plateau_halfwidth" => [p.halfwidth for p in ps],
+            "plateau_sxx_prefactor_e2h" => [p.sxx_prefactor for p in ps])
+        return ModelledConstitutiveLaw(fn, "modelled", "plateau_smooth_lockin", desc, Int(B_sign), params)
     elseif mode === :two_phase_step
         fn = function (nu::Float64, T::Float64)
             p_best = ps[1]
@@ -302,7 +401,13 @@ function make_plateau_constitutive_law(
         end
         desc = "MODELLED Dykhne–Ruzin nearest-plateau piecewise-constant law: activated sxx and " *
                "quantised sxy = -sign(B)*nu_p with abrupt switching at plateau midpoints."
-        return ModelledConstitutiveLaw(fn, "modelled", "plateau_two_phase_step", desc, Int(B_sign))
+        params = Dict{String,Any}(
+            "mode" => "two_phase_step", "sxx_floor_e2h" => sfl,
+            "plateau_nu" => [p.nu for p in ps],
+            "plateau_delta_act_K" => [p.delta_act_K for p in ps],
+            "plateau_halfwidth" => [p.halfwidth for p in ps],
+            "plateau_sxx_prefactor_e2h" => [p.sxx_prefactor for p in ps])
+        return ModelledConstitutiveLaw(fn, "modelled", "plateau_two_phase_step", desc, Int(B_sign), params)
     else
         throw(ArgumentError("mode must be :smooth_lockin or :two_phase_step, got :$mode"))
     end
@@ -329,7 +434,9 @@ function make_drude_constitutive_law(omega_c_tau::Real; B_sign::Integer = +1, sx
         return (sxx, sxy)
     end
     desc = "MODELLED classical Drude law at fixed beta = mu*|B| = $beta (dictionary signs)."
-    return ModelledConstitutiveLaw(fn, "modelled", "drude_const_beta", desc, Int(B_sign))
+    params = Dict{String,Any}("mode" => "drude_const_beta", "omega_c_tau" => beta,
+                              "sxx_floor_e2h" => sfl)
+    return ModelledConstitutiveLaw(fn, "modelled", "drude_const_beta", desc, Int(B_sign), params)
 end
 
 """
@@ -363,28 +470,63 @@ end
 build_conductivity_field(fm::FillingMap, law, T::Real; units::Symbol = :e2_h) =
     build_conductivity_field(fm.nu, law, T; Lx=fm.Lx, Ly=fm.Ly, units=units)
 
+function _route_a_provenance(fm::FillingMap, law, T::Real, sxx_reg_e2h::Float64,
+                             out_units::Symbol, solver_kwargs)
+    kw = Dict{String,Any}()
+    for (k, v) in pairs(solver_kwargs)
+        kw[String(k)] = v isa Symbol ? String(v) : v
+    end
+    return Dict{String,Any}(
+        "node" => "tr-local",
+        "code" => "src/tr-local/route_a.jl",
+        "commit" => _git_short_head(),
+        "T_K" => Float64(T),
+        "output_units" => String(out_units),
+        "sxx_reg" => sxx_reg_e2h,
+        "sxx_reg_units" => "e^2/h (converted to cf units internally; output-unit invariant)",
+        "solver_kwargs" => kw,
+        "law" => _law_provenance(law),
+        "filling_map" => _fillingmap_provenance(fm),
+        "sign_convention" => "dictionary.tex: rho_xy=+B/(ne), sigma_xy=-ne/B; V_xy=V(upper)-V(lower)",
+    )
+end
+
 """
-    route_a_hallbar(input, law, T; units=:R_K, repeat_x=1, repeat_y=1, kwargs...) -> HallBarResult
+    route_a_hallbar(input, law, T; units=:R_K, repeat_x=1, repeat_y=1, sxx_reg=0.0, kwargs...)
+        -> HallBarResult
 
 Route A Hall-bar entry point. `input` may be:
   - a `FillingMap`,
   - a path `AbstractString` to a `runs/dis-screening/<case>/` directory, or
   - a raw `AbstractMatrix{<:Real}` `nu[i, j]` (pass `Lx`, `Ly` if non-unit cells).
 
-`units` selects the returned resistance units: `:R_K` (multiples of `h/e^2`, default) or `:ohm` (SI).
+`units` selects ONLY the returned resistance units: `:R_K` (multiples of `h/e^2`,
+default) or `:ohm` (SI). `sxx_reg` is defined **in `e^2/h`** (the units of the law
+output) regardless of `units`, and is converted internally, so changing output
+units never changes the regularised physics. Remaining `kwargs` go to
+`solve_hallbar`. The returned result carries full provenance (law + parameters,
+filling-map source and sidecar summary, `T`, units, solver kwargs, code path and
+`git rev-parse --short HEAD`) in `result.provenance`; see `write_route_a_sidecar`.
 """
 function route_a_hallbar(
     fm::FillingMap, law, T::Real;
     units::Symbol = :R_K,
     repeat_x::Integer = 1,
     repeat_y::Integer = 1,
+    sxx_reg::Real = 0.0,
     kwargs...,
 )::HallBarResult
     units in (:R_K, :ohm) || throw(ArgumentError("units must be :R_K or :ohm, got :$units"))
+    haskey(kwargs, :sxx_reg) && throw(ArgumentError(
+        "pass sxx_reg once, as the route_a_hallbar keyword (in e^2/h)"))
     fm_use = (repeat_x == 1 && repeat_y == 1) ? fm : tile_to_hallbar(fm; repeat_x=repeat_x, repeat_y=repeat_y)
     cond_unit = units === :ohm ? :siemens : :e2_h
     cf = build_conductivity_field(fm_use, law, T; units=cond_unit)
-    return solve_hallbar(cf; kwargs...)
+    reg_cf = cond_unit === :siemens ? Float64(sxx_reg) * G_K : Float64(sxx_reg)
+    res = solve_hallbar(cf; sxx_reg=reg_cf, kwargs...)
+    prov = _route_a_provenance(fm_use, law, T, Float64(sxx_reg), units, kwargs)
+    prov["repeat"] = [Int(repeat_x), Int(repeat_y)]
+    return _with_provenance(res, prov)
 end
 
 route_a_hallbar(dir::AbstractString, law, T::Real; kwargs...) =
@@ -401,17 +543,72 @@ function route_a_hallbar(
 end
 
 """
-    route_a_periodic(input, law, T; units=:e2_h, kwargs...) -> PeriodicResult
+    route_a_periodic(input, law, T; units=:e2_h, sxx_reg=0.0, kwargs...) -> PeriodicResult
 
-Route A periodic-box effective-medium entry point.
+Route A periodic-box effective-medium entry point. `units` (`:e2_h` or `:siemens`)
+selects only the output conductivity units; `sxx_reg` is defined in `e^2/h` and
+converted internally (output-unit invariant), as in `route_a_hallbar`. The result
+carries provenance in `result.provenance`.
 """
 function route_a_periodic(
     fm::FillingMap, law, T::Real;
     units::Symbol = :e2_h,
+    sxx_reg::Real = 0.0,
     kwargs...,
 )::PeriodicResult
+    units in (:e2_h, :siemens) || throw(ArgumentError("units must be :e2_h or :siemens, got :$units"))
     cf = build_conductivity_field(fm, law, T; units=units)
-    return solve_periodic(cf; kwargs...)
+    reg_cf = units === :siemens ? Float64(sxx_reg) * G_K : Float64(sxx_reg)
+    res = solve_periodic(cf; sxx_reg=reg_cf, kwargs...)
+    prov = _route_a_provenance(fm, law, T, Float64(sxx_reg), units, kwargs)
+    return _with_provenance(res, prov)
+end
+
+"""
+    write_route_a_sidecar(path, result) -> path
+
+Write a TOML sidecar for a Route A result (`HallBarResult` or `PeriodicResult`)
+carrying the headline numbers with units plus the full provenance attached by
+`route_a_hallbar`/`route_a_periodic` (parameters, units, input run path, law and
+its parameters, code path, `git rev-parse --short HEAD`). This is the prescribed
+sidecar for results handed on in `runs/`.
+"""
+function write_route_a_sidecar(path::AbstractString, res::HallBarResult)
+    d = Dict{String,Any}(
+        "result" => Dict{String,Any}(
+            "Rxx_bot" => res.Rxx_bot, "Rxx_top" => res.Rxx_top, "Rxx_sym" => res.Rxx_sym,
+            "Rxy" => res.Rxy, "Rxy_x1" => res.Rxy_x1, "Rxy_x2" => res.Rxy_x2, "R2t" => res.R2t,
+            "units" => String(res.units), "I_total" => res.I_total,
+            "formulation" => String(res.formulation), "scheme" => String(res.scheme),
+            "contact_bc" => String(res.contact_bc),
+            "x1" => res.x1, "x2" => res.x2, "x_hall" => res.x_hall,
+            "max_peclet_interior" => res.max_peclet,
+            "max_peclet_boundary" => res.max_peclet_boundary,
+            "current_discrepancy" => res.current_discrepancy),
+        "provenance" => res.provenance)
+    mkpath(dirname(String(path)))
+    open(String(path), "w") do io
+        TOML.print(io, d; sorted=true)
+    end
+    return String(path)
+end
+
+function write_route_a_sidecar(path::AbstractString, res::PeriodicResult)
+    d = Dict{String,Any}(
+        "result" => Dict{String,Any}(
+            "sigma_xx" => res.sigma_xx, "sigma_xy" => res.sigma_xy,
+            "rho_xx" => res.rho_xx, "rho_xy" => res.rho_xy,
+            "sigma_eff" => vec(res.sigma_eff), "rho_eff" => vec(res.rho_eff),
+            "tensor_layout" => "column-major vec of [t11 t12; t21 t22]",
+            "units" => String(res.units), "anisotropy" => res.anisotropy,
+            "formulation" => String(res.formulation), "scheme" => String(res.scheme),
+            "max_peclet" => res.max_peclet),
+        "provenance" => res.provenance)
+    mkpath(dirname(String(path)))
+    open(String(path), "w") do io
+        TOML.print(io, d; sorted=true)
+    end
+    return String(path)
 end
 
 route_a_periodic(dir::AbstractString, law, T::Real; kwargs...) =
