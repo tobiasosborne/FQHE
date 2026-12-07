@@ -1,0 +1,16 @@
+code = "src/tr-local/run_benchmarks.jl"
+commit = "e864116"
+constitutive_law_description = "MODELLED smooth plateau lock-in: activated sxx and quantised sxy = -sign(B)*nu_p inside |nu - nu_p| <= halfwidth; compressible sxx=0.12, sxy=-sign(B)*nu between plateaus."
+constitutive_law_name = "plateau_smooth_lockin"
+constitutive_law_provenance = "modelled"
+filling_map_provenance = "synthetic (Gaussian correlated field with hard plateau pinning, rel_rms=0.06, corr_len=0.22 mm, seed=2026)"
+grid = [96, 24]
+hallbar_box_mm = [4.0, 1.0]
+nominal_density_m2 = 1.0e15
+probe_L_over_W = 1.0
+probe_x_mm = [1.5, 2.5]
+status = "SYNTHETIC_DEMO"
+temperatures_K = [0.1, 0.3]
+units_R = "ohm (SI); R_K = 25812.8074593045 ohm"
+utc = "2026-12-07T09:09:06Z"
+warning = "Both the filling maps nu(r) and the local constitutive law sigma(nu, T) are SYNTHETIC/MODELLED placeholders demonstrating the Route A interface. Do NOT compare directly with experiment."

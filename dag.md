@@ -30,7 +30,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | th-no-plateau | Linear-response ρ; translation invariance ⇒ ρ_xy = B/(ne), ρ_xx = 0; what is rigorous about quantisation given a mobility gap | th-model | accepted (r2) | GPT-6.2 Astra | GPT-6.2 Sol |
 | th-cf-transport | CF mapping, CF→electron resistivity rule, effective-field fluctuations from density fluctuations; approximations named | th-model; soft: th-screening, th-no-plateau, cl-gaps | accepted (r1; minor fixes by orchestrator) | GPT-6.2 Astra | Sonnet 5.5 |
 | th-inhomogeneous-transport | Local-conductivity description and when it follows; Dykhne duality; Dykhne–Ruzin semicircle; Simon–Halperin resistivity law | th-no-plateau | accepted (r1; minor fixes applied) | GPT-6.2 Astra | Sonnet 5.5 |
-| tr-local | Route A back end: current flow through an inhomogeneous σ(r) on a Hall bar; checked against exact duality results | th-inhomogeneous-transport (checks), dis-screening | open (worker running) | Gemini 4 Neon | |
+| tr-local | Route A back end: current flow through an inhomogeneous σ(r) on a Hall bar; checked against exact duality results | th-inhomogeneous-transport (checks), dis-screening | draft (in review) | Gemini 4 Neon | GPT-6.2 Sol |
 | tr-kubo | Route B engine: Kubo conductivities of non-interacting fermions in B with disorder incl. random magnetic field; integer-effect checks | th-cf-transport (checks) | open (worker running) | Opus 5.5 | |
 | tr-brute | Route C: interacting electrons with explicit disorder on small tori/cylinders; Hall conductance from many-body Chern numbers or flux pumping | cl-ed-torus (checks) | open (worker running) | Opus 5.5 | |
 | **Speculative research** | | | | | |

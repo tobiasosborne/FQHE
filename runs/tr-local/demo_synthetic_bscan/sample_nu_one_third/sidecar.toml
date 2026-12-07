@@ -1,0 +1,13 @@
+box = [4.0, 1.0]
+code = "src/tr-local/route_a.jl"
+commit = "9c83e9b"
+corr_len_mm = 0.22
+grid = [96, 24]
+layout = "row i <-> x=(i-1)*Lx/Nx, column j <-> y=(j-1)*Ly/Ny"
+length_unit = "mm"
+mean_nu = 0.33468909895599547
+note = "Illustrative synthetic filling map for Route A demo (NOT from dis-screening)"
+nu_mean_target = 0.3333333333333333
+rel_density_rms = 0.06
+seed = 2026
+status = "SYNTHETIC"

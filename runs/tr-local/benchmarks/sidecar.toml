@@ -1,0 +1,17 @@
+code = "src/tr-local/run_benchmarks.jl"
+commit = "e864116"
+hallbar_ref_Ny = 48
+hallbar_ref_Rxx_sym = 0.14946430385328113
+hallbar_ref_Rxy = 1.4995244958935376
+node = "tr-local"
+periodic_ref_N = 128
+periodic_ref_sxx = 0.1712644368207858
+periodic_ref_sxy = -1.000004177730026
+sign_convention = "dictionary.tex: rho_xy = +B/(n e) > 0, sigma_xy = -n e / B < 0 for B > 0"
+simon_halperin_omega_1scale_central_fit_0p04_0p30 = 0.2458
+simon_halperin_omega_1scale_sg_fit = 0.1085
+simon_halperin_omega_2scale_central_fit_0p04_0p30 = 0.1857
+simon_halperin_omega_2scale_sg_fit = 0.0735
+units_conductivity = "e^2/h (dimensionless)"
+units_resistivity = "R_K = h/e^2 (dimensionless)"
+utc = "2026-12-07T09:09:06Z"

@@ -1,0 +1,611 @@
+using Test
+using LinearAlgebra
+using Random
+using Statistics
+using TOML
+
+include(joinpath(@__DIR__, "..", "..", "src", "tr-local", "tr-local.jl"))
+using .TrLocal
+
+@testset "tr-local" begin
+
+    @testset "1. Dictionary sign conventions & tensor algebra" begin
+        # Exact CODATA 2018 / 2019 SI von Klitzing constant
+        @test isapprox(R_K, 25812.8074593045; rtol=1e-12)
+        @test isapprox(R_K * G_K, 1.0; rtol=1e-15)
+
+        # Bernoulli function identities and overflow safety
+        for x in (-1e4, -750.0, -50.0, -1.0, -1e-6, 0.0, 1e-6, 1.0, 50.0, 750.0, 1e4)
+            @test bernoulli(x) >= 0.0
+            @test isfinite(bernoulli(x))
+            if abs(x) < 1e3
+                @test isapprox(bernoulli(-x) - bernoulli(x), x; atol=1e-13, rtol=1e-13)
+            end
+        end
+        @test sg_coeff(0.0, -2.5) == 2.5
+        @test sg_coeff(0.0, +2.5) == 0.0
+        @test isapprox(sg_coeff(1e-15, -1.0), 1.0; rtol=1e-14)
+        @test sg_coeff(1e-15, +1.0) == 0.0
+
+        # Isotropic inversion: rho_xy = +h/(nu e^2) > 0 <=> sigma_xy = -nu e^2/h < 0 (B > 0)
+        rxx0 = fill(0.03, 3, 2); rxy0 = fill(3.0, 3, 2) # near nu = 1/3 in R_K
+        cf = from_resistivity(rxx0, rxy0; units=:e2_h)
+        @test cf.sxy[1, 1] < 0.0
+        @test isapprox(cf.sxx[1, 1], 0.03 / (0.03^2 + 3.0^2); rtol=1e-15)
+        @test isapprox(cf.sxy[1, 1], -3.0 / (0.03^2 + 3.0^2); rtol=1e-15)
+        @test cf.syx == -cf.sxy
+        rxx_b, ryy_b, rxy_b, ryx_b = invert_tensor_field(cf.sxx, cf.syy, cf.sxy, cf.syx)
+        @test isapprox(rxx_b, rxx0; rtol=1e-14)
+        @test isapprox(rxy_b, rxy0; rtol=1e-14)
+        @test isapprox(ryx_b, -rxy0; rtol=1e-14)
+
+        # Unit conversion
+        cf_si = convert_units(cf, :siemens)
+        @test cf_si.units === :siemens
+        @test isapprox(cf_si.sxy[1, 1], cf.sxy[1, 1] / R_K; rtol=1e-15)
+        @test isapprox(convert_units(cf_si, :e2_h).sxy[1, 1], cf.sxy[1, 1]; rtol=1e-15)
+
+        # Non-passive tensor rejected
+        bad = homogeneous_field(2, 2, -0.1, -1.0)
+        @test_throws ArgumentError validate_passive(bad)
+    end
+
+    @testset "2. Homogeneous Hall bar — exact R_xx = rho_xx L/W, R_xy = rho_xy" begin
+        # (a) Geometry & aspect-ratio independence with uniform current injection up to beta = 1e8
+        for (Lx, Ly, Nx, Ny, x1, x2) in ((1.0, 1.0, 10, 10, 0.2, 0.8),
+                                          (5.0, 1.3, 25, 13, 1.0, 3.6),
+                                          (2.4, 3.0, 12, 18, 0.6, 1.8))
+            L = x2 - x1
+            for beta in (0.0, 1.0, -5.0, 100.0, 1e4, 1e8)
+                rxx = 1.0 / hypot(1.0, beta)
+                rxy = beta / hypot(1.0, beta)
+                cf = from_resistivity(fill(rxx, Nx, Ny), fill(rxy, Nx, Ny); Lx=Lx, Ly=Ly)
+                rd = solve_hallbar(cf; x1=x1, x2=x2, formulation=:dual, scheme=:sg,
+                                   contact_bc=:uniform_current)
+                @test isapprox(rd.Rxx_bot, rxx * L / Ly; rtol=1e-11, atol=1e-13)
+                @test isapprox(rd.Rxx_top, rxx * L / Ly; rtol=1e-11, atol=1e-13)
+                @test isapprox(rd.Rxy,     rxy;          rtol=1e-12, atol=1e-13)
+                @test rd.kvl_residual < 1e-12
+                if abs(beta) <= 1e4
+                    rp = solve_hallbar(cf; x1=x1, x2=x2, formulation=:primal, scheme=:central,
+                                       contact_bc=:uniform_current)
+                    # Primal central FVM has condition number O(beta^2); at beta=1e4 roundoff is ~1e-8
+                    @test isapprox(rp.Rxx_bot, rxx * L / Ly; rtol=1e-7, atol=1e-12)
+                    @test isapprox(rp.Rxy,     rxy;          rtol=1e-10, atol=1e-12)
+                end
+            end
+        end
+
+        # (b) Equipotential current contacts (contact effect decays as exp(-pi*d/W))
+        # Probe margin d = 4.0*W => exp(-4*pi) ≈ 3.5e-6
+        Lx, Ly = 10.0, 1.0
+        for beta in (0.0, 1.0, 10.0, 100.0, 1e4, 1e8)
+            rxx = 1.0 / hypot(1.0, beta)
+            rxy = beta / hypot(1.0, beta)
+            cf = from_resistivity(fill(rxx, 100, 10), fill(rxy, 100, 10); Lx=Lx, Ly=Ly)
+            rd = solve_hallbar(cf; x1=4.0, x2=6.0, formulation=:dual, scheme=:sg,
+                               contact_bc=:equipotential, compute_current=true)
+            ex_rxx = rxx * 2.0 / Ly
+            @test isapprox(rd.Rxx_bot, ex_rxx; rtol=2e-6, atol=1e-14)
+            @test isapprox(rd.Rxx_top, ex_rxx; rtol=2e-6, atol=1e-14)
+            @test isapprox(rd.Rxy,     rxy;    rtol=2e-6, atol=1e-14)
+            @test rd.kvl_residual < 1e-13
+            @test rd.I_conservation_rel < 1e-13
+            # Verify midpoint integrated current equals I_total
+            @test isapprox(sum(rd.jx[50, :]) * (Ly / 10), rd.I_total; rtol=1e-13)
+        end
+
+        # (c) Strictly dissipationless quantised plateau (sigma_xx == 0, beta = Inf)
+        for nu in (1.0, 1.0 / 3.0, 2.0 / 5.0)
+            for sgn in (+1, -1)
+                cf = homogeneous_field(24, 8, 0.0, -sgn * nu; Lx=6.0, Ly=1.0)
+                rd = solve_hallbar(cf; x1=1.5, x2=4.5, formulation=:dual, scheme=:sg,
+                                   contact_bc=:equipotential)
+                @test abs(rd.Rxx_bot) < 1e-14
+                @test abs(rd.Rxx_top) < 1e-14
+                @test isapprox(rd.Rxy, sgn / nu; rtol=1e-14)
+                @test isapprox(rd.R2t, 1.0 / nu; rtol=1e-14)
+                @test rd.n_harmonic_filled > 0
+                # Rendell-Girvin corner hot spots: for B > 0 drop occurs at (0,0) and (Lx,W)
+                if sgn == +1
+                    @test isapprox(rd.phi_bot[1] - rd.phi_bot[2], 1.0 / nu; rtol=1e-13)
+                    @test abs(rd.phi_top[1] - rd.phi_top[2]) < 1e-14
+                    @test isapprox(rd.phi_top[end-1] - rd.phi_top[end], 1.0 / nu; rtol=1e-13)
+                else
+                    @test abs(rd.phi_bot[1] - rd.phi_bot[2]) < 1e-14
+                    @test isapprox(rd.phi_top[1] - rd.phi_top[2], 1.0 / nu; rtol=1e-13)
+                end
+            end
+        end
+
+        # (d) Strictly incompressible strip & puddle (sxx == 0) inside a dissipative Hall bar
+        Nx, Ny = 40, 12
+        sxx = fill(0.08, Nx, Ny); sxy = fill(-0.5, Nx, Ny)
+        sxx[15:26, :] .= 0.0; sxy[15:26, :] .= -1.0 / 3.0 # spanning incompressible nu=1/3 strip
+        cf_strip = isotropic_field(sxx, sxy; Lx=8.0, Ly=1.0)
+        rs = solve_hallbar(cf_strip; x1=3.2, x2=4.8, formulation=:dual, scheme=:sg)
+        @test abs(rs.Rxx_bot) < 1e-13
+        @test abs(rs.Rxx_top) < 1e-13
+        @test isapprox(rs.Rxy, 3.0; rtol=1e-13)
+
+        # Isolated strictly incompressible puddle (sxx == 0) in interior
+        sxx2 = fill(0.05, Nx, Ny); sxy2 = fill(-0.6, Nx, Ny)
+        sxx2[16:24, 4:9] .= 0.0; sxy2[16:24, 4:9] .= -1.0 / 3.0
+        cf_pud = isotropic_field(sxx2, sxy2; Lx=8.0, Ly=1.0)
+        rp_pud = solve_hallbar(cf_pud; x1=2.0, x2=6.0, formulation=:primal, scheme=:sg)
+        rd_pud = solve_hallbar(cf_pud; x1=2.0, x2=6.0, formulation=:dual, scheme=:sg)
+        @test rp_pud.n_harmonic_filled > 0 && rd_pud.n_harmonic_filled > 0
+        # Coarse 40x12 bar with sharp sxx=0 rectangle: primal/dual agree within ~3.5%
+        @test isapprox(rp_pud.Rxy, rd_pud.Rxy; rtol=0.04)
+        @test rp_pud.I_conservation_rel < 1e-13
+
+        # Vacuum hole (sxx == sxy == 0) solved with :auto -> :primal
+        sxx_h = fill(0.1, 30, 12); sxy_h = fill(-1.0, 30, 12)
+        sxx_h[13:17, 5:8] .= 0.0; sxy_h[13:17, 5:8] .= 0.0
+        cf_hole = isotropic_field(sxx_h, sxy_h; Lx=6.0, Ly=1.0)
+        rh = solve_hallbar(cf_hole; x1=1.5, x2=4.5, formulation=:auto, compute_current=true)
+        @test rh.formulation === :primal
+        @test rh.I_conservation_rel < 1e-13
+        @test maximum(abs, rh.jx[13:17, 5:8]) == 0.0
+
+        # (e) Onsager reciprocity & reflection symmetry on an inhomogeneous Hall bar
+        rng = MersenneTwister(7)
+        noise = 0.25 .* randn(rng, 24, 10)
+        cf_inh = isotropic_field(0.1 .* exp.(noise), -(0.6 .+ 0.2 .* noise); Lx=4.8, Ly=1.0)
+        r_pos = solve_hallbar(cf_inh; x1=1.2, x2=3.6, formulation=:dual)
+        r_neg = solve_hallbar(reverse_field(cf_inh); x1=1.2, x2=3.6, formulation=:dual)
+        @test isapprox(r_pos.R2t, r_neg.R2t; rtol=1e-12)
+
+        # y-symmetric bar: B -> -B swaps top and bottom Rxx and flips Rxy
+        noise_sym = 0.5 .* (noise .+ reverse(noise; dims=2))
+        cf_sym = isotropic_field(0.1 .* exp.(noise_sym), -(0.6 .+ 0.2 .* noise_sym); Lx=4.8, Ly=1.0)
+        sp_p = solve_hallbar(cf_sym; x1=1.2, x2=3.6, formulation=:dual)
+        sp_m = solve_hallbar(reverse_field(cf_sym); x1=1.2, x2=3.6, formulation=:dual)
+        @test isapprox(sp_p.Rxx_bot, sp_m.Rxx_top; rtol=1e-12)
+        @test isapprox(sp_p.Rxx_top, sp_m.Rxx_bot; rtol=1e-12)
+        @test isapprox(sp_p.Rxy,    -sp_m.Rxy;     rtol=1e-12)
+
+        # (f) Finite-width floating equipotential voltage probes (:primal)
+        cf_fl = homogeneous_field(60, 12, 0.2, -1.0; Lx=6.0, Ly=1.0)
+        rxx_ex = 0.2 / (0.2^2 + 1.0^2) * 2.0 / 1.0
+        rxy_ex = 1.0 / (0.2^2 + 1.0^2)
+        # Single-node (point) floating probes match exact homogeneous resistances to machine precision
+        pt_probes = [FloatingProbe(2.0, 2.0, :bottom), FloatingProbe(4.0, 4.0, :bottom),
+                     FloatingProbe(3.0, 3.0, :top),    FloatingProbe(3.0, 3.0, :bottom)]
+        rpt = solve_hallbar(cf_fl; x1=2.0, x2=4.0, formulation=:primal, scheme=:central,
+                            contact_bc=:uniform_current, floating_probes=pt_probes)
+        @test isapprox((rpt.floating_voltages[1] - rpt.floating_voltages[2]) / rpt.I_total, rxx_ex; rtol=1e-11)
+        @test isapprox((rpt.floating_voltages[3] - rpt.floating_voltages[4]) / rpt.I_total, rxy_ex; rtol=1e-11)
+        # Finite-width (0.2 W) equipotential probe induces physical ~3.7% Hall shorting
+        probes = [FloatingProbe(1.9, 2.1, :bottom), FloatingProbe(3.9, 4.1, :bottom),
+                  FloatingProbe(2.9, 3.1, :top),    FloatingProbe(2.9, 3.1, :bottom)]
+        rfl = solve_hallbar(cf_fl; x1=2.0, x2=4.0, formulation=:primal, scheme=:central,
+                            contact_bc=:uniform_current, floating_probes=probes)
+        @test length(rfl.floating_voltages) == 4
+        rxx_fl = (rfl.floating_voltages[1] - rfl.floating_voltages[2]) / rfl.I_total
+        rxy_fl = (rfl.floating_voltages[3] - rfl.floating_voltages[4]) / rfl.I_total
+        @test isapprox(rxx_fl, rxx_ex; rtol=0.05)
+        @test isapprox(rxy_fl, rxy_ex; rtol=0.05) && rxy_fl < rxy_ex
+    end
+
+    @testset "3. Exact 1D stratified (layered) medium" begin
+        # Layers parallel to y (varying along x), fraction c = 0.4 phase 1, 0.6 phase 2
+        Nx, Ny = 20, 6
+        s1, h1 = 0.4, -1.2
+        s2, h2 = 0.1, -0.3
+        c = 0.4
+        n1 = round(Int, c * Nx)
+        sxx = [i <= n1 ? s1 : s2 for i in 1:Nx, j in 1:Ny]
+        sxy = [i <= n1 ? h1 : h2 for i in 1:Nx, j in 1:Ny]
+        cf = isotropic_field(sxx, sxy)
+        # Exact 1D homogenisation (continuous jx, Ey):
+        # Ex = (jx - sxy Ey)/sxx => <Ex> = <1/sxx> jx - <sxy/sxx> Ey
+        # jy = -sxy Ex + sxx Ey  => <jy> = -<sxy/sxx> jx + <sxx + sxy^2/sxx> Ey
+        a_inv = c / s1 + (1 - c) / s2
+        a_hs  = c * (h1 / s1) + (1 - c) * (h2 / s2)
+        a_det = c * (s1 + h1^2 / s1) + (1 - c) * (s2 + h2^2 / s2)
+        sxx_ex = 1.0 / a_inv
+        sxy_ex = a_hs / a_inv
+        syx_ex = -a_hs / a_inv
+        syy_ex = a_det - a_hs^2 / a_inv
+        Se = [sxx_ex sxy_ex; syx_ex syy_ex]
+
+        # Note: across sharp x-interface with jx constant, check convergence of both primal & dual;
+        # at B = 0, primal gives exact arithmetic along y (syy) and converges in x (dual exact across x!).
+        rp_b0 = solve_periodic(isotropic_field(sxx, zeros(Nx, Ny)); formulation=:primal)
+        rd_b0 = solve_periodic(isotropic_field(sxx, zeros(Nx, Ny)); formulation=:dual)
+        @test isapprox(rp_b0.sigma_eff[2, 2], c * s1 + (1 - c) * s2; rtol=1e-13)
+        @test isapprox(rd_b0.sigma_eff[1, 1], 1.0 / a_inv;           rtol=1e-13)
+        @test isapprox(rd_b0.sigma_eff[2, 2], c * s1 + (1 - c) * s2; rtol=1e-13)
+
+        # At B != 0 with refined layers (Nx = 100), both primal and dual match exact Se
+        Nx2 = 100; n1_2 = 40
+        cf2 = isotropic_field([i <= n1_2 ? s1 : s2 for i in 1:Nx2, j in 1:4],
+                              [i <= n1_2 ? h1 : h2 for i in 1:Nx2, j in 1:4])
+        # Central FVM reproduces exact 1D stratified magnetotransport tensor Se (dual is exact to ~1e-14!)
+        rc_p = solve_periodic(cf2; formulation=:primal, scheme=:central)
+        rc_d = solve_periodic(cf2; formulation=:dual,   scheme=:central)
+        @test isapprox(rc_p.sigma_eff, Se; rtol=0.05)
+        @test isapprox(rc_d.sigma_eff, Se; rtol=1e-12)
+    end
+
+    @testset "4. Dykhne (1971a) zero-field exact duality" begin
+        # (a) Chessboard: exact Eq. (9) sigma_eff = sqrt(s1 * s2)
+        for (s1, s2) in ((1.0, 4.0), (1.0, 25.0), (0.1, 10.0))
+            ex = dykhne_zero_field(s1, s2)
+            m = 16
+            sxx = [isodd(fld(i - 1, m) + fld(j - 1, m)) ? s2 : s1 for i in 1:2m, j in 1:2m]
+            cf = isotropic_field(sxx, zeros(2m, 2m))
+            chk = solve_periodic_dual_check(cf)
+            # Complementary variational bounds: dual <= exact <= primal
+            @test chk.dual.sigma_xx <= ex * (1 + 1e-12)
+            @test chk.primal.sigma_xx >= ex * (1 - 1e-12)
+            # Exact discrete geometric duality of primal & dual 5-pt lattices!
+            @test isapprox(sqrt(chk.primal.sigma_xx * chk.dual.sigma_xx), ex; rtol=1e-12)
+            @test chk.primal.anisotropy < 1e-13
+            @test abs(chk.primal.sigma_xy) < 1e-14
+        end
+
+        # (b) Random isotropic 50/50 two-phase medium & complementary c vs 1-c (Dykhne 1971a Sec. 6)
+        g = synthetic_gaussian_field(64, 64; Lx=1.0, Ly=1.0, corr_len=0.06, seed=101)
+        s1, s2 = 1.0, 9.0
+        ex = dykhne_zero_field(s1, s2)
+        for q in (0.5, 0.3)
+            thr = quantile(vec(g), q)
+            s_a = ifelse.(g .<= thr, s1, s2)
+            s_b = ifelse.(g .<= thr, s2, s1) # exact phase-exchanged complement (1 - q)
+            ra_p = solve_periodic(isotropic_field(s_a, zeros(64, 64)); formulation=:primal)
+            rb_d = solve_periodic(isotropic_field(s_b, zeros(64, 64)); formulation=:dual)
+            # Exact discrete Keller-Dykhne identity: sigma_p(A) * sigma_d(B) = s1 * s2
+            @test isapprox(ra_p.sigma_xx * rb_d.sigma_xx, s1 * s2; rtol=1e-2)
+            if q == 0.5
+                @test isapprox(0.5 * (ra_p.sigma_xx + rb_d.sigma_xx), ex; rtol=0.04)
+            end
+        end
+
+        # (c) Smooth log-symmetric field: Dykhne (1971a) Eq. (13) sigma_eff = exp(<ln sigma>)
+        N = 48
+        h = [0.9 * (sin(2π * i / N) + cos(2π * j / N)) for i in 1:N, j in 1:N]
+        cf_ln = isotropic_field(2.5 .* exp.(h), zeros(N, N))
+        chk_ln = solve_periodic_dual_check(cf_ln)
+        @test isapprox(chk_ln.primal.sigma_xx, 2.5; rtol=5e-4)
+        @test isapprox(chk_ln.dual.sigma_xx,   2.5; rtol=5e-4)
+        @test isapprox(sqrt(chk_ln.primal.sigma_xx * chk_ln.dual.sigma_xx), 2.5; rtol=1e-12)
+
+        # (d) 2D polycrystal (anisotropic rotated tensor, Dykhne 1971a Sec. 7): sigma_eff = sqrt(det sigma)
+        lam1, lam2 = 1.0, 9.0
+        ex_poly = sqrt(lam1 * lam2)
+        m = 12
+        sxx_p = Matrix{Float64}(undef, 2m, 2m); syy_p = Matrix{Float64}(undef, 2m, 2m)
+        sxy_p = Matrix{Float64}(undef, 2m, 2m)
+        for j in 1:2m, i in 1:2m
+            th = isodd(fld(i - 1, m) + fld(j - 1, m)) ? π / 3 : π / 3 + π / 2
+            c0, s0 = cos(th), sin(th)
+            sxx_p[i, j] = lam1 * c0^2 + lam2 * s0^2
+            syy_p[i, j] = lam1 * s0^2 + lam2 * c0^2
+            sxy_p[i, j] = (lam1 - lam2) * c0 * s0
+        end
+        cf_poly = ConductivityField(sxx_p, syy_p, sxy_p, copy(sxy_p))
+        rp_poly = solve_periodic(cf_poly; formulation=:primal)
+        rd_poly = solve_periodic(cf_poly; formulation=:dual)
+        @test isapprox(0.5 * (rp_poly.sigma_xx + rd_poly.sigma_xx), ex_poly; rtol=0.02)
+    end
+
+    @testset "5. Dykhne (1971b) exact two-phase magnetotransport & Möbius duality" begin
+        # (a) Algebraic equivalence of Dykhne (1971b) Eqs. (22)-(23), (29)-(30) and DR Eq. (IT.2)
+        for (sig1, sig2, beta) in ((1.0, 4.0, 0.5), (1.0, 9.0, 5.0), (0.3, 2.7, 50.0))
+            d1 = dykhne_magneto_const_beta(sig1, sig2, beta)
+            s1, h1 = sig1 / (1 + beta^2), -sig1 * beta / (1 + beta^2)
+            s2, h2 = sig2 / (1 + beta^2), -sig2 * beta / (1 + beta^2)
+            d2 = dykhne_ruzin_fixed_point(s1, h1, s2, h2)
+            @test isapprox(d1.sxx, d2.sxx; rtol=1e-14)
+            @test isapprox(d1.sxy, d2.sxy; rtol=1e-14)
+            # Dykhne (1971b) Eq. (21): sig_e / beta_e = <sig> / beta
+            @test isapprox(d1.sig_e / d1.beta_e, 0.5 * (sig1 + sig2) / beta; rtol=1e-14)
+        end
+        for (sig, b1, b2) in ((2.0, 1.0, 5.0), (0.5, 2.0, 20.0), (1.0, -3.0, 3.0))
+            d1 = dykhne_magneto_const_sigma(sig, b1, b2)
+            s1, h1 = sig / (1 + b1^2), -sig * b1 / (1 + b1^2)
+            s2, h2 = sig / (1 + b2^2), -sig * b2 / (1 + b2^2)
+            d2 = dykhne_ruzin_fixed_point(s1, h1, s2, h2)
+            @test isapprox(d1.sxx, d2.sxx; rtol=1e-13)
+            @test isapprox(d1.sxy, d2.sxy; rtol=1e-13)
+        end
+
+        # (b) Chessboard: const beta (Dykhne 1971b Eqs. 22-23) with primal/dual bracketing
+        m = 16
+        for beta in (1.0, 5.0)
+            sig1, sig2 = 1.0, 4.0
+            ex = dykhne_magneto_const_beta(sig1, sig2, beta)
+            s1, h1 = sig1 / (1 + beta^2), -sig1 * beta / (1 + beta^2)
+            s2, h2 = sig2 / (1 + beta^2), -sig2 * beta / (1 + beta^2)
+            mask = [isodd(fld(i - 1, m) + fld(j - 1, m)) for i in 1:2m, j in 1:2m]
+            cf = isotropic_field(ifelse.(mask, s2, s1), ifelse.(mask, h2, h1))
+            chk = solve_periodic_dual_check(cf)
+            @test chk.dual.sigma_xx < ex.sxx < chk.primal.sigma_xx
+            @test isapprox(0.5 * (chk.primal.sigma_xx + chk.dual.sigma_xx), ex.sxx; rtol=0.02)
+            @test isapprox(0.5 * (chk.primal.sigma_xy + chk.dual.sigma_xy), ex.sxy; rtol=0.03)
+            # Both lie accurately on the exact finite-loss semicircle
+            @test semicircle_rel_error(chk.primal.sigma_xx, chk.primal.sigma_xy, s1, h1, s2, h2) < 5e-3
+            @test semicircle_rel_error(chk.dual.sigma_xx,   chk.dual.sigma_xy,   s1, h1, s2, h2) < 5e-3
+        end
+
+        # (c) Exact Möbius map check (Eq. IT.3): 2-phase Hall problem vs mapped zero-field scalar problem
+        N = 48
+        # Smooth C4-symmetric circle inclusion (no sharp 4-corner singularity!) at area fraction ~0.35
+        mask_c = [hypot((i - 0.5) / N - 0.5, (j - 0.5) / N - 0.5) < 0.33 for i in 1:N, j in 1:N]
+        s1, h1 = 0.15, -1.0
+        s2, h2 = 0.08, -1.0 / 3.0
+        mb = mobius_two_phase_scalar(s1, h1, s2, h2)
+        @test mb.k1 > 0 && mb.k2 > 0
+        cf_hall = isotropic_field(ifelse.(mask_c, s1, s2), ifelse.(mask_c, h1, h2))
+        cf_scal = isotropic_field(ifelse.(mask_c, mb.k1, mb.k2), zeros(N, N))
+        r_hall = solve_periodic_dual_check(cf_hall)
+        r_scal = solve_periodic_dual_check(cf_scal)
+        ref_mid = mb.invert(sqrt(r_scal.primal.sigma_xx * r_scal.dual.sigma_xx))
+        @test isapprox(0.5 * (r_hall.primal.sigma_xx + r_hall.dual.sigma_xx), ref_mid.sxx; rtol=0.03)
+        @test isapprox(0.5 * (r_hall.primal.sigma_xy + r_hall.dual.sigma_xy), ref_mid.sxy; rtol=0.015)
+
+        # (d) Exact smooth self-dual log-normal magnetotransport (Simon-Halperin 1994 p. 8 / Dykhne 1971b Eq. 13)
+        # rho_xy = r0 * exp(h), rho_xx = rt * exp(h) with h(x+L/2, y+L/2) = -h(x,y)
+        # => rxx_eff^2 + rxy_eff^2 = r0^2 + rt^2 EXACTLY!
+        N2 = 48; r0 = 5.0; rt = 0.05 # Hall angle beta = 100
+        h2f = [0.6 * (sin(2π * i / N2) + cos(2π * j / N2)) for i in 1:N2, j in 1:N2]
+        cf_sd = from_resistivity(rt .* exp.(h2f), r0 .* exp.(h2f))
+        chk_sd = solve_periodic_dual_check(cf_sd)
+        target_r = hypot(r0, rt)
+        @test isapprox(hypot(chk_sd.primal.rho_xx, chk_sd.primal.rho_xy), target_r; rtol=5e-6)
+        @test isapprox(hypot(chk_sd.dual.rho_xx,   chk_sd.dual.rho_xy),   target_r; rtol=5e-6)
+    end
+
+    @testset "6. Dykhne–Ruzin (1994) semicircle law & extreme Hall angle stability" begin
+        # (a) Equal-loss chessboard nu=1 (-1) and nu=1/3 (-1/3) down to s = 1e-8
+        h1, h2 = -1.0, -1.0 / 3.0
+        for s in (1e-1, 1e-2, 1e-4, 1e-8)
+            ex = dykhne_ruzin_fixed_point(s, h1, s, h2)
+            m = 8
+            mask = [isodd(fld(i - 1, m) + fld(j - 1, m)) for i in 1:2m, j in 1:2m]
+            cf = isotropic_field(fill(s, 2m, 2m), ifelse.(mask, h2, h1))
+            rp = solve_periodic(cf; formulation=:primal, scheme=:sg)
+            rd = solve_periodic(cf; formulation=:dual,   scheme=:sg)
+            @test isapprox(rp.sigma_xx, ex.sxx; rtol=0.015)
+            @test isapprox(rp.sigma_xy, ex.sxy; rtol=1e-12)
+            # Dual SG hits resistivity semicircle top (rxx=1, rxy=2) as s -> 0, ALSO on exact semicircle!
+            @test semicircle_rel_error(rp.sigma_xx, rp.sigma_xy, s, h1, s, h2) < 0.015
+            @test semicircle_rel_error(rd.sigma_xx, rd.sigma_xy, s, h1, s, h2) < 0.015
+            if s <= 1e-4
+                @test isapprox(rd.rho_xx, 1.0; rtol=1e-3)
+                @test isapprox(rd.rho_xy, 2.0; rtol=1e-3)
+            end
+        end
+
+        # Verify unstabilised Q1 FEM indeed blows up at s = 1e-5 (justifying SG-FVM!)
+        m = 8
+        mask8 = [isodd(fld(i - 1, m) + fld(j - 1, m)) for i in 1:2m, j in 1:2m]
+        cf_stiff = isotropic_field(fill(1e-5, 2m, 2m), ifelse.(mask8, h2, h1))
+        rq1 = solve_periodic(cf_stiff; formulation=:primal, scheme=:q1)
+        @test rq1.sigma_xx > 100.0 # spurious O(Delta_sxy^2 / s) blow-up
+
+        # (b) Arbitrary area-fraction sweep across C4-symmetric rounded-square/periodic threshold field
+        # Phi(x,y) = cos(2pi x) + cos(2pi y) has exact C4 isotropy and percolation transition at thr = 0!
+        N = 48
+        phi_c4 = [round(cospi(2 * (i - 0.5) / N) + cospi(2 * (j - 0.5) / N); digits=12)
+                  for i in 1:N, j in 1:N]
+        s_loc = 0.02
+        for (hA, hB) in ((-1.0, -1.0 / 3.0), (-2.0 / 5.0, -1.0 / 3.0))
+            sc_rho = resistivity_semicircle(s_loc / (s_loc^2 + hA^2), -hA / (s_loc^2 + hA^2),
+                                            s_loc / (s_loc^2 + hB^2), -hB / (s_loc^2 + hB^2))
+            for thr in (-1.0, -0.35, -0.1, 0.0, 0.1, 0.35, 1.0)
+                mask_t = phi_c4 .>= thr
+                @test mask_t == rotl90(mask_t)
+                cf = isotropic_field(fill(s_loc, N, N), ifelse.(mask_t, hA, hB))
+                rp = solve_periodic(cf; formulation=:primal, scheme=:sg)
+                rd = solve_periodic(cf; formulation=:dual,   scheme=:sg)
+                @test rp.anisotropy < 1e-12
+                @test semicircle_rel_error(rp.sigma_xx, rp.sigma_xy, s_loc, hA, s_loc, hB) < 0.02
+                @test semicircle_rel_error(rd.sigma_xx, rd.sigma_xy, s_loc, hA, s_loc, hB) < 0.02
+                # Equivalent semicircle in resistivity plane (Eq. IT.5)
+                @test abs(hypot(rp.rho_xy - sc_rho.center, rp.rho_xx) - sc_rho.radius) / sc_rho.radius < 0.02
+            end
+        end
+
+        # (c) nu = 1 to insulator (nu = 0) Hall-insulator relation: rho_xy* ≈ 1 R_K (Eq. IT.4 with H2=0)
+        s_ins = 0.01
+        cf_hi = isotropic_field(fill(s_ins, N, N), ifelse.(phi_c4 .>= 0.0, -1.0, 0.0))
+        r_hi = solve_periodic(cf_hi; formulation=:primal, scheme=:sg)
+        @test semicircle_rel_error(r_hi.sigma_xx, r_hi.sigma_xy, s_ins, -1.0, s_ins, 0.0) < 0.01
+        @test isapprox(r_hi.rho_xy, 1.0; rtol=0.02)
+
+        # (d) Strongly anisotropic finite random 2-phase realizations obey determinant semicircle (Ruzin-Feng Eq. 6)
+        for seed in (201, 202, 203)
+            gr = synthetic_gaussian_field(48, 48; Lx=1.0, Ly=1.0, corr_len=0.09, seed=seed)
+            mr = gr .>= quantile(vec(gr), 0.5)
+            rr = solve_periodic(isotropic_field(fill(0.02, 48, 48), ifelse.(mr, -1.0, -1.0 / 3.0));
+                                formulation=:primal, scheme=:sg)
+            @test semicircle_det_rel_error(rr.sigma_eff, 0.02, -1.0, 0.02, -1.0 / 3.0) < 2e-3
+        end
+    end
+
+    @testset "7. Simon–Halperin (1994) & Pan (2005) resistivity law" begin
+        # (a) Exact 1D smooth linear density gradient on a Hall bar (th-inhomogeneous-transport Eq. IT.6)
+        Nx, Ny = 120, 20
+        Lx, Ly = 12.0, 1.0; hx = Lx / Nx
+        for g in (+0.05, -0.05)
+            rxy_mat = [2.0 + g * (i - 0.5) * hx for i in 1:Nx, j in 1:Ny]
+            for r in (0.5, 0.05, 0.01, 0.002, 1e-5)
+                cf = from_resistivity(fill(r, Nx, Ny), rxy_mat; Lx=Lx, Ly=Ly)
+                rd = solve_hallbar(cf; x1=5.0, x2=7.0, formulation=:dual, scheme=:sg,
+                                   contact_bc=:equipotential)
+                ex = linear_gradient_hallbar_exact(g, r, Ly, 2.0)
+                @test isapprox(rd.Rxx_bot, ex.Rxx_bot; rtol=1e-4, atol=1e-6)
+                @test isapprox(rd.Rxx_top, ex.Rxx_top; rtol=1e-4, atol=1e-6)
+                @test isapprox(rd.Rxx_sym, ex.Rxx_sym; rtol=1e-4, atol=1e-6)
+                @test isapprox(rd.Rxx_bot - rd.Rxx_top, rd.Rxy_x2 - rd.Rxy_x1; atol=1e-13)
+                # Contact disturbance at d = 5*W is O(exp(-5*pi)) ~ 1.5e-7
+                @test isapprox(rd.Rxx_bot - rd.Rxx_top, ex.delta_Rxy; rtol=1e-6, atol=1e-12)
+                @test isapprox(rd.Rxy, 2.0 + g * 6.0; rtol=1e-4)
+            end
+        end
+        # Exact custom_stream injection matches Eq. (IT.6) to machine precision even on a short bar!
+        cf_short = from_resistivity(fill(0.01, 20, 12), [2.0 + 0.05 * (i - 0.5) * 0.1 for i in 1:20, j in 1:12];
+                                    Lx=2.0, Ly=1.0)
+        z_s = 0.05 * 1.0 / 0.01
+        r_cs = solve_hallbar(cf_short; x1=0.5, x2=1.5, formulation=:dual, scheme=:sg,
+                             contact_bc=:custom_stream,
+                             psi_profile=(y, W) -> expm1(-z_s * y / W) / expm1(-z_s))
+        ex_cs = linear_gradient_hallbar_exact(0.05, 0.01, 1.0, 1.0)
+        @test isapprox(r_cs.Rxx_bot, ex_cs.Rxx_bot; rtol=1e-12)
+        @test isapprox(r_cs.Rxx_top, ex_cs.Rxx_top; rtol=1e-12)
+
+        # Verify derivative rule R_xx^high ≈ |Delta n / n0| * B * |d rho_xy / dB| for smooth tanh step
+        f_step(nu) = 2.0 - tanh((nu - 0.6) / 0.12) # smooth transition from rho_xy=3 (nu=1/3) to 1 (nu=1)
+        df_dnu(nu) = -sech((nu - 0.6) / 0.12)^2 / 0.12
+        eps_grad = 0.004 # 0.4% density drop across the probe span L = 2
+        for nu0 in (0.45, 0.55, 0.60, 0.70)
+            n_ratio(x) = 1.0 - eps_grad * (x - 6.0) / 2.0
+            rxy_s = [f_step(nu0 * n_ratio((i - 0.5) * hx)) for i in 1:Nx, j in 1:Ny]
+            cf_s = from_resistivity(fill(1e-5, Nx, Ny), rxy_s; Lx=Lx, Ly=Ly)
+            rd_s = solve_hallbar(cf_s; x1=5.0, x2=7.0, formulation=:dual, scheme=:sg)
+            # B d f(nu0)/dB = -nu0 f'(nu0) > 0
+            B_drxy_dB = -nu0 * df_dnu(nu0)
+            @test isapprox(rd_s.Rxx_bot, eps_grad * B_drxy_dB; rtol=0.02)
+            @test rd_s.Rxx_top < 1e-4 * rd_s.Rxx_bot
+        end
+
+        # (b) Simon-Halperin (1994, p. 5) periodic saddle-point lattice: rxx_eff ~ sqrt(lam * rtilde)
+        N = 48
+        xs = [(i - 0.5) / N * 2.0 for i in 1:N]
+        saddle = [cos(π * (x + y)) - cos(π * (x - y)) for x in xs, y in xs]
+        rts = [0.1, 0.04, 0.015]
+        rxx_vals = Float64[]
+        for rt in rts
+            cf_sh = from_resistivity(fill(rt, N, N), 10.0 .+ saddle)
+            rd_sh = solve_periodic(cf_sh; formulation=:dual, scheme=:sg)
+            push!(rxx_vals, rd_sh.rho_xx)
+            @test isapprox(rd_sh.rho_xy, 10.0; rtol=1e-12)
+        end
+        # Fit slope d(log rxx_eff) / d(log rt) -> expected omega = 0.5
+        lx = log.(rts); ly = log.(rxx_vals)
+        slope = cov(lx, ly) / var(lx)
+        @test isapprox(slope, 0.5; atol=0.06)
+
+        # Invariance under shifting constant background rho_0 (Simon-Halperin Eq. 3)
+        cf_sh_a = from_resistivity(fill(0.04, N, N), 5.0  .+ saddle)
+        cf_sh_b = from_resistivity(fill(0.04, N, N), 50.0 .+ saddle)
+        ra = solve_periodic(cf_sh_a; formulation=:dual, scheme=:sg)
+        rb = solve_periodic(cf_sh_b; formulation=:dual, scheme=:sg)
+        @test isapprox(ra.rho_xx, rb.rho_xx; rtol=1e-11)
+
+        # (c) Simon-Halperin Eq. (4) dimensional scaling on smooth 2D Gaussian random density:
+        # At fixed rt/lam, rxx_eff / lam is strictly constant => rxx_eff ∝ B * d rho_xy / dB!
+        gf = synthetic_gaussian_field(48, 48; Lx=1.0, Ly=1.0, corr_len=0.14, seed=19)
+        ratios = Float64[]
+        for lam in (0.1, 0.5, 2.0)
+            cf_g = from_resistivity(fill(0.05 * lam, 48, 48), 10.0 .+ lam .* gf)
+            rg = solve_periodic(cf_g; formulation=:dual, scheme=:sg)
+            push!(ratios, rg.rho_xx / lam)
+        end
+        @test isapprox(ratios[1], ratios[2]; rtol=1e-11)
+        @test isapprox(ratios[2], ratios[3]; rtol=1e-11)
+    end
+
+    @testset "8. Second-order O(h^2) mesh convergence on smooth high-Hall field" begin
+        # Smooth periodic field at beta ≈ 20 (resolved so SG-FVM is O(h^2))
+        function smooth_periodic_cf(N)
+            xs = [(i - 0.5) / N for i in 1:N]
+            sxx = [0.05 * (1.0 + 0.35 * sin(2π * x) * cos(2π * y)) for x in xs, y in xs]
+            sxy = [-(1.0 + 0.25 * cos(2π * x) + 0.20 * sin(2π * y)) for x in xs, y in xs]
+            return isotropic_field(sxx, sxy; Lx=1.0, Ly=1.0)
+        end
+        ref = solve_periodic(smooth_periodic_cf(96); formulation=:dual, scheme=:central)
+        e16 = abs(solve_periodic(smooth_periodic_cf(16); formulation=:primal, scheme=:sg).sigma_xx - ref.sigma_xx)
+        e32 = abs(solve_periodic(smooth_periodic_cf(32); formulation=:primal, scheme=:sg).sigma_xx - ref.sigma_xx)
+        e64 = abs(solve_periodic(smooth_periodic_cf(64); formulation=:primal, scheme=:sg).sigma_xx - ref.sigma_xx)
+        @test e32 < e16 && e64 < e32
+        rate_p = log2(e16 / e32)
+        @test rate_p > 1.8 # clean O(h^2) convergence
+
+        d16 = abs(solve_periodic(smooth_periodic_cf(16); formulation=:dual, scheme=:sg).sigma_xx - ref.sigma_xx)
+        d32 = abs(solve_periodic(smooth_periodic_cf(32); formulation=:dual, scheme=:sg).sigma_xx - ref.sigma_xx)
+        @test log2(d16 / d32) > 1.8
+
+        # Cross-check independent Q1 FEM reference also converges O(h^2) on resolved smooth field
+        q16 = abs(solve_periodic(smooth_periodic_cf(16); formulation=:primal, scheme=:q1).sigma_xx - ref.sigma_xx)
+        q32 = abs(solve_periodic(smooth_periodic_cf(32); formulation=:primal, scheme=:q1).sigma_xx - ref.sigma_xx)
+        @test q32 < q16 && log2(q16 / q32) > 1.8
+
+        # Hall bar dual-vs-primal discrepancy shrinks with refinement
+        function smooth_bar_cf(Ny)
+            Nx = 4 * Ny
+            Lx, Ly = 4.0, 1.0
+            xs = [(i - 0.5) * Lx / Nx for i in 1:Nx]
+            ys = [(j - 0.5) * Ly / Ny for j in 1:Ny]
+            rxx = [0.15 * (1.0 + 0.3 * sin(2π * x / Lx)) for x in xs, y in ys]
+            rxy = [1.5 + 0.2 * cos(2π * x / Lx) * cos(π * y / Ly) for x in xs, y in ys]
+            return from_resistivity(rxx, rxy; Lx=Lx, Ly=Ly)
+        end
+        c1 = solve_hallbar_dual_check(smooth_bar_cf(8);  x1=1.5, x2=2.5)
+        c2 = solve_hallbar_dual_check(smooth_bar_cf(16); x1=1.5, x2=2.5)
+        c3 = solve_hallbar_dual_check(smooth_bar_cf(32); x1=1.5, x2=2.5)
+        @test c2.diff_Rxx_sym < c1.diff_Rxx_sym
+        @test c3.diff_Rxx_sym < c2.diff_Rxx_sym
+        @test c3.diff_Rxy < 5e-3
+    end
+
+    @testset "9. Route A interface, dis-screening I/O, and synthetic plateau demo" begin
+        fm = synthetic_filling_map(48, 16; Lx=6.0, Ly=1.0, nu_mean=1/3, dnu_rms=0.012,
+                                   corr_len=0.35, pin_plateaus=[(1/3, 0.025)], seed=12)
+        @test fm.meta["status"] == "SYNTHETIC"
+
+        # CSV + sidecar.toml round-trip (dis-screening format)
+        mktempdir() do tmp
+            write_filling_map(tmp, fm)
+            @test isfile(joinpath(tmp, "nu.csv"))
+            @test isfile(joinpath(tmp, "sidecar.toml"))
+            fm2 = load_filling_map(tmp)
+            @test isapprox(fm2.nu, fm.nu; rtol=1e-9)
+            @test fm2.Lx == fm.Lx && fm2.Ly == fm.Ly
+        end
+
+        # Pluggable modelled plateau constitutive law
+        plateaus = [PlateauSpec(1/3, 6.0; halfwidth=0.015),
+                    PlateauSpec(2/5, 2.5; halfwidth=0.010),
+                    PlateauSpec(1.0, 15.0; halfwidth=0.03)]
+        law = make_plateau_constitutive_law(plateaus; mode=:smooth_lockin, sxx_floor=1e-10)
+        @test law.status == "modelled"
+        sx_p, sy_p = law(1/3, 0.2)
+        @test isapprox(sy_p, -1/3; rtol=1e-12) # dictionary sign: sigma_xy < 0 for B > 0
+        @test isapprox(sx_p, 0.5 * exp(-6.0 / (2 * 0.2)); rtol=1e-12)
+
+        # Hall bar solve on synthetic nu ≈ 1/3 plateau
+        r_rk  = route_a_hallbar(fm, law, 0.2; x1=2.0, x2=4.0, units=:R_K)
+        r_ohm = route_a_hallbar(fm, law, 0.2; x1=2.0, x2=4.0, units=:ohm)
+        @test r_rk.units === :R_K && r_ohm.units === :ohm
+        @test isapprox(r_ohm.Rxy, r_rk.Rxy * R_K; rtol=1e-12)
+        # On plateau Rxx/Rxy ~ 1e-6 (beta ~ 1e6), so float64 scaling roundoff is ~1e-10
+        @test isapprox(r_ohm.Rxx_sym, r_rk.Rxx_sym * R_K; rtol=1e-9)
+        @test isapprox(r_rk.Rxy, 3.0; rtol=1e-3)
+        @test r_rk.Rxx_sym < 1e-4
+
+        # Custom closure constitutive law & Drude law & tiling
+        drude = make_drude_constitutive_law(25.0)
+        @test drude.status == "modelled"
+        fm_sq = FillingMap(fill(0.5, 10, 10), 1.0, 1.0, "um", Dict{String,Any}())
+        rt_bar = route_a_hallbar(fm_sq, drude, 1.0; repeat_x=6, x1=2.0, x2=4.0,
+                                 contact_bc=:uniform_current)
+        @test isapprox(rt_bar.Rxy, 2.0; rtol=1e-12)
+        @test isapprox(rt_bar.Rxx_sym, (2.0 / 25.0) * 2.0 / 1.0; rtol=1e-12)
+
+        # Two-phase step mode
+        law_2p = make_plateau_constitutive_law(plateaus; mode=:two_phase_step)
+        @test law_2p.status == "modelled"
+        @test law_2p(0.35, 0.2)[2] == -1/3
+        @test law_2p(0.39, 0.2)[2] == -2/5
+
+        # Periodic Route A helper
+        rp_a = route_a_periodic(fm_sq, (nu, T) -> (0.05, -nu), 0.1)
+        @test isapprox(rp_a.sigma_xx, 0.05; rtol=1e-14)
+        @test isapprox(rp_a.sigma_xy, -0.5; rtol=1e-14)
+    end
+
+end
