@@ -67,10 +67,12 @@ One laptop: 12 threads, 30 GB, no GPU, shared by every worker. Light work (tests
 uses at most 2 threads and a few GB, run under `bin/light -- <cmd>` (hard 4 GB cap). A **heavy job**
 (over ~10 minutes, or over ~3 GB, or more than 2 threads) goes through the queue:
 
-    bin/heavy <label> <max-GB> <threads> -- <command ...>
+    [HEAVY_PRIO=<n>] bin/heavy <label> <max-GB> <threads> -- <command ...>
 
-It waits for the lock, runs one heavy job at a time under a memory cap, and logs to
-`runs/logs/heavy-<label>.log`. Launch it in the background and poll the log.
+It is a priority queue: lower `HEAVY_PRIO` runs first (default 50; the orchestrator assigns 0–10 to the
+critical path). Up to two jobs run at once when their combined threads (≤ 10) and memory caps (≤ 20 GB)
+fit and free memory allows; each runs under its memory cap and logs to `runs/logs/heavy-<label>.log`.
+Live state is in `runs/logs/heavy-q/`. Launch it in the background and poll the log.
 
 ## Who does what
 

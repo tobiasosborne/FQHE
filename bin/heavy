@@ -1,27 +1,56 @@
 #!/usr/bin/env bash
-# Serialised queue for heavy jobs on the shared laptop.
-# usage: bin/heavy <label> <max-GB> <threads> -- <command ...>
-# Runs one heavy job at a time (flock on .heavy.lock), under a memory cap (systemd scope),
-# with JULIA_NUM_THREADS / OPENBLAS_NUM_THREADS / OMP_NUM_THREADS set to <threads> (max 10).
-# Log: runs/logs/heavy-<label>.log ; queue history: runs/logs/heavy-queue.log
+# Priority queue for heavy jobs on the shared laptop (12 threads, 30 GB).
+# usage: [HEAVY_PRIO=<int>] bin/heavy <label> <max-GB> <threads> -- <command ...>
+#   HEAVY_PRIO: lower runs earlier (default 50). Critical-path jobs: 0-10. Ties: first queued first.
+# Up to HEAVY_MAX_JOBS (2) jobs run at once, only if their combined threads <= HEAVY_THREADS (10),
+# combined memory caps <= HEAVY_GB (20), and MemAvailable leaves HEAVY_HEADROOM_GB (3) spare.
+# A job larger than the budget runs alone. Only the head of the queue may start (no backfill).
+# Each job runs under a systemd memory cap with JULIA/OPENBLAS/OMP/MKL threads set to <threads>.
+# Log: runs/logs/heavy-<label>.log ; history: runs/logs/heavy-queue.log ;
+# live state: runs/logs/heavy-q/{waiting,running}/<label>.<pid>  (fields: prio epoch gb threads)
+# Reprioritise a waiting job: edit the first field of its waiting/ ticket.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [[ $# -lt 5 || "$4" != "--" ]]; then
-  echo "usage: bin/heavy <label> <max-GB> <threads> -- <command ...>" >&2; exit 2; fi
+  echo "usage: [HEAVY_PRIO=n] bin/heavy <label> <max-GB> <threads> -- <command ...>" >&2; exit 2; fi
 label="$1"; gb="$2"; th="$3"; shift 4
 (( gb <= 26 )) || { echo "max-GB must be <= 26" >&2; exit 2; }
 (( th >= 1 && th <= 10 )) || { echo "threads must be 1..10" >&2; exit 2; }
-mkdir -p "$ROOT/runs/logs"
+prio="${HEAVY_PRIO:-50}"
+MAXJ="${HEAVY_MAX_JOBS:-2}"; BGB="${HEAVY_GB:-20}"; BTH="${HEAVY_THREADS:-10}"; HEAD="${HEAVY_HEADROOM_GB:-3}"
+mkdir -p "$ROOT/runs/logs/heavy-q/waiting" "$ROOT/runs/logs/heavy-q/running"
 log="$ROOT/runs/logs/heavy-$label.log"
 q="$ROOT/runs/logs/heavy-queue.log"
-echo "$(date -Is) QUEUED  $label ${gb}G ${th}t pid=$$ :: $*" >> "$q"
-exec 9>"$ROOT/.heavy.lock"
-flock 9
-echo "$(date -Is) START   $label" >> "$q"
+W="$ROOT/runs/logs/heavy-q/waiting"; R="$ROOT/runs/logs/heavy-q/running"
+ticket="$label.$$"
+echo "$prio $(date +%s) $gb $th" > "$W/$ticket"
+echo "$(date -Is) QUEUED  $label ${gb}G ${th}t prio=$prio pid=$$ :: $*" >> "$q"
+trap 'rm -f "$W/$ticket" "$R/$ticket"' EXIT
+alive() { local p="${1##*.}"; kill -0 "$p" 2>/dev/null; }
+while :; do
+  exec 8>"$ROOT/.heavy.state"
+  flock 8
+  for f in "$W"/* "$R"/*; do [[ -e "$f" ]] || continue; alive "$(basename "$f")" || rm -f "$f"; done
+  nrun=0; rgb=0; rth=0
+  for f in "$R"/*; do [[ -e "$f" ]] || continue; read -r _ _ g t < "$f"; nrun=$((nrun+1)); rgb=$((rgb+g)); rth=$((rth+t)); done
+  headt=$(for f in "$W"/*; do [[ -e "$f" ]] || continue; read -r p e _ _ < "$f"; echo "$p $e ${f##*.} $(basename "$f")"; done | sort -n -k1,1 -k2,2 -k3,3 | head -1 | awk '{print $4}')
+  go=0
+  if [[ "$headt" == "$ticket" ]]; then
+    if (( nrun == 0 )); then go=1
+    elif (( nrun < MAXJ && rgb + gb <= BGB && rth + th <= BTH )); then
+      avail=$(awk '/MemAvailable/ {print int($2/1048576)}' /proc/meminfo)
+      (( avail >= gb + HEAD )) && go=1
+    fi
+  fi
+  if (( go )); then mv "$W/$ticket" "$R/$ticket"; flock -u 8; exec 8>&-; break; fi
+  flock -u 8; exec 8>&-
+  sleep 15
+done
+echo "$(date -Is) START   $label (running now: $((nrun+1)))" >> "$q"
 start=$(date +%s)
 set +e
 {
-  echo "# heavy job $label started $(date -Is) in $(pwd), commit $(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null)"
+  echo "# heavy job $label started $(date -Is) in $(pwd), commit $(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null), prio $prio"
   echo "# cmd: $*"
   JULIA_NUM_THREADS="$th" OPENBLAS_NUM_THREADS="$th" OMP_NUM_THREADS="$th" MKL_NUM_THREADS="$th" \
     systemd-run --user --scope -q -p MemoryMax="${gb}G" -p MemorySwapMax=0 -- "$@"

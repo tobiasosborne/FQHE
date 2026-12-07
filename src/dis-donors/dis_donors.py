@@ -375,12 +375,20 @@ def all_lifetimes(s, mat, *, rate_sensitivity=False):
                         label=label)
     return res
 
-def calibrate_background(s, mu_measured_cm2Vs, mat, *, gate_passed: bool, source: str):
+def calibrate_background(s, mu_measured_cm2Vs, mat, *, gate_passed: bool, source: str,
+                         accept_excluded: list[str] | tuple[str, ...] = ()):
     """Return a schema-v1 [modelled.H_background_calibrated] entry after explicit approval.
 
-    The caller attests dis-donors-2 acceptance and agreement with xv-mobility
-    for the fixed disorder model. source identifies the stated zero-field
-    mobility with a sheet [sources] code and location. The sheet stays untouched.
+    gate_passed is the caller's attestation of dis-donors-2 acceptance and
+    xv-mobility agreement for the fixed disorder model. The function checks
+    only that the flag is True and cannot verify either condition. The caller
+    supplies the sheet [sources] code and location for the stated zero-field
+    mobility as source. The function checks that this text is nonblank.
+
+    If all_lifetimes reports any excluded mechanisms for the calibration
+    model, pass its total's excludes list as accept_excluded to acknowledge
+    that their mobility deficit is absorbed into n_bg. The entry records the
+    included and excluded mechanisms. The sheet stays untouched.
     """
     if gate_passed is not True:
         raise ValueError("background calibration gate requires dis-donors-2 acceptance "
@@ -392,7 +400,12 @@ def calibrate_background(s, mu_measured_cm2Vs, mat, *, gate_passed: bool, source
     if s.measured_mu_cm2Vs is not None and mu_measured_cm2Vs != s.measured_mu_cm2Vs:
         raise ValueError("calibration mobility does not match the sheet's stated value")
     _req(s.n_d, "donor sheet density n_d (fixed for calibration)")
-    fixed_t = all_lifetimes(replace(s, n_bg=0.0), mat)["total"]["rate_t"]
+    model = all_lifetimes(replace(s, n_bg=0.0), mat)
+    excludes = model["total"]["excludes"]
+    if not isinstance(accept_excluded, (list, tuple)) or tuple(accept_excluded) != tuple(excludes):
+        raise ValueError(f"calibration requires accept_excluded={excludes!r} to match the model's "
+                         "exclusions. The mobility deficit from excluded mechanisms is absorbed into n_bg.")
+    fixed_t = model["total"]["rate_t"]
     slope_t, _ = bg_rate_per_density(s, mat)
     if not np.isfinite(slope_t) or slope_t <= 0:
         raise ValueError("calibration requires a positive finite background rate per density")
@@ -402,15 +415,21 @@ def calibrate_background(s, mu_measured_cm2Vs, mat, *, gate_passed: bool, source
     if not np.isfinite(excess_t) or excess_t < -tolerance:
         raise ValueError("fixed scattering rates already exceed the rate for the stated mobility")
     density_cm3 = max(0.0, float(excess_t))/slope_t/1e6
+    included_text = ", ".join(mechanism for mechanism in model if mechanism != "total")
+    excluded_text = ", ".join(excludes) or "none"
+    error = "Model-dependent density. Uncertainty from the fixed inputs is unquantified."
+    if excludes:
+        error += " The mobility deficit from the excluded mechanisms is absorbed into n_bg."
     entry = dict(
         kind="calibrated", value=float(density_cm3), unit="cm^-3",
         fills=["structure.background_impurity_density_per_cm3"],
         calibrated_on=dict(quantity="electrons.mobility_cm2_per_Vs", label="mu(B=0)", source=source),
         independent_of_stated_mobility=False,
         statement="The background impurity density is calibrated to the stated zero-field mobility.",
-        reasoning="Invert the linear background transport rate with the other model inputs fixed.",
+        reasoning=("Invert the linear background transport rate with the other model inputs fixed. "
+                   f"The T=0 Born/RPA model includes {included_text} and excludes {excluded_text}."),
         basis=[source],
-        error="Model-dependent density. Uncertainty from the fixed inputs is unquantified.",
+        error=error,
         check=dict(method="Compare the predicted quantum lifetime with the low-field SdH envelope",
                    against="trace.derived_checks", status="pending", result=""),
     )

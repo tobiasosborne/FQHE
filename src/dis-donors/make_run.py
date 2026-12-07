@@ -150,13 +150,15 @@ def standard_run(mat, s, mat_p, sheet_p, out, seed):
     return lt, r
 
 def scan_run(mat, s, mat_p, sheet_p, out, seed):
-    """Sheet leaves n_d (and n_bg) unstated: nothing is substituted. Explicit
+    """Scan mode requires an unstated n_bg alongside the unstated n_d. Explicit
     MODELLED scan of (n_d, n_bg); lifetimes.csv and the potential are at the
     labelled reference point n_d=n (charge-neutrality lower scale: the ionised
     donors supply the n electrons; modelled assumption, not a sheet value),
     n_bg=0. Symmetric two-sided doping of a symmetric well: n_d is the TOTAL of
     both sides (the two sides have the same |u_1(q)|, so their superposition is
     one Poisson sheet of the total density)."""
+    if s.n_bg is not None:
+        raise ValueError("scan_run requires an unstated n_bg because the reference point uses n_bg=0")
     _req(s.n, "electron density n"); _req(s.d_s, "donor-plane distance d_s")
     rem_t, rem_q = remote_rate_per_density(s, mat)
     # MODELLED background geometry (densities themselves are the scan): well slab at

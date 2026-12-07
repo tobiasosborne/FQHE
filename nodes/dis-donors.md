@@ -1,19 +1,29 @@
 # dis-donors-2 — donor configurations, bare potential, zero-field lifetimes
 
-Status: draft, pending independent review.
+Status: accepted in round 1 by Sonnet (`reviews/dis-donors-2.md`).
 
 ## Restatement (advisor) and changes after round 2
 
 - The ordinary writer uses the stated mobility and quantum lifetime only in
-  comparison ratios. Adding synthetic measurements left the potential,
-  positions, lifetimes and scans byte-identical.
+  comparison ratios. Changing measurements left the potential, positions,
+  lifetimes and scan predictions unchanged in both writer modes. `scan_run`
+  requires an unstated $n_{bg}$ because its reference point uses $n_{bg}=0$.
 - `calibrate_background` requires the caller to attest acceptance of
-  dis-donors-2 and agreement with xv-mobility for the fixed model. It
-  inverts the linear background transport rate and returns a
+  dis-donors-2 and agreement with xv-mobility for the fixed model. The gate
+  checks only that `gate_passed` is `True`. The caller verifies acceptance
+  and agreement, and supplies the mobility citation. The function checks
+  that the citation is nonblank. Calibration inverts the linear background
+  transport rate and returns a
   `[modelled.H_background_calibrated]` entry with `kind = "calibrated"` and
-  `calibrated_on`. On the synthetic sheet, $5.75204\times10^{14}\,$cm$^{-3}$
+  `calibrated_on`. Its provenance lists the mechanisms included by
+  `all_lifetimes` and the exclusions it reports. If roughness is absent,
+  pass `accept_excluded=["roughness (no explicit [roughness] table)"]`.
+  This acknowledges that the mobility deficit from the excluded mechanism
+  is absorbed into $n_{bg}$, as recorded in the entry. On the synthetic
+  sheet, $5.75204\times10^{14}\,$cm$^{-3}$
   reproduced the target $200000\,$cm²/(V s) to relative tolerance $10^{-12}$
-  using the unrounded density. Real-sample calibration remains gated.
+  using the unrounded density. The synthetic 50 nm well with 200 nm barriers
+  at twice the well density and roughness excluded met the same tolerance.
 - `S_remote` and `lifetimes` reject correlated donors, including when a
   callback closes over a different, correlated sheet. The explicit
   `all_lifetimes(..., rate_sensitivity=True)` path labels the affected
@@ -28,8 +38,17 @@ Status: draft, pending independent review.
   rates and potential synthesis.
 - Both shipped runs were regenerated at seed 1. The sidecars record
   generation HEAD and full SHA-256 digests for the code and input files.
+  The Chung sidecar's `sheet_sha256` (`4ebc3a28…`) identifies the uncommitted
+  gt-sheets-2 sheet edit used for the run. The edit changes `[modelled]`
+  prose only. Regenerate the sidecar when gt-sheets-2 lands.
   The square grid has a per-axis Nyquist frequency of 0.201062 nm$^{-1}$
   and a maximum radial frequency of 0.284345 nm$^{-1}$.
+
+Interface note for gt-sheets-2. The adapter in `src/gt-sheets/disorder.py`
+passes `corr_model=sp.donor_statistics` through `lifetimes` and `S_remote`.
+Those APIs refuse correlated hypotheses. Use
+`all_lifetimes(..., rate_sensitivity=True)` for labelled correlated rate
+sensitivity, or remove the correlated path.
 
 ## Statement
 From a growth sheet (`data/samples/<sample>/sheet.toml`) and material constants
@@ -84,7 +103,7 @@ sheet at $z=-d_s$). Only $|z-z_i|$ enters any formula, so nothing changes.
   remote contribution), `scan_grid.csv` for the two-parameter scan, and
   `sidecar.toml` (box and grid in nm, $\ell_B$ and $E_C$ at $B=5\,$T,
   seed, parameters, units and provenance).
-- `test/dis-donors/` contains the synthetic sheet and 21 pytest tests.
+- `test/dis-donors/` contains the synthetic sheet and 24 pytest tests.
 
 Prefactor reconciliation with `nodes/th-screening.tex`: its
 $K=e^2/(2\varepsilon\varepsilon_0)$, $u_Z=-(K/q)D$, $P_d=n_d(K^2/q^2)|D|^2$
@@ -113,6 +132,9 @@ background/roughness variance; synthesis now goes through the FFT of real
 white noise (automatically Hermitian), guarded by the variance test.
 
 ## How it was checked
+
+After the round-1 acceptance fixes, `bin/light -- .venv/bin/python -m pytest test/dis-donors`
+passed all 24 donor tests.
 
 The shared-checkout command `bin/light -- .venv/bin/python -m pytest test/dis-donors test/gt-sheets`
 passed all 21 donor tests and 29 of 30 gt-sheets tests in 47.12 s.
@@ -254,8 +276,8 @@ Review: `reviews/dis-donors.md` (GPT-6.2 Sol, FIX NEEDED).
    Nakamura's $n$ is unstated, so no lifetimes are attempted for it.
 
 ## Unresolved / failed
-- Real-sample calibration awaits dis-donors-2 acceptance and matched-model
-  agreement from xv-mobility. The independent checks will use the
+- Real-sample calibration remains pending matched-model agreement from
+  xv-mobility. The independent checks will use the
   low-field SdH quantum lifetime and the high-field trace recomputed with
   half and twice the calibrated density.
 - Chung $n_d$, $n_{bg}$, roughness: not stated in the sheet; the $\mu$

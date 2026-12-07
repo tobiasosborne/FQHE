@@ -243,6 +243,42 @@ def test_writer_uses_measurements_only_for_comparison(tmp_path, monkeypatch):
     assert without_measurements.pop("sheet_sha256") == hashlib.sha256(SHEET_PATH.read_bytes()).hexdigest()
     assert with_measurements == without_measurements
 
+def test_scan_writer_uses_measurements_only_for_comparison(tmp_path, monkeypatch):
+    monkeypatch.setattr(make_run, "N", 64)
+    path = ROOT/"data/samples/chung-2021-n1.0/sheet.toml"
+    s = load_sheet(path)
+    base, changed = tmp_path/"base", tmp_path/"changed"
+    base.mkdir()
+    changed.mkdir()
+    make_run.scan_run(MAT, s, MAT_PATH, path, base, seed=1)
+    changed_s = replace(s, measured_mu_cm2Vs=s.measured_mu_cm2Vs/2, measured_tau_q_ps=1)
+    make_run.scan_run(MAT, changed_s, MAT_PATH, path, changed, seed=1)
+
+    for name in ("potential_bare_meV.npy", "donor_positions_nm.csv", "lifetimes.csv", "scans.csv"):
+        assert (base/name).read_bytes() == (changed/name).read_bytes()
+    for base_row, changed_row in zip(_csv_rows(base/"scan_grid.csv"),
+                                     _csv_rows(changed/"scan_grid.csv"), strict=True):
+        base_ratio = float(base_row.pop("mu_over_measured_mu"))
+        changed_ratio = float(changed_row.pop("mu_over_measured_mu"))
+        assert changed_ratio == pytest.approx(2*base_ratio, rel=1e-5)
+        assert changed_row == base_row
+    base_sidecar = tomllib.loads((base/"sidecar.toml").read_text())
+    changed_sidecar = tomllib.loads((changed/"sidecar.toml").read_text())
+    assert changed_sidecar.pop("measured_mu_cm2Vs") == base_sidecar.pop("measured_mu_cm2Vs")/2
+    assert changed_sidecar.pop("computed_mu_over_measured") == pytest.approx(
+        2*base_sidecar.pop("computed_mu_over_measured"), rel=1e-5)
+    assert changed_sidecar.pop("measured_tau_q_ps") == 1
+    assert changed_sidecar.pop("computed_tau_q_over_measured") > 0
+    assert changed_sidecar == base_sidecar
+
+def test_scan_refuses_stated_background_density(tmp_path):
+    path = ROOT/"data/samples/chung-2021-n1.0/sheet.toml"
+    s = load_sheet(path)
+    for density in (0.0, 1e20):
+        with pytest.raises(ValueError, match="requires an unstated n_bg"):
+            make_run.scan_run(MAT, replace(s, n_bg=density), MAT_PATH, path, tmp_path, seed=1)
+    assert not list(tmp_path.iterdir())
+
 def test_gated_background_calibration_on_synthetic_sheet(monkeypatch):
     source = "TEST synthetic test-sheet zero-field mobility"
     with pytest.raises(TypeError, match="gate_passed"):
@@ -260,6 +296,7 @@ def test_gated_background_calibration_on_synthetic_sheet(monkeypatch):
         "quantity": "electrons.mobility_cm2_per_Vs", "label": "mu(B=0)", "source": source,
     }
     assert entry["independent_of_stated_mobility"] is False
+    assert "includes remote, background, roughness and excludes none" in entry["reasoning"]
 
     monkeypatch.syspath_prepend(str(ROOT/"src/gt-sheets"))
     import sheets
@@ -276,6 +313,32 @@ def test_gated_background_calibration_on_synthetic_sheet(monkeypatch):
     forward = all_lifetimes(replace(S, n_bg=density_cm3*1e6), MAT)["total"]
     assert forward["mu_cm2Vs"] == pytest.approx(200000, rel=1e-12)
     assert S.n_bg == 1e20
+
+def test_background_calibration_with_barriers_and_excluded_roughness():
+    width = 50e-9
+    s = replace(S, subband_type="square-well", width=width,
+                bg_slab=(0.0, width), bg_barriers=(200e-9, 2.0), n_bg=None,
+                delta=None, lam=None, coupling_meV_nm=None, roughness_provenance=None)
+    target_mu = 200000
+    source = "TEST synthetic square-well mobility"
+    omitted = "roughness (no explicit [roughness] table)"
+    with pytest.raises(ValueError, match="accept_excluded=.*roughness"):
+        calibrate_background(s, target_mu, MAT, gate_passed=True, source=source)
+    with pytest.raises(ValueError, match="accept_excluded=.*roughness"):
+        calibrate_background(s, target_mu, MAT, gate_passed=True, source=source,
+                             accept_excluded=["background (n_bg not stated)"])
+
+    result = calibrate_background(s, target_mu, MAT, gate_passed=True, source=source,
+                                  accept_excluded=[omitted])
+    entry = result["modelled"]["H_background_calibrated"]
+    assert f"includes remote, background and excludes {omitted}" in entry["reasoning"]
+    assert "mobility deficit from the excluded mechanisms is absorbed into n_bg" in entry["error"]
+    assert entry["supplies"] == ["background_density_GaAs_per_cm3", "background_density_AlGaAs_per_cm3"]
+    assert entry["params"] == {"barrier_over_well": 2.0, "barrier_depth_nm": pytest.approx(200)}
+    forward = all_lifetimes(replace(s, n_bg=entry["value"]*1e6), MAT)["total"]
+    assert entry["value"] > 0
+    assert forward["mu_cm2Vs"] == pytest.approx(target_mu, rel=1e-12)
+    assert s.n_bg is None
 
 def test_layered_background_uses_same_spectrum_as_separate_slabs():
     w, depth, ratio = 50e-9, 200e-9, 2.0
