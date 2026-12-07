@@ -6,8 +6,8 @@ Build an indexed literature library spanning all eleven project topics, with law
 
 ## What was built
 
-- `refs/README.md`: 161 indexed bibliography rows, grouped by the requested topic numbers.
-- `refs/<source>/`: 143 source folders present in the shared checkout. I left folders owned by other workers untouched and indexed the ones not already covered by an arXiv ID or DOI row.
+- `refs/README.md`: 160 indexed bibliography rows, grouped by the requested topic numbers.
+- `refs/<source>/`: 144 source folders present in the shared checkout. I left folders owned by other workers untouched and indexed the ones not already covered by an arXiv ID or DOI row.
 - `scratch/gt-library/`: arXiv query/download scripts and metadata manifests.
 
 ## How it was checked
@@ -16,7 +16,7 @@ The 22 papers in my retrieval batch were confirmed by arXiv export metadata (tit
 
 ## Results
 
-Rows per topic: 1: 9; 2: 12; 3: 17; 4: 3; 5: 11; 6: 3; 7: 46; 8: 12; 9: 29; 10: 12; 11: 7. Of the 161 rows, 35 remain unavailable locally; the rest point to local PDF, text, or LaTeX-source artifacts (some source folders contain partial forms only).
+Rows per topic: 1: 10; 2: 12; 3: 19; 4: 3; 5: 11; 6: 3; 7: 43; 8: 12; 9: 29; 10: 12; 11: 6. Of the 160 rows, 31 remain unavailable locally; remaining entries include local PDFs, text, LaTeX sources, or metadata/webpage artifacts (some source folders contain partial forms only).
 
 Most useful sources by stage:
 
@@ -27,7 +27,7 @@ Most useful sources by stage:
 
 ## Unresolved / failed
 
-Thirty-five bibliography entries are still marked “not available locally.” These are mainly early papers/books with no arXiv deposit or sources for which I did not find a lawful open PDF in this pass; they retain their citation/DOI in the index. DOI was not recoverable from the available local record for 40 additional rows, and the index flags those cases. Some PDFs with poor first-page text extraction have author/title metadata that needs manual publisher-level verification before citation. Two shared folders have only webpage/metadata artifacts, and one is empty. The intended scope was roughly 80–150, but concurrent workers had added many more source folders, so the final index exceeds that range rather than omitting those shared references.
+Thirty-one bibliography entries are still marked “not available locally.” These are mainly early papers/books with no arXiv deposit or sources for which I did not find a lawful open PDF in this pass; they retain their citation/DOI in the index. DOI was not recoverable from the available local record for 30 additional rows, and the index flags those cases. The index contains 129 explicit DOI identifiers; their DOI title metadata was resolved, and false/mismatched identifiers found during this check were corrected or removed. ArXiv metadata was checked for 87 indexed IDs. Some PDFs with poor first-page text extraction have author/title metadata that needs manual publisher-level verification before citation. Two shared folders have only webpage/metadata artifacts, and one is empty. The intended scope was roughly 80–150, but concurrent workers had added many more source folders, so the final index exceeds that range rather than omitting those shared references.
 
 ## Proposed dictionary entries
 
