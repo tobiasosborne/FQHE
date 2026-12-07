@@ -21,7 +21,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | th-llmixing | LL-mixing corrections: induced two- and three-body terms, checked against published tables | th-pseudopotentials | draft (r1 FIX NEEDED; author fixing) | GPT-6.2 Astra | GPT-6.2 Sol |
 | th-gaps | Exact definitions of charge, neutral, activation gaps per geometry; finite-size corrections; activation law | th-model | accepted (r1; minor fixes by orchestrator) | GPT-6.2 Astra | GPT-6.2 Sol |
 | cl-ed-sphere | Sphere ED, any filling with correct shift, L-resolved; ground-state energies, neutral and charge gaps | th-pseudopotentials, th-gaps (checks) | open (worker running) | Opus 5.5 | |
-| cl-ed-sphere-b | Independent second sphere ED (separate code, separate pseudopotentials) for cross-checks | — | open (worker running) | Muse Wonder Full | |
+| cl-ed-sphere-b | Independent second sphere ED (separate code, separate pseudopotentials) for cross-checks | — | draft (in review) | Muse Wonder Full | GPT-6.2 Sol |
 | cl-ed-torus | Torus ED with full magnetic-translation symmetry | th-pseudopotentials (checks) | open (worker running) | Opus 5.5 | |
 | cl-dmrg | DMRG on the cylinder (infinite if possible), checked against ED | cl-ed-sphere, cl-ed-torus (checks) | open (worker running) | Opus 5.5 | |
 | cl-cf-mc | Composite-fermion wavefunctions with Monte Carlo, Jain sequences beyond ED sizes | cl-ed-sphere (checks) | open (worker running) | Opus 5.5 | |

@@ -1,0 +1,42 @@
+# cl-ed-sphere-b vs ground-truth/ed-energies.csv (Fano-Ortolani-Colombo 1986); energies E_C
+gt_id,quantity,nu,N,ours,ground_truth,diff,note
+ED043,charge_gap_Delta_tilde,1/3,4,0.14251333,0.14251300,+3.272e-07,
+ED045,charge_gap_Delta_tilde,1/3,5,0.13444795,0.13444800,-4.717e-08,
+ED047,charge_gap_Delta_tilde,1/3,6,0.12725831,0.12725800,+3.147e-07,
+ED049,charge_gap_Delta_tilde,1/3,7,0.12358727,0.12358700,+2.744e-07,
+ED051,charge_gap_Delta_tilde,1/3,8,0.12048963,0.12049000,-3.729e-07,
+ED053,charge_gap_Delta_tilde,1/3,9,0.11802596,0.11802700,-1.042e-06,
+ED004,eps_exact,1/3,4,-0.47502444,-0.47502400,-4.385e-07,
+ED007,eps_exact,1/3,5,-0.45951008,-0.45951000,-8.300e-08,
+ED010,eps_exact,1/3,6,-0.45017263,-0.45017300,+3.707e-07,
+ED013,eps_exact,1/3,7,-0.44373485,-0.44373500,+1.487e-07,
+ED016,eps_exact,1/3,8,-0.43909563,-0.43909600,+3.652e-07,
+ED019,eps_exact,1/3,9,-0.43559128,-0.43559100,-2.843e-07,
+ED022,eps_exact,1/3,10,-0.43284097,-0.43284000,-9.711e-07,
+ED059,eps_exact,1/5,4,-0.37757819,-0.37757800,-1.931e-07,
+ED061,eps_exact,1/5,5,-0.36513372,-0.36513400,+2.763e-07,
+ED063,eps_exact,1/5,6,-0.35871639,-0.35871600,-3.850e-07,
+ED065,eps_exact,1/5,7,-0.35349347,-0.35349300,-4.660e-07,
+ED094,eps_exact,2/5,6,-0.50040022,-0.50040000,-2.246e-07,
+ED026,eps_tilde_quasihole,1/3,4,0.03782080,0.03782100,-1.954e-07,
+ED027,eps_tilde_quasihole,1/3,5,0.03548913,0.03548900,+1.324e-07,
+ED028,eps_tilde_quasihole,1/3,6,0.03362310,0.03362300,+9.723e-08,
+ED029,eps_tilde_quasihole,1/3,7,0.03257377,0.03257400,-2.325e-07,
+ED030,eps_tilde_quasihole,1/3,8,0.03171463,0.03171500,-3.748e-07,
+ED031,eps_tilde_quasihole,1/3,9,0.03102575,0.03102600,-2.499e-07,
+ED034,eps_tilde_quasiparticle,1/3,4,0.10469252,0.10469200,+5.226e-07,
+ED035,eps_tilde_quasiparticle,1/3,5,0.09895882,0.09895900,-1.796e-07,
+ED036,eps_tilde_quasiparticle,1/3,6,0.09363522,0.09363500,+2.174e-07,
+ED037,eps_tilde_quasiparticle,1/3,7,0.09101351,0.09101300,+5.070e-07,
+ED038,eps_tilde_quasiparticle,1/3,8,0.08877500,0.08877500,+1.964e-09,
+ED039,eps_tilde_quasiparticle,1/3,9,0.08700021,0.08700000,+2.084e-07,
+ED044,neutral_gap_Delta_exc,1/3,4,0.09353321,0.09353000,+3.208e-06,L ours=3 GT system: excitation L=3
+ED046,neutral_gap_Delta_exc,1/3,5,0.09311677,0.09311000,+6.770e-06,L ours=3 GT system: excitation L=3
+ED048,neutral_gap_Delta_exc,1/3,6,0.08203499,0.08204000,-5.010e-06,L ours=4 GT system: excitation L=4
+ED050,neutral_gap_Delta_exc,1/3,7,0.08082519,0.08083000,-4.805e-06,L ours=4 GT system: excitation L=4
+ED052,neutral_gap_Delta_exc,1/3,8,0.08159550,0.08160000,-4.496e-06,L ours=5 GT system: excitation L=5
+ED054,neutral_gap_Delta_exc,1/3,9,0.07630091,0.07630000,+9.075e-07,L ours=5 GT system: excitation L=5
+ED084,neutral_gap_Delta_exc,1/5,4,0.01904592,0.01904400,+1.917e-06,L ours=3 GT system: L=3
+ED086,neutral_gap_Delta_exc,1/5,5,0.02062640,0.02062800,-1.604e-06,L ours=3 GT system: L=3
+ED088,neutral_gap_Delta_exc,1/5,6,0.01389661,0.01389800,-1.390e-06,L ours=4 GT system: L=4
+ED090,neutral_gap_Delta_exc,1/5,7,0.01624458,0.01624500,-4.163e-07,L ours=4 GT system: L=4

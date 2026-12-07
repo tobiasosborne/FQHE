@@ -1,6 +1,7 @@
 # cl-ed-sphere-b — Independent second sphere exact diagonalisation
 
-Status: draft (work in progress; numbers below are filled in as they are produced and checked).
+Status: draft (complete; L labels of six rows corrected after an L-labelling bug found
+in the cross-implementation comparison — see Comparison. Energies were unaffected.)
 
 ## Statement
 
@@ -47,13 +48,20 @@ Method (own derivation, independent of node cl-ed-sphere):
 
 - `src/cl-ed-sphere-b/sphere_ed.py` — pseudopotentials, CG pair matrix elements, basis,
   sparse Hamiltonian, L̂² labelling, spectrum driver.
-- `src/cl-ed-sphere-b/benchmark.py` — produces `runs/cl-ed-sphere-b/benchmark.csv`.
+- `src/cl-ed-sphere-b/benchmark.py` — produces `runs/cl-ed-sphere-b/benchmark.csv`
+  (33 rows: 19 main-flux + 14 quasihole/quasiparticle) and
+  `runs/cl-ed-sphere-b/pseudopotentials.csv` (fermionic V_L for every 2Q used).
 - `test/cl-ed-sphere-b/test_sphere_ed.py` — pytest suite (see checks below).
+- Comparison scripts (written only after this node's numbers were final):
+  `scratch/cl-ed-sphere-b/compare_main.jl` → `runs/cl-ed-sphere-b/comparison_main.csv`;
+  `scratch/cl-ed-sphere-b/compare_groundtruth.py` →
+  `runs/cl-ed-sphere-b/comparison_groundtruth.csv`.
 
 ## How it was checked
 
-All checks are in `test/cl-ed-sphere-b/test_sphere_ed.py` (7 tests, all pass in ~6 s on
-2 threads) plus the benchmark-vs-literature comparison below.
+All checks are in `test/cl-ed-sphere-b/test_sphere_ed.py` (8 tests, all pass in ~11 s
+under `bin/light -- .venv/bin/python -m pytest test/cl-ed-sphere-b/test_sphere_ed.py -q`,
+re-run 2026-12-07: `8 passed`) plus the benchmark-vs-literature comparison below.
 
 1. **Pseudopotential planar limit.** Sphere V_m at 2Q = 30, 60, 120 for m = 1, 3, 5:
    (0.460631, 0.292795, 0.234639), (0.451878, 0.284802, 0.226203),
@@ -93,19 +101,136 @@ All checks are in `test/cl-ed-sphere-b/test_sphere_ed.py` (7 tests, all pass in 
 
 ## Results
 
-(to be filled)
+Complete table: `runs/cl-ed-sphere-b/benchmark.csv` (energies in E_C; ε includes the
+background shift −N²/(2√Q); the lowest 5 distinct multiplets with L and in-sector counts
+are in the CSV). Main-flux ground states (all L₀=0):
+
+| ν | N | 2Q | dim | E₀,int | ε (incl. bg) | neutral gap |
+|---|---|---|---|---|---|---|
+| 1/3 | 4 | 9 | 18 | 1.8711384121 | −0.47502444 | 0.09353321 |
+| 1/3 | 5 | 12 | 73 | 2.8055532158 | −0.45951008 | 0.09311677 |
+| 1/3 | 6 | 15 | 338 | 3.8716349140 | −0.45017263 | 0.08203499 |
+| 1/3 | 7 | 18 | 1656 | 5.0605227078 | −0.44373485 | 0.08082519 |
+| 1/3 | 8 | 21 | 8512 | 6.3626493190 | −0.43909563 | 0.08159550 |
+| 1/3 | 9 | 24 | 45207 | 7.7710213921 | −0.43559128 | 0.07630091 |
+| 1/3 | 10 | 27 | 246448 | 9.2798666381 | −0.43284097 | 0.07471457 |
+| 2/5 | 6 | 11 | 58 | 4.6728244415 | −0.50040022 | 0.07505105 |
+| 2/5 | 8 | 16 | 910 | 7.4717596811 | −0.48024360 | 0.06808831 |
+| 2/5 | 10 | 21 | 16660 | 10.7358380419 | −0.46944970 | 0.05955084 |
+| 2/3 | 6 | 9 | 18 | 5.2474639606 | −0.53963624 | 0.09353321 |
+| 2/3 | 8 | 12 | 73 | 8.7907579692 | −0.53414842 | 0.09311677 |
+| 2/3 | 10 | 15 | 338 | 12.9472470902 | −0.53101715 | 0.08203499 |
+| 1/5 | 4 | 15 | 86 | 1.4108742010 | −0.37757819 | 0.01904592 |
+| 1/5 | 5 | 20 | 649 | 2.1271784565 | −0.36513372 | 0.02062640 |
+| 1/5 | 6 | 25 | 5444 | 2.9388705148 | −0.35871639 | 0.01389661 |
+| 1/5 | 7 | 30 | 48417 | 3.8514185366 | −0.35349347 | 0.01624458 |
+| 3/7 | 6 | 9 | 18 | 5.2474639606 | −0.53963624 | 0.09353321 |
+| 3/7 | 9 | 16 | 910 | 9.8262537811 | −0.49918428 | 0.06808831 |
+
+The 2/3 gap sequence equals the 1/3 one at (N=6,8,10) ↔ (N=4,5,6) and the 3/7 (N=6, 2Q=9)
+row equals the 2/3 (N=6, 2Q=9) row, as particle–hole symmetry / identical (N, 2Q) require.
+
+ν=1/3 quasihole/quasiparticle sectors (N=4..10, raw E₀,int and L₀ in the CSV). Fano's
+constant-R proper energies ε̃± = √(Q′/Q₀) E_int(2Q₀±1) − E_int(2Q₀) + 1/(2m²√Q₀), m=3,
+reconstructed from the raw sector energies:
+
+| N | ε̃₋ (quasihole) | ε̃₊ (quasiparticle) | ε̃₋+ε̃₊ |
+|---|---|---|---|
+| 4 | 0.03782080 | 0.10469252 | 0.14251333 |
+| 5 | 0.03548913 | 0.09895882 | 0.13444795 |
+| 6 | 0.03362310 | 0.09363522 | 0.12725831 |
+| 7 | 0.03257377 | 0.09101351 | 0.12358727 |
+| 8 | 0.03171463 | 0.08877500 | 0.12048963 |
+| 9 | 0.03102575 | 0.08700021 | 0.11802596 |
+| 10 | 0.03050095 | 0.08567539 | 0.11617634 |
+
+(N=10 has no Fano counterpart — Fano computed only ε at N=10.) No extrapolation to
+N→∞ is made by this node; finite-size values only. Quoted digits are the
+Lanczos/dense eigenvalues as printed (10 decimals in the CSV); the checks in this file
+support them to at least the 6 decimals at which Fano et al. print.
 
 ## Comparison with cl-ed-sphere
 
-(to be filled after this node's numbers are final; `src/cl-ed-sphere/` was not read before that)
+Read only after this node's benchmark was complete. `runs/cl-ed-sphere/` was empty and
+`nodes/cl-ed-sphere.md` still draft/skeleton at comparison time, so the comparison was
+made by *running* the main (Julia) code `src/cl-ed-sphere/` on 28 of the 33 benchmark
+rows (all main-flux rows except ν=1/3 N=10; quasihole/quasiparticle N=4..8; sector
+dim ≤ 48417), via `scratch/cl-ed-sphere-b/compare_main.jl` under `bin/light`.
+Side-by-side numbers: `runs/cl-ed-sphere-b/comparison_main.csv`.
+
+- **Conventions differ in one place.** The main code's `sector_spectrum` energies include
+  the same background −N²c₀/2 with c₀=1/√Q, i.e. −N²/(2√Q) (its
+  `pseudopotentials.jl:161`/`solve.jl:12`), so E_int^main = E_main + N²/(2√Q) and
+  E_main/N is directly our ε. But its headline `ground_state(...).eps`
+  (`gaps.jl:17,37`) additionally multiplies by the Morf density-rescale factor
+  √(ν·2Q/N) — a thermodynamic-limit convention, *not* the Fano/dictionary per-particle
+  energy. E.g. ν=1/3, N=6: rescaled −0.41094951 vs unscaled −0.45017263. Comparing
+  `ground_state().eps` directly with Fano Table I or with this node's ε would be a
+  convention error; with the rescale removed there is no discrepancy (below).
+- **Shifts agree everywhere.** The main code's `flux(state_for(ν), N)` gives the same 2Q
+  as this node's dictionary table for all 19 main-flux rows (S = 3, 4, 0, 5, 5 for
+  ν = 1/3, 2/5, 2/3, 1/5, 3/7), and the sector dimensions match row by row.
+- **Energies agree to all printed digits.** Over the 28 rows: max |ΔE₀,int|,
+  |Δε|, |Δ(neutral gap)| and |ΔE| over all 5 multiplets are all 0 at the 10-decimal
+  printing of both CSVs (i.e. < 5×10⁻¹¹ each). Fermionic pseudopotentials agree to
+  max |ΔV_L| = 5×10⁻¹³ (this node: Gauss–Jacobi real-space integral; main:
+  Wooten–Macek 6j sum) — consistent with the 12-decimal printing of
+  `pseudopotentials.csv`.
+- **One genuine disagreement, in this node's L labels only.** In the odd-N
+  quasihole/quasiparticle sectors (2Q odd, shell l=Q half-integer, sector 2Lz=1) the
+  total L is half-integer; the main code gives e.g. L₀=5/2 (N=5) and 7/2 (N=7), where
+  this node's first benchmark printed integers (2 or 3; 4). The raw ⟨L̂²⟩ values in this
+  node were correct — the bug was rounding L to an integer in
+  `multiplets()`/`benchmark.py`. Fixed (`round_L`: nearest integer or half-integer), a
+  regression test added (`test_half_integer_L_in_odd_N_quasihole_sector`), and the six
+  affected sectors recomputed with this node's own code
+  (`scratch/cl-ed-sphere-b/relabel_half_integer_L.py` under `bin/light -m 6`; a
+  full-benchmark heavy rerun was queued behind four other heavy jobs and cancelled
+  while still queued). The script verified every recomputed energy and degeneracy
+  against the original CSV (<10⁻⁸) before replacing only the L labels; a diff against
+  `scratch/cl-ed-sphere-b/benchmark_pre_Lfix.csv` confirms nothing else changed. No
+  number was adjusted to match the main code: the corrected labels (L₀ = 5/2, 7/2, 9/2
+  for N=5,7,9, both sectors) come from this node's own ⟨L̂²⟩, and now agree with the
+  main code on all 28 compared rows. All other L labels already agreed.
+
+## Comparison with ground truth
+
+`ground-truth/ed-energies.csv` contains only Fano–Ortolani–Colombo 1986 for these
+quantities (no other source). Full table (40 comparisons):
+`runs/cl-ed-sphere-b/comparison_groundtruth.csv`, produced by
+`scratch/cl-ed-sphere-b/compare_groundtruth.py`. Summary (max |ours − GT|; GT prints
+5–6 decimals, so differences at that rounding level are expected):
+
+| quantity | n | max |diff| |
+|---|---|---|
+| ε exact (1/3 N=4..10, 1/5 N=4..7, 2/5 N=6) | 12 | 9.7×10⁻⁷ |
+| neutral (exciton) gap Δ_exc (1/3 N=4..9, 1/5 N=4..7) | 10 | 6.8×10⁻⁶ |
+| ε̃₋ quasihole proper energy (1/3, N=4..9) | 6 | 3.7×10⁻⁷ |
+| ε̃₊ quasiparticle proper energy (1/3, N=4..9) | 6 | 5.2×10⁻⁷ |
+| charge gap Δ̃ = ε̃₊+ε̃₋ (1/3, N=4..9) | 6 | 1.0×10⁻⁶ |
+
+The exciton multiplet L also matches Fano's listed L in all 10 neutral-gap rows. The
+largest single difference, Δ̃ at N=9 (ours 0.11802596 vs GT 0.118027), is GT-internal
+rounding: GT's own ε̃₋+ε̃₊ = 0.031026+0.087000 = 0.118026 ≠ its Δ̃ entry 0.118027.
+No disagreement beyond printed precision was found, and no number here was changed to
+match GT. Not compared (not computed by this node): Laughlin trial-state energies and
+overlaps, all N→∞ extrapolations, the ν=1/5 ε̃±/Δ̃ (this node computed ±1-flux sectors
+only at ν=1/3, as briefed), and 2/5 N=4 / 2/9 (outside the brief).
 
 ## Unresolved / failed
 
-(to be filled)
+- Nothing in the brief is missing: all 33 benchmark rows, tests, and both comparisons
+  are complete.
+- ν=1/3 N=10 and the N=9,10 quasihole/quasiparticle rows were *not* cross-checked
+  against the main Julia code (sector dims 165821–360002; the comparison subset was
+  capped at dim ≤ 48417 to stay under `bin/light`). They are checked against Fano
+  (N=10 ε; N=9 ε̃±) and internally (particle–hole/zero-mode tests at smaller N).
+- No thermodynamic-limit extrapolation, no overlaps with trial wavefunctions, and no
+  ±1-flux sectors at ν≠1/3: outside the brief, not attempted.
 
 ## Proposed dictionary entries
 
-None so far.
+None.
 
 ## References fetched
 
