@@ -1,8 +1,10 @@
 # node: sp-transport
 # code: src/sp-transport/run_experiments.jl
-# git_head: 9ad9436
+# historical_working_tree_base: 9ad9436
+# first_archived_artifacts: 47f883d (historical run provenance in provenance.md)
 # generated: 2026-12-07T11:05:01
-# ILLUSTRATIVE END-TO-END PROTOTYPE TRACE (NOT an accepted sample prediction; uses illustrative clean gaps pending runs/cl-gaps/)
+# ILLUSTRATIVE PERIODIC SHEET RESISTIVITIES; synthetic density/spacer, placeholder gaps, seeded Gaussian field and fallback strips
+# Heuristic thermal/tunnelling logistic and empirical RMF crossover. Reads no Exp. 4 maps, sample trace, or ground truth.
 # material constants read from data/materials/gaas.toml: m*=0.067 m_e, eps=12.6, R_K=h/e^2
 # sample params: n = 1.5e11 cm^-2, d_s = 70 nm, n_d = n, T = 80, 200, 450 mK
 # units: B in T, EC_K in K, rho in h/e^2 (and Ohm in *_ohm columns), dictionary sign rho_xy > 0

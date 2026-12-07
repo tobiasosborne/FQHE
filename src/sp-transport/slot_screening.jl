@@ -1,5 +1,5 @@
 """
-Exact 3D electrostatics of coplanar 2D incompressible regions flanked by
+Analytic hole and half-plane kernels and numerical slot electrostatics for regions flanked by
 grounded (or finite-compressibility) 2D metallic compressible lakes at z = 0.
 
 All bare formulas are written in dictionary units:
@@ -99,32 +99,19 @@ end
 # ---------------------------------------------------------------------------
 
 """
-    _slot_ky_kernel_solve(k, xs_src, xs_eval; nu=40, umax_fac=1.0, lz=0.0, inv_chi=0.0)
+    _slot_ky_kernel_solve(k, xs_src, xs_eval; nu=44, lz=0.0, inv_chi=0.0)
 
-Solve the exact 1D Fourier-transformed (along y, wavevector k > 0) integral
-equation for a slot |x| < 1 (a = 1 units) flanked by 2D conducting half-planes
-|x| > 1 with thickness smoothing lz = lambda_z / a and inverse screening
-strength inv_chi = 2 pi eps eps_0 / (e^2 a G_TF) = 1 / (q_TF * a):
+Lengths are in units of slot half-width. The two metal sheets lie at z=0.
+The partially Fourier-transformed bare kernel is 2 K_0. After dividing the
+metal equation by two, its kernel is K_0(k |x-x'|), and its local diagonal
+coefficient is inv_chi. For sigma=-chi*phi and q_TF=2*pi*chi with G_0=1/r,
+inv_chi=pi/(q_TF*a). lz is the common vertical offset of the source and observer
+from the metal, applied only to the coupling between them and the metal.
+A subband calculation would average both coordinates over the subband profile.
 
-    inv_chi * sigma(x) + int_{|x'|>1} K_0(k * sqrt((x-x')^2 + lz^2)) sigma(x') dx'
-        = -K_0(k * sqrt((x - x0)^2 + lz^2)),   |x| > 1.
-
-Using symmetry (even and odd parts in x) reduces the domain to x > 1 only.
-Change of variable x = cosh(u), u in [0, umax], gives dx = sinh(u) du, which
-smoothly cancels the exact inverse-square-root edge singularity
-sigma(x) ~ (x - 1)^(-1/2) ~ u^(-1) at x -> 1^+.
-
-Returns matrix G_ind_hat[i, j] = (2 / pi?) actually raw integral
-    int_{|x'|>1} K_0(k * sqrt((x_eval[i] - x')^2 + lz^2)) sigma_{x_src[j]}(x') dx'
-so that G_ind(x_i, x_j; dy) = (1 / pi) int_0^inf cos(k dy) G_ind_hat[i, j](k) * (2?) dk.
-Wait: check normalization carefully!
-  G_0(x, y) = 1 / sqrt(x^2 + y^2 + lz^2)
-            = (2 / pi) int_0^inf cos(k y) K_0(k sqrt(x^2 + lz^2)) dk.
-  Check: int_0^inf K_0(k r) dk = pi / (2 r), times (2 / pi) = 1 / r. EXACT!
-  And int_{-inf}^{inf} e^{-i k y} G_0(x, y) dy = 2 K_0(k sqrt(x^2 + lz^2)).
-  So phi_ind_hat(x; k) = 2 * int K_0(k |x - x'|) sigma_hat(x'; k) dx' = -2 K_0(k |x - x0|).
-  Dividing by 2 gives the exact equation above, and G_ind(x_i, x_j; dy)
-  = (2 / pi) int_0^inf cos(k dy) * [int_{|x'|>1} K_0(k |x_i - x'|) sigma_j(x'; k) dx'] dk.
+Reflection gives even and odd systems on x=cosh(u)>1. The unknown is
+sinh(u)*sigma(cosh(u)), absorbing the metal edge singularity. Return the
+induced kernel before inverse transformation by (2/pi) integral dk cos(k*dy).
 """
 function _slot_ky_kernel_solve(
     k::Float64,
@@ -137,7 +124,7 @@ function _slot_ky_kernel_solve(
     # K_0(k * cosh(u)) decays like exp(-k * cosh(u)).
     # Choose umax so that k * (cosh(umax) - 1) >= 28 (e^-28 ~ 7e-13).
     target_x = 1.0 + max(28.0 / k, 4.0)
-    umax = acosh(min(target_x, 1e8))
+    umax = acosh(target_x)
     # Split [0, umax] into two panels to put extra resolution near the edge u = 0
     usplit = min(1.5, 0.35 * umax)
     n1 = max(12, div(nu, 2))
@@ -153,7 +140,7 @@ function _slot_ky_kernel_solve(
 
     # Build even (+) and odd (-) matrices on x > 1 using the exact well-posed
     # z = 0 metal self-interaction K_0(k |x_i - x_j|) with Kantorovich-Krylov
-    # log-singularity subtraction. Vertical finite-thickness offset `lz` enters
+    # log-singularity subtraction. Vertical offset `lz` enters
     # in the source/evaluation kernel K_0(k * sqrt((x - x0)^2 + lz^2)) so the
     # integral equation stays well-conditioned for all k and lz >= 0.
     Ae = Matrix{Float64}(undef, N, N)
@@ -240,10 +227,11 @@ end
     slot_g_ind_point(x0, x1, dy, a; nk=40, nu=44, lambda_z=0.0, inv_qtf=0.0)
 
 Induced 3D Coulomb Green's function G_ind((x1, dy), (x0, 0)) inside an infinite
-coplanar slot |x| < a, z = 0 between two grounded 2D metallic half-planes
-|x| > a, z = 0 (with optional finite thickness smoothing lambda_z and finite
-2D metallic inverse screening wavevector inv_qtf = 1/q_TF, both in same length
-units as a). Returns value in units where G_0(r) = 1/r.
+coplanar slot |x| < a, z = 0 between two grounded 2D metallic half-planes.
+lambda_z is a vertical offset. The legacy keyword inv_qtf is the length whose
+ratio to a gives the diagonal coefficient inv_chi in the divided K_0 equation.
+ka_min and ka_max truncate the dimensionless wavevector integral. The default
+upper limit is scaled by the distance to the nearest wall. G_0(r) = 1/r.
 """
 function slot_g_ind_point(
     x0::Real,
@@ -254,6 +242,8 @@ function slot_g_ind_point(
     nu::Int=44,
     lambda_z::Real=0.0,
     inv_qtf::Real=0.0,
+    ka_min::Real=exp(-22.0),
+    ka_max::Union{Nothing,Real}=nothing,
 )
     (abs(x0) < a && abs(x1) < a) || error("x0, x1 must satisfy |x| < a")
     xs = [Float64(x0 / a)]
@@ -267,11 +257,9 @@ function slot_g_ind_point(
     dmin = min(1.0 - abs(xs[1]), 1.0 - abs(xe[1]))
     scale = 1.0 / max(dmin, 0.05)
 
-    # Map t in [0, 1) -> k = scale * t^2 / (1 - t)^2 or log-sinh quadrature
-    # Using s in [-10, log(24 * scale)]: k = exp(s), dk = k ds handles both k -> 0 and k -> inf!
-    smin = -14.0
-    smax = log(24.0 * scale)
-    s, ws = gauss_legendre(nk, smin, smax)
+    upper = isnothing(ka_max) ? 24.0 * scale : Float64(ka_max)
+    0 < ka_min < upper || throw(ArgumentError("require 0 < ka_min < ka_max"))
+    s, ws = gauss_legendre(nk, log(Float64(ka_min)), log(upper))
     val = 0.0
     for m in eachindex(s)
         k = exp(s[m])
@@ -289,8 +277,10 @@ center of a coplanar 2D slot |x| < a between grounded half-planes |x| > a.
 For lz = 0, inv_chi = 0, satisfies 1/pi < c_slot < 2/pi (exact single half-plane
 and circular hole bounds).
 """
-function slot_self_energy_coeff(; nk::Int=52, nu::Int=52, lz::Real=0.0, inv_chi::Real=0.0)
-    return -slot_g_ind_point(0.0, 0.0, 0.0, 1.0; nk=nk, nu=nu, lambda_z=lz, inv_qtf=inv_chi)
+function slot_self_energy_coeff(; nk::Int=52, nu::Int=52, lz::Real=0.0, inv_chi::Real=0.0,
+                                ka_min::Real=exp(-22.0), ka_max::Real=24.0)
+    return -slot_g_ind_point(0.0, 0.0, 0.0, 1.0; nk=nk, nu=nu, lambda_z=lz, inv_qtf=inv_chi,
+                             ka_min=ka_min, ka_max=ka_max)
 end
 
 """
@@ -317,7 +307,7 @@ function slot_g_ind_matrix(
 
     dmin = minimum(1.0 .- abs.(xa))
     scale = 1.0 / max(dmin, 0.08)
-    s, ws = gauss_legendre(nk, -14.0, log(24.0 * scale))
+    s, ws = gauss_legendre(nk, -22.0, log(24.0 * scale))
 
     nx = length(xa)
     nd = length(dya)
@@ -342,7 +332,7 @@ end
     qp_image_gap_reduction_hole(a, q_star, R_qp; nr=18, nphi=24)
 
 Compute the electrostatic image-charge reduction delta_Delta_img > 0 (in E_C)
-of creating ONE quasiparticle (+q_star e) AND ONE quasihole (-q_star e)
+of creating one quasiparticle (-q_star e) and one quasihole (+q_star e)
 separately at the center of a circular incompressible hole of radius a (in l_B),
 relative to the homogeneous bulk:
 
@@ -350,9 +340,8 @@ relative to the homogeneous bulk:
                     = -q_star^2 * <G_ind>_{rho, rho}.
 
 Here rho(r) is a normalized Gaussian of radius R_qp (rho ~ exp(-r^2 / R_qp^2)),
-truncated at r_cut = r_frac * a (default 0.96 a) so the charge that spills into
-the metallic lake (r > a) is already fully screened (counted separately in
-`spill_fraction`, which flags when the local picture breaks down!).
+truncated at r_cut = r_frac * a (default 0.96 a) and renormalized inside that cutoff.
+`spill_fraction` is the omitted Gaussian probability.
 
 Returns named tuple `(dDelta, dDelta_point, spill_fraction)`.
 """
@@ -398,7 +387,7 @@ end
 """
     qp_image_gap_reduction_slot(a, q_star, R_qp; nx=14, nk=36, nu=36, lambda_z=0.0, inv_qtf=0.0)
 
-Exact electrostatic image-charge reduction delta_Delta_img > 0 (in E_C) of a
+Numerically integrated electrostatic image reduction delta_Delta_img > 0 (in E_C) of a
 Gaussian QP + QH pair (charge +-q_star e, Gaussian radius R_qp, in l_B)
 centered in an infinite coplanar slot |x| < a between two 2D metallic lakes
 |x| > a. Along y the Gaussian convolution is exact in Fourier space:
@@ -435,7 +424,7 @@ function qp_image_gap_reduction_slot(
 
     dmin = minimum(1.0 .- abs.(xa))
     scale = 1.0 / max(min(dmin, R_a), 0.08)
-    s, ws = gauss_legendre(nk, -14.0, log(20.0 * scale))
+    s, ws = gauss_legendre(nk, -22.0, log(20.0 * scale))
 
     g_avg = 0.0
     for m in eachindex(s)
@@ -469,12 +458,10 @@ squared is:
 and <1/r>_m = (1 / (2 l_B)) * Gamma(m + 1/2) / m! = sqrt(pi)/2 * (2m-1)!!/(2^m m!),
 giving V_0 = sqrt(pi)/2 = 0.886227, V_1 = sqrt(pi)/4 = 0.443113, V_3 = 15 sqrt(pi)/96 = 0.276946.)
 
-Also returns the relative gap-controlling difference shift
-    delta(V_1 - V_3) / (V_1 - V_3)
-(Note: a constant shift of all V_m leaves neutral and fixed-N gaps invariant;
-only the curvature delta(V_1 - V_3) shifts the internal electron correlation gap,
-while V_m^(bare) uses G_0 = 1/r and G_ind uses hole_g_ind(r/2, 0, -r/2, 0, a)
-plus the pair self-energy 0 at r > 2a; truncated at r < 2 * r_frac * a).
+Return bare V_m, the induced pair matrix element integrated to 2*r_frac*a,
+and the pair probability inside this cutoff. The relative change of V_1-V_3
+uses the bare pair difference as its denominator. A many-body gap requires a
+separate interacting calculation.
 """
 function haldane_pseudopotential_shift_hole(a::Real, m_max::Int=5; nr::Int=80, r_frac::Real=0.995)
     rmax = 2.0 * r_frac * Float64(a)
@@ -501,20 +488,16 @@ function haldane_pseudopotential_shift_hole(a::Real, m_max::Int=5; nr::Int=80, r
 end
 
 # ---------------------------------------------------------------------------
-# 6. Self-consistent CSG strip width with image-charge screening & collapse
+# 6. Embedded-strip width with image-charge screening and collapse
 # ---------------------------------------------------------------------------
 
 """
     csg_half_width(delta_mu, g_nu)
 
-Exact Chklovskii-Shklovskii-Glazman (1992) incompressible strip half-width
-a_CSG (in units of l_B) for chemical-potential jump delta_mu (in E_C) and
-unscreened background filling gradient g_nu = |d nu_0 / dx| (in l_B^-1):
-
-    a_CSG = sqrt( 2 * delta_mu / (pi * g_nu) ).
-
-(Equivalently, in SI: w^2 = (2 a)^2 = 16 eps eps_0 delta_mu / (pi e^2 |dn_0/dx|),
-matching Efros (1999) cond-mat/9905368 Eq. (shk) l^2 = 4 kappa Delta / (pi^2 e^2 |grad n|).)
+Embedded straight-strip half-width a in l_B for an approximately linear
+background filling gradient g_nu in inverse l_B and jump delta_mu in E_C.
+In these units a^2 = 2 delta_mu/(pi g_nu) (Pikus–Efros and Efros 1999,
+Eq. labelled shk for the full width 2a).
 """
 csg_half_width(delta_mu::Real, g_nu::Real) =
     delta_mu <= 0 ? 0.0 : sqrt(2.0 * delta_mu / (pi * g_nu))
@@ -522,8 +505,7 @@ csg_half_width(delta_mu::Real, g_nu::Real) =
 """
     solve_strip_width_sc(Delta_h, q_star, g_nu; c_geom=hole_self_energy_coeff(), R_reg=0.0)
 
-Solve the self-consistent Chklovskii-Shklovskii-Glazman + image-charge
-screening fixed-point equation for the largest stable incompressible strip
+Solve the local embedded-strip and image-charge model for the largest positive strip
 half-width a (in l_B):
 
     Delta_s(a) = Delta_h - c_geom * q_star^2 / sqrt(a^2 + R_reg^2)
@@ -532,13 +514,16 @@ half-width a (in l_B):
 Note: for R_reg = 0, this reduces to the exact depressed cubic
     a^3 - A * a + B = 0,
 where A = 2 Delta_h / (pi q_star g_nu) and B = 2 c_geom q_star / (pi g_nu).
-A positive stable root exists iff discriminant 4 A^3 - 27 B^2 >= 0, giving the
+A positive root exists iff discriminant 4 A^3 - 27 B^2 >= 0, giving the
 EXACT analytical saddle-node collapse threshold:
     a_c       = (3/2) * c_geom * q_star^2 / Delta_h,
     Delta_s_c = (1/3) * Delta_h,
     g_nu_c    = (8 / (27 pi)) * Delta_h^3 / (c_geom^2 * q_star^5).
 
-Returns `(survived, a, a_bare, Delta_s, ratio, a_c_exact, g_c_exact)`.
+At the double root the marginal strip counts as surviving. For R_reg>0
+bracket the upper root above the minimum of x-A+B/sqrt(x+R_reg^2), x=a^2.
+The reported a_c_exact and g_c_exact always refer to the point model.
+If there is no positive root the returned width, gap and ratio are zero.
 """
 function solve_strip_width_sc(
     Delta_h::Real,
@@ -547,55 +532,44 @@ function solve_strip_width_sc(
     c_geom::Real=hole_self_energy_coeff(),
     R_reg::Real=0.0,
 )
-    dmu_bare = Delta_h / q_star
-    a_bare = csg_half_width(dmu_bare, g_nu)
-    a_c_exact = 1.5 * c_geom * (q_star^2) / Delta_h
-    g_c_exact = (8.0 / (27.0 * pi)) * (Delta_h^3) / ((c_geom^2) * (q_star^5))
+    Delta_h >= 0 && q_star > 0 && g_nu > 0 && c_geom >= 0 && R_reg >= 0 ||
+        throw(ArgumentError("invalid strip gap, charge, gradient, coefficient or radius"))
+    A = 2 * Delta_h / (pi * q_star * g_nu)
+    B = 2 * c_geom * q_star / (pi * g_nu)
+    a_bare = sqrt(A)
+    a_c_exact = c_geom == 0 ? 0.0 : 1.5 * c_geom * q_star^2 / Delta_h
+    g_c_exact = c_geom == 0 ? Inf : 8 * Delta_h^3 / (27pi * c_geom^2 * q_star^5)
 
-    # Fixed-point iteration starting from upper bound a_bare (monotonically decreasing
-    # because RHS is increasing in a -> guaranteed to converge to the largest stable root
-    # if one exists, or collapse below the saddle node to 0!).
-    a = a_bare
-    for _ in 1:2000
-        ds = Delta_h - c_geom * (q_star^2) / sqrt(a * a + R_reg * R_reg)
-        if ds <= 0.0
-            return (
-                survived=false,
-                a=0.0,
-                a_bare=a_bare,
-                Delta_s=0.0,
-                ratio=0.0,
-                a_c_exact=a_c_exact,
-                g_c_exact=g_c_exact,
-            )
+    if iszero(A) || (iszero(R_reg) && g_nu > g_c_exact)
+        a = 0.0
+    elseif iszero(B)
+        a = a_bare
+    elseif iszero(R_reg) && g_nu == g_c_exact
+        a = a_c_exact
+    else
+        # For a point charge the upper cubic root lies above sqrt(A/3).
+        # With regularization the residual is convex in x=a^2, so the upper
+        # branch starts at its constrained minimum on x>=0.
+        lo = iszero(R_reg) ? A / 3 : max(0.0, cbrt(B / 2)^2 - R_reg^2)
+        hi = A
+        residual(x) = x - A + B / sqrt(x + R_reg^2)
+        if R_reg > 0 && residual(lo) >= 0
+            a = iszero(residual(lo)) ? sqrt(lo) : 0.0
+        else
+            while true
+                mid = lo + (hi - lo) / 2
+                (mid == lo || mid == hi) && break
+                if residual(mid) > 0
+                    hi = mid
+                else
+                    lo = mid
+                end
+            end
+            a = sqrt(hi)
         end
-        a_new = sqrt(2.0 * (ds / q_star) / (pi * g_nu))
-        if abs(a_new - a) < 1e-13 * max(1.0, a)
-            ds_fin = Delta_h - c_geom * (q_star^2) / sqrt(a_new * a_new + R_reg * R_reg)
-            # Check stability |df/da| < 1
-            return (
-                survived=true,
-                a=a_new,
-                a_bare=a_bare,
-                Delta_s=ds_fin,
-                ratio=ds_fin / Delta_h,
-                a_c_exact=a_c_exact,
-                g_c_exact=g_c_exact,
-            )
-        end
-        a = a_new
     end
-    # Near exact bifurcation point, refine with check
-    ds_fin = max(0.0, Delta_h - c_geom * (q_star^2) / sqrt(a * a + R_reg * R_reg))
-    return (
-        survived=(ds_fin > 0.0 && abs(a - csg_half_width(ds_fin / q_star, g_nu)) < 1e-6),
-        a=a,
-        a_bare=a_bare,
-        Delta_s=ds_fin,
-        ratio=ds_fin / Delta_h,
-        a_c_exact=a_c_exact,
-        g_c_exact=g_c_exact,
-    )
+    ratio = iszero(A) ? 0.0 : (a / a_bare)^2
+    return (; survived=a > 0, a, a_bare, Delta_s=Delta_h * ratio, ratio, a_c_exact, g_c_exact)
 end
 
 end # module

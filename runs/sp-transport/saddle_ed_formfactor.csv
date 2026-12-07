@@ -1,11 +1,13 @@
 # node: sp-transport
 # code: src/sp-transport/run_experiments.jl
-# git_head: 1b377c1
+# historical_working_tree_base: 1b377c1
+# first_archived_artifacts: 47f883d (historical run provenance in provenance.md)
 # generated: 2026-12-07T10:12:45
 # units: q in l_B^-1, energies in E_C (or V_1 for interaction=v1); square torus aspect=1.0
+# Finite-torus electron-density matrix element at nonzero q. one_hole_gap is at flux 3N+1.
 # F_qh(q) = 3 * |<K_y | rho_{(s,0)} | K_y>|; F_star_gauss = exp(-3 q^2 / 4); F_elec_gauss = exp(-q^2 / 4)
 # expected phase_step_over_2pi = 3*s/N_phi or (1 - 3*s/N_phi) mod 1 (exact alpha* = 3/N_phi)
-N,N_phi,interaction,lambda_z,neutral_gap,s,q_lBinv,abs_rho_q,F_qh,F_star_gauss,F_elec_gauss,F_qh_over_F_star,phase_step_over_2pi
+N,N_phi,interaction,lambda_z,one_hole_gap,s,q_lBinv,abs_rho_q,F_qh,F_star_gauss,F_elec_gauss,F_qh_over_F_star,phase_step_over_2pi
 4,13,v1,0,0.3851048,1,0.6952136,0.4608971,1.3826913,0.69594026,0.88618417,1.986796,0.76923077
 4,13,v1,0,0.3851048,2,1.3904272,0.70037774,2.1011332,0.2345783,0.61673124,8.9570656,0.53846154
 4,13,v1,0,0.3851048,3,2.0856408,0.16751929,0.50255788,0.03829549,0.33706672,13.123161,0.30769231

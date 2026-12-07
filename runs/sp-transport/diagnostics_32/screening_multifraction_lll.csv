@@ -1,0 +1,28 @@
+# node: sp-transport
+# command: julia --project=. src/sp-transport/check_models.jl screening
+# base_head: 9f68350
+# Julia: 1.13.3, threads: 2
+# snapshot_sha256: d85d61ce8058a2b7b70acad5018aade6bfc7fe1156332d568f36c533750283d2  Manifest.toml
+# snapshot_sha256: 6667c309c01b23f32b58b61b912f4690b1bb6749f6b2ba988e82b0323b7a09c3  Project.toml
+# snapshot_sha256: 38b096446141de466367dcbb93d6d7214e388fb361ddd9d031868082c73d4bf3  src/sp-transport/SpTransport.jl
+# snapshot_sha256: 5a022ea327def8ea6261ff2cf5be659fab7faffa71d9807b4d32eb10e7e3ca90  src/sp-transport/check_models.jl
+# snapshot_sha256: 280502753fb5de5b1365c10a0c749e6eec520ded93e02b755a64ec1a501a10d5  src/sp-transport/experiment_io.jl
+# snapshot_sha256: 1c40f7a4db766aa2567da3c1f8a4f2cfcb7c8c24394c55e99158da7dbdb98d64  src/sp-transport/network.jl
+# snapshot_sha256: 5abc60844fdf26441ff7db7235e462e90add9bd15237e895412466be69df153a  src/sp-transport/run_experiments.jl
+# snapshot_sha256: d69a016708b787c7eaa59dce16e38bd3247d8c94d5e25b46b840832477afe1c0  src/sp-transport/saddle_ed.jl
+# snapshot_sha256: 25f784e8d4b53ddd7e89847c250d72f4d821786fd3fd068198cefd5cb9bb345d  src/sp-transport/screening.jl
+# snapshot_sha256: 1adb8a4cb8df994265aa871f50f4ce363c869985ac58674e5b26bd722c665049  src/sp-transport/screening_sweeps.jl
+# snapshot_sha256: fa815efd7d9a434744f5a21092a1cc8e04126aa105437d4af7a822d01e7b1824  src/sp-transport/slot_screening.jl
+# generated: 2026-12-07T11:36:24
+# last-iterate diagnostics. converged requires both residuals below tolerance; no mesh or transport inference
+# grid: 32x32, L=40.0 l_B, d_s=9 l_B, T=0.0015 E_C, six illustrative cusps, fixed gaps from the gapless gradient, seed=77
+# f_* = area fraction with |z - nu_*| <= 0.004; r_* = mean Delta_s / Delta_h inside that incompressible domain
+nu_bar,nu_rms,f_1_3,f_2_5,f_3_7,f_4_7,f_3_5,f_2_3,r_1_3,r_2_5,r_3_7,converged,iters,iteration_cap,tolerance,primal_res,dual_res
+0.33333333,0.01239467,0.68261719,0.0009765625,0,0,0,0,0.82454246,0.94924129,0,0,300,300,1e-06,0.0013404992,0.0029994238
+0.365,0.020766946,0.12792969,0.013671875,0,0,0,0,0.79202983,0.94042378,0,0,300,300,1e-06,0.0026461853,0.0073558555
+0.4,0.012338101,0,0.63085938,0,0,0,0,0,0.87370856,0,0,300,300,1e-06,0.00217306,0.0058542625
+0.42857143,0.010755375,0,0.061523438,0.59863281,0,0,0,0,0.86565247,0.89871237,0,300,300,1e-06,0.00063604481,0.001691346
+0.5,0.024592451,0,0,0,0,0,0,0,0,0,1,13,300,1e-06,6.5205446e-08,6.7868819e-07
+0.57142857,0.015061434,0,0,0,0.5390625,0,0,0,0,0,0,300,300,1e-06,0.00036247426,0.00090372022
+0.6,0.012185609,0,0,0,0.075195312,0.5625,0,0,0,0,0,300,300,1e-06,0.00055253382,0.001350927
+0.66666667,0.017406223,0,0,0,0,0.0078125,0.57617188,0,0,0,0,300,300,1e-06,0.0011431009,0.0033761705

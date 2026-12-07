@@ -1,0 +1,28 @@
+# node: sp-transport
+# command: julia --project=. src/sp-transport/check_models.jl slot
+# base_head: 6c3a128
+# Julia: 1.13.3, threads: 2
+# snapshot_sha256: d85d61ce8058a2b7b70acad5018aade6bfc7fe1156332d568f36c533750283d2  Manifest.toml
+# snapshot_sha256: 6667c309c01b23f32b58b61b912f4690b1bb6749f6b2ba988e82b0323b7a09c3  Project.toml
+# snapshot_sha256: 38b096446141de466367dcbb93d6d7214e388fb361ddd9d031868082c73d4bf3  src/sp-transport/SpTransport.jl
+# snapshot_sha256: 5a022ea327def8ea6261ff2cf5be659fab7faffa71d9807b4d32eb10e7e3ca90  src/sp-transport/check_models.jl
+# snapshot_sha256: 280502753fb5de5b1365c10a0c749e6eec520ded93e02b755a64ec1a501a10d5  src/sp-transport/experiment_io.jl
+# snapshot_sha256: 1c40f7a4db766aa2567da3c1f8a4f2cfcb7c8c24394c55e99158da7dbdb98d64  src/sp-transport/network.jl
+# snapshot_sha256: 5abc60844fdf26441ff7db7235e462e90add9bd15237e895412466be69df153a  src/sp-transport/run_experiments.jl
+# snapshot_sha256: d69a016708b787c7eaa59dce16e38bd3247d8c94d5e25b46b840832477afe1c0  src/sp-transport/saddle_ed.jl
+# snapshot_sha256: 25f784e8d4b53ddd7e89847c250d72f4d821786fd3fd068198cefd5cb9bb345d  src/sp-transport/screening.jl
+# snapshot_sha256: 1adb8a4cb8df994265aa871f50f4ce363c869985ac58674e5b26bd722c665049  src/sp-transport/screening_sweeps.jl
+# snapshot_sha256: fa815efd7d9a434744f5a21092a1cc8e04126aa105437d4af7a822d01e7b1824  src/sp-transport/slot_screening.jl
+# generated: 2026-12-07T11:34:46
+# ideal point source at the center of the grounded slot; all quantities dimensionless
+nk,nu,log_ka_min,ka_max,c_slot
+80,80,-14,24,0.47923107485
+80,80,-18,24,0.47923853148
+80,80,-22,24,0.47923870616
+80,80,-26,24,0.47923870970
+80,80,-22,6,0.47923842411
+80,80,-22,12,0.47923870607
+80,80,-22,36,0.47923870618
+52,52,-22,24,0.47923797302
+64,64,-22,24,0.47923843772
+96,96,-22,24,0.47923882708

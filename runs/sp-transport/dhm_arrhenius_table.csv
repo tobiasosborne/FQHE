@@ -1,6 +1,7 @@
 # node: sp-transport
 # code: src/sp-transport/run_experiments.jl
-# git_head: 1b377c1
+# historical_working_tree_base: 1b377c1
+# first_archived_artifacts: 47f883d (historical run provenance in provenance.md)
 # generated: 2026-12-07T10:12:45
 # reproduces d'Ambrumenil, Halperin & Morf (2011), PRL 106, 126804, Eq. (1)
 # uniform E_s in [0, Delta_s], E_tun = Delta_s / (2 (a/l_q)^2), QP + QH networks summed

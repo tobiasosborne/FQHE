@@ -1,6 +1,7 @@
 # node: sp-transport
 # code: src/sp-transport/run_experiments.jl
-# git_head: 1b377c1
+# historical_working_tree_base: 1b377c1
+# first_archived_artifacts: 47f883d (historical run provenance in provenance.md)
 # generated: 2026-12-07T10:12:45
 # 4-terminal 12x12 disordered network (sigma_x=1.0), exact full Buettiker-probe solve vs tile-seam dephasing (BxB tiles)
 # averaged over 5 realizations with identical link phases

@@ -1,36 +1,13 @@
 """
-Buettiker-Dephased Chiral Saddle Network (BD-CSN) + Exact Modular
-Composite-Fermion Composition + Transfer-Matrix Localization Diagnostic.
+Regular chiral saddle networks. The periodic incoherent network has an analytic
+uniform-transmission solution. The open four- or six-terminal model eliminates
+zero-current Buettiker probes at a supplied dephasing probability. Its tile
+comparison runs this same solver with dephasing set to one on seam links.
 
-Implements:
-  1. Periodic-torus incoherent (p = 1) chiral saddle network solving exact
-     macroscopic 2x2 conductivity tensor (sigma_xx, sigma_xy) with zero
-     contact/corner artifacts. Verified against exact analytical formula
-     for uniform saddle transmission T:
-         sigma_xx(T) =  T (1 - T) / (T^2 + (1 - T)^2),
-         sigma_xy(T) = -T^2       / (T^2 + (1 - T)^2)
-     (dictionary.tex sign convention: sigma_xy < 0 for electrons, B > 0).
-  2. Multi-terminal open-Hall-bar BD-CSN for ARBITRARY dephasing probability
-     p in [0, 1] (p = 1 - exp(-l_link / L_phi(T))):
-       - p = 0: exact coherent Chalker-Coddington quantum scattering network.
-       - 0 < p < 1: exact unitary internal Buettiker voltage/dephasing probes
-         eliminated via zero-net-current Schur complement.
-       - p = 1: exact reduction to classical chiral-edge Kirchhoff network
-         (Ruzin & Feng 1995; Polyakov & Shklovskii 1995; DHM 2011).
-  3. Block coarse-graining benchmark: splits a large Hall bar into coherent
-     tiles of size B x B stitched incoherently at tile boundaries, and
-     measures the exact hand-off error vs full-system Buettiker-probe solution.
-  4. Exact modular / Ioffe-Larkin CF-to-electron resistivity composition:
-         rho = rho_CF + 2 k (h / e^2) * eps_hat,   eps_hat = [0 1; -1 0],
-     plus particle-hole / Landau-level shift sigma -> sigma + n (e^2/h) [-eps_hat].
-     Simultaneously yields:
-       - exact Ruzin-Feng semicircles between every Jain pair p/(2kp+1) -> (p+1)/(2k(p+1)+1),
-       - exact Polyakov-Shklovskii prefactor 2 (e_*/e)^2 (e^2/h) on every plateau,
-       - seamless crossover to random-magnetic-field CF metal at nu = 1/(2k)
-         (Mirlin, Polyakov & Woelfle 1998, Eq. (1)).
-  5. Finite-size strip transfer-matrix Lyapunov exponent (Chalker-Coddington
-     coherent localization length xi(x) at p = 0).
-
+Tensor helpers implement the assumed local CF-to-electron resistivity rule.
+The bulk homogenization identity needs boundary conditions compatible with the
+field transformation. Its linear coefficient at a CF plateau is q_star^2.
+The transfer matrix returns finite-strip QR estimates for this network.
 Units: conductivities in e^2 / h, resistivities in h / e^2 (dictionary.tex signs:
 sigma_xy <= 0, rho_xy >= 0 for electrons in B > 0).
 """
@@ -92,7 +69,7 @@ end
 """
     cf_to_electron_rho(rxx_cf, rxy_cf, two_k; nu_bg=0)
 
-Apply exact inhomogeneous Ioffe-Larkin / Chern-Simons composition with `two_k`
+Apply the bulk Ioffe-Larkin / Chern-Simons constitutive rule with `two_k`
 flux quanta attached (two_k = 0, 2, 4, ...) to obtain electron resistivity
 (rho_xx, rho_xy) in h/e^2. If `nu_bg != 0` (e.g. filled lower spin/LL bands),
 adds sigma_xy_bg = -nu_bg e^2/h in conductivity before inverting back.
@@ -773,16 +750,10 @@ end
 """
     solve_hallbar_block_cg(T_mat, p_deph, bx, by; phases=nothing, seed=1, n_terminals=4)
 
-Approximate an Lx x Ly BD-CSN by setting p = 1 ONLY on links crossing tile
-boundaries of spacing `(bx, by)` (both even, dividing `Lx, Ly`), while keeping
-exact `p_deph` inside every `bx x by` tile!
-Mathematically identical to solving each `bx x by` coherent tile independently
-(in O((Lx*Ly / (bx*by)) * (bx*by)^3) = O(Lx*Ly * (bx*by)^2) instead of O((Lx*Ly)^3)!)
-and stitching the tiles via exact classical Kirchhoff equations.
-
-Here implemented directly by setting `p_vec[e] = 1.0` on tile-seam links so the
-exact same phase realization `phases` is compared apples-to-apples against
-`solve_hallbar_bdcsn(T_mat, p_deph; phases=phases)`!
+Set p=1 on links crossing tile boundaries of spacing (bx,by), keeping
+p_deph inside tiles. Call the full open-bar solver for that probe vector.
+Using the same phases in both solves isolates the effect of the seam probes.
+Independent tile solves and their time savings are proposed.
 """
 function solve_hallbar_block_cg(
     T_mat::Matrix{Float64},
@@ -824,13 +795,11 @@ at uniform saddle parameter `theta_x` where:
 (so theta_x = 0 is the exact critical point T = 1/2, Slevin & Ohtsuki 2009,
 arXiv:0905.1163!).
 
-Note: the normalized dimensionless inverse localization length is
-    Lambda_M = xi_M / M = 1 / (M * gamma_min).
-At the exact critical point theta_x = 0, Lambda_M converges to the universal
-Chalker-Coddington critical value Lambda_c ~ 1.24 (in single-slice length units;
-Wait: careful with slice = 1 double layer [A + B], so check exact convention!).
-
-Returns `(gamma_min, xi_M, Lambda_M, stderr_gamma)`.
+One A+B double layer is one longitudinal unit. M counts transverse nodes per
+sublayer. Gamma_M=M*gamma_min and Lambda_M=1/Gamma_M. gamma_min is half the
+difference between the middle QR rates accumulated on the full path.
+stderr_gamma is a nominal single-column block SEM after the initial ~10%;
+it ignores correlation between successive reorthogonalization blocks.
 """
 function cc_transfer_matrix_xi(M::Int, theta_x::Float64, n_slices::Int; seed::Int=1, reorth::Int=8)
     rng = MersenneTwister(seed)

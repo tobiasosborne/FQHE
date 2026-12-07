@@ -1,10 +1,12 @@
 # node: sp-transport
 # code: src/sp-transport/run_experiments.jl
-# git_head: 1b377c1
+# historical_working_tree_base: 1b377c1
+# first_archived_artifacts: 47f883d (historical run provenance in provenance.md)
 # generated: 2026-12-07T10:12:45
 # units: energies in E_C (or V_1 for v1); N_phi = 3N + 1 square torus; full Hilbert space dim = binomial(N_phi, N)
+# one_hole_gap: clean separation at flux 3N+1; RMS of sorted, separately centered spectra in projected bandwidth units
 # bw_proj uses exact projected 1-QH Harper matrix P_qh V_sad P_qh; bw_star uses naive point-charge e*=e/3, l_B*=sqrt(3) l_B
-N,N_phi,interaction,clean_gap,V0,V0_over_gap,bw_full,bw_proj,bw_star,bw_full_over_proj,bw_full_over_star,rel_rms_proj,rel_rms_star,stark_shift,dE_sad_full,dE_sad_proj,dE_sad_star
+N,N_phi,interaction,one_hole_gap,V0,V0_over_gap,bw_full,bw_proj,bw_star,bw_full_over_proj,bw_full_over_star,rel_rms_proj,rel_rms_star,stark_shift,dE_sad_full,dE_sad_proj,dE_sad_star
 4,13,v1,0.3851048,0.003851048,0.01,0.0050571337,0.0050571312,0.0025453702,1.0000005,1.986797,0.00010552537,0.17432247,-2.904243e-06,0.00058906005,0.00058906012,0.00029648747
 4,13,v1,0.3851048,0.01925524,0.05,0.025285975,0.025285656,0.012726851,1.0000126,1.986821,0.00052780497,0.17432802,-7.2629373e-05,0.0029452916,0.0029453006,0.0014824374
 4,13,v1,0.3851048,0.03851048,0.1,0.050573823,0.050571312,0.025453702,1.0000497,1.9868946,0.0010567544,0.17434514,-0.00029081156,0.0058905262,0.0058906012,0.0029648747

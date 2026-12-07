@@ -2,8 +2,9 @@
 Run prototype quantitative experiments for node `sp-transport` and save
 provenance-tagged CSV outputs under `runs/sp-transport/`.
 
-Designed to run cleanly on 2 CPU threads (`JULIA_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2`)
-in roughly 1-3 minutes and well under 1 GB RAM.
+The complete historical run took 2887.9 s. Queue full repeats through bin/heavy.
+The experiments test separate models. Exp. 6 draws synthetic inputs and returns
+periodic sheet resistivities.
 """
 
 using LinearAlgebra
@@ -19,45 +20,17 @@ using .SpTransport.SaddleED
 using .SpTransport.NonLocalScreening
 using .SpTransport.DephasedNetwork
 
-const ROOT = normpath(joinpath(@__DIR__, "..", ".."))
-const OUTDIR = joinpath(ROOT, "runs", "sp-transport")
-mkpath(OUTDIR)
-
-function git_short_head()
-    try
-        return strip(read(Cmd(`git rev-parse --short HEAD`; dir = ROOT), String))
-    catch
-        return "unknown"
-    end
-end
-
-const COMMIT = git_short_head()
-const TIMESTAMP = Dates.format(now(), "yyyy-mm-ddTHH:MM:SS")
-
-function write_csv_with_header(path::String, meta::Vector{String}, cols::Vector{String}, rows)
-    open(path, "w") do io
-        println(io, "# node: sp-transport")
-        println(io, "# code: src/sp-transport/run_experiments.jl")
-        println(io, "# git_head: $COMMIT")
-        println(io, "# generated: $TIMESTAMP")
-        for m in meta
-            println(io, "# $m")
-        end
-        println(io, join(cols, ","))
-        for r in rows
-            println(io, join([x isa AbstractFloat ? @sprintf("%.8g", x) : string(x) for x in r], ","))
-        end
-    end
-    println("Wrote $(relpath(path, ROOT)) ($(length(rows)) rows)")
-end
+include("experiment_io.jl")
 
 # ---------------------------------------------------------------------------
 # Read GaAs material constants directly from data/materials/gaas.toml
 # ---------------------------------------------------------------------------
 function load_gaas_constants()
     p = joinpath(ROOT, "data", "materials", "gaas.toml")
-    d = TOML.parsefile(p)["constants"]
+    contents = read(p, String)
+    d = TOML.parse(contents)["constants"]
     return (
+        input_sha256 = bytes2hex(sha256(contents)),
         m_star_ratio = Float64(d["gaAs_band_edge_electron_mass"]["value"]),
         eps_r        = Float64(d["gaAs_static_dielectric_low_temperature"]["value"]),
         g_star       = Float64(d["gaAs_bulk_electron_g_factor"]["value"]),
@@ -71,7 +44,7 @@ function load_gaas_constants()
 end
 
 # ---------------------------------------------------------------------------
-# Experiment 1: Exact 3D image-charge slot & hole screening + strip collapse
+# Experiment 1: Numerical slot and analytic hole electrostatics, local strip model
 # ---------------------------------------------------------------------------
 function exp1_slot_screening()
     println("\n=== Experiment 1: Slot & hole image-charge screening ===")
@@ -85,21 +58,21 @@ function exp1_slot_screening()
     end
     for lz in (0.1, 0.25, 0.5, 1.0, 2.0)
         c = slot_self_energy_coeff(; nk = 44, nu = 44, lz = lz, inv_chi = 0.0)
-        push!(rows_c, ("thickness", 44, 44, lz, 0.0, c, hole_self_energy_coeff(), 1.0 / pi))
+        push!(rows_c, ("vertical_offset", 44, 44, lz, 0.0, c, hole_self_energy_coeff(), 1.0 / pi))
     end
     for ic in (0.1, 0.25, 0.5, 1.0, 2.0)
         c = slot_self_energy_coeff(; nk = 44, nu = 44, lz = 0.0, inv_chi = ic)
-        push!(rows_c, ("finite_qTF", 44, 44, 0.0, ic, c, hole_self_energy_coeff(), 1.0 / pi))
+        push!(rows_c, ("diagonal_coefficient", 44, 44, 0.0, ic, c, hole_self_energy_coeff(), 1.0 / pi))
     end
     write_csv_with_header(
         joinpath(OUTDIR, "slot_c_coeff.csv"),
-        ["units: dimensionless; c_slot = -a * G_ind^slot(0,0); bare G_0 = 1/r; lz = lambda_z/a; inv_chi = 1/(q_TF a)"],
-        ["scan", "nk", "nu", "lz_over_a", "inv_qTF_a", "c_slot", "c_hole_exact", "c_halfplane_exact"],
+        ["units: dimensionless; c_slot = -a * G_ind^slot(0,0); bare G_0 = 1/r; lz = lambda_z/a; inv_chi is the coefficient of sigma in the divided K0 equation, pi/(q_TF a) for q_TF=2pi chi"],
+        ["scan", "nk", "nu", "lz_over_a", "inv_chi", "c_slot", "c_hole_exact", "c_halfplane_exact"],
         rows_c,
     )
 
-    c_slot_exact = slot_self_energy_coeff(; nk = 64, nu = 64)
-    @printf("  c_halfplane = %.8f, c_slot = %.8f, c_hole = %.8f\n", 1/pi, c_slot_exact, 2/pi)
+    c_slot_num = slot_self_energy_coeff(; nk = 64, nu = 64)
+    @printf("  c_halfplane = %.8f, c_slot = %.8f, c_hole = %.8f\n", 1/pi, c_slot_num, 2/pi)
 
     # 1b. Compare image-charge self-energy vs Haldane pseudopotential shift across a/l_B
     rows_pp = Any[]
@@ -110,7 +83,7 @@ function exp1_slot_screening()
         rel_curv = (dv1 - dv3) / (v1_b - v3_b)
         # nu = 1/3 point & finite Gaussian QP (R_qp = sqrt(3) l_B and 2.0 l_B)
         img_h_pt = (1.0 / 9.0) * (2.0 / pi) / a
-        img_s_pt = (1.0 / 9.0) * c_slot_exact / a
+        img_s_pt = (1.0 / 9.0) * c_slot_num / a
         img_h_fin = qp_image_gap_reduction_hole(a, 1.0 / 3.0, sqrt(3.0); nr = 16, nphi = 20)
         img_s_fin = qp_image_gap_reduction_slot(a, 1.0 / 3.0, sqrt(3.0); nx = 12, nk = 32, nu = 32)
         push!(rows_pp, (
@@ -133,7 +106,7 @@ function exp1_slot_screening()
         rows_pp,
     )
 
-    # 1c. Self-consistent CSG strip width & collapse across Jain sequence
+    # 1c. Embedded-strip point-image model with illustrative Jain gaps
     # Representative clean zero-thickness / finite-thickness gaps (explicitly ILLUSTRATIVE inputs,
     # NOT taken as pipeline output; pending accepted runs/cl-gaps/).
     jain = [
@@ -148,7 +121,7 @@ function exp1_slot_screening()
     ]
     rows_sc = Any[]
     for (label, nu_s, q_s, Dh) in jain
-        for (gname, cg) in (("slot", c_slot_exact), ("hole", 2.0 / pi))
+        for (gname, cg) in (("slot", c_slot_num), ("hole", 2.0 / pi))
             for g_nu in (0.002, 0.004, 0.008, 0.015, 0.030)
                 r = solve_strip_width_sc(Dh, q_s, g_nu; c_geom = cg, R_reg = 0.0)
                 # Ratio of strip half-width to QP magnetic length l_q = l_B / sqrt(q_*)
@@ -213,7 +186,7 @@ function exp2_saddle_ed()
             "expected phase_step_over_2pi = 3*s/N_phi or (1 - 3*s/N_phi) mod 1 (exact alpha* = 3/N_phi)",
         ],
         [
-            "N", "N_phi", "interaction", "lambda_z", "neutral_gap",
+            "N", "N_phi", "interaction", "lambda_z", "one_hole_gap",
             "s", "q_lBinv", "abs_rho_q", "F_qh", "F_star_gauss", "F_elec_gauss",
             "F_qh_over_F_star", "phase_step_over_2pi",
         ],
@@ -236,7 +209,7 @@ function exp2_saddle_ed()
                 r.bw_full, r.bw_proj, r.bw_star,
                 r.bw_full / r.bw_proj, r.bw_full / r.bw_star,
                 r.rel_rms_proj, r.rel_rms_star, r.stark_shift,
-                r.dE_sad_full, r.dE_sad_proj, r.dE_sad_star,
+                r.dE_sad_full, r.dE_sad_proj, r.dE_sad_star, r.mean_projector_weight, r.min_projector_weight,
             ))
         end
     end
@@ -244,13 +217,14 @@ function exp2_saddle_ed()
         joinpath(OUTDIR, "saddle_ed_spectra.csv"),
         [
             "units: energies in E_C (or V_1 for v1); N_phi = 3N + 1 square torus; full Hilbert space dim = binomial(N_phi, N)",
+            "one_hole_gap is the separation above the clean one-hole manifold. RMS uses sorted, centered levels and projected bandwidth",
             "bw_proj uses exact projected 1-QH Harper matrix P_qh V_sad P_qh; bw_star uses naive point-charge e*=e/3, l_B*=sqrt(3) l_B",
         ],
         [
-            "N", "N_phi", "interaction", "clean_gap", "V0", "V0_over_gap",
+            "N", "N_phi", "interaction", "one_hole_gap", "V0", "V0_over_gap",
             "bw_full", "bw_proj", "bw_star", "bw_full_over_proj", "bw_full_over_star",
             "rel_rms_proj", "rel_rms_star", "stark_shift",
-            "dE_sad_full", "dE_sad_proj", "dE_sad_star",
+            "dE_sad_full", "dE_sad_proj", "dE_sad_star", "mean_projector_weight", "min_projector_weight",
         ],
         rows_sp,
     )
@@ -285,125 +259,7 @@ end
 # ---------------------------------------------------------------------------
 # Experiment 4: 2D Non-local FFT-ADMM screening & saddle statistics
 # ---------------------------------------------------------------------------
-function exp4_screening_2d()
-    println("\n=== Experiment 4: 2D non-local screening & saddle statistics ===")
-    t0 = time()
-    Nx, Ny = 128, 128
-    Lx, Ly = 160.0, 160.0 # ~ 1.3 um at B = 10 T (l_B = 8.1 nm)
-    nu_bar = 1.0 / 3.0
-    n_d = nu_bar / (2.0 * pi) # n_d = n (single-layer compensation)
-    c13 = [CuspState(1.0 / 3.0, 0.065, 1.0 / 3.0)] # representative thick-well 1/3 gap
-    c_slot_exact = slot_self_energy_coeff(; nk = 48, nu = 48)
-
-    configs = [
-        ("bare_TF_ds6",      6.0, 0.0,  0.0, 1.5, 0.0, false),
-        ("bare_TF_ds8",      8.0, 0.0,  0.0, 1.5, 0.0, false),
-        ("bare_TF_ds10",    10.0, 0.0,  0.0, 1.5, 0.0, false),
-        ("negcomp_ds8",      8.0, 0.0, -0.45, 1.5, 0.0, false),
-        ("qp_blur_ds8",      8.0, 0.0, -0.45, 1.5, sqrt(3.0), false),
-        ("sc_img_ds6",       6.0, 0.0, -0.45, 1.5, sqrt(3.0), true),
-        ("sc_img_ds8",       8.0, 0.0, -0.45, 1.5, sqrt(3.0), true),
-        ("sc_img_ds10",     10.0, 0.0, -0.45, 1.5, sqrt(3.0), true),
-        ("corr_donor_ds8",   8.0, 4.0, -0.45, 1.5, sqrt(3.0), true),
-    ]
-
-    rows = Any[]
-    for (name, ds, lcorr, cxc, lxc, rqp, use_sc) in configs
-        ts = time()
-        V_dis = generate_donor_potential(Nx, Ny, Lx, Ly, n_d, ds; seed = 2026, corr_length = lcorr)
-        p = ScreeningParams(T = 0.002, lambda_z = 0.8, c_xc = cxc, l_xc = lxc, R_qp = rqp)
-        v_rms_bare = std(V_dis)
-        if use_sc
-            out = solve_screening_sc_gaps(
-                V_dis, Lx, Ly, nu_bar, c13, p;
-                c_geom = c_slot_exact, R_reg_fac = 0.0, tol_nu = 0.005, maxiter_inner = 350, tol_inner = 1e-6,
-            )
-            res = out.res
-            mean_ratio = out.mean_ratios[1]
-            a_med = out.a_med[1]
-            mask = abs.(res.z .- (1.0 / 3.0)) .<= 0.005
-            f_inc = mean(mask)
-        else
-            res = solve_screening_2d(V_dis, Lx, Ly, nu_bar, c13, p; maxiter = 350, tol = 1e-6)
-            mean_ratio = 1.0
-            dist, mask = estimate_strip_halfwidths(res.z, Lx, Ly, 1.0 / 3.0, 0.005)
-            f_inc = mean(mask)
-            a_med = any(mask) ? median(dist[mask]) * 2.0 : 0.0
-        end
-        # Extract saddles inside incompressible region (also verify smooth Gaussian filter not needed)
-        sads = extract_saddles(res.V_tot, Lx, Ly; mask = mask, min_curv = 1e-6)
-        etun_med = isempty(sads) ? NaN : median([s.E_tun_el for s in sads])
-        ds_eff = 0.065 * mean_ratio
-        a_eff_from_etun = (isempty(sads) || ds_eff <= 0 || etun_med <= 0) ? NaN : sqrt(ds_eff / (2.0 * etun_med))
-        dt = time() - ts
-        push!(rows, (
-            name, ds, lcorr, cxc, rqp, Int(use_sc),
-            v_rms_bare, std(res.V_tot), std(res.nu),
-            f_inc, mean_ratio, a_med, length(sads),
-            etun_med, ds_eff > 0 ? etun_med / ds_eff : NaN, a_eff_from_etun,
-            Int(res.converged), res.iters, dt,
-        ))
-        @printf("  %-15s f_inc=%.3f Ds/Dh=%.3f N_sad=%3d Etun/Ds=%.3f Vrms=%.3f->%.3f (%.2fs)\n",
-                name, f_inc, mean_ratio, length(sads),
-                ds_eff > 0 ? etun_med / ds_eff : NaN, v_rms_bare, std(res.V_tot), dt)
-    end
-    write_csv_with_header(
-        joinpath(OUTDIR, "screening_2d_summary.csv"),
-        [
-            "grid: 128x128, box L=160 l_B, nu_bar=1/3, n_d=nu_bar/(2pi), Delta_h=0.065 E_C, T=0.002 E_C, lambda_z=0.8 l_B",
-            "units: lengths in l_B, energies in E_C, wall_time in s",
-            "a_eff_from_etun = sqrt(Delta_s / (2 E_tun_med)) is the effective saddle width in units of l_q = sqrt(3) l_B",
-        ],
-        [
-            "config", "d_s_lB", "l_corr_lB", "c_xc", "R_qp_lB", "sc_image",
-            "V_bare_rms", "V_scr_rms", "nu_rms",
-            "frac_incomp", "mean_Ds_over_Dh", "a_med_lB", "n_saddles",
-            "E_tun_med", "E_tun_over_Ds", "a_over_lq_from_etun",
-            "converged", "iters", "wall_s",
-        ],
-        rows,
-    )
-
-    # 4b. Multi-fraction simultaneous screening sweep across LLL (nu_bar in [0.28, 0.72])
-    cusps_lll = [
-        CuspState(1/3, 0.065, 1/3),
-        CuspState(2/5, 0.035, 1/5),
-        CuspState(3/7, 0.023, 1/7),
-        CuspState(4/7, 0.023, 1/7),
-        CuspState(3/5, 0.035, 1/5),
-        CuspState(2/3, 0.065, 1/3),
-    ]
-    rows_mf = Any[]
-    p_mf = ScreeningParams(T = 0.0015, lambda_z = 0.8, c_xc = -0.40, l_xc = 1.5, R_qp = 1.5)
-    for nu_b in (1/3, 0.365, 2/5, 3/7, 0.50, 4/7, 3/5, 2/3)
-        n_d_b = nu_b / (2.0 * pi)
-        V_dis = generate_donor_potential(Nx, Ny, Lx, Ly, n_d_b, 9.0; seed = 77)
-        out = solve_screening_sc_gaps(
-            V_dis, Lx, Ly, nu_b, cusps_lll, p_mf;
-            c_geom = c_slot_exact, R_reg_fac = 0.0, tol_nu = 0.004, maxiter_inner = 300, tol_inner = 1e-6,
-        )
-        push!(rows_mf, (
-            nu_b, std(out.res.nu),
-            out.frac_incomp[1], out.frac_incomp[2], out.frac_incomp[3],
-            out.frac_incomp[4], out.frac_incomp[5], out.frac_incomp[6],
-            out.mean_ratios[1], out.mean_ratios[2], out.mean_ratios[3],
-        ))
-    end
-    write_csv_with_header(
-        joinpath(OUTDIR, "screening_multifraction_lll.csv"),
-        [
-            "grid: 128x128, L=160 l_B, d_s=9 l_B, T=0.0015 E_C, simultaneous 6 Jain cusps with SC slot image screening",
-            "f_* = area fraction with |z - nu_*| <= 0.004; r_* = mean Delta_s / Delta_h inside that incompressible domain",
-        ],
-        [
-            "nu_bar", "nu_rms",
-            "f_1_3", "f_2_5", "f_3_7", "f_4_7", "f_3_5", "f_2_3",
-            "r_1_3", "r_2_5", "r_3_7",
-        ],
-        rows_mf,
-    )
-    @printf("  Experiment 4 done in %.2f s\n", time() - t0)
-end
+include("screening_sweeps.jl")
 
 # ---------------------------------------------------------------------------
 # Experiment 5: BD-CSN coherence crossover, block CG error, & transfer matrix
@@ -452,7 +308,7 @@ function exp5_bdcsn()
                     T_mat = 1.0 ./ (1.0 .+ exp.(-(x .+ dx_mat)))
                     res = solve_hallbar_bdcsn(T_mat, p; seed = 5000 + samp, n_terminals = 6)
                     # Add background nu_bg = 1 to avoid 1/0 divergence in R_xx/R_xy when T -> 0!
-                    # (Represents the nu = 1 -> 2 IQHE transition, or CF nu* = 1 -> 2 -> electron 1/3 -> 2/5!)
+                    # This open-bar calculation is for the integer 1 -> 2 channel model.
                     # Add 1 ideal CW background channel (1->2->3->4->5->6->1):
                     G_tot = copy(res.G_term)
                     for a in 1:6
@@ -466,7 +322,7 @@ function exp5_bdcsn()
                 end
                 rxx_curve[ix] = s_rxx / nsamp
                 rxy_curve[ix] = s_rxy / nsamp
-                # Also convert CF (1 -> 2) to electron (1/3 -> 2/5) via exact modular rule (two_k = 2)
+                # Illustrative arithmetic only. Equipotential-contact fractional bars require a separate calculation.
                 push!(rows_tr, (
                     mode, sig_x, xi_c, p, l_phi, x,
                     rxx_curve[ix], rxy_curve[ix],
@@ -485,11 +341,11 @@ function exp5_bdcsn()
         [
             "6-terminal Hall bar 12x6, averaged over 10 disorder/phase realizations, nu = 1 -> 2 transition (CF nu* = 1 -> 2)",
             "units: R_xx, R_xy in h/e^2 (dictionary sign: R_xy > 0); l_phi in saddle-lattice link units",
-            "electron 1/3 -> 2/5 columns apply exact inhomogeneous Ioffe-Larkin shift R_xy^e = R_xy^CF + 2, R_xx^e = R_xx^CF",
+            "last two columns copy integer Rxx and add 2 to Rxy as illustrative postprocessing; only the integer open bar was solved",
         ],
         [
             "mode", "sigma_x", "xi_corr", "p_deph", "L_phi_links", "x_bias",
-            "Rxx_1to2", "Rxy_1to2", "Rxx_1_3_to_2_5", "Rxy_1_3_to_2_5",
+            "Rxx_1to2", "Rxy_1to2", "illustrative_Rxx_copy", "illustrative_Rxy_plus2",
         ],
         rows_tr,
     )
@@ -544,7 +400,7 @@ function exp5_bdcsn()
         rows_cg,
     )
 
-    # 5c. Coherent Chalker-Coddington transfer-matrix scaling check
+    # 5c. Finite-width Chalker-Coddington transfer-matrix diagnostic, one path per width.
     rows_tm = Any[]
     for M in (4, 6, 8, 12)
         nsl = M <= 8 ? 3000 : 1800
@@ -556,6 +412,7 @@ function exp5_bdcsn()
     write_csv_with_header(
         joinpath(OUTDIR, "cc_transfer_matrix.csv"),
         [
+            "stderr_gamma is a nominal one-column block SEM, ignoring serial correlation; gamma_min pairs the two middle QR rates",
             "coherent (p=0) Chalker-Coddington strip of width 2M links (M A/B saddle pairs per double layer)",
             "T = 1/(1 + exp(2*theta_x)), critical point theta_x = 0 (compare Slevin & Ohtsuki 2009, arXiv:0905.1163)",
         ],
@@ -566,18 +423,18 @@ function exp5_bdcsn()
 end
 
 # ---------------------------------------------------------------------------
-# Experiment 6: Illustrative end-to-end LLL GaAs field trace (nu in [0.27, 1.15])
+# Experiment 6: Illustrative periodic LLL sheet resistivities (nu in [0.27, 1.15])
 # ---------------------------------------------------------------------------
 function exp6_prototype_trace()
-    println("\n=== Experiment 6: Illustrative end-to-end GaAs LLL trace ===")
+    println("\n=== Experiment 6: Illustrative periodic sheet resistivities ===")
     t0 = time()
     gaas = load_gaas_constants()
-    # Representative high-mobility GaAs sample parameters (n = 1.5e11 cm^-2, d_s = 70 nm, T = 100 mK & 250 mK)
+    # Synthetic density and spacer. This experiment reads only GaAs constants from disk.
     n_2d = 1.5e15        # m^-2 (= 1.5e11 cm^-2)
     d_s_m = 70e-9        # m (= 70 nm)
     n_d_m = n_2d         # compensated donor density (illustrative)
     R_K = gaas.h / gaas.e^2
-    c_slot_exact = slot_self_energy_coeff(; nk = 48, nu = 48)
+    c_slot_num = slot_self_energy_coeff(; nk = 48, nu = 48)
 
     # Illustrative finite-thickness clean gaps Delta_h / E_C for LLL Jain sequence around nu = 1/2
     # (explicitly labeled as ILLUSTRATIVE pending runs/cl-gaps/)
@@ -608,7 +465,7 @@ function exp6_prototype_trace()
             T_ec = T_K / EC_K
             ds_lB = d_s_m / lB
             nd_lB2 = n_d_m * lB^2
-            # Unscreened RMS filling fluctuation & typical gradient from exact donor spectrum
+            # Model RMS for an ideal uncorrelated donor plane; gradient estimated from one setback length.
             dnu_rms = sqrt(pi * nd_lB2 / (2.0 * ds_lB^2))
             g_nu = dnu_rms / ds_lB
 
@@ -626,7 +483,7 @@ function exp6_prototype_trace()
             a_eff = Dict{Int,Float64}()
             for (p, Dh) in cf_gaps
                 q_s = 1.0 / abs(2 * p + 1)
-                sc = solve_strip_width_sc(Dh, q_s, g_nu; c_geom = c_slot_exact, R_reg = 0.0)
+                sc = solve_strip_width_sc(Dh, q_s, g_nu; c_geom = c_slot_num, R_reg = 0.0)
                 if sc.survived
                     push!(surviving_p, p)
                     ds_eff[p] = sc.Delta_s
@@ -634,14 +491,8 @@ function exp6_prototype_trace()
                 end
             end
 
-            # Evaluate CF conductivity tensor:
-            # Outside the central RMF compressible window (where |1 - 2 nu| is large enough that
-            # |nu_CF| <= 4.5), use periodic BD-CSN (p=1 incoherent fast path) summed over thermally
-            # active saddle channel between adjacent integer CF fillings p_lo -> p_hi!
-            # Inside the compressible window around nu = 1/2 (no surviving incompressible strip),
-            # smoothly blend into the Drude/MPW random-magnetic-field CF tensor.
+            # Synthetic CF network channels and an empirical blend into a model RMF metal.
             nu_cf = abs(1.0 - 2.0 * nu) > 1e-4 ? nu / (1.0 - 2.0 * nu) : sign(1.0 - 2.0 * nu) * 1e4
-            w_rmf = exp(-((nu - 0.5) / (1.4 * dnu_rms + 0.025))^2)
 
             # Compressible MPW CF conductivity (Drude-like with B* = B(1 - 2nu), tau_rmf from sxx_rmf)
             # At B* = 0: sxx = sxx_rmf, sxy = 0. At nonzero B*: mu* B* = sxx_rmf / |nu_cf| (since sxy_clean = -nu_cf).
@@ -658,14 +509,9 @@ function exp6_prototype_trace()
                 rxx_e, rxy_e = sigma_to_rho(0.05, -nu)
                 regime = "above_nu1"
             else
-                # Multi-channel parallel sum over ALL surviving integer CF Landau-level
-                # transitions (p -> p+1) for both positive B* (p = 0..3: 0->1/3->2/5->3/7->4/9)
-                # and negative B* (p = -4..-2: 4/7->3/5->2/3->1), with exact DHM Eq. (1)
-                # thermally assisted tunneling at every saddle:
-                #   - zero discontinuous bracket switches,
-                #   - automatic QP + QH factor-of-2 Polyakov-Shklovskii prefactor at each plateau center,
-                #   - exact Ruzin-Feng semicircle across every isolated transition,
-                #   - strictly monotonic rho_xy(B) across all plateaus!
+                # Sum fixed channels in parallel. Each logistic uses the heuristic energy width
+                # hypot(k_B*T, E_tun/pi). DHM Eq. (1) is integrated only in Experiment 3.
+                # Collapsed strips use the fallback gap 0.01 E_C and half-width 2 l_B below.
                 sxx_cf_net = 0.0
                 sxy_cf_net = 0.0
                 if nu < 0.5
@@ -682,17 +528,17 @@ function exp6_prototype_trace()
                         a_m = get(a_eff, m, 2.0)
                         q_m = 1.0 / (2.0 * m + 1.0)
                         et_m = ds_m / (2.0 * (a_m * sqrt(q_m))^2)
-                        # Thermally averaged Fertig-Halperin transmission (exact T -> 0 and high-T limits)
+                        # Synthetic thermal/tunnelling logistic on a regular periodic network.
                         T_net = Matrix{Float64}(undef, 16, 16)
                         for j in 1:16, i in 1:16
-                            nu_loc = nu + 0.5 * dnu_rms * z_net[i, j] # screened residual filling fluctuation
+                            nu_loc = nu + 0.5 * dnu_rms * z_net[i, j] # seeded model filling fluctuation
                             dE = ((nu_loc - nu_mid) / dn_half) * (0.5 * ds_m)
-                            # Effective DHM width combining thermal k_B T and tunneling E_tun / pi
+                            # Heuristic energy width
                             beta_eff = 1.0 / hypot(T_ec, et_m / pi)
                             x_arg = clamp(dE * beta_eff, -60.0, 60.0)
                             T_net[i, j] = 1.0 / (1.0 + exp(-x_arg))
                         end
-                        # Skip fast when deeply filled or deeply empty (exact 0 / -1)
+                        # Snap a saturated channel to its limiting value within the cutoff.
                         t_min, t_max = extrema(T_net)
                         if t_min > 1.0 - 1e-12
                             sxy_cf_net -= 1.0
@@ -741,7 +587,7 @@ function exp6_prototype_trace()
                 end
 
                 # Smooth interpolation into compressible MPW random-magnetic-field metal near nu = 1/2
-                # where high-order Jain strips (|p| >= 5) overlap and dissolve
+                # The crossover width and exponent are phenomenological inputs.
                 w_rmf = exp(-((nu - 0.5) / (0.048))^4)
                 sxx_cf = (1.0 - w_rmf) * sxx_cf_net + w_rmf * sxx_cf_metal
                 sxy_cf = (1.0 - w_rmf) * sxy_cf_net + w_rmf * sxy_cf_metal
@@ -764,7 +610,8 @@ function exp6_prototype_trace()
     write_csv_with_header(
         joinpath(OUTDIR, "prototype_fqhe_trace.csv"),
         [
-            "ILLUSTRATIVE END-TO-END PROTOTYPE TRACE (NOT an accepted sample prediction; uses illustrative clean gaps pending runs/cl-gaps/)",
+            "ILLUSTRATIVE PERIODIC SHEET RESISTIVITIES; synthetic sample, placeholder gaps, seeded Gaussian saddles, fallback widths and empirical RMF crossover",
+            "input_sha256: $(gaas.input_sha256)  data/materials/gaas.toml",
             "material constants read from data/materials/gaas.toml: m*=0.067 m_e, eps=12.6, R_K=h/e^2",
             "sample params: n = 1.5e11 cm^-2, d_s = 70 nm, n_d = n, T = 80, 200, 450 mK",
             "units: B in T, EC_K in K, rho in h/e^2 (and Ohm in *_ohm columns), dictionary sign rho_xy > 0",
@@ -781,7 +628,7 @@ end
 
 function main()
     t_all = time()
-    println("Starting sp-transport experiments (commit $COMMIT, threads=$(Threads.nthreads()))")
+    println("Starting sp-transport experiments (working-tree base $BASE_HEAD, threads=$(Threads.nthreads()))")
     exp1_slot_screening()
     exp2_saddle_ed()
     exp3_dhm_arrhenius()

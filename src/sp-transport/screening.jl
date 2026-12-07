@@ -10,8 +10,7 @@ solver for a quantum Hall electron gas with:
   - optional quasiparticle-size coarse-graining kernel G_{R_qp}(q),
   - self-consistent local strip-width estimation & image-charge gap
     renormalization Delta_s(r) = Delta_h - c_geom * q_*^2 / sqrt(a(r)^2 + R_reg^2),
-  - ADMM (FFT + exact 1D scalar Newton proximal operator) solver that remains
-    well-conditioned even at T / Delta_s = 1e-4,
+  - FFT-ADMM with a scalar proximal solve and reported final residuals,
   - remote-donor disorder generator (uncorrelated Poisson and freeze-out
     correlated structure factor) + rare sharp background impurities,
   - saddle-point detector extracting (x, y, E_s, U_x, U_y, E_tun) inside
@@ -22,6 +21,7 @@ local density represented by dimensionless filling nu(r) = 2 pi l_B^2 n(r)).
 """
 module NonLocalScreening
 
+using ..SlotScreening: solve_strip_width_sc
 using FFTW
 using LinearAlgebra
 using Random
@@ -695,18 +695,13 @@ end
 
 """
     solve_screening_sc_gaps(V_dis, Lx, Ly, nu_bar, cusps, p::ScreeningParams;
-                            c_geom=2/pi, R_reg_fac=1.0, outer_iters=12, damping=0.5,
-                            tol_nu_fac=0.05, kwargs...)
+                            c_geom=2/pi, R_reg_fac=1.0, tol_nu=0.01,
+                            maxiter_inner=400, tol_inner=1e-6)
 
-Outer self-consistent loop coupling the 2D non-local electrostatic screening
-solver to the local image-charge gap renormalization:
-    Delta_s(r) = max(0, Delta_h - c_geom * q_*^2 / sqrt(a_eff(r)^2 + R_reg^2)),
-where `a_eff(r)` is estimated from the local background unscreened filling
-gradient |grad nu_0(r)| via the local CSG + image-charge self-consistent law
-(smooth, mesh-independent, avoids pixel-level collapse oscillations!) AND
-compared with direct EDT strip half-width `dist(r)`.
-
-Returns `(res, deltas_map, mean_ratio, frac_incomp, a_med)`.
+Use the gradient of one gapless density solve to set each pixel's local
+strip width and image-reduced gap. Hold these maps fixed in one cusped ADMM
+solve. Its final density only enters the reported filling-window statistics.
+The legacy outer_iters and damping keywords are unused.
 """
 function solve_screening_sc_gaps(
     V_dis::Matrix{Float64},
@@ -741,33 +736,16 @@ function solve_screening_sc_gaps(
         deltas[:, :, k] .= cusps[k].Delta_h
     end
 
-    # Fixed-point update on local CSG strip half-width a_k(r) with image-charge screening
+    # Solve a local embedded-strip width at each fixed background gradient.
     a_maps = zeros(Float64, Nx, Ny, nc)
     for k in 1:nc
         c = cusps[k]
         R_reg = R_reg_fac / sqrt(c.q_star) # ~ l_B* = l_B / sqrt(q_*)
         @inbounds for j in 1:Ny, i in 1:Nx
             g = max(g_nu[i, j], 1e-8)
-            ds = c.Delta_h
-            a = sqrt(2.0 * (ds / c.q_star) / (pi * g))
-            for _ in 1:80
-                ds_new = c.Delta_h - c_geom * (c.q_star^2) / sqrt(a * a + R_reg * R_reg)
-                if ds_new <= 0.0
-                    ds = 0.0
-                    a = 0.0
-                    break
-                end
-                a_new = sqrt(2.0 * (ds_new / c.q_star) / (pi * g))
-                if abs(a_new - a) < 1e-10 * max(1.0, a)
-                    ds = ds_new
-                    a = a_new
-                    break
-                end
-                ds = ds_new
-                a = a_new
-            end
-            deltas[i, j, k] = ds
-            a_maps[i, j, k] = a
+            strip = solve_strip_width_sc(c.Delta_h, c.q_star, g; c_geom, R_reg)
+            deltas[i, j, k] = strip.Delta_s
+            a_maps[i, j, k] = strip.a
         end
     end
 

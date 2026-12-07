@@ -1,6 +1,7 @@
 # node: sp-transport
 # code: src/sp-transport/run_experiments.jl
-# git_head: 1b377c1
+# historical_working_tree_base: 1b377c1
+# first_archived_artifacts: 47f883d (historical run provenance in provenance.md)
 # generated: 2026-12-07T10:12:45
 # units: a in l_B; energies in E_C; q_star = 1/3, R_qp = sqrt(3) l_B
 # rel_curv = delta(V_1 - V_3) / (V_1 - V_3) for electron pair at center of circular hole r < a

@@ -1,18 +1,9 @@
 """
-Exact LLL torus diagonalization test of a single Laughlin nu = 1/3 quasihole
-(N_phi = 3 N + 1) traversing a smooth periodic Harper saddle potential:
-
-    V_sad(x, y) = V_0 * [cos(2 pi x / L_1) - cos(2 pi y / L_2)].
-
-Tests three foundational hypotheses of saddle-point FQH transport models
-(Polyakov & Shklovskii 1995; d'Ambrumenil, Halperin & Morf 2011):
-  1. Effective magnetic translation algebra / flux alpha* = 3 / N_phi
-     (effective magnetic length l_B* = sqrt(3) l_B).
-  2. Exact quasihole density form factor F_qh(q) vs naive point-particle
-     LLL Gaussian form factor F_0*(q) = exp(-q^2 (3 l_B^2) / 4).
-  3. Full interacting many-body spectrum (H_int + V_sad) vs projected 1-QH
-     Harper effective Hamiltonian as V_0 increases toward the neutral gap Delta_n.
-
+Finite LLL torus diagonalization for a single quasihole at N_phi = 3 N + 1.
+Compute projected electron-density amplitudes, translation phases, and low
+eigenvalues of H_int + V_0 [cos(2 pi x/L_1) - cos(2 pi y/L_2)]. Compare with
+the clean one-hole projection and a point-particle LLL Gaussian. The torus
+has no scattering leads.
 Also provides exact non-interacting Fertig-Halperin (1987) saddle transmission
 and d'Ambrumenil-Halperin-Morf (2011) Eq. (1) thermally-assisted tunneling
 Arrhenius inflection analysis.
@@ -433,7 +424,7 @@ in every K_y = 0, ..., N_phi - 1 sector for N electrons at N_phi = 3N + 1 on a
 rectangular torus.
 
 Returns `(N_phi, bases, idxs, vecs, E0, E1, gap)` where `gap = minimum(E1) - maximum(E0)`
-is the neutral excitation gap above the N_phi-fold degenerate 1-QH band.
+is the separation above the clean one-hole manifold at this flux.
 """
 function single_qh_manifold(
     N::Int;
@@ -466,6 +457,7 @@ function single_qh_manifold(
             vecs[ky+1] = F.vectors[:, 1]
         else
             vals, vs, info = eigsolve(H, 2, :SR; issymmetric=true, tol=1e-12, krylovdim=25)
+            info.converged >= 2 || error("clean one-hole sector $ky did not converge")
             E0[ky+1] = real(vals[1])
             E1[ky+1] = real(vals[2])
             vecs[ky+1] = real.(vs[1])
@@ -474,11 +466,8 @@ function single_qh_manifold(
         idxs[ky+1] = id
     end
 
-    # Fix smooth gauge across K_y using magnetic translation T_1 (shift j -> j + 1 mod N_phi):
-    # Wait: shifting every orbital by +1 shifts K_y by +N mod (3N+1). Since gcd(N, 3N+1) = 1,
-    # iterating T_1 generates ALL sectors with identical eigenvalues!
-    # Fix sign of vecs[ky+1] so that <ky+1 | e^{i q_y y} | ky> is real and negative (quasihole
-    # has electron density DEFICIT -1/3, so rho_q = -(1/3) F_qh(q)).
+    # Choose the signs of adjacent clean-sector eigenvectors so that successive
+    # y-density matrix elements are real and nonpositive.
     for ky in 0:(N_phi-2)
         R = build_rhoq_matrix(bases[ky+2], bases[ky+1], idxs[ky+2], N_phi, 0, 1; aspect=aspect)
         ov = real(dot(vecs[ky+2], R * vecs[ky+1]))
@@ -494,14 +483,10 @@ end
 """
     quasihole_form_factor(mf, s_list; aspect=1.0)
 
-From a 1-QH manifold `mf` (from `single_qh_manifold`), extract the exact
-projected density matrix elements rho_qh(q_x) = <K_y | rho_{(s,0)} | K_y>
-at q_x = 2 pi s / L_1 for s in s_list, and compare:
-  - |rho_qh(q)| (should approach 1/3 as q -> 0!)
-  - normalized form factor |F_qh(q)| = 3 |rho_qh(q)|
-  - naive point-particle LLL Gaussian F_0*(q) = exp(-3 q^2 / 4) (l_B* = sqrt(3) l_B)
-  - electron bare LLL Gaussian F_0(q) = exp(-q^2 / 4)
-  - effective orbital step delta_j checking phase cos(2 pi s * 3 K_y / N_phi) (alpha* = 3/N_phi!).
+For momentum index s, evaluate the electron-density matrix element in a clean
+one-hole translation sector. F_qh is its magnitude times three for comparison
+to the point-QH LLL Gaussian at nonzero q. At s=0 the operator is N*I.
+A normalized localized defect profile requires bulk-background subtraction.
 """
 function quasihole_form_factor(mf, s_list; aspect::Float64=1.0)
     N_phi = mf.N_phi
@@ -545,7 +530,8 @@ at N_phi = 3N + 1 against:
   2. Naive point-charge (e* = e/3, l_B* = sqrt(3) l_B) Harper Hamiltonian (using F_0*(q_1)).
 
 Returns vector of named tuples with bandwidths, RMS spectral errors, and the
-exact saddle-point level spacing at mid-band (which controls saddle tunneling).
+mean and minimum clean-subspace weights, and the spacing across the middle levels.
+The RMS compares sorted, separately centered spectra in projected bandwidth units.
 """
 function compare_saddle_spectra(
     N::Int,
@@ -597,18 +583,26 @@ function compare_saddle_spectra(
     Hint = build_interaction_matrix(states, idx, terms)
     Hhar = build_harper_matrix(states, idx, N_phi; aspect=aspect, Vx=1.0, Vy=1.0)
 
+    sector_rows = [[idx[st] for st in basis] for basis in mf.bases]
     mid = div(N_phi + 1, 2)
     out = NamedTuple[]
     for V0 in V0_list
         H = Hint + V0 * Hhar
-        evals_full = if length(states) <= 900
-            sort(eigvals(Symmetric(Matrix(H))))[1:N_phi] .- e0_ref
+        energies, vectors = if length(states) <= 900
+            full = eigen(Symmetric(Matrix(H)), 1:N_phi)
+            full.values, eachcol(full.vectors)
         else
-            vs, _, _ = eigsolve(H, N_phi, :SR; issymmetric=true, tol=1e-9, krylovdim=max(2 * N_phi + 12, 45))
-            sort(real.(vs))[1:N_phi] .- e0_ref
+            vals, vecs, info = eigsolve(H, N_phi, :SR; issymmetric=true, tol=1e-9, krylovdim=max(2 * N_phi + 12, 45))
+            info.converged >= N_phi || error("full one-hole spectrum did not converge at V0=$V0")
+            order = sortperm(real.(vals))[1:N_phi]
+            real.(vals[order]), vecs[order]
         end
-        ep = V0 .* evals_proj_unit
-        es = V0 .* evals_star_unit
+        evals_full = energies .- e0_ref
+        # The clean ground vectors have disjoint support in momentum sectors.
+        weights = [sum(abs2(dot(u, view(v, rows))) for (u, rows) in zip(mf.vecs, sector_rows))
+                   for v in vectors]
+        ep = sort(V0 .* evals_proj_unit)
+        es = sort(V0 .* evals_star_unit)
         bw_full = evals_full[end] - evals_full[1]
         bw_proj = ep[end] - ep[1]
         bw_star = es[end] - es[1]
@@ -628,6 +622,8 @@ function compare_saddle_spectra(
                 V0=Float64(V0),
                 V0_over_gap=Float64(V0) / mf.gap,
                 clean_gap=mf.gap,
+                mean_projector_weight=mean_val(weights),
+                min_projector_weight=minimum(weights),
                 bw_full=bw_full,
                 bw_proj=bw_proj,
                 bw_star=bw_star,

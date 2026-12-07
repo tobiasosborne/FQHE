@@ -1,7 +1,9 @@
 # node: sp-transport
 # code: src/sp-transport/run_experiments.jl
-# git_head: 1b377c1
+# historical_working_tree_base: 1b377c1
+# first_archived_artifacts: 47f883d (historical run provenance in provenance.md)
 # generated: 2026-12-07T10:12:45
+# stderr_gamma: nominal single-column block SEM on one stream; gamma_min pairs the middle QR rates
 # coherent (p=0) Chalker-Coddington strip of width 2M links (M A/B saddle pairs per double layer)
 # T = 1/(1 + exp(2*theta_x)), critical point theta_x = 0 (compare Slevin & Ohtsuki 2009, arXiv:0905.1163)
 M,theta_x,n_slices,gamma_min,stderr_gamma,xi_M,Lambda_M,symplectic_pair_err

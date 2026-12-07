@@ -1,11 +1,12 @@
 # node: sp-transport
 # code: src/sp-transport/run_experiments.jl
-# git_head: 1b377c1
+# historical_working_tree_base: 1b377c1
+# first_archived_artifacts: 47f883d (historical run provenance in provenance.md)
 # generated: 2026-12-07T10:12:45
 # 6-terminal Hall bar 12x6, averaged over 10 disorder/phase realizations, nu = 1 -> 2 transition (CF nu* = 1 -> 2)
 # units: R_xx, R_xy in h/e^2 (dictionary sign: R_xy > 0); l_phi in saddle-lattice link units
-# electron 1/3 -> 2/5 columns apply exact inhomogeneous Ioffe-Larkin shift R_xy^e = R_xy^CF + 2, R_xx^e = R_xx^CF
-mode,sigma_x,xi_corr,p_deph,L_phi_links,x_bias,Rxx_1to2,Rxy_1to2,Rxx_1_3_to_2_5,Rxy_1_3_to_2_5
+# final columns illustrate a bulk shift applied arithmetically to integer open-bar outputs; the fractional open bar was not solved
+mode,sigma_x,xi_corr,p_deph,L_phi_links,x_bias,Rxx_1to2,Rxy_1to2,illustrative_Rxx_copy,illustrative_Rxy_plus2
 uniform,0,0,0,Inf,-2.5,0.11400549,0.88368742,0.11400549,2.8836874
 uniform,0,0,0,Inf,-2,0.17667032,0.81535173,0.17667032,2.8153517
 uniform,0,0,0,Inf,-1.5,0.23675654,0.73576071,0.23675654,2.7357607

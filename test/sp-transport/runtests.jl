@@ -11,7 +11,7 @@ using .SpTransport.SaddleED
 using .SpTransport.NonLocalScreening
 using .SpTransport.DephasedNetwork
 
-@testset "sp-transport exact physics suite" begin
+@testset "sp-transport model and numerical checks" begin
 
     # ------------------------------------------------------------------
     # 1. Exact 3D image-charge slot & hole screening (SlotScreening)
@@ -64,6 +64,8 @@ using .SpTransport.DephasedNetwork
         c52 = slot_self_energy_coeff(; nk = 52, nu = 52)
         @test 1.0 / pi < c52 < 2.0 / pi
         @test abs(c52 - c36) < 2e-4
+        # Independent composite product rule in scratch/review-sp-transport/slot_check.py.
+        @test c52 ≈ 0.47923905 atol = 2e-6
         # Near-wall single half-plane asymptotic (x0 = 0.95 a, d = 0.05 a)
         g_wall = slot_g_ind_point(0.95, 0.95, 0.0, 1.0; nk = 48, nu = 48)
         @test g_wall ≈ -1.0 / (pi * 0.05) rtol = 0.03
@@ -71,7 +73,7 @@ using .SpTransport.DephasedNetwork
         g_ab = slot_g_ind_point(0.2, -0.45, 0.6, 1.5; nk = 36, nu = 36)
         g_ba = slot_g_ind_point(-0.45, 0.2, 0.6, 1.5; nk = 36, nu = 36)
         @test g_ab ≈ g_ba rtol = 1e-10
-        # Finite thickness and finite compressibility strictly weaken image screening
+        # Check one vertical offset and one positive diagonal coefficient
         c_lz = slot_self_energy_coeff(; nk = 36, nu = 36, lz = 0.5)
         c_tf = slot_self_energy_coeff(; nk = 36, nu = 36, inv_chi = 0.5)
         @test 0.0 < c_lz < c36
@@ -87,16 +89,26 @@ using .SpTransport.DephasedNetwork
         @test abs(pp.dv[2] - pp.dv[4]) < 0.02 * abs(pp.dv[2])
 
         # Exact depressed-cubic saddle-node strip collapse (R_reg = 0)
-        Dh = 0.08; qs = 1.0 / 3.0; cg = hole_self_energy_coeff()
-        r_ref = solve_strip_width_sc(Dh, qs, 1e-3; c_geom = cg, R_reg = 0.0)
-        r_below = solve_strip_width_sc(Dh, qs, 0.999 * r_ref.g_c_exact; c_geom = cg, R_reg = 0.0)
-        r_above = solve_strip_width_sc(Dh, qs, 1.001 * r_ref.g_c_exact; c_geom = cg, R_reg = 0.0)
-        @test r_below.survived == true
-        @test r_below.a > r_ref.a_c_exact
-        @test r_below.ratio > 1.0 / 3.0
-        @test r_below.ratio < 0.36
-        @test r_above.survived == false
-        @test r_above.a == 0.0
+        # With D=3/2, q=c=1, put t=pi*g. Then t*a^3-3a+2=0.
+        # At t=1 it factors as (a-1)^2*(a+2); above 1 there is no positive root.
+        gc = 1 / pi
+        at(t; R=0.0) = solve_strip_width_sc(1.5, 1.0, t * gc; c_geom=1.0, R_reg=R)
+        @test at(1.0).survived
+        @test at(1.0).a ≈ 1.0 atol = 1e-14
+        @test at(1.0).ratio ≈ 1/3 atol = 1e-14
+        # Upper root calculated independently at 50 decimal digits.
+        @test at(0.999999).a ≈ 1.0005777950881721 atol = 1e-11
+        for t in (1.000001, 1.001)
+            r = at(t)
+            @test !r.survived
+            @test (r.a, r.Delta_s, r.ratio) == (0.0, 0.0, 0.0)
+        end
+        # For R=3 and a=4, sqrt(a^2+R^2)=5 and D_s=1 in this example.
+        reg = solve_strip_width_sc(1.1, 1.0, 1/(8pi); c_geom=0.5, R_reg=3.0)
+        @test reg.a ≈ 4.0 atol = 1e-13
+        @test reg.Delta_s ≈ 1.0 atol = 1e-13
+        @test at(1.000001; R=1.0).survived
+        @test !at(2.0; R=0.1).survived
     end
 
     # ------------------------------------------------------------------
@@ -128,8 +140,7 @@ using .SpTransport.DephasedNetwork
         # Exact 90-deg square-torus isotropy: |<ky|rho_{(1,0)}|ky>| == |<ky+1|rho_{(0,1)}|ky>|
         R01 = build_rhoq_matrix(mf_v1.bases[2], mf_v1.bases[1], mf_v1.idxs[2], 13, 0, 1)
         @test abs(dot(mf_v1.vecs[2], R01 * mf_v1.vecs[1])) ≈ ff_v1[1].abs_rho atol = 1e-11
-        # Exact anti-screening overshoot of the Laughlin 1/3 quasihole at q_1 = 0.695 l_B^-1:
-        # F_qh(q_1) = 3 |rho(q_1)| > 1 > F_star(q_1) due to positive plasma-screening ring!
+        # Finite-torus projected electron-density amplitude at the first mode.
         @test ff_v1[1].F_qh > 1.25
         @test ff_v1[1].F_qh > ff_v1[1].F_star_gauss
 
@@ -139,8 +150,9 @@ using .SpTransport.DephasedNetwork
         ps_c = ff_c[1].phase_step_over_2pi
         @test min(abs(ps_c - 3.0 / 13.0), abs(ps_c - 10.0 / 13.0)) < 1e-10
 
-        # Exact small-V0 perturbative agreement between full interacting H and projected 1-QH Harper
+        # First-order perturbative agreement between full interacting H and projected 1-QH Harper
         cmp = compare_saddle_spectra(4, [1e-4]; interaction = :coulomb)
+        @test 0.999 < cmp[1].min_projector_weight <= cmp[1].mean_projector_weight <= 1 + 1e-12
         @test cmp[1].rel_rms_proj < 1e-3
         @test abs(cmp[1].bw_full / cmp[1].bw_proj - 1.0) < 1e-3
 
@@ -204,7 +216,7 @@ using .SpTransport.DephasedNetwork
         r_lin = solve_screening_2d(V_lin, Lx, Ly, 0.4, CuspState[], p_ok)
         @test maximum(abs.(r_lin.V_tot .- r_lin.mu)) < 1e-13
 
-        # Exact 1D Chklovskii-Shklovskii-Glazman (1992) incompressible strip half-width
+        # Embedded straight-strip limit, Pikus–Efros (1993) and Efros (1999).
         # Choose nu_0(x) = nu_* + A sin(2 pi x / L) so g_nu = 2 pi A / L at x = 0, L/2.
         N1 = 1024; L1 = 400.0; nu_star = 1.0 / 3.0; A_nu = 0.20
         q1 = 2.0 * pi / L1
@@ -219,7 +231,8 @@ using .SpTransport.DephasedNetwork
         # Two identical strips in [0, L1): measure average half-width
         incomp_len = count(abs.(r1.z .- nu_star) .< 1e-4) * (L1 / N1)
         a_meas = incomp_len / 4.0 # 2 strips * full width 2a = 4a
-        @test abs(a_meas - a_exact) / a_exact < 0.04
+        @test r1.converged && max(r1.primal_res, r1.dual_res) < 1e-7
+        @test abs(a_meas - a_exact) / a_exact < 0.011
 
         # Exact saddle-point extractor on V(x,y) = V0 (cos(2 pi x/L) - cos(2 pi y/L))
         Ns = 64; Ls = 32.0; V0 = 0.15
@@ -263,7 +276,7 @@ using .SpTransport.DephasedNetwork
             sxx_e, sxy_e = cf_to_electron_sigma(sxx_cf, sxy_cf, 2)
             @test sxx_e^2 + (sxy_e + 11.0 / 30.0)^2 ≈ (1.0 / 30.0)^2 atol = 1e-14
         end
-        # (iii) Exact Polyakov-Shklovskii (e_*/e)^2 prefactor on Jain & reverse-flux plateaus
+        # (iii) Linear coefficient of the modular map at integer CF filling
         eps = 1e-6
         for (p, q_star) in ((1, 1 / 3), (2, 1 / 5), (3, 1 / 7), (4, 1 / 9), (-1, 1.0), (-2, 1 / 3), (-3, 1 / 5))
             sxx_e, sxy_e = cf_to_electron_sigma(eps, -Float64(p), 2)
@@ -272,13 +285,13 @@ using .SpTransport.DephasedNetwork
             @test sxx_e / eps ≈ q_star^2 rtol = 1e-6
         end
 
-        # Exact self-dual semicircle on a disordered periodic network (p = 1)
+        # Finite-disorder sanity check on one periodic network (p = 1)
         rng = MersenneTwister(123)
         x_dis = 1.5 .* randn(rng, 20, 20)
         x_dis .-= mean(x_dis)
         T_dis = 1.0 ./ (1.0 .+ exp.(-x_dis))
         sd = solve_periodic_incoherent(T_dis)
-        # Semicircle relation holds for arbitrary isotropic random two-phase network
+        # Radial deviation of this realization from the semicircle
         @test abs(sqrt(sd.sxx^2 + (sd.sxy + 0.5)^2) - 0.5) < 0.03
 
         # Multi-terminal open Hall-bar BD-CSN exact properties for p in {0, 0.35, 1.0}
