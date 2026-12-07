@@ -67,3 +67,79 @@ it is, or is not where the file says it is. The first two feed κ and E_Z/E_C di
 - **Recomputation at B = 10 T** (CODATA 2018 e, ħ, ε0, m_e, μB; m* = 0.067 m_e, ε_s = 12.6, g* = −0.44): ℓ_B = 8.113 nm; E_C = 14.086 meV; ħω_c = 17.279 meV; E_Z = 0.2547 meV; κ = 0.8152; E_Z/E_C = 0.01808. All four numbers quoted in the node (0.815, 0.0181, 14.086 meV, 17.279 meV) reproduce. Sensitivity of κ to ε_s: 12.35 → 0.8317; 12.9 → 0.7963; 13.18 → 0.7794; ε_s ± 0.5 (12.1, 13.1) → 0.849, 0.784.
 - **Sign convention.** The dictionary's Zeeman term ½ g* μ_B B σ_z with g* < 0 and E_Z = |g*| μ_B B is consistent with g* = −0.44 in the TOML (½ g* μ_B B = −0.127 meV per spin at 10 T). The TOML `conditions` say "g sign follows conduction-band convention", which matches. The sign is not independently measured by the cited source (see issue 2).
 - **Scope.** The node says it collects inputs and does not fit them to a trace: nothing from `ground-truth/` feeds the file. I did not edit anything outside `reviews/gt-materials.md`.
+
+
+# Review of gt-materials — round 2
+Reviewer: Claude Sonnet 5.5
+Verdict: ACCEPT
+
+All four round-1 provenance issues are resolved. The constants that drive the pipeline (m*, ε_s, g*) now each rest on a
+local file that contains the number it is cited for, and the 10 T scales recompute. Only minor issues remain.
+
+## Major issues
+None remaining.
+1. ε_s default — resolved. The default is now Strzalkowski, Joshi & Crowell 12.35 ± 0.09, cited to
+   `refs/strzalkowski-1976-gaas-dielectric/abstract.txt`. That file does contain "12.35 +/- 0.09" and the 100–300 K
+   range. Johnson 12.6 ± 0.5 is `default = false`, listed under `literature_alternatives` as "source not available
+   locally", and the node text says it is unverified.
+2. g* — resolved. Oestreich and the unsourced ±0.02 are gone. The TOML says "no statistical uncertainty stated" and
+   cites the two local sources, which contain the numbers: Yugova `g(GaAs)= −0.445` (source.txt l. 243) and Tutuc
+   `|g_b| = 0.44` (l. 51, 261).
+3. AlGaAs mass — resolved. The TOML now credits Vurgaftman (0 K, GaAs 0.067 and AlAs 0.15 m_0, zero bowing) and puts
+   Ioffe's 0.063 + 0.083x in `literature_alternatives`. Zero bowing is consistent with Table XII, which lists only
+   nonzero bowing parameters, and its entries cover E_g and Δ_so but no mass. AlAs 0.15 m_0 is at source.txt l. 797.
+4. Hu — resolved by withdrawal. `gaAs_2d_high_field_polaron` has `value = "not assigned; source not available
+   locally"`, no α range, and says the local file is a bot-check page. I confirmed the file is still a bot-check page
+   (385 characters of visible text). No claim now rests on it.
+
+## Minor issues and nits
+- **ε_s = 12.35 is an abstract-only value, and the labelling is adequate but not perfect.**
+  - Labelling: it appears in `conditions` ("abstract-only source"), in `location`, in the comment, in the node's
+    Unresolved list and in the results table. It is correctly described as a linear extrapolation to 0 K from 100–300 K
+    data, and not a direct cryogenic measurement.
+  - Provenance of the local record: `abstract.txt` is a paraphrase ("the accessible abstract returned by scholarly
+    indexing"), not a verbatim copy. I checked it independently against the scilit abstract of the paper (via web
+    search): "12.35 ± 0.09 … 10.31 ± 0.08 … 8.80 ± 0.07 for GaAs, CdTe, ZnSe", "from 100 to 300 °K … vary linearly".
+    The record is faithful. The same search returned a far-IR study quoting "12.8 ± 0.5 at 300 K and 12.6 ± 0.5 at 8 K",
+    which matches the Johnson alternative in magnitude. I did not trace that to Johnson itself.
+  - Suggested wording: put "a ≈2% shift relative to the unverified 12.6" next to the selected κ. The node does state
+    +2.0% for the change from 12.6 and about +0%/−6% for the alternatives. κ uncertainty from the quoted ±0.09 alone is
+    only 0.7%, so quote κ with the 2–6% systematic spread, not with the ±0.09.
+- **`refs/README.md` is stale.** The `snelling-1991-qw-gfactor` row still reads "Snelling et al. (1991)" for what is
+  Yugova et al., arXiv:physics/0610216. The `hu-1996` row does not say the file is a bot-check page. There is no Johnson
+  row. The node text explains the folder name, but the index should be fixed by the orchestrator. I did not edit it.
+- **`refs/hu-1996-resonant-polaron/abstract.html` and `johnson-pubmed.html` are still in `refs/`.** Their names suggest
+  abstracts that they are not. Rename them or add a "not a source" line to the index.
+- **Mass: bare versus polaron.** The unsupported converted polaron range is removed, as I asked. `gaAs_nonresonant_polaron_mass`
+  is now "not assigned" with the source's qualitative 1–2% statement. The 1–2% (and therefore up to ~1–2% in κ) ambiguity
+  in whether 0.067 is bare or polaron is not a numbered hypothesis. The th-model node should carry it.
+- **Page-location nits from round 1 are unchanged or only partly fixed.** I did not recheck them in detail. The Adachi
+  R8/R9 and R3/R4 placements and the CODATA -45/-46 pagination still look slightly loose. None affects a number.
+- **`algaas_conduction_band_mass` location** gives "journal pp. 5838-5839" for Sec. IV.A.1 and the AlAs discussion. The
+  AlAs 0.15 m_0 statement appears in the AlAs-parameter text that I located by content but did not map to a printed page.
+- **CBO domain is now machine-readable** (`x_max = 0.38`). Good. It is still `default = true` for a formula that mixes a
+  300 K direct-gap model with a 0 K partition ratio. This is stated in `temperature` and is acceptable for a baseline.
+- **"Checked" text in the node** says Johnson and Hu are "access walls", which is accurate. The TOML header on the Strzalkowski
+  default correctly says the Johnson record "is not used as default".
+
+## Checked
+- **TOML.** `tomllib` parses it. There are 32 `[constants.*]` tables and all have value, unit, uncertainty, conditions,
+  temperature, source, location and default. The default-true entries are m*, ε_s, g*, E_g and CBO items, lattice constants and
+  the seven fundamental constants. Default entries that carry caveats (ε_s, CBO) flag them in `conditions`, `temperature` or
+  comments.
+- **ε_s.** `abstract.txt` read in full. It contains 12.35 ± 0.09 and the 100–300 K data, and says "This is not a full-text
+  copy". Independent web check against the scilit abstract confirmed the numbers. `johnson-pubmed.html` is a 5.6 kB cookie
+  wall with no "12.6" (grep count 0). It is not cited as evidence.
+- **g*.** grep of `refs/snelling-1991-qw-gfactor/source.txt` finds g(GaAs) = −0.445 (l. 243), "−0.44 in GaAs" (l. 42) and
+  g∥(E) ≈ 0.445 + 3.38(E−1.519) − 2.21(E−1.519)². grep of `refs/tutuc-2002-spin-polarization/source.txt` finds |g_b| = 0.44
+  (l. 51, 261). No ±0.02 remains anywhere. The sign convention matches the dictionary Zeeman term, as in round 1.
+- **AlGaAs mass.** `refs/ioffe-nsm-algaas/basic.html` line 55 reads "0.063+0.083x m_o (x<0.45)", which now sits correctly in the
+  alternatives. Vurgaftman source.txt l. 797 (AlAs 0.15 m_0) and Table XII (no mass bowing) reproduce 0.067 + 0.083x.
+- **Ioffe values.** `basic.html` still has ε_s 12.90 − 2.84x and ε∞ 10.89 − 2.73x, as quoted.
+- **Hu.** `abstract.html` is 173 kB of markup with 385 characters of visible text and is a bot-check page. The TOML and the node
+  no longer attribute a numerical claim to it.
+- **10 T recomputation** (CODATA 2018 e, h → ħ = h/2π, ε0, m_e, μB; m* = 0.067 m_e, ε_s = 12.35, |g*| = 0.44) with
+  `bin/light -- .venv/bin/python`: ℓ_B = 8.1130 nm, E_C = 14.3715 meV, ħω_c = 17.2788 meV, E_Z = 0.25469 meV,
+  κ = 0.83174, E_Z/E_C = 0.017722. All six numbers quoted in the node (8.113, 14.371, 17.279, 0.2547, 0.8317, 0.01772) reproduce.
+  The stored ħ = 1.0545718176461565e-34 is exactly h/2π.
+- **Scope.** Nothing from `ground-truth/` feeds the file. I edited only `reviews/gt-materials.md`. No commits.
