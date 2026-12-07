@@ -6,7 +6,7 @@ Run (from the repository root):   bin/light -- .venv/bin/python -I data/samples/
 SOURCE  The figure is a 1-bit CCITT raster inside a scanned PDF (page 2 of refs/willett-1987-even-denominator/paper.pdf,
         image 5169 x 7129 px); there are no vector paths.  This script therefore follows the drawn lines on the pixel image.
         The PDF is not copied into this folder (APS copyright; see raw/PROVENANCE.md); the script reads it from refs/.
-METHOD  1. Axis calibration from the figure's own tick marks (31 bottom ticks 0..30 T; 5 left ticks 0..2 h/e^2), least squares;
+METHOD  1. Axis calibration from the figure's own tick marks (bottom ticks 0..30 T; the SIX labelled left ticks 0, 0.5, ..., 2.5 h/e^2), least squares;
            the fit residuals are printed and enter the stated digitisation error.
         2. rho_xy (monotone, drawn on top): column-by-column run tracking on the ink mask (continuity + expected line width).
         3. rho_xx: the ink with the rho_xy band and the bottom axis line removed splits into connected pieces; the pieces that
@@ -16,9 +16,10 @@ METHOD  1. Axis calibration from the figure's own tick marks (31 bottom ticks 0.
            itself breaks rho_xx, and along the axis line where rho_xx is ~0).  Needle tips of narrow peaks, which a minimum-cost
            path cuts, are recovered from the connected ink (tip recovery).
         Nothing is read from ground-truth/; nothing is taken from the paper's text except the axis labels (tick values).
-OUTPUT  rxy.csv, rxx.csv (B_T, R_ohm), rxx_plotted_units.csv, calibration.json.  rho_xx has NO labelled scale in Fig. 1
-        (see the headers and nodes/gt-iconic.md): rxx.csv applies an ESTIMATED scale (rxx_scale_estimate.py), rxx_plotted_units.csv is
-        the digitised value on the rho_xy axis scale (h/e^2 units) with no scale assumption beyond that axis.
+OUTPUT  rxy.csv (B_T, R_ohm), rxx_plotted_units.csv (B_T, rxx_plotted_units), calibration.json.  rho_xx has NO labelled scale in Fig. 1
+        (only its zero; see the headers and nodes/gt-iconic.md): rxx_plotted_units.csv is the longitudinal trace of record, a RASTER
+        NORMALISATION (pixels above the rho_xx zero divided by the pixels per h/e^2 of the rho_xy axis); it is NOT a unit of resistance,
+        and NO ohm-valued rho_xx file is delivered (an exploratory ratio estimate lives in exploratory/, see there).
 """
 import json, os, sys, hashlib, subprocess
 import numpy as np
@@ -62,17 +63,17 @@ for _ in range(3):
     Bt = np.array([p[0] for p in pairs], float); xt = np.array([p[1] for p in pairs])
     dxg, x0g = np.polyfit(Bt, xt, 1)
 res_B = (xt - (x0g + dxg * Bt)) / dxg
-seg = ink[900:3080, 1306:1330].sum(1)
-rows = [i + 900 for i, v in enumerate(seg) if v >= 18]
+seg = ink[800:3080, 1306:1330].sum(1)                          # rows 800+ : the top labelled tick (2.5 h/e^2) sits at row ~830; row ~767 (frame/label) lies above 800
+rows = [i + 800 for i, v in enumerate(seg) if v >= 18]
 tick_y = [np.mean(g) for g in groups(rows)]
-tick_y = [y for y in tick_y if 1200 < y < 2830]
-assert len(tick_y) == 5, tick_y
-yt = np.array(sorted(tick_y)); rv = np.array([2.0, 1.5, 1.0, 0.5, 0.0])      # labelled values (h/e^2), top to bottom
+tick_y = [y for y in tick_y if 800 < y < 2830]                 # the axis-line rows 3058-3074 are excluded
+assert len(tick_y) == 6, tick_y
+yt = np.array(sorted(tick_y)); rv = np.array([2.5, 2.0, 1.5, 1.0, 0.5, 0.0])      # labelled values (h/e^2), top to bottom
 sy, y0y = np.polyfit(yt, rv, 1)                                # rho_xy[h/e^2] = sy*y + y0y   (sy < 0)
 res_y = (sy * yt + y0y) - rv                                   # h/e^2
 px_per_T = dxg; px_per_unit = -1.0 / sy
 calib = dict(n_x_ticks_used=len(Bt), x0_px=x0g, px_per_T=px_per_T, B_resid_max_T=float(np.abs(res_B).max()), B_resid_rms_T=float(np.sqrt((res_B**2).mean())),
-             n_y_ticks=len(yt), y_ticks_px=yt.tolist(), px_per_h_over_e2=px_per_unit, rxy_resid_max=float(np.abs(res_y).max()), axis_zero_row=AXY)
+             n_y_ticks=len(yt), y_ticks_px=yt.tolist(), px_per_h_over_e2=px_per_unit, rxy_resid_max=float(np.abs(res_y).max()), rxy_resid_per_tick=res_y.tolist(), axis_zero_row=AXY)
 B_of_x = lambda x: (np.asarray(x, float) - x0g) / dxg
 RK = 6.62607015e-34 / 1.602176634e-19 ** 2          # h/e^2 (exact SI value), ohm
 rxy_of_y = lambda y: sy * np.asarray(y, float) + y0y          # h/e^2
@@ -176,11 +177,10 @@ print('rho_xx: pieces', piece_ids, 'points', len(Pxx), 'at-baseline points', int
 # ------------------------------------------------------------------ write outputs
 B_xy = B_of_x(xy_x[good]); R_xy = rxy_of_y(xy_y[good]) * RK; Rxy_units = rxy_of_y(xy_y[good])
 B_xx = B_of_x(Pxx[:, 0]); U_xx = rxx_plot_of_y(Pxx[:, 1])
-scale_file = os.path.join(here, 'rxx_scale.json')
-scale = json.load(open(scale_file)) if os.path.exists(scale_file) else None
 B_BREAK = float(B_of_x(2500.5))                   # the figure's break marks sit at x = 2497..2503 px in both traces
 sig_B = float(np.abs(res_B).max()) + 1.0 / px_per_T          # tick-fit residual + 1 px centre-line position
-sig_xy = float(np.abs(res_y).max()) + 1.0 / px_per_unit      # h/e^2
+sig_xy_comp = float(np.abs(res_y).max()) + 1.0 / px_per_unit     # h/e^2: tick-fit residual + 1 px centre line (computed)
+sig_xy = float(np.abs(res_y).max()) + 2.0 / px_per_unit          # QUOTED: + 1 more px for the sensitivity to where the slightly irregular printed ticks are read (an independent reading of the six ticks gave max residual 0.0046 h/e^2, +/-151 Ohm)
 sha = hashlib.sha256(open(pdf, 'rb').read()).hexdigest()
 try: commit = subprocess.run(['git', '-C', root, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
 except Exception: commit = 'unknown'
@@ -189,9 +189,9 @@ common = f"""# Source: R. Willett, J.P. Eisenstein, H.L. Stormer, D.C. Tsui, A.C
 # DIGITISED FROM A 1-BIT RASTER SCAN (5169 x 7129 px, about {px_per_T:.1f} px/T horizontally and {px_per_unit:.0f} px per h/e^2 vertically; the drawn line is ~6 px thick). NOT measured data: a reading of a printed figure.
 # Fig. 1 is a COMPOSITE of four traces from two cryostat-magnet systems; the caption gives: temperatures ~150 mK except the high-field Hall trace at T = 85 mK;
 #   the high-field rho_xx trace is 'reduced in amplitude by a factor 2.5 for clarity'; breaks at ~12 T in the caption, at {B_BREAK:.2f} T on the axis ticks of this figure (both traces).
-# Method: digitise.py in this folder (calibration on the figure's own ticks: {len(Bt)} x ticks, 5 y ticks).
+# Method: digitise.py in this folder (calibration on the figure's own ticks: {len(Bt)} x ticks, 6 y ticks 0-2.5 h/e^2).
 # Digitisation error (estimate, not a statistical confidence interval): B +/- {sig_B:.3f} T (tick-fit residual max {np.abs(res_B).max():.3f} T + 1 px); """
-hdr_xy = common + f"""R_xy +/- {sig_xy:.4f} h/e^2 = +/- {sig_xy*RK:.0f} Ohm (tick-fit residual max {np.abs(res_y).max():.4f} + 1 px).
+hdr_xy = common + f"""R_xy +/- {sig_xy:.4f} h/e^2 = +/- {sig_xy*RK:.0f} Ohm (ESTIMATE: six-tick fit residual max {np.abs(res_y).max():.5f} + 2 px = 1 px centre line + 1 px sensitivity to how the irregular printed ticks are read; computed with 1 px only: +/- {sig_xy_comp:.4f} h/e^2 = +/- {sig_xy_comp*RK:.0f} Ohm).
 # Quantity: R_xy = rho_xy in Ohm (axis in h/e^2; h/e^2 = {RK:.5f} Ohm exact SI). B ascending, B > 0. Sign: positive for B > 0 (dictionary sign), as drawn.
 # Geometry of the measurement (Hall bar / van der Pauw) is not stated in the paper; ohm = h/e^2 x (axis value), i.e. 'resistance' of the quantised-Hall type.
 # Temperature: ~150 mK (Fig. 1 caption) except 'the high-field Hall trace at T = 85 mK'; the caption does not say from which field that trace starts (the only break marks are at {B_BREAK:.1f} T). Columns at the break marks (x = 2488..2518 px, B = 12.94-13.27 T; the squiggle there is not data) and after the end of the data are omitted.
@@ -200,35 +200,21 @@ with open(os.path.join(here, 'rxy.csv'), 'w') as f:
     f.write(hdr_xy + '\n')
     for b, r in zip(B_xy, R_xy): f.write(f"{b:.5f},{r:.2f}\n")
 hdr_u = common + f"""R_xx +/- 0.015 plotted units (1 px + tip/centre-line ambiguity; narrow peak tips +/- 0.03; the 6.9 T needle +/- 0.1).
-# Quantity: rho_xx 'as plotted' on the SAME pixels-per-unit as the labelled rho_xy axis (units h/e^2). Fig. 1 labels only the ZERO of the rho_xx axis (there is a
-#   separate 'rho_xx' axis line with no ticks); the rho_xx amplitude is therefore in arbitrary units whose scale is NOT stated in Fig. 1. Fig. 2 of the same paper (enlarged 4-6 T window,
-#   100 Ohm scale bar) puts the two largest rho_xx peaks of that window (100 mK curve) at ~4.0e2 and ~7.5e2 Ohm, whereas the same peaks read 0.39 and 0.51 on the rho_xy axis scale:
-#   one plotted unit is therefore ~1.0-1.5 kOhm (~0.04-0.06 h/e^2), NOT 1 h/e^2. DO NOT read this column as h/e^2 (see rxx_scale_estimate.py, rxx_scale.json).
-# Zero level: centre of the bottom axis line; points where the curve merges with the axis line (|rho_xx| below ~0.014 units) are set to 0 (one-sided, unresolved).
-# High-field amplitude: for B > {B_BREAK:.2f} T the caption says the plotted rho_xx is reduced by 2.5; this file is AS PLOTTED (no factor applied).
+# Quantity: rho_xx AS PLOTTED, a RASTER NORMALISATION: (pixel rows above the rho_xx zero line) / ({px_per_unit:.1f} px, the pixels per h/e^2 of the LABELLED rho_xy axis). It is NOT a resistance unit
+#   and NOT h/e^2 or Ohm: Fig. 1 labels only the ZERO of the rho_xx axis (a separate rho_xx axis line with no ticks), so no absolute amplitude is stated by the figure and none is assigned here.
+#   An exploratory comparison with Fig. 2 (100 Ohm bar, different temperature) gives two inconsistent ratios (44% apart); it supports no bounded amplitude claim (exploratory/, nodes/gt-iconic.md).
+#   The published figure supports a SHAPE and POSITION (B) comparison for this channel.
+# Zero level: centre of the bottom axis line; points where the curve merges with the axis line (|rho_xx| below ~0.014 normalised units) are set to 0 (one-sided, unresolved).
+# Composite join: the high-field rho_xx piece is 'reduced in amplitude by a factor 2.5 for clarity' (caption); the join sits near B = {B_BREAK:.2f} T (break marks). This file is AS PLOTTED: the factor 2.5 is NOT applied.
+#   If a display correction is wanted, multiply the values for B > {B_BREAK:.2f} T by 2.5 (it is invisible at the join because rho_xx ~ 0 there); the caption supports a relative factor only.
+# Temperatures: ~150 mK (caption); this channel contains no 85 mK segment (the 85 mK trace is the high-field Hall trace).
 # B is non-decreasing (ties on near-vertical flanks); the rho_xx curve is drawn broken where rho_xy crosses it; those gaps are bridged by straight segments.
-# The break marks of the composite (a squiggle on the baseline at x = 2497..2503 px, B ~ 13.1 T) may perturb the path by up to ~0.1 plotted units within +/-0.15 T of 13.1 T.
+# The break marks of the composite (a squiggle on the baseline at x = 2497..2503 px, B ~ 13.1 T) may perturb the path by up to ~0.1 normalised units within +/-0.15 T of 13.1 T.
 B_T,rxx_plotted_units"""
 with open(os.path.join(here, 'rxx_plotted_units.csv'), 'w') as f:
     f.write(hdr_u + '\n')
     for b, u in zip(B_xx, U_xx): f.write(f"{b:.5f},{u:.5f}\n")
-if scale is not None:
-    s0 = scale['ohm_per_unit']; lo, hi = scale['ohm_per_unit_range']
-    fac = np.where(B_xx > B_BREAK, 2.5, 1.0)
-    R_xx = U_xx * s0 * fac
-    hdr_xx = common + f"""R_xx: ESTIMATED SCALE, see below.
-# Quantity: R_xx in Ohm = (plotted value) x {s0:.0f} Ohm/unit x (2.5 for B > {B_BREAK:.2f} T). Fig. 1 does NOT label the rho_xx scale. {s0:.0f} Ohm/unit (plausible range {lo:.0f}-{hi:.0f}) is estimated by rxx_scale_estimate.py
-#   from the 100 mK trace of Fig. 2 of the same paper (100 Ohm scale bar) compared with Fig. 1 at the same B (different temperatures: Fig. 2 100 mK, Fig. 1 ~150 mK); the estimate is
-#   uncertain by tens of percent, the factor 2.5 assumes it applies to the whole trace above the break, and the absolute amplitude is NOT known. Use the SHAPE (positions of peaks and minima in B) with confidence;
-#   amplitudes only to within the quoted range. Primary digitised values: rxx_plotted_units.csv.
-# Zero level: centre of the bottom axis line; points where the curve merges with the axis line are set to 0 (one-sided, unresolved: below ~{0.014*s0:.0f} Ohm after scaling).
-# B is non-decreasing (ties on near-vertical flanks); rho_xx is drawn broken where rho_xy crosses it, those gaps are bridged by straight segments.
-# The break marks of the composite (squiggle on the baseline, B ~ 13.1 T) may perturb the path within +/-0.15 T of 13.1 T.
-B_T,R_ohm"""
-    with open(os.path.join(here, 'rxx.csv'), 'w') as f:
-        f.write(hdr_xx + '\n')
-        for b, r in zip(B_xx, R_xx): f.write(f"{b:.5f},{r:.2f}\n")
-json.dump(dict(calib, B_break_T=B_BREAK, sigma_B_T=sig_B, sigma_rxy_h_over_e2=sig_xy, rxy_points=int(good.sum()), rxx_points=len(Pxx), pdf_sha256=sha, commit=commit,
+json.dump(dict(calib, B_break_T=B_BREAK, sigma_B_T=sig_B, sigma_rxy_h_over_e2=sig_xy, sigma_rxy_h_over_e2_computed_1px=sig_xy_comp, rxy_points=int(good.sum()), rxx_points=len(Pxx), pdf_sha256=sha, commit=commit,
                seeds=SEEDS), open(os.path.join(here, 'calibration.json'), 'w'), indent=1)
 print(json.dumps(calib, indent=1))
 if diag:

@@ -16,8 +16,8 @@ name = "willett-1987"
 material = "GaAs/AlGaAs, electron gas (2DEG)"
 carrier = "electrons"
 grown_by_stated = "not stated in the text; author affiliations only (AT&T Bell Laboratories, Murray Hill, for Eisenstein, Stormer, Gossard, English) [W87 p. 1776, title block]"
-dataset = "none; both traces are digitised from the RASTER Fig. 1 of the paper (data/samples/willett-1987/digitise.py); not measured data"
-traces = ["rxx.csv", "rxy.csv", "rxx_plotted_units.csv"]
+dataset = "none; both traces are digitised from the RASTER Fig. 1 of the paper (data/samples/willett-1987/digitise.py); not measured data. The longitudinal trace is in PLOTTED UNITS (a raster normalisation, no stated amplitude): shape and position comparison only"
+traces = ["rxx_plotted_units.csv", "rxy.csv"]
 
 # ----------------------------------------------------------------------------- INPUTS: only what the source states
 [inputs.electrons]
@@ -48,21 +48,17 @@ excitation_current_nA = "not stated"
 excitation_frequency_Hz = "not stated"
 
 # ----------------------------------------------------------------------------- TRACE metadata (never inputs)
-[trace.rxx]
-file = "rxx.csv"
-channel = "R_xx"
-B_min_T = 0.04993
-B_max_T = 30.29251
-n_points = 17218
-note = "DIGITISED from the raster Fig. 1 (about 91.8 px/T). The rho_xx axis of Fig. 1 has NO labelled scale: this file applies an ESTIMATED scale of 1248 Ohm per plotted unit (range 920-1622, from Fig. 2 of the same paper) and the caption's factor 2.5 above the break at 13.1 T; the primary digitised values are rxx_plotted_units.csv. B is non-decreasing (ties on near-vertical flanks)."
-
 [trace.rxx_plotted_units]
 file = "rxx_plotted_units.csv"
-channel = "R_xx (plotted units)"
+channel = "rho_xx, AS PLOTTED (raster normalisation; NOT Ohm, NOT h/e^2, NOT a resistance unit)"
+columns = "B_T,rxx_plotted_units"
+amplitude_scale = "not stated: Fig. 1 labels only the zero of the rho_xx axis; no absolute amplitude is assigned; supports a SHAPE and POSITION (B) comparison only"
 B_min_T = 0.04993
 B_max_T = 30.29251
 n_points = 17218
-note = "rho_xx as plotted, in units of the pixels-per-unit of the labelled rho_xy axis; NOT h/e^2 (see rxx.csv header and nodes/gt-iconic.md)"
+temperatures_mK = { main = 150.0, approx = true, note = "Fig. 1 caption: ~150 mK; the 85 mK segment of the caption is the high-field HALL trace, not part of this channel" }
+composite_join_T = { value = 13.1, approx = true, note = "break marks on the figure's axis ticks (B = 13.10 T, squiggle at x = 2497-2503 px); the caption says '~12 T': which field the 'high-field' pieces start at is uncertain. The caption's factor 2.5 reduction of the high-field rho_xx is NOT applied (values AS PLOTTED); a display correction would multiply B > 13.1 T by 2.5 (invisible at the join, rho_xx ~ 0 there)" }
+note = "DIGITISED from the raster Fig. 1 (about 91.8 px/T). Value = (rows above the rho_xx zero line) / (pixels per h/e^2 of the labelled rho_xy axis): a raster normalisation. An exploratory Ohm-per-unit comparison with Fig. 2 (data/samples/willett-1987/exploratory/) gave two ratios 44% apart and supports no bounded amplitude claim; it is not delivered as a trace. B is non-decreasing (ties on near-vertical flanks)."
 
 [trace.rxy]
 file = "rxy.csv"
@@ -71,15 +67,17 @@ B_min_T = 0.03904
 B_max_T = 30.20535
 n_points = 2736
 Rxy_sign = "positive for B > 0 as drawn (dictionary sign)"
-note = "DIGITISED from the raster Fig. 1; R in Ohm = (axis value in h/e^2) x 25812.80746 Ohm; composite of traces; the caption puts the high-field Hall trace at 85 mK without saying from which field it starts; columns at the break marks (B = 12.94-13.27 T) omitted"
+temperatures_mK = { main = 150.0, high_field_hall = 85.0, approx = true, note = "Fig. 1 caption: ~150 mK except the high-field Hall trace at 85 mK; the caption does not say from which field the 85 mK trace starts (break marks at 13.1 T on the axis, '~12 T' in the caption): the field of the transition is uncertain" }
+calibration = "six labelled left ticks 0, 0.5, ..., 2.5 h/e^2 (794 px per h/e^2); max residual 0.0039 h/e^2; quoted estimate +/-0.0065 h/e^2 = +/-167 Ohm (residual + 1 px centre line + 1 px sensitivity to reading the irregular printed ticks)"
+note = "DIGITISED from the raster Fig. 1; R in Ohm = (axis value in h/e^2) x 25812.80746 Ohm (h/e^2 exact SI); composite of traces; the caption puts the high-field Hall trace at 85 mK without saying from which field it starts; columns at the break marks (B = 12.94-13.27 T) omitted"
 
 [trace.derived_checks]
 file = "rxx_plotted_units.csv, rxy.csv"
-note = "plateau values, window centres and the density they imply: checks.json (written by checks.py); consistency checks only, never inputs"
+note = "plateau values (4/5 = a local flattening of the overview; the authors describe 4/5 and 5/7 as absent from Fig. 1, p. 1778; 2/5 window right-censored at the trace end; nu = 1 window broad and asymmetric; rho_xx minima = minima within +/-0.25 T of the stated-density prediction), window centres and the density they imply: checks.json (written by checks.py); consistency checks only, never inputs"
 
 # ----------------------------------------------------------------------------- CONTEXT (never used as input)
 [context]
 used_as_input = false
 fig1_caption_remark = "Fig. 1 is a composite of four traces (hybrid magnet with fixed base field); the caption says 'breaks at ~12 T', the break marks sit at 13.1 T on the axis ticks of the figure"
-rxx_amplitude_remark = "the high-field rho_xx trace is 'reduced in amplitude by a factor 2.5 for clarity' (caption); the rho_xx axis of Fig. 1 carries only its zero"
-rxx_scale_estimate = "rxx_scale.json: 1248 Ohm per plotted unit (920-1622) from the 100 Ohm bar of Fig. 2; an ESTIMATE of this node"
+rxx_amplitude_remark = "the high-field rho_xx trace is 'reduced in amplitude by a factor 2.5 for clarity' (caption); the rho_xx axis of Fig. 1 carries only its zero; no absolute amplitude is stated and none is delivered"
+rxx_scale_exploration = "exploratory/rxx_scale.json (not a trace, not used): Fig. 2 100 Ohm bar (scale from the 100 mK dash-dot curve, caption factor 2.5 assumed NOT to matter at 4-6 T) gives 1022 and 1474 Ohm per plotted unit at two peaks, 44% apart; rho_xx is diagonal resistivity of unstated geometry, so no conversion to a four-terminal R_xx is possible. An ESTIMATE of this node, never to be read as measured"

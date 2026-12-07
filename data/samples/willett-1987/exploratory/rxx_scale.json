@@ -1,0 +1,27 @@
+{
+ "method": "EXPLORATORY estimate (NOT a calibration, not read by the sheet, the checks or any pipeline) of the Ohm value of one rho_xx plotted unit of Fig. 1",
+ "bar_length_px": 167,
+ "px_per_ohm": 1.67,
+ "peaks": {
+  "left_peak_4.3T": {
+   "fig2_B_T": 4.3321497262908695,
+   "fig2_height_ohm_100mK": 403.2934131736527,
+   "fig1_B_T": 4.25513,
+   "fig1_height_units": 0.39429,
+   "ohm_per_unit": 1022.8344953553292
+  },
+  "right_peak_5.6T": {
+   "fig2_B_T": 5.598017458203874,
+   "fig2_height_ohm_100mK": 750.5988023952096,
+   "fig1_B_T": 5.47529,
+   "fig1_height_units": 0.50892,
+   "ohm_per_unit": 1474.885644885659
+  }
+ },
+ "ohm_per_unit": 1248.8600701204941,
+ "ohm_per_unit_range": [
+  920.5510458197963,
+  1622.374209374225
+ ],
+ "note": "EXPLORATORY ONLY. Two ratios 44% apart; the 10% widening has no basis in the paper; no bounded amplitude claim; not an input to anything."
+}

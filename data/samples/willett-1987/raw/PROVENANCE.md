@@ -2,7 +2,7 @@
 
 Source: R. Willett, J.P. Eisenstein, H.L. Stormer, D.C. Tsui, A.C. Gossard, J.H. English, "Observation of an Even-Denominator Quantum Number in the
 Fractional Quantum Hall Effect", Phys. Rev. Lett. 59, 1776 (1987), DOI 10.1103/PhysRevLett.59.1776. Figure used: Fig. 1 (PDF page 2); Fig. 2 (PDF page 3)
-only for the rho_xx scale estimate.
+only for the EXPLORATORY rho_xx scale comparison (exploratory/; not a delivered trace).
 
 File: `paper.pdf` -> symlink to `refs/willett-1987-even-denominator/paper.pdf` (untracked; see `refs/willett-1987-even-denominator/SOURCE.txt`).
 Not committed: American Physical Society copyright ("No commercial reproduction, distribution, display or performance rights"); the Caltech repository
