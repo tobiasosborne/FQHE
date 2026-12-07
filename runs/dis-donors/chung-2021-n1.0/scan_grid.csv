@@ -1,5 +1,5 @@
 # MODELLED parameter scan: n_d and n_bg are NOT stated in the sheet.
-# Roughness is absent (not modelled); every mu below is an upper bound w.r.t. roughness alone.
+# Total incomplete. Roughness is absent; each mobility is an upper bound with respect to roughness alone.
 n_d_over_n,n_d_cm2,n_bg_cm3,mu_cm2_per_Vs,tau_t_ps,tau_q_ps,mu_over_measured_mu
 1,1e+11,0,4.18657e+08,15948.2,8.14799,11.6294
 1,1e+11,1e+13,2.5712e+07,979.465,7.80527,0.714221

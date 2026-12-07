@@ -1,13 +1,17 @@
-import copy, sys, tomllib
+import copy, csv, hashlib, sys, tomllib
+from dataclasses import replace
 from pathlib import Path
 import numpy as np
 import pytest
 sys.path.insert(0, str(Path(__file__).parents[2]/"src/dis-donors"))
 from dis_donors import *
+import make_run
 
 ROOT = Path(__file__).parents[2]
-MAT = load_materials(ROOT/"data/materials/gaas.toml")
-S = load_sheet(ROOT/"test/dis-donors/sheet_test.toml")
+MAT_PATH = ROOT/"data/materials/gaas.toml"
+SHEET_PATH = ROOT/"test/dis-donors/sheet_test.toml"
+MAT = load_materials(MAT_PATH)
+S = load_sheet(SHEET_PATH)
 
 # Independent reference values: fundamental constants typed here and material
 # values parsed directly from data/materials/gaas.toml, so a mis-scaled e, eps,
@@ -139,9 +143,17 @@ def test_correlated_donors_refused():
         all_lifetimes(Sc, MAT)
     with pytest.raises(ValueError, match="configuration law"):
         analytic_variance_J2(Sc, MAT, 1e-6, 64)
+    with pytest.raises(ValueError, match="configuration law"):
+        lifetimes(lambda q: S_remote(q, Sc, MAT), Sc, MAT)
+    # A caller's uncorrelated integration sheet cannot bypass the spectrum guard.
+    with pytest.raises(ValueError, match="configuration law"):
+        lifetimes(lambda q: S_remote(q, Sc, MAT), S, MAT)
+    with pytest.raises(ValueError, match="configuration law"):
+        remote_rate_per_density(Sc, MAT)
     lt = all_lifetimes(Sc, MAT, rate_sensitivity=True)  # labelled rate-only use
     assert "RATE SENSITIVITY" in lt["total"]["label"]
-    assert lt["remote"]["tau_q"] > all_lifetimes(S, MAT)["remote"]["tau_q"]
+    assert lt["remote"]["label"] == lt["total"]["label"]
+    assert lt["remote"]["tau_q"]*1e12 == pytest.approx(23.9584, rel=1e-5)
 
 def test_roughness_no_silent_defaults(tmp_path):
     Sn = copy.copy(S); Sn.delta = Sn.lam = Sn.coupling_meV_nm = None
@@ -157,6 +169,122 @@ def test_roughness_no_silent_defaults(tmp_path):
     assert load_sheet(p).has_roughness is False  # missing table: not modelled, no values invented
     p.write_text(base + '[roughness]\ndelta_nm=0.3\n')
     with pytest.raises(ValueError, match="incomplete"): load_sheet(p)
+    complete_values = base + '[roughness]\ndelta_nm=0.3\nlambda_nm=5\ncoupling_meV_per_nm=5\n'
+    for provenance in ("", 'provenance = "  "\n', "provenance = 1\n"):
+        p.write_text(complete_values + provenance)
+        with pytest.raises(ValueError, match="provenance"):
+            load_sheet(p)
+    with pytest.raises(ValueError, match="provenance"):
+        all_lifetimes(replace(S, roughness_provenance=None), MAT)
+
+def _csv_rows(path):
+    with path.open(newline="") as f:
+        return list(csv.DictReader(line for line in f if not line.startswith("#")))
+
+def test_scan_roughness_matches_lifetimes_and_potential(tmp_path, monkeypatch):
+    monkeypatch.setattr(make_run, "N", 64)
+    original = ROOT/"data/samples/chung-2021-n1.0/sheet.toml"
+    path = tmp_path/"with-roughness.toml"
+    rough = _TS["roughness"]
+    provenance = 'Synthetic test assumption, with "quoted" provenance'
+    path.write_text(original.read_text() + "\n[roughness]\n"
+                    f'delta_nm = {rough["delta_nm"]}\nlambda_nm = {rough["lambda_nm"]}\n'
+                    f'coupling_meV_per_nm = {rough["coupling_meV_per_nm"]}\n'
+                    f"provenance = '{provenance}'\n")
+    s = load_sheet(path)
+    make_run.scan_run(MAT, s, MAT_PATH, path, tmp_path, seed=1)
+    lifetimes_rows = {row["mechanism"]: row for row in _csv_rows(tmp_path/"lifetimes.csv")}
+    grid = _csv_rows(tmp_path/"scan_grid.csv")
+    ref = next(row for row in grid if float(row["n_d_over_n"]) == 1 and float(row["n_bg_cm3"]) == 0)
+    scans = _csv_rows(tmp_path/"scans.csv")
+    slices = [row for row in scans if (row["scan"], row["value"]) in
+              {("n_bg_cm3", "0"), ("spacer_nm", "259.395")}]
+    assert len(slices) == 2
+    for key in ("tau_t_ps", "tau_q_ps", "mu_cm2_per_Vs"):
+        assert ref[key] == lifetimes_rows["total"][key]
+    for row in slices:
+        assert row["mu_total_cm2_per_Vs"] == ref["mu_cm2_per_Vs"]
+        assert row["tau_q_ps"] == ref["tau_q_ps"]
+    assert float(ref["mu_cm2_per_Vs"]) == pytest.approx(310260, rel=1e-5)
+    assert lifetimes_rows["roughness"]["provenance"] == provenance
+
+    sidecar = tomllib.loads((tmp_path/"sidecar.toml").read_text())
+    assert sidecar["total_complete"]
+    assert "roughness" in sidecar["mechanisms_in_potential"]
+    assert provenance in sidecar["roughness"]
+    assert sidecar["potential_variance_meV2_roughness"] > 0
+    s_ref = replace(s, n_d=s.n, n_bg=0)
+    potential = np.load(tmp_path/"potential_bare_meV.npy")
+    clean = realise(s_ref, MAT, L=make_run.L, N=make_run.N, seed=1,
+                    include=("remote", "background"))["U_meV"]
+    assert np.std(potential - clean) > 0.1
+
+def test_writer_uses_measurements_only_for_comparison(tmp_path, monkeypatch):
+    monkeypatch.setattr(make_run, "N", 64)
+    base, measured = tmp_path/"base", tmp_path/"measured"
+    base.mkdir()
+    measured.mkdir()
+    make_run.standard_run(MAT, S, MAT_PATH, SHEET_PATH, base, seed=1)
+    path = tmp_path/"with-measurements.toml"
+    path.write_text("measured_mobility_cm2Vs = 200000\nmeasured_tau_q_ps = 1\n" + SHEET_PATH.read_text())
+    s = load_sheet(path)
+    lt, _ = make_run.standard_run(MAT, s, MAT_PATH, path, measured, seed=1)
+    for name in ("potential_bare_meV.npy", "donor_positions_nm.csv", "lifetimes.csv", "scans.csv"):
+        assert (base/name).read_bytes() == (measured/name).read_bytes()
+    without_measurements = tomllib.loads((base/"sidecar.toml").read_text())
+    with_measurements = tomllib.loads((measured/"sidecar.toml").read_text())
+    assert with_measurements.pop("measured_mu_cm2Vs") == 200000
+    assert with_measurements.pop("measured_tau_q_ps") == 1
+    assert with_measurements.pop("computed_mu_over_measured") == pytest.approx(lt["total"]["mu_cm2Vs"]/200000, rel=1e-5)
+    assert with_measurements.pop("computed_tau_q_over_measured") == pytest.approx(lt["total"]["tau_q"]*1e12, rel=1e-5)
+    assert with_measurements.pop("sheet") == str(path)
+    without_measurements.pop("sheet")
+    assert with_measurements.pop("sheet_sha256") == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert without_measurements.pop("sheet_sha256") == hashlib.sha256(SHEET_PATH.read_bytes()).hexdigest()
+    assert with_measurements == without_measurements
+
+def test_gated_background_calibration_on_synthetic_sheet(monkeypatch):
+    source = "TEST synthetic test-sheet zero-field mobility"
+    with pytest.raises(TypeError, match="gate_passed"):
+        calibrate_background(S, 200000, MAT, source=source)
+    with pytest.raises(ValueError, match="calibration gate"):
+        calibrate_background(S, 200000, MAT, gate_passed=False, source=source)
+    with pytest.raises(ValueError, match="already exceed"):
+        calibrate_background(S, 1e7, MAT, gate_passed=True, source=source)
+
+    result = calibrate_background(S, 200000, MAT, gate_passed=True, source=source)
+    assert set(result) == {"modelled"}
+    entry = result["modelled"]["H_background_calibrated"]
+    assert entry["kind"] == "calibrated"
+    assert entry["calibrated_on"] == {
+        "quantity": "electrons.mobility_cm2_per_Vs", "label": "mu(B=0)", "source": source,
+    }
+    assert entry["independent_of_stated_mobility"] is False
+
+    monkeypatch.syspath_prepend(str(ROOT/"src/gt-sheets"))
+    import sheets
+    inputs = {section: {key: "not stated" for key, spec in keys.items() if spec["core"]}
+              for section, keys in sheets.REGISTRY["inputs"].items()}
+    inputs["electrons"]["mobility_cm2_per_Vs"] = {"value": 200000, "source": source}
+    schema_sheet = sheets.Sheet("synthetic-test-sheet", {
+        "schema": {"version": 1}, "identity": {"name": S.name},
+        "sources": {"TEST": {"cite": "Synthetic test sheet", "local": str(SHEET_PATH)}},
+        "inputs": inputs, **result,
+    })
+    density_cm3 = schema_sheet.calibrated["H_background_calibrated"].value
+    assert density_cm3 == pytest.approx(5.75204e14, rel=1e-5)
+    forward = all_lifetimes(replace(S, n_bg=density_cm3*1e6), MAT)["total"]
+    assert forward["mu_cm2Vs"] == pytest.approx(200000, rel=1e-12)
+    assert S.n_bg == 1e20
+
+def test_layered_background_uses_same_spectrum_as_separate_slabs():
+    w, depth, ratio = 50e-9, 200e-9, 2.0
+    s = replace(S, subband_type="square-well", width=w,
+                bg_slab=(0.0, w), bg_barriers=(depth, ratio))
+    q = np.geomspace(1e6, 1e9, 12)
+    expected = sum(S_bg(q, replace(s, bg_slab=(z0, z1), bg_barriers=None), MAT, n_bg=s.n_bg*factor)
+                   for z0, z1, factor in ((0.0, w, 1.0), (-depth, 0.0, ratio), (w, w+depth, ratio)))
+    np.testing.assert_allclose(S_bg(q, s, MAT), expected, rtol=1e-14, atol=0)
 
 def test_bg_scan_from_zero_density():
     Sz = copy.copy(S); Sz.n_bg = 0.0

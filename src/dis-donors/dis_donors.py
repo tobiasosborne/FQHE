@@ -7,7 +7,7 @@ donor sheet at z=-d_s. All potentials are electron potential ENERGIES.
 """
 from __future__ import annotations
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, replace
 import numpy as np
 from scipy.integrate import quad
 
@@ -35,12 +35,22 @@ class Sheet:
     # Roughness has NO defaults: all three explicitly in the sheet, or all absent
     # (absent = no roughness scattering is modelled and any total is incomplete).
     delta: float | None = None; lam: float | None = None; coupling_meV_nm: float | None = None
-    roughness_provenance: str = "absent (no [roughness] table in sheet)"
+    roughness_provenance: str | None = None
     corr_model: str = "uncorrelated"; corr_a: float = 0.0; corr_xi: float = 20e-9
     measured_mu_cm2Vs: float | None = None; measured_tau_q_ps: float | None = None
+    # Optional square-well background profile. n_bg is the density in bg_slab
+    # (the well), with these (depth in m, density ratio) for each barrier.
+    bg_barriers: tuple[float, float] | None = None
+
     @property
     def has_roughness(self):
-        return self.delta is not None and self.lam is not None and self.coupling_meV_nm is not None
+        values = (self.delta, self.lam, self.coupling_meV_nm)
+        if all(value is None for value in values):
+            return False
+        if any(value is None for value in values):
+            raise ValueError("roughness parameters are incomplete")
+        _require_roughness_provenance(self.roughness_provenance)
+        return True
 
 def _num(v):
     """A stated sheet value, else None. Strings ('not stated', prose) are never parsed."""
@@ -51,16 +61,21 @@ def _req(v, what):
                                    "a value — pass it explicitly as a named model input / scan")
     return v
 
+def _require_roughness_provenance(provenance, where="roughness"):
+    if not isinstance(provenance, str) or not provenance.strip():
+        raise ValueError(f"{where} requires nonblank provenance")
+
 def _roughness(rgh, path):
     """(delta, lam, coupling, provenance) or all-None; a partial table is an error."""
     keys = ("delta_nm", "lambda_nm", "coupling_meV_per_nm")
-    if not rgh: return None, None, None, "absent (no [roughness] table in sheet)"
+    if rgh is None: return None, None, None, None
     missing = [k for k in keys if _num(rgh.get(k)) is None]
     if missing: raise ValueError(f"{path}: [roughness] table is incomplete (missing {missing}); "
                                  "roughness parameters have no defaults")
+    provenance = rgh.get("provenance")
+    _require_roughness_provenance(provenance, f"{path}: [roughness]")
     return (_num(rgh["delta_nm"])*1e-9, _num(rgh["lambda_nm"])*1e-9,
-            _num(rgh["coupling_meV_per_nm"]),
-            str(rgh.get("provenance", "sheet value; provenance not stated in sheet")))
+            _num(rgh["coupling_meV_per_nm"]), provenance)
 
 def load_sheet(path):
     """Two formats: flat test sheets, and schema-v1 sample sheets (gt-sheets,
@@ -68,7 +83,7 @@ def load_sheet(path):
     the string 'not stated' and load as None; [modelled]/[context]/[trace] are
     never read as inputs). Nothing is substituted for a missing value."""
     with open(path, "rb") as f: d = tomllib.load(f)
-    delta, lam, coup, rprov = _roughness(d.get("roughness", {}), path)
+    delta, lam, coup, rprov = _roughness(d.get("roughness"), path)
     if "inputs" in d:  # schema-v1 sample sheet (gt-sheets; minimal local parse —
         # full validation is src/gt-sheets/sheets.py's job). [modelled]/[context]/
         # [trace] are never read as inputs here.
@@ -213,30 +228,56 @@ def _check_charge_law(s, *, rate_sensitivity=False):
         raise ValueError("correlated donors ('suppressed-longwave') define only a two-point "
                          "spectrum, not a donor configuration law: refusing to combine it with "
                          "a potential realisation or an unlabelled lifetime run. Use "
-                         "rate_sensitivity=True for a labelled rate-only calculation.")
+                         "all_lifetimes(..., rate_sensitivity=True) for a labelled rate-only calculation.")
 
 def structure_factor(q, s):
+    """Public donor structure factor for a supported configuration law."""
+    _check_charge_law(s)
+    return _structure_factor(q, s)
+
+def _structure_factor(q, s):
     if s.corr_model == "suppressed-longwave":
         return 1.0 - s.corr_a*np.exp(-0.5*(q*s.corr_xi)**2)
     return np.ones_like(np.asarray(q, float))
 
 def S_remote(q, s, mat, n_d=None):
+    """Bare remote-donor spectrum for a supported configuration law."""
+    _check_charge_law(s)
+    return _S_remote(q, s, mat, n_d)
+
+def _S_remote(q, s, mat, n_d=None):
     q = np.asarray(q, float)
     nd = _req(s.n_d, "donor sheet density n_d") if n_d is None else n_d
-    return nd*np.abs(u1_remote(q, s, mat))**2*structure_factor(q, s)
+    return nd*np.abs(u1_remote(q, s, mat))**2*_structure_factor(q, s)
 
-def S_bg(q, s, mat, n_bg=None):
-    """n_bg int dz_i [K D(q,z_i)/q]^2 summed with trapezoid weights over impurity depths.
-    Loops depths (120) x q-blocks; never builds a (q x z_i x z) array."""
-    q = np.atleast_1d(np.asarray(q, float))
-    nb = _req(s.n_bg, "background density n_bg") if n_bg is None else n_bg
-    if nb == 0: return np.zeros_like(q)
-    _req(s.bg_slab, "background slab bg_slab (z range of the background impurities)")
-    zi = np.linspace(s.bg_slab[0], s.bg_slab[1], 120)
-    acc = np.zeros_like(q); dz = zi[1]-zi[0]
+def _background_slabs(s):
+    z0, z1 = _req(s.bg_slab, "background slab bg_slab (z range of the background impurities)")
+    if s.bg_barriers is None:
+        return ((z0, z1, 1.0),)
+    depth, ratio = s.bg_barriers
+    if (s.subband_type != "square-well" or (z0, z1) != (0.0, s.width)
+            or not np.isfinite(depth) or depth <= 0 or not np.isfinite(ratio) or ratio < 0):
+        raise ValueError("background barriers need a square-well slab (0, width), "
+                         "positive depth and a nonnegative density ratio")
+    return ((z0, z1, 1.0), (z0-depth, z0, ratio), (z1, z1+depth, ratio))
+
+def _bg_depth_integral(q, s, mat, z0, z1):
+    zi = np.linspace(z0, z1, 120)
+    acc = np.zeros_like(q)
+    dz = zi[1]-zi[0]
     for j, zz in enumerate(zi):
         wj = dz*(0.5 if j in (0, len(zi)-1) else 1.0)
         acc += wj*bg_kernel(q, zz, s, mat)**2
+    return acc
+
+def S_bg(q, s, mat, n_bg=None):
+    """Bare background spectrum from the density-weighted depth integral of [K D/q]^2.
+    Integrates each slab on 120 depths with q-blocks to bound memory."""
+    q = np.atleast_1d(np.asarray(q, float))
+    nb = _req(s.n_bg, "background density n_bg") if n_bg is None else n_bg
+    if nb == 0: return np.zeros_like(q)
+    acc = sum(ratio*_bg_depth_integral(q, s, mat, z0, z1)
+              for z0, z1, ratio in _background_slabs(s) if ratio > 0)
     return nb*(E**2/(2*mat["epsilon_r"]*EPS0))**2*acc/np.maximum(q, 1e-30)**2
 
 def S_bg_radial_interp(Q, s, mat, nnodes=300):
@@ -280,6 +321,11 @@ def _angular_gl(nn=32):
     return th, wt
 
 def lifetimes(Sfun, s, mat):
+    """Born lifetimes for a bare spectrum and a supported configuration law."""
+    _check_charge_law(s)
+    return _lifetimes(Sfun, s, mat)
+
+def _lifetimes(Sfun, s, mat):
     """1/tau = m*/(2pi hbar^3) int dtheta S_scr(q) w, q=2kF sin(theta/2), integrated
     on [0,pi] and doubled (integrand symmetric). GL nodes avoid theta=0 exactly."""
     kF = np.sqrt(2*np.pi*_req(s.n, "electron density n")); th, wt = _angular_gl()
@@ -298,8 +344,7 @@ def bg_rate_per_density(s, mat):
     lt = lifetimes(lambda q: S_bg(q, s, mat, n_bg=BG_UNIT_M3), s, mat)
     return lt["rate_t"]/BG_UNIT_M3, lt["rate_q"]/BG_UNIT_M3
 
-def remote_rate_per_density(s, mat, *, rate_sensitivity=False):
-    _check_charge_law(s, rate_sensitivity=rate_sensitivity)
+def remote_rate_per_density(s, mat):
     lt = lifetimes(lambda q: S_remote(q, s, mat, n_d=1e15), s, mat)
     return lt["rate_t"]/1e15, lt["rate_q"]/1e15
 
@@ -310,28 +355,76 @@ def all_lifetimes(s, mat, *, rate_sensitivity=False):
     this is refused unless rate_sensitivity=True (labelled rate-only result)."""
     _check_charge_law(s, rate_sensitivity=rate_sensitivity)
     res, excludes = {}, []
-    if s.n_d is not None: res["remote"] = lifetimes(lambda q: S_remote(q, s, mat), s, mat)
+    if s.n_d is not None: res["remote"] = _lifetimes(lambda q: _S_remote(q, s, mat), s, mat)
     else: excludes.append("remote (n_d not stated)")
-    if s.n_bg is not None: res["background"] = lifetimes(lambda q: S_bg(q, s, mat), s, mat)
+    if s.n_bg is not None: res["background"] = _lifetimes(lambda q: S_bg(q, s, mat), s, mat)
     else: excludes.append("background (n_bg not stated)")
-    if s.has_roughness: res["roughness"] = lifetimes(lambda q: S_rough(q, s), s, mat)
+    if s.has_roughness: res["roughness"] = _lifetimes(lambda q: S_rough(q, s), s, mat)
     else: excludes.append("roughness (no explicit [roughness] table)")
     if not res: raise ValueError("no scattering mechanism has stated inputs; nothing to compute")
     rt = sum(r["rate_t"] for r in res.values()); rq = sum(r["rate_q"] for r in res.values())
     mu = lambda tau: E*tau/mat["m_star"]*1e4  # cm^2/Vs
     for r in res.values(): r["mu_cm2Vs"] = mu(r["tau_t"])
+    label = "RATE SENSITIVITY ONLY (correlated donors; no matching potential)" if is_correlated(s) else ""
+    if label and "remote" in res:
+        res["remote"]["label"] = label
     res["total"] = dict(tau_t=1/rt if rt > 0 else np.inf, tau_q=1/rq if rq > 0 else np.inf,
                         rate_t=rt, rate_q=rq, mu_cm2Vs=mu(1/rt) if rt > 0 else np.inf,
                         dingle=(rq/rt) if rt > 0 else np.inf,
                         complete=not excludes, excludes=excludes,
-                        label=("RATE SENSITIVITY ONLY (correlated donors; no matching potential)"
-                               if is_correlated(s) else ""))
+                        label=label)
     return res
+
+def calibrate_background(s, mu_measured_cm2Vs, mat, *, gate_passed: bool, source: str):
+    """Return a schema-v1 [modelled.H_background_calibrated] entry after explicit approval.
+
+    The caller attests dis-donors-2 acceptance and agreement with xv-mobility
+    for the fixed disorder model. source identifies the stated zero-field
+    mobility with a sheet [sources] code and location. The sheet stays untouched.
+    """
+    if gate_passed is not True:
+        raise ValueError("background calibration gate requires dis-donors-2 acceptance "
+                         "and agreement from xv-mobility")
+    if not np.isfinite(mu_measured_cm2Vs) or mu_measured_cm2Vs <= 0:
+        raise ValueError("calibration requires a positive finite zero-field mobility in cm^2/(V s)")
+    if not isinstance(source, str) or not source.strip():
+        raise ValueError("calibration requires the source of the stated zero-field mobility")
+    if s.measured_mu_cm2Vs is not None and mu_measured_cm2Vs != s.measured_mu_cm2Vs:
+        raise ValueError("calibration mobility does not match the sheet's stated value")
+    _req(s.n_d, "donor sheet density n_d (fixed for calibration)")
+    fixed_t = all_lifetimes(replace(s, n_bg=0.0), mat)["total"]["rate_t"]
+    slope_t, _ = bg_rate_per_density(s, mat)
+    if not np.isfinite(slope_t) or slope_t <= 0:
+        raise ValueError("calibration requires a positive finite background rate per density")
+    target_t = E*1e4/(mat["m_star"]*mu_measured_cm2Vs)
+    excess_t = target_t - fixed_t
+    tolerance = 8*np.finfo(float).eps*max(target_t, fixed_t)
+    if not np.isfinite(excess_t) or excess_t < -tolerance:
+        raise ValueError("fixed scattering rates already exceed the rate for the stated mobility")
+    density_cm3 = max(0.0, float(excess_t))/slope_t/1e6
+    entry = dict(
+        kind="calibrated", value=float(density_cm3), unit="cm^-3",
+        fills=["structure.background_impurity_density_per_cm3"],
+        calibrated_on=dict(quantity="electrons.mobility_cm2_per_Vs", label="mu(B=0)", source=source),
+        independent_of_stated_mobility=False,
+        statement="The background impurity density is calibrated to the stated zero-field mobility.",
+        reasoning="Invert the linear background transport rate with the other model inputs fixed.",
+        basis=[source],
+        error="Model-dependent density. Uncertainty from the fixed inputs is unquantified.",
+        check=dict(method="Compare the predicted quantum lifetime with the low-field SdH envelope",
+                   against="trace.derived_checks", status="pending", result=""),
+    )
+    if s.bg_barriers is not None:
+        depth, ratio = s.bg_barriers
+        entry["supplies"] = ["background_density_GaAs_per_cm3", "background_density_AlGaAs_per_cm3"]
+        entry["params"] = dict(barrier_over_well=ratio, barrier_depth_nm=depth*1e9)
+    return {"modelled": {"H_background_calibrated": entry}}
 
 def mu_remote_asymptotic(s, mat):
     """Ideal-plane finite-Thomas-Fermi reference (NOT a small-angle approximation):
     F_d=F=1, eps(q)=1+qTF/q, with the exact angular Jacobian theta->q, by 1D
     quadrature (prefactor kept, no fit)."""
+    _check_charge_law(s)
     kF = np.sqrt(2*np.pi*_req(s.n, "electron density n")); qtf, _ = q_tf(mat)
     _req(s.n_d, "donor sheet density n_d"); _req(s.d_s, "donor-plane distance d_s")
     # theta->q: 1/tau_t = m*/(2pi hbar^3) int_0^2kF dq [2 q^2/(kF^2 sqrt(4kF^2-q^2))] S_scr(q)
@@ -343,6 +436,7 @@ def mu_remote_asymptotic(s, mat):
 def mu_remote_asymptotic_thscreening(s, mat):
     """th-screening Eq. (sc:mob) strong-screening large-kF*d limit:
     mu ~= (8e/(pi hbar)) (kF d)^3 / n_d  [converted to cm^2/Vs]."""
+    _check_charge_law(s)
     kF = np.sqrt(2*np.pi*_req(s.n, "electron density n"))
     _req(s.n_d, "donor sheet density n_d"); _req(s.d_s, "donor-plane distance d_s")
     return 8*E/(np.pi*HBAR)*(kF*s.d_s)**3/s.n_d*1e4
@@ -357,8 +451,9 @@ def realise(s, mat, L=4e-6, N=256, seed=1, include=("remote", "background", "rou
     The donor positions returned are the unbinned ones.
     Grid: origin is the corner (0,0); cell (i,j) covers [i dx,(i+1)dx) x [j dx,(j+1)dx)
     and a donor in it is treated as at its centre ((i+1/2)dx,(j+1/2)dx), so the
-    displacement is at most dx/2 PER AXIS relative to that centre. Fourier cutoff
-    of the map is q_max=pi/dx; spectral weight above it is absent from the map.
+    displacement is at most dx/2 per axis relative to that centre. The square grid
+    has a per-axis Nyquist frequency pi/dx and reaches sqrt(2)*pi/dx at its corners
+    for an even N.
     Correlated donors are refused here (no configuration law; see _check_charge_law)."""
     _check_charge_law(s)
     if "remote" in include: _req(s.n_d, "donor sheet density n_d (realise)")
