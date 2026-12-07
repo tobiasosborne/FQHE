@@ -1,0 +1,685 @@
+\nodehead{xv-deriv-screening}{Independent derivation of nonlinear screening}{draft}
+{\texttt{th-model}, \texttt{th-gaps}, dictionary entries on SI, form factors and filling.
+Literature locators appear below.}
+
+\begin{statement}
+At fixed $B,N,A$ the coarse-grained electron number density $n(\vr)$ in one
+layer minimises a sum of the neutral Hartree energy, the bare disorder energy,
+and a local clean energy (Helmholtz free energy at $T>0$). For a convex local
+energy and a positive nonzero-mode Hartree kernel, the minimiser is unique
+under the existence hypotheses below. A zero-temperature plateau at
+$\nu_*=2\pi\ellB^2n_*$ supports a range of local electron electrochemical
+offsets of width $\Delta_\mu$. Under the defect hypotheses in
+\texttt{th-gaps} this width is $D\Delta_c$ for $\nu_*=p/D$. The smooth
+Thomas--Fermi response and the locally straight, perfectly compressible-bank
+strip follow in their respective limits.
+\end{statement}
+
+\hyp{H1}{\emph{One frozen subband and homogeneous dielectric.} Use
+$\rho_z=|\xi|^2$ fixed at the sample's mean density and the free-space
+electrostatics of \texttt{th-model} M2, M3, M6. Let
+$\epsilon_b=\varepsilon_0\varepsilon$ (absolute GaAs permittivity).
+This neglects dielectric and induced gate charges. For a single dielectric
+interface the relative same-side image term is bounded by the magnitude of
+the dielectric reflection coefficient. A metal at distance $d$ from a
+thin layer changes its kernel by the fraction $e^{-2qd}$. Transverse
+relaxation and subband excitation require the independent checks of
+\texttt{th-model}.}
+\hyp{H2}{\emph{Static bare sources, fixed neutral bulk cell.} Use a periodic
+planar patch $\Omega$ of area $A$, $\bar n=N/A$, and a compensating planar mean
+fixed charge with integrated charge $e\bar n$ per area for the whole stack.
+Use the same neutral reference for all densities in the variation. The
+absolute offset of a constant one-body energy can be chosen freely at fixed
+$N$. Prescribed band-edge or gate terms can be added to the bare energy.
+Boundary fields or induced gate charge in a device require its Green
+function. Source statistics are sample inputs and no point-process law
+is needed for minimisation.}
+\hyp{H3}{\emph{Hartree plus local clean energy.} Keep the classical field
+energy of the physical one-body density. Replace the remaining
+kinetic, spin, exchange and correlation energy, at fixed $B$ and frozen
+subband, by the energy density $e(n)$ of the homogeneous neutralised
+clean problem. Use the same interaction and phase/LL/spin space in this
+input. At $T>0$ make the corresponding local equilibrium approximation for
+the free energy. Let $a_{\rm mic}$ encompass the cyclotron orbit scale of
+the active LLs, the relevant correlation or defect-core lengths, and the
+coarse-graining resolution. The small parameter for a smooth patch is
+$a_{\rm mic}/L$, with $L$ the shortest resolved variation length.
+An even normalised averaging kernel of mean-square radius
+$O(a_{\rm mic}^2)$ changes a smooth Fourier mode by $O(q^2a_{\rm mic}^2)$.
+About a smooth uniform branch, the quadratic residual response has the
+same gradient scaling if its kernel is even with finite absolute second
+spatial moment of the corresponding scale. This follows by bounding
+$|1-\cos(\vq\cdot\vr)|$ by $q^2|\vr|^2/2$ in its Fourier transform.
+For a finite-amplitude profile this scaling is a gradient estimate that
+requires additional control of nonlinear response. No such bound follows
+at a sharp front, near a phase transition, or for atomic-scale disorder
+from \texttt{th-model}.
+Bulk LL mixing and spin can be included in the clean input. A
+single-LL input inherits \texttt{th-model} M7.}
+\hyp{H4}{\emph{Variational function space.} For the continuum theorem
+take $U\in L^2(\Omega)$ and a proper lower-semicontinuous convex local
+density extended by $+\infty$ outside $I=[0,n_{\max}]$. Assume
+$0<\bar n<n_{\max}$, $n_{\max}<\infty$, and a finite local density on
+$I$ with finite endpoint one-sided slopes for the pointwise conditions
+below. The cap can model the capacity of retained LLs or the range where
+the clean input is valid. An alternative existence hypothesis is a
+quadratic lower growth bound with $I=[0,\infty)$ and finite energy
+at $\bar n$. For ideal point charges with no transverse or planar
+regularisation $U\in L^2$ may fail, so impose the stated regularity or
+use cell averages on a finite grid. No general sign of the curvature
+of a neutral homogeneous electron liquid is assumed.}
+\hyp{H5}{\emph{Linear limit.} The unperturbed density is uniform and
+interior to $I$, on a twice differentiable branch. The applied perturbation
+and its density response stay on that branch. A stable linear inverse
+requires a strictly positive Hessian on the modes kept, with a positive
+lower bound if an inverse bounded on $L^2$ is needed.}
+\hyp{H6}{\emph{Strip limit.} The layer is thin on the strip scale. The cusp
+is isolated, the adjacent compressible branches have constant one-sided
+slopes, and a perfectly screened reference profile crosses $n_*$ with
+nonzero normal derivative $g$. Linearise this profile across the strip
+and extend the two banks to infinity in the local straight-strip problem.
+The scale hierarchy is $a_{\rm mic}$ and the transverse width $\ll w\ll$
+the curvature radius, the distance to other boundaries/strips and the
+variation length of $g$. Finite branch curvature contributes a nonconstant
+electrostatic potential in the banks. Taylor linearisation of a smooth
+reference profile across $w$ has a relative density error of order
+$w|n_{\rm ref}''|/|g|$ where the linear variation sets the scale.
+There is no uniform microscopic width error estimate here.}
+\hyp{H7}{\emph{Optional low-$T$ thermodynamic model.} In the interior of a
+clean gap use thermally dilute, unbound, independent quasiparticles and
+quasiholes with charges $-e^*$ and $+e^*$ and Boltzmann state-count densities.
+This requires small fugacities and interaction free energy per defect
+small relative to $\kB T$. It need not describe the vicinity of a gap edge,
+defect binding, competing charged species, or a disordered mobility gap.}
+
+\begin{proof}
+\step{1}{1} Reduce the classical part of the frozen-subband Hamiltonian to
+a neutral quadratic form in the physical planar density.
+\step{2}{1} Let $c_s(\vr,z)$ for $s=D,\mathrm{imp}$ be the signed number
+charge density of the remote donors and the ionised background impurities,
+with charge density $ec_s$. The mean is included in the planar confinement
+and neutrality, and $\delta c_s$ is its planar-mean-subtracted part.
+For a positive single sheet,
+$c_D(\vr,z)=\sum_j\delta^{(2)}(\vr-\vr_j)\delta(z-z_d)$ with actual
+well-to-sheet separations specified by $z_d$ and $\rho_z$. Impurities can
+have either sign $Z_j$ in units of $e$ and any given depth profile.
+Define, for $q>0$,
+\begin{align}
+ G(q,z')&=\int\dd z\,\rho_z(z)e^{-q|z-z'|},&
+ U_s(\vq)&=-\frac{e^2}{2\epsilon_bq}\int\dd z'\,
+                  G(q,z')\delta c_s(\vq,z'),\label{eq:xvsc-source}\\
+ V(q)&=\frac{e^2}{2\epsilon_bq}F(q),&
+ F(q)&=\int\dd z'\,\rho_z(z')G(q,z').\label{eq:xvsc-kernel}
+\end{align}
+\pf For a lateral charge mode the equation
+$(-\partial_z^2+q^2)\phi(\vq,z)=\rho_{\rm charge}(\vq,z)/\epsilon_b$
+has free-space Green function $e^{-q|z-z'|}/(2\epsilon_bq)$, from
+the normal derivative jump and decay. The energy of an electron
+in $\phi$ is $-e\phi$. One transverse average therefore gives the
+external energy and two give the positive electron-pair kernel.
+This is the Fourier reduction of \texttt{th-model}
+steps $\langle1\rangle3$ and $\langle1\rangle5$.
+For zero thickness at $z=0$, a positive sheet at $d_s$ gives
+$U_D(\vq)=-e^2e^{-qd_s}\delta n_D(\vq)/(2\epsilon_bq)$.
+For a distributed layer the physical donor-depth average $G$ takes
+the place of $e^{-qd_s}$. A prescribed band-edge disorder energy may
+be averaged with one $\rho_z$ and added to $U=U_D+U_{\rm imp}$
+when smooth on the scale of \usehyp{H3}.
+\step{2}{2} With $\delta n=n-\bar n$ the density-dependent energy at
+fixed $N$ is
+\begin{equation}
+ \boxed{\displaystyle
+ \mathcal F_T[n]=\int_\Omega\dd^2r\,[ f_T(n(\vr))+U(\vr)n(\vr)]
+     +\frac{1}{2A}\sum_{\vq\ne0}V(q)|\delta n(\vq)|^2,
+ \quad f_0(n)=e(n),\quad \int_\Omega n\,\dd^2r=N .}
+ \label{eq:xvsc-functional}
+\end{equation}
+An inverse periodised kernel uses $A^{-1}\sum_{\vq\ne0}$ with
+$\vq$ the reciprocal vectors of the cell. The equivalent real-space
+term is $\tfrac12\int_\Omega\dd^2r\,\delta n(\vr)
+(V*\delta n)(\vr)$. The plane uses $\int\dd^2q/(2\pi)^2$ in
+place of $A^{-1}\sum_{\vq}$ under a neutral regulator.
+\pf The electrostatic field energy is quadratic in the total charge.
+For each nonzero lateral mode the variable charge is
+$-e\rho_z(z)\delta n(\vq)$ and the fixed fluctuation is $e\delta c_s(\vq,z)$.
+The electron-electron term has a factor $1/2$. In the cross term the two
+orderings cancel that factor and the sign is negative for a positive ion.
+The fixed-source self and mutual energy is constant. The uniform planar
+mode is neutral for the whole stack and can have finite capacitor energy
+at distinct depths. This energy and the uniform confinement and Hartree
+counterterm in \texttt{th-model} are constants at fixed $N,\rho_z$.
+A smooth affine part of $f_T$ or a uniform part of $U$ is equivalent to
+shifting the multiplier for $N$. A capacitance term can matter when
+comparing different $N$ or fixed-voltage boundary conditions.
+At the operator level $\langle\hat n\hat n\rangle$ splits into the product
+of one-body expectations and the connected piece. The pair Hamiltonian's
+self subtraction belongs with the connected piece. The local clean input
+is for a homogeneous neutral state, whose nonzero-mode Hartree energy of the
+mean density vanishes. Adding $V*\delta n$ thus restores the macroscopic
+Hartree variation once. The replacement of the residual energy by
+$\int f_T$ uses \usehyp{H3}.
+\step{2}{3} Equations \eqref{eq:xvsc-source}--\eqref{eq:xvsc-functional}
+are SI in the dictionary's planar Fourier convention.
+\pf $e>0$ is in coulombs, $\epsilon_b$ in $\mathrm{F\,m^{-1}}$, $q$ in
+$\mathrm{m^{-1}}$, $n,\bar n$ in $\mathrm{m^{-2}}$, $c_s$ in
+$\mathrm{m^{-3}}$ and $\rho_z$ in $\mathrm{m^{-1}}$.
+$F$ and $G$ are dimensionless. $\delta n(\vq)$ is a number and
+$V(q),U(\vq)$ have units $\mathrm{J\,m^2}$. $f_T$ is in
+$\mathrm{J\,m^{-2}}$, and $U$, $V*\delta n$, $f_T'$ and the density
+multiplier are in joules. With $\ellB=\sqrt{\hbar/(eB)}$ and
+$\EC=e^2/(4\pi\epsilon_b\ellB)$, the Fourier kernel in
+$\EC\ellB^2$ is $2\pi F(q)/(q\ellB)$. If working with filling rather than
+$n\ellB^2$, put $\nu=2\pi\ellB^2 n$. In $\int\dd^2(\vr/\ellB)$
+the local density is $\ellB^2 f_T/\EC$, the one-body integrand is
+$(U/\EC)\nu/(2\pi)$, and the Hartree multiplier acting on
+$\delta\nu$ to give $U_H/\EC$ is $F(q)/(q\ellB)$.
+For the physical density, a projected LL form factor is already in
+$\langle\hat n(\vq)\rangle$. If using the guiding-centre density instead,
+each physical density factor contributes $F_j(q)$ under fixed-LL projection
+as in \texttt{th-model} step $\langle1\rangle7$.
+In the long-wavelength regime $F_j=1+O((2j+1)q^2\ellB^2)$.
+\step{2}{4} At $T>0$ use the clean, neutralised local Helmholtz density
+$f_T(n)=-(\kB T/\mathcal A)\log\Tr_N e^{-H_{\rm clean}/(\kB T)}$
+in its appropriate homogeneous thermodynamic limit, $N/\mathcal A=n$.
+\pf The canonical Gibbs variational principle minimises energy minus
+$T$ times entropy. The classical mean-density and bare one-body terms of
+\eqref{eq:xvsc-functional} stay the same. Use the same subtraction of the
+uniform field energy in each local clean calculation. Thermal saturation
+and the sign of the curvature are properties of the chosen clean input.
+A differentiable $f_T$ with finite positive susceptibility rounds the cusp,
+with no open interval of offsets that pins an interior density exactly.
+Local clean phase transitions or an imposed model constraint need separate
+treatment. Temperature alone does not specify a rounding law.
+
+\step{1}{2} Establish existence, strict convexity and their limitations.
+\step{2}{1} For a finite periodic continuum cell with \usehyp{H4}, a
+convex $f_T$ has a unique minimiser as an $L^2$ equivalence class.
+\pf $F(q)>0$ for every finite $q$ and $0<F(q)\le1$, so $V(q)>0$ for all
+$\vq\ne0$ and the multiplier defines a bounded, positive self-adjoint
+operator on $L^2$: $q$ is bounded away from zero. The integral of the
+extended convex $f_T$ is weakly lower semicontinuous (strong lower
+semicontinuity follows from a pointwise convergent subsequence, a supporting
+affine lower bound and Fatou's lemma). The Hartree quadratic is the squared
+norm of its bounded square root and is weakly lower semicontinuous.
+$\int Un$ is weakly continuous. The box and mean constraint form a nonempty,
+weakly closed convex set, bounded by the cap. A weakly convergent
+minimising subsequence attains the infimum. In the alternative without cap,
+quadratic growth and Cauchy--Schwarz give bounded minimising sequences.
+For two different densities at the same mean, their difference has at least
+one nonzero Fourier coefficient, so the Hartree energy is strictly convex
+along that chord. Thus the density is unique almost everywhere. Since
+$V(q)\to0$ at large $q$, Hartree alone gives no uniform $L^2$ strong
+convexity. This is a finite-area result.
+\step{2}{2} On a finite grid use the real, symmetric discrete Hartree
+form, cell areas in the local and disorder energies, and positive
+Hartree eigenvalues on all nonconstant grid density modes. The minimiser
+of the convex problem then exists and is unique as a vector.
+\pf The capped set is compact and any two vectors of equal total density
+differ in the positive subspace. With only nonnegativity and fixed total
+density a finite grid is still bounded. Compactness gives existence for
+any continuous grid functional, including a nonconvex one. A projection or a discarded
+nonzero mode with zero Hartree eigenvalue needs local strict convexity in
+that direction for this uniqueness argument. On an equal-cell grid let
+$V_{\min}$ be the smallest nonconstant density-potential eigenvalue
+in $\mathrm{J\,m^2}$. If $f_T(n)+\gamma n^2/2$ is convex for
+$\gamma\ge0$, convexity holds for $\gamma\le V_{\min}$ and strict
+convexity for $\gamma<V_{\min}$. This follows by splitting off
+$-\gamma\|n\|^2/2$ using the area-weighted norm. For twice differentiable
+$f_T$, exact convexity on the interior is positive semidefiniteness of
+$V+f_T''(n(\vr))$ on mean-zero variations for every admissible profile.
+Upward derivative jumps add convex cusp terms along any chord.
+\step{2}{3} Negative local curvature is compatible with a stable set of
+long waves and can invalidate uncut continuum convexity and existence.
+\pf About a uniform smooth branch with $f_T''(\bar n)<0$, a small
+high-$q$ cosine has negative second variation once $V(q)<-f_T''$.
+For an explicit existence counterexample with $U=0$, use a nonnegative
+continuous local double well with zeroes at $n_1<\bar n<n_2$, positive
+elsewhere, on the finite box. Stripes using only $n_1$ and $n_2$ with
+fixed volume fractions and shrinking period have zero local energy and
+Hartree energy tending to zero since all their nonconstant modes move to
+large $q$. An attained zero energy would require the uniform mean by
+Hartree positivity, where the local energy is positive. Thus the
+infimum here is unattained in the uncut model. A physical coarse-graining
+cutoff or a justified nonlocal stiffness changes this example.
+Positive jumps alone imply no global convexity. A negative thermodynamic
+inverse compressibility of the neutralised branch is allowed, and
+its stability with the Hartree term must be checked at the retained scales.
+
+\step{1}{3} Derive the pointwise equilibrium conditions and the electron
+pinning interval.
+\step{2}{1} Put $W(\vr)=U(\vr)+(V*\delta n)(\vr)$ and let
+$\lambda$ be the constant electron multiplier. At a minimiser of the
+convex problem,
+\begin{equation}
+ \lambda-W(\vr)\in \partial(f_T+\iota_I)(n(\vr))
+ \label{eq:xvsc-kkt}
+\end{equation}
+almost everywhere (at every site on a grid), where $\iota_I$ is zero on
+$I$ and $+\infty$ elsewhere. Conversely this inclusion and the density
+constraint suffice for the minimum.
+\pf Differentiate the Hartree term and vary total particle number using
+a scalar multiplier. For explicit necessity define the constrained value
+as a function of mean density. It is finite and convex in a neighbourhood
+of the interior $\bar n$ by the constant trial densities, so it admits a
+supporting slope there. Using the value per area, this slope is $\lambda$.
+The minimiser then minimises the unconstrained Lagrangian in the box.
+Take one-sided directional derivatives along segments to any admissible
+trial function. The differentiable Hartree term contributes $V*\delta n$,
+so minimisation of the remaining convex integral with this field fixed
+follows from the directional slope inequality. Testing on measurable
+subsets gives the pointwise condition. Sufficiency follows by integrating
+the local supporting-line inequalities and adding the nonnegative
+Hartree energy of the density difference. The pointwise conditions
+on a smooth interior branch are $f_T'(n)+W=\lambda$.
+At depletion $n=0$, $\lambda-W\le f'_{T,+}(0)$, and at saturation
+$n=n_{\max}$, $\lambda-W\ge f'_{T,-}(n_{\max})$.
+At a mean equal to a box endpoint the density is prescribed almost
+everywhere. Even at an interior mean the multiplier can range over an
+interval, for example for uniform density at a cusp.
+If the local energy is nonconvex, one-sided transfer tests are necessary
+on a branch. In the semiconvex grid case of $\langle2\rangle2$,
+use $\partial(f_T+\gamma n^2/2+\iota_I)(n)-\gamma n$ on the right
+of \eqref{eq:xvsc-kkt}. This is the convex shifted subdifferential
+with its quadratic contribution removed. On the fixed-mean hyperplane
+the residual Hartree-minus-shift quadratic is positive semidefinite,
+so this inclusion also certifies a global minimum there.
+\step{2}{2} For an interior zero-temperature cusp $n_*$ with
+$\mu_-=e'_-(n_*)$ and $\mu_+=e'_+(n_*)$,
+\begin{equation}
+ n=n_* \quad\Longrightarrow\quad
+ \mu_-\le\lambda-W\le\mu_+,qquad
+ \Delta_\mu=\mu_+-\mu_- .
+ \label{eq:xvsc-pin}
+\end{equation}
+The strict interior of the interval forces $n=n_*$ in the convex
+model. At an endpoint both the cusp and an adjacent affine segment
+can solve the local condition. Equivalently a pinned density supports
+$W\in[\lambda-\mu_+,\lambda-\mu_-]$.
+\pf Evaluate the left and right derivatives of the local convex function.
+At fixed area and field $\mu_\pm$ are the respective thermodynamic
+electron addition and removal slopes, with the same neutral background
+convention on both sides. By \texttt{th-gaps} step $\langle2\rangle4$
+under $\langle1\rangle3$, adding or removing an electron creates $D$
+elementary defects of the corresponding sign for $\nu=p/D$ under its
+G1--G3. Their separated formation energies add. In a common electron
+energy reference let $\eta=e^*/e=1/D$ and let $\epsilon_{\rm p,h}$ be
+the defect formation energies relative to a reference slope $\mu_0$.
+Then $\mu_+=\mu_0+\epsilon_{\rm p}/\eta$ and
+$\mu_-=\mu_0-\epsilon_{\rm h}/\eta$. Therefore
+$\Delta_\mu=(\epsilon_{\rm p}+\epsilon_{\rm h})/\eta=D\Delta_c$.
+This relation assumes no cheaper charge sector per unit charge.
+A smooth background contribution may shift the two slopes by the same
+amount and cancels in the jump. The electrostatic voltage change when
+the whole interval is traversed has magnitude $\Delta_\mu/e$.
+\step{2}{3} Under \usehyp{H7}, an explicit rounding follows from the
+ideal defect-gas Helmholtz density. Set $x=\lambda-W$ and use
+$n-n_*=\eta(n_{\rm p}-n_{\rm h})$ with
+\begin{align}
+ n_{\rm p}&=g_{\rm p}(T)\exp[-\eta(\mu_+-x)/(\kB T)],&
+ n_{\rm h}&=g_{\rm h}(T)\exp[-\eta(x-\mu_-)/(\kB T)],\
+ \frac{\partial n}{\partial x}
+ &=\frac{\eta^2}{\kB T}(n_{\rm p}+n_{\rm h}).\label{eq:xvsc-chi-T}
+\end{align}
+\pf Add to $e(n_*)+\mu_0(n-n_*)$, for each species $s$, the terms
+$\epsilon_s n_s+\kB T n_s[\log(n_s/g_s)-1]$. The $g_s$ are effective
+one-defect state counts per area. Minimise over both defect densities at the
+specified imbalance, or use $x$ for its Legendre transform.
+Stationarity gives the two displayed densities. At $n=n_*$ both
+defect densities equal $\sqrt{g_{\rm p}g_{\rm h}}
+\exp[-\Delta_c/(2\kB T)]$, with an electron chemical-potential
+shift $(\kB T/2\eta)\log(g_{\rm h}/g_{\rm p})$ from the midpoint
+if their state counts differ. This is the clean thermodynamic version
+of the species counting in \texttt{th-gaps} step $\langle1\rangle6$.
+Using mobility thresholds there describes transport. They need not
+coincide with the clean energies in this calculation.
+
+\step{1}{4} Linearisation gives the Thomas--Fermi solution on the
+stable, smooth branch of \usehyp{H5}.
+\step{2}{1} With $K=f_T''(\bar n)$, for $\vq\ne0$,
+\begin{equation}
+ \delta n(\vq)=-\frac{U(\vq)}{K+V(q)},\qquad
+ W(\vq)=\frac{K}{K+V(q)}U(\vq).
+ \label{eq:xvsc-tf}
+\end{equation}
+\pf Taylor-expand the local slope in \eqref{eq:xvsc-kkt}, eliminate the
+constant multiplier from nonzero modes, and substitute the response
+into $W$. This is exact for a quadratic $f_T$ with inactive bounds,
+and is the derivative of the screening map under the smoothness and
+invertibility conditions. The first neglected local-slope term is
+$\tfrac12 f_T'''(\bar n)\delta n^2$ when the third derivative exists
+continuously. $K$ has units $\mathrm{J\,m^2}$. For $K>0$ use
+$\chi=1/K$ and $q_{\rm TF}=e^2\chi/(2\epsilon_b)$ in $\mathrm{m^{-1}}$.
+The dielectric factor of the sheet response is
+$1+V(q)\chi=1+q_{\rm TF}F(q)/q$. In a spin-degenerate zero-field
+parabolic gas the density of states is $m^*/(\pi\hbar^2)$, from counting
+two spin states per occupied momentum, so $q_{\rm TF}=2/a_B^*$ with
+$a_B^*=4\pi\epsilon_b\hbar^2/(m^*e^2)$. This is the zero-thickness
+Thomas--Fermi denominator of Gold, Appendix A before Eq.~(A3).
+For negative $K$ on stable long waves the electron energy can be
+overscreened ($W/U<0$). Efros (1992), Eqs.~(1)--(2), relate the
+small-$q$ signed screening radius to this inverse compressibility.
+For $K=0$, $W(\vq)=0$ and $\delta n=-U/V$ wherever no bounds activate.
+For an unperturbed density strictly pinned in its cusp interval,
+small fields instead give $\delta n=0$ within the local model.
+Finite-wave-vector microscopic polarisation of the incompressible phase
+is outside that local result.
+
+\step{1}{5} The mixed electrostatic problem for an ideal incompressible
+strip has a closed-form free-boundary solution.
+\step{2}{1} Use \usehyp{H6}, choose the $x$ axis so $g>0$ and write
+$n_{\rm ref}(x)=n_*+gx$ locally, with $W_{\rm ref}$ constant.
+Model a thin sheet between two dielectric half-spaces of absolute
+permittivities $\epsilon_-$ and $\epsilon_+$. Write
+$C=e^2/(\epsilon_-+\epsilon_+)$ so the strip multiplier is $C/|k|$
+for a one-dimensional Fourier wave number $k$. The homogeneous
+bulk of \usehyp{H1} has $\epsilon_-=\epsilon_+=\epsilon_b$.
+\pf Decaying Fourier potentials on the two sides have normal slopes
+of opposite sign. The normal displacement jump is
+$(\epsilon_-+\epsilon_+)|k|\phi(k)$, so an electron excess
+$m=n-n_{\rm ref}$ gives electron energy $W-W_{\rm ref}$ with
+multiplier $C/|k|$. The one-sided boundary used by CSG is the limit
+$\epsilon_+/\epsilon_-\to0$. For a sheet at a surface with finite
+contrast the actual sum enters.
+\step{2}{2} For half-width $a$ the solution is
+\begin{align}
+ n(x)&=n_*+
+   \begin{cases}
+     0,& |x|\le a,\\
+     g\,\operatorname{sgn}(x)\sqrt{x^2-a^2},& |x|>a ,
+   \end{cases}\label{eq:xvsc-strip-profile}\\
+ W'(x)&=-Cg\begin{cases}\sqrt{a^2-x^2},& |x|<a,\\0,& |x|>a .\end{cases}
+ \label{eq:xvsc-strip-field}
+\end{align}
+\pf Use the analytic function $h(z)=\sqrt{z^2-a^2}-z$ in the upper
+half-plane with square root asymptotic to $z$. Its real boundary
+value is $m/g$ in \eqref{eq:xvsc-strip-profile}, and its imaginary
+boundary value is $\sqrt{a^2-x^2}$ inside and zero outside.
+The function decays as $1/z$ so its imaginary boundary value is
+the Hilbert transform of its real boundary value, with multiplier
+$-\ii\,\operatorname{sgn}k$ (by the Cauchy formula).
+The derivative of the electrostatic multiplier is
+$\ii k C/|k|$ and hence $W'=-C\mathcal Hm$. This verifies the density
+and the vanishing field in both banks. At $x=-a$ set
+$W=\lambda-\mu_-$, so the decreasing $W$ traverses the permitted
+interval and reaches $\lambda-\mu_+$ at $a$ if the integrated drop is
+$\Delta_\mu$. The left and right bank densities are on the correct
+affine branches, so the strip and banks satisfy \eqref{eq:xvsc-kkt}.
+By the local supporting-line inequality and positive Hartree quadratic
+this solution minimises the idealised energy against compact, neutral
+density perturbations that preserve the exterior reference and the
+two bank conditions. The unbounded linear continuation and its
+$1/x$ density correction are understood as the local line problem
+with prescribed far fields and energy differences. They do not give
+a finite absolute energy of an infinite device.
+\step{2}{3} Integrating the semicircle gives the exact ideal-strip
+full width $w=2a$,
+\begin{equation}
+ \Delta_\mu=Cg\frac{\pi a^2}{2},\qquad
+ w^2=\frac{8(\epsilon_-+\epsilon_+)\Delta_\mu}{\pi e^2|g|}
+ =\begin{cases}
+  16\epsilon_b\Delta_\mu/(\pi e^2|g|),&\text{homogeneous buried sheet},\\
+   8\epsilon_b\Delta_\mu/(\pi e^2|g|),&\text{one-sided CSG surface limit}.
+ \end{cases}
+ \label{eq:xvsc-strip}
+\end{equation}
+\pf The integral of $\sqrt{a^2-x^2}$ over the strip is $\pi a^2/2$.
+The units are $\mathrm{m^2}$ because $g$ is in $\mathrm{m^{-3}}$.
+In Coulomb units the homogeneous result reads
+$(w/\ellB)^2=(4/\pi^2)(\Delta_\mu/\EC)/(|g|\ellB^3)$.
+If $g_\nu$ is the derivative of $\nu$ with respect to $x/\ellB$,
+it is $2\pi\ellB^3g$ and the same result is
+$(w/\ellB)^2=(8/\pi)(\Delta_\mu/\EC)/|g_\nu|$.
+CSG use the full width $a_k$ and Gaussian electrostatics.
+In their Eq.~(20) replace $e^2/\varepsilon$ by
+$e^2/(4\pi\epsilon_b)$ for the one-sided SI answer and replace
+$\hbar\omega_c$ by the applicable electron thermodynamic jump.
+Their Eq.~(19$'$) halves the normal slope for a deeply buried sheet,
+giving $\sqrt{2}$ times their surface width at fixed $g$.
+Pikus--Efros (1993), Sec.~II A, also use the chemical-potential drop
+in the straight, narrow-gap approximation. Their additional local
+anyon interaction energy (Eq.~(2) as corrected in 1994) departs from
+the constant-slope ideal banks.
+\qedstep{1} \pf The neutral functional and SI normalisations follow from
+$\langle1\rangle1$. Steps $\langle1\rangle2$ and $\langle1\rangle3$
+give the variational conditions and specify when they certify a unique
+global minimiser. Steps $\langle1\rangle4$ and $\langle1\rangle5$
+solve the two ideal limits of those conditions.
+\end{proof}
+
+\begin{remark}
+These are equilibrium density results within the named local model.
+The Hartree term already retains the long-range Coulomb field exactly
+for its stated dielectric and charge profile. It does not certify local
+convexity, microscopic validity near abrupt strip edges, or a conductivity
+or plateau width in a Hall measurement.
+\end{remark}
+
+\subsection*{Proposed dictionary entries}
+\begin{description}
+\item[Electron chemical-potential jump $\Delta_\mu$.]
+The right minus left density derivative of the neutralised clean energy
+per area at fixed $B$. It has units J and is the full electron pinning
+interval. For unbound elementary defects of charges $\pm e/D$ as in
+\texttt{th-gaps}, $\Delta_\mu=D\Delta_c$.
+\item[Impurity form factor $G(q,z')$.]
+The single transverse average in \eqref{eq:xvsc-source}, denoted $D(q,z_i)$
+in \texttt{th-screening}. It uses the actual impurity depth $z'$ and is
+dimensionless.
+\end{description}
+
+\subsection*{References consulted}
+Source copies in \texttt{refs/}:
+\begin{itemize}
+\item \texttt{efros-1992-fractional-screening}, Eqs.~(1)--(2).
+\item \texttt{pikus-1993-magnetocapacitance}, Eqs.~(2), (4) and Sec.~II A.
+\item \texttt{pikus-1994-erratum}, correction to Eq.~(2).
+\item \texttt{chklovskii-1992-edge}, Eqs.~(19), (19$'$), (20).
+\item \texttt{gold-1988-scattering}, Appendix A preceding Eq.~(A3).
+\end{itemize}
+No new reference copy was needed. No local full-text copy of Efros (1988)
+or Davies--Larkin--Sukhorukov (1995) was found in the index or reference
+directories. The free-space and surface factors follow directly from the
+stated boundary-value problems.
+
+\subsection*{Comparison}
+The comparison began after the independent proof above was written. It
+uses the accepted \texttt{th-screening} node and its review, the original
+\texttt{dis-screening} draft, and the solver source. The implementation
+changed during the comparison. The draft and updated code are identified
+where their behaviour differs.
+
+\paragraph{Electrostatics and units.}
+\texttt{th-screening}, Eqs.~\eqref{sc:proj} and \eqref{sc:functional},
+agrees with \eqref{eq:xvsc-source}--\eqref{eq:xvsc-functional}
+for source and Hartree signs, the single versus double transverse
+average, the $e^2/(2\epsilon_bq)$ Fourier factor, the real-space
+$e^2/(4\pi\epsilon_b r)$ thin-layer factor and the Hartree factor $1/2$.
+Its $K=2\pi b$ in the electrostatic section is $e^2/(2\epsilon_b)$
+whereas $K$ in \eqref{eq:xvsc-tf} is an energy-density curvature.
+Our $G$ is its donor/impurity factor $D$, and our $W$ is its screened
+electron energy $\Phi$. These are notation changes.
+Both bulk functionals use bare disorder (including any supplied
+band-edge term), physical sheet density, and a neutral clean local
+input without the macroscopic Hartree field. Both remove the
+planar zero mode at fixed mass and use one LL factor per physical
+density leg when reformulated in guiding-centre variables.
+The planar capacitor contribution can differ between conventions for
+changing $N$, which the fixed-$N$ minimisation leaves as a constant.
+The accepted node also treats layered or gated Green functions, the
+statistics of the individual source terms, zero-field Born/RPA scattering
+and Efros ensemble area/percolation benchmarks under extra hypotheses.
+Here the variational problem uses a specified realization. For example,
+counting independent uniform phases in a Poisson sheet gives
+$\langle|\delta n_D(\vq)|^2\rangle=A n_d$ for nonzero $\vq$.
+It gives the same bare power
+$n_d[e^2/(2\epsilon_bq)]^2 e^{-2qd}$ and perfect-screening density
+variance $n_d/(8\pi d^2)$ in the zero-thickness sheet case. The strip
+solution alone gives no ensemble connectivity.
+
+In \texttt{dis-screening}, take $F_{\rm loc}(\nu)=
+2\pi\ellB^2 f_T(\nu/(2\pi\ellB^2))$ up to an additive constant.
+Then $\partial_\nu F_{\rm loc}=\partial_n f_T$ and $F_{\rm loc}$ is an
+energy per flux quantum. The FFT uses the filling-to-energy multiplier
+$V(q)/(2\pi\ellB^2)=\EC F(q)/(q\ellB)$ and kills the constant mode.
+Thus $\langle\nu\psi\rangle=\langle(\nu-\bar\nu)\psi\rangle$ for
+its Hartree energy $\psi$. \texttt{solver.jl}'s
+$G=\langle F_{\rm loc}+\nu\psi/2+U\nu\rangle$ is
+$2\pi\ellB^2\mathcal F_T/A$ in common energy units, or that quantity
+divided by $\EC$ for the default numerical units.
+The inverse FFT supplies the modal normalization. There is no additional
+$2\pi$, cell area or factor of two in its multiplier.
+The default form factor is $1$. A supplied electron-electron thickness
+factor and a bare potential projected from the same $\rho_z$ are
+required to realise the finite-width model. The test/demo source in
+\texttt{io.jl} has amplitude $-2\pi e^{-qd}/q$ in solver Fourier units
+before its optional source factor. \texttt{run\_bscan.jl} correctly uses
+$(b/(b+q))^3$ for a Fang--Howard envelope on one side of the interface
+with donors a distance $d$ on the other. The imported-potential branch
+still sets the electron-electron Fang--Howard parameter to
+$0.20\,\mathrm{nm}^{-1}$, regardless of the incoming transverse profile.
+This is a demo choice, and for a general imported realization it does
+not implement one consistent $\rho_z$. The generic solver takes a total
+bare potential and can use one containing background impurities and
+band-edge terms. It has no separate background-impurity generator.
+The demo donor sampler also switches to a rounded normal approximation
+above a Poisson mean of $500$. That approximation changes the law, not
+the functional for any given realization.
+
+\paragraph{Existence, pinning and linear screening.}
+\texttt{th-screening} S7--S8, Eqs.~\eqref{sc:kkt},
+\eqref{sc:jump} and \eqref{sc:blin}, agrees on the conditional
+continuum theorem (unique a.e.), the downward screened-energy slope
+across a strip with increasing reference density, the one-sided box
+conditions and the high-field Thomas--Fermi denominator.
+Its uniform-cusp test \eqref{sc:osc} supplies the sharp threshold
+corresponding to our small-field limit. At $n=\bar n=n_*$ the Hartree
+field vanishes, and all KKT intervals intersect precisely when
+$\operatorname{ess\,sup}U-\operatorname{ess\,inf}U\le\Delta_\mu$.
+Its explicit composite-fermion scale example supplements \usehyp{H3}.
+The independent proof also gives an uncapped coercive existence theorem,
+an explicit non-attainment example and a closed-form strip profile.
+Both theories allow negative local branch curvature, and both require
+control of omitted short scales in that case. No unique almost-everywhere
+density class determines a continuum wrapping event. The solver's
+4-neighbour periodic graph gives a well-defined grid diagnostic for the
+particular mask chosen.
+
+The solver restricts to a periodic spectral grid and a piecewise-linear
+$\mu(\nu)$ table with nonnegative jumps and bounds
+$[\nu_{\min},\nu_{\max}]$. Its exact prox implements the shifted
+subdifferential and the fixed-mean constraint. Its box can have a lower
+end above zero and its API requires a strictly interior mean. The
+corresponding theorem also permits a mean at an end, which fixes all
+densities at that end. Its single-mode response uses
+$K/(2\pi\ellB^2)$ in energy units for the table slope and agrees with
+\eqref{eq:xvsc-tf}. Its strict $c<W_{\min}$ test is sufficient
+for strong convexity, as the current \texttt{setup} says. The draft
+H4 statement that failing it implies nonconvexity is too strong.
+For example $c=W_{\min}=1$ with $\mu=-\nu$ on a two-cell grid gives
+a constant energy at mean $1/2$, and the code correctly rejects this
+case for its strict-contraction method. The proof of grid uniqueness
+does not imply convergence of the grid sequence as resolution changes.
+The current solver stops using a coupled proximal distance estimate
+with modelled floating-point error, whereas the draft describes stopping
+on the relaxed Euler--Lagrange residual. The latter holds the field
+fixed while widening each local density interval independently. It
+cannot certify a nearby solution of the coupled, neutral problem.
+
+The solver implements the jump entered into the table. The draft's
+original statement and proposed dictionary entry conflated that input
+with the elementary charge gap. The updated \texttt{energyfunction.jl}
+documents the correct input as the full electron jump
+$\Delta_\mu$ (three times $\Delta_c$ at $1/3$ under the stated
+charge-counting assumptions), consistent with \texttt{th-gaps} and
+\texttt{th-screening}, and its loader uses electron chemical potential
+in $\EC$ for the current table format. For a cusp next to an affine bank, either
+interval endpoint can be shared with a compressible density. The
+closed chemical-potential gap mask can therefore disagree with
+the solved pinned-density mask at $T=0$, even at exact KKT. On a two-cell
+grid with Hartree eigenvalue $1$, $U=(1/4,-3/8)$, mean filling $1/2$
+and $\mu=0,1/8$ on the two banks of the cusp at $1/2$, the unique
+filling is $(1/4,3/4)$. Here $\lambda=0$ and
+$\lambda-U-\psi=(0,1/8)$, so the gap mask marks both cells and reports
+wrapping. The density mask marks neither. The updated
+\texttt{analysis.jl} defaults to the filling criterion with a declared
+numerical tolerance, and exposes the chemical-potential criterion
+explicitly for the finite-temperature diagnostic.
+
+\paragraph{Strip.}
+There is no sign or prefactor difference in the strip when the
+electrostatic boundary conditions and width definitions are matched.
+The accepted node's \eqref{sc:strip}, with
+$b=e^2/(4\pi\epsilon_b)$ and $|\nabla N|=|g|$, is precisely the
+homogeneous full-width formula \eqref{eq:xvsc-strip}. Its approximate
+equality refers to applying the straight solution to a curved random
+contour. The solver's analytic profile and full width
+$w^2/\ellB^2=8(\Delta_\mu/\EC)/(\pi |g_\nu|)$ also agree. Its
+half-width is $b$ in the strip discussion, where $b$ is a length,
+distinct from the accepted node's Coulomb coefficient $b$.
+The code benchmarks the buried-sheet limit, whose squared width is
+twice the one-sided CSG result. It does not impose surface or gate
+boundary conditions. Its periodic sinusoidal test compares with the
+local affine limit, so finite grid and profile-curvature errors are
+consistent with an exact answer in the local idealisation.
+
+\paragraph{Temperature.}
+Both derivations give the same Helmholtz replacement. The accepted
+theory leaves $f_T$ to clean thermodynamics and gives no universal
+thermal rounding. The solver can accept a supplied finite-$T$ table,
+or \texttt{thermal\_smooth} constructs a distinct model by convolving
+the inverse zero-temperature electron equation of state with
+$[4\kB T]^{-1}\operatorname{sech}^2(s/(2\kB T))$ and inverting
+again. The kernel is the negative energy derivative of the
+Fermi occupation. Thus the convolution is exact for a fixed
+one-electron DOS and the softplus and logistic forms correctly
+represent ramps and steps. The smoothing helper requires nonnegative
+local slopes, even when the spatial Hartree term makes a negative
+slope acceptable to the zero-temperature grid solver. Its tabulation
+also drops nearly duplicate fillings, so it only represents the
+range left after numerical tail truncation. For linear interpolation
+of $\mu_T(\nu)$ the error is bounded on a smooth interval by
+$(\Delta\nu)^2\sup|\mu_T''(\nu)|/8$, with $\Delta\nu$ set by the
+sampled map. The code comment's $\mu$ interpolation estimate instead
+uses the energy spacing in place of the filling spacing and has
+the wrong units if the derivative is taken with respect to filling.
+
+In the rigid electron DOS model the midgap occupation and susceptibility
+scale as $\exp[-\Delta_\mu/(2\kB T)]$ with DOS-dependent prefactors.
+In the independent dilute charged-defect
+model \eqref{eq:xvsc-chi-T} the barriers are multiplied by $e^*/e$
+and the intrinsic factor is $\exp[-\Delta_c/(2\kB T)]$.
+The difference is in the exponent at fractional filling.
+The rigid DOS helper implements its assumed model correctly, which
+can apply to independent integer levels. A fractional electron jump
+inserted into that model gives the wrong activation scale for the
+ideal fractional defects considered here. Neither thermodynamic
+model fixes the dissipative mobility or a transport gap. At $T>0$
+the code's mask, formed by shrinking the zero-temperature interval
+by an electron chemical-potential margin, is a convention.
+A thermal margin corresponding to a defect barrier $m\kB T$ uses
+$m\kB T/(e^*/e)$ in electron units under \usehyp{H7}.
+A tolerance on the solved filling or on the actual local
+susceptibility describes the chosen finite-$T$ model directly.
+
+\paragraph{Verification on the shared checkout.}
+The first full solver-suite run overlapped changes to the solver and
+its tests. It reported $50$ passes, $8$ convergence-flag failures and
+one stale \texttt{gap} field access during the rename to \texttt{jump}.
+The latter access is updated in the newer test file. The linear checks
+in that run still gave maximum errors $1.67\times10^{-15}$ and
+$4.94\times10^{-15}$ in filling for the thin and Fang--Howard kernels.
+The numerical strip widths were $5.125\ellB$ and $8.125\ellB$, against
+$5.198\ellB$ and $8.219\ellB$ from \eqref{eq:xvsc-strip}. Both
+discrepancies are smaller than the $0.125\ellB$ grid spacing. These
+width comparisons are independent of whether the code marks the full
+iterative solution as converged. The focused check in
+\texttt{scratch/xv-deriv-screening/check\_comparison.jl} tests the
+closed-mask counterexample under both criteria, the equality case of
+the convexity guard, the rigid-DOS derivative, and linear screening.
+It passes all $20$ assertions on the updated code. Its analytic linear
+solution has a computed fixed-point residual $3.20\times10^{-15}$
+in the unnormalised grid $L^2$ norm. The modelled estimate on the
+solution distance is $4.53\times10^{-11}$ in the same norm, above the
+$10^{-12}$ tolerance of the original linear test even at the exact
+solution. This distinguishes the certificate floor from a difference
+in the variational model.
