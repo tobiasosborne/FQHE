@@ -26,3 +26,4 @@ runs/logs/
 runs/**/*.jld2
 runs/**/*.h5
 runs/**/large/
+.heavy.state

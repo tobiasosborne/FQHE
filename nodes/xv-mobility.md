@@ -49,14 +49,14 @@ holds the 3 extra-direction runs; the φ₀=0.3 dt runs are in `series2/dtscan51
 deleted; numbers above).
 
 **(3) Heavy jobs** (`runs/logs/heavy-q/waiting/`): `xv-routeb-r2` (prio 8, 4G 4t,
-`scratch/xv-mobility/routeb_r2.sh`: run_routeb.jl for csathy-711 and chung-2021-n1.0, variants in order
-tf_att rpa_att tf_rep rpa_rep) — WAITING. `xv-ra2` (prio 8, 5G 4t, `scratch/xv-mobility/routea2_all.sh`:
+`src/xv-mobility/jobs/routeb_r2.sh`: run_routeb.jl for csathy-711 and chung-2021-n1.0, variants in order
+tf_att rpa_att tf_rep rpa_rep) — WAITING. `xv-ra2` (prio 8, 5G 4t, `src/xv-mobility/jobs/routea2_all.sh`:
 ens_A attractive 2e9 L3 μm 8 seeds×4φ; ens_D repulsive same; ens_B 2e9 L6 μm 4 seeds; ens_C 5e8 L6 μm
 tmax 30, 4 seeds) — WAITING. `xv-ra2-A`, `xv-ra2-BCD` were killed by me before starting (8-thread
 tickets would have blocked the queue); superseded by `xv-ra2`. Logs: `runs/logs/heavy-xv-routeb-r2.log`,
 `runs/logs/heavy-xv-ra2.log`. If a job is lost, resume:
-`HEAVY_PRIO=8 bin/heavy xv-routeb-r2 4 4 -- scratch/xv-mobility/routeb_r2.sh` (per-z cache makes it
-restartable) and `HEAVY_PRIO=8 bin/heavy xv-ra2 5 4 -- scratch/xv-mobility/routea2_all.sh` (appends; delete
+`HEAVY_PRIO=8 bin/heavy xv-routeb-r2 4 4 -- src/xv-mobility/jobs/routeb_r2.sh` (per-z cache makes it
+restartable) and `HEAVY_PRIO=8 bin/heavy xv-ra2 5 4 -- src/xv-mobility/jobs/routea2_all.sh` (appends; delete
 partial `runs/xv-mobility/routea2_ens_*.csv` and `series2/ens_*` first). Analysis after both finish:
 `bin/light -- julia --project=. src/xv-mobility/compare_disdonors.jl` then
 `.venv/bin/python src/xv-mobility/summarise_r2.py` (→ `runs/xv-mobility/summary_r2.txt`: central μ/τ_q,
