@@ -1,16 +1,26 @@
-commit = "5171e27"
-note = "cl-ed-sphere raw files and code are UNTRACKED in git at this commit (worker running); identified by sha256 here"
+cl_ed_sphere_tracked_and_clean = true
+fractions_not_computed = "4/9, 5/9, 6/11, 5/11, 7/11, 4/5, 5/7, 2/7, 1/5 and every other fraction not listed in jump_convention: NO jump here because NOT COMPUTED (no clean numerics in cl-gaps), NOT because the plateau is absent"
+note = "revision 2 after round-1 review; see nodes/cl-gaps.md 'Changes after round 1'"
 node = "cl-gaps"
-date = "2026-12-07T12:32:47.277"
-code = ["src/cl-gaps/build_tables.jl", "src/cl-gaps/analyse.jl", "src/cl-gaps/cl-gaps.jl", "src/cl-gaps/run_ed.jl"]
+date = "2026-12-07T12:54:41.683"
+cl_ed_sphere_note = "cl-ed-sphere code (src/cl-ed-sphere/) and the raw CSVs used are tracked and unmodified at commit 29019e1 (WIP snapshot of a draft node)"
+code = ["src/cl-gaps/cl-gaps.jl", "src/cl-gaps/analyse.jl", "src/cl-gaps/build_tables.jl", "src/cl-gaps/run_ed.jl"]
 n_per_cm2 = 1.01e11
-inputs = ["data/materials/gaas.toml sha256=722df41b7f3e77dae18dc2d25e2978937867bd49afdcb65744d90c77643c3a42", "data/samples/csathy-711/sheet.toml sha256=ccaf833158de31693d9348bf66087362a1b1f3a76877a506838e160c36d0a85c", "runs/cl-ed-sphere/raw/nu1_3_N3-10.csv sha256=af8b930214f937a451ef60d4b3e44ab189cc49a3fa554684f28965409bb2b4cf", "runs/cl-ed-sphere/raw/nu2_3_N4-18.csv sha256=004b05b1b7ad5e3482453a06087fc9d41ca2c3f197e90055180b2d915f34a926", "runs/cl-ed-sphere/raw/nu2_5_N4-12.csv sha256=648e2965d21e171694f9d50e44556c98a0d95b3a9d21cc12dd9edcc059409668", "runs/cl-ed-sphere/raw/nu3_7_N5-13.csv sha256=85830634f9318790ddcc5e7a312263cf9921881d051496562e7d58e6dbf34a9f", "runs/cl-gaps/ed/ed_nu1_3_w0.0.csv sha256=23411d15cfd90ab1051381352980472af49ab46e6aad7365e2ac775b0cbfc6ec", "runs/cl-gaps/ed/ed_nu1_3_w2.5.csv sha256=aaa77bed5b6fdf1ea5d8d083367ae91c9e5885acd009927c57d86c48d266544e", "runs/cl-gaps/ed/ed_nu1_3_w4.0.csv sha256=dad8ed0d68ec000d51618ae1d6ced34dd9667934dfc00a47bd0c2edcd5906b95", "runs/cl-gaps/ed/ed_nu1_3_w5.5.csv sha256=125ed10880a10faaf3f78eac9e4bb80c29bd38ac796a5b9234f81491d2c613f3", "runs/cl-gaps/ed/ed_nu2_3_w0.0.csv sha256=bd8ca64a34c137b08ce41c1e45a0b910a9cd33df2c855638e62cb7114a52b3f9", "runs/cl-gaps/ed/ed_nu2_3_w2.5.csv sha256=3a15ce4108d91200fc26eb7539e59ad39e3dad720f73fe3ab5782506d1228541", "runs/cl-gaps/ed/ed_nu2_3_w4.0.csv sha256=4b3158bc667016642d8e74d9a2951236df28c4de0ce39c7db731c176f7ea417e", "runs/cl-gaps/ed/ed_nu2_3_w5.5.csv sha256=65f56fc353d8546c10982ca1883f6a006a4e215edd108134958d1aab1a94c515", "runs/cl-gaps/ed/ed_nu2_5_w0.0.csv sha256=e57479347b070eae8e069aa70c81d330ca9c919e624e882a04b3ebb284d81755", "runs/cl-gaps/ed/ed_nu2_5_w2.5.csv sha256=5fe7c162d77187689e4f2f2bae8901c1b4150211e3c5d8c4a83955e57b927b21", "runs/cl-gaps/ed/ed_nu2_5_w4.0.csv sha256=b9c28b18093dbca28610455ed213d16a4b5fc8bd752fe78d428872601c8f474f", "runs/cl-gaps/ed/ed_nu2_5_w5.5.csv sha256=2deee60c621a3818808e5e30af41c770db39cf05ae0483d161a99cab88688425", "runs/cl-gaps/ed/ed_nu3_5_w0.0.csv sha256=e53d237f8e275c463e137451f80e12ca6a9b02d887de844065240b47ae4db932", "runs/cl-gaps/ed/ed_nu3_5_w2.5.csv sha256=e45ab65ee92b16344355af108e7204a029f254a6ae241ecc6bb498e625f8c2fd", "runs/cl-gaps/ed/ed_nu3_5_w4.0.csv sha256=0297c0da217c8ac9ecd36ac04e2676e08881ef09cb16bb09d4e1002d8c5160ee", "runs/cl-gaps/ed/ed_nu3_5_w5.5.csv sha256=7d9cc8062eabd2e8daeb3bd9ecf29f2a187c6bf221123441d199456b318b4850", "runs/cl-gaps/ed/ed_nu3_7_w0.0.csv sha256=7a3dabb42cced682462b1e04b1f6f26450a6dd856deee7cac06274c80e4283a3", "runs/cl-gaps/ed/ed_nu3_7_w2.5.csv sha256=519b612ffaeddba72f16e7094548bb91c65d6e4bb5ad8ee41da905856428f44a", "runs/cl-gaps/ed/ed_nu3_7_w4.0.csv sha256=0a0593245120836e5d3ec0b7cc07e318563b60068ba17868bac40007ddf375d8", "runs/cl-gaps/ed/ed_nu3_7_w5.5.csv sha256=dbc4404e0911119c070d1f4c8a4a7e327d5b7a17ea833118b312e6662b5e2a83", "runs/cl-gaps/ed/ed_nu4_7_w0.0.csv sha256=1509020dfa3062f60b1c32bc740487f3809d47609070eea6dd318dbb754e7cf1", "runs/cl-gaps/ed/ed_nu4_7_w2.5.csv sha256=fdab31d5a70ab64839c186df5fb7de8178615a5f7f10e3c56d0dfab220431b59", "runs/cl-gaps/ed/ed_nu4_7_w4.0.csv sha256=903a2460be107cf31ab4906b2ad04ef8c7f2a55405427ebc172d6b0c1c0ef394", "runs/cl-gaps/ed/ed_nu4_7_w5.5.csv sha256=64e4c8bc45984453571a3092d97275848dedebec9c53612f1a4d920def04ce2d", "runs/xv-llmix-ed/planar-coefficients.csv sha256=be39be3ab65c50471f512e9eeccee176b7f12d365544bf7edfda5c591c132059"]
+inputs = ["data/materials/gaas.toml sha256=722df41b7f3e77dae18dc2d25e2978937867bd49afdcb65744d90c77643c3a42", "data/samples/csathy-711/sheet.toml sha256=336b3109a3ddce9187995e1b79941cdaa6a5f2640fef9d1e9bd510143005a199", "runs/cl-ed-sphere/raw/nu1_3_N3-10.csv sha256=af8b930214f937a451ef60d4b3e44ab189cc49a3fa554684f28965409bb2b4cf", "runs/cl-ed-sphere/raw/nu2_3_N4-18.csv sha256=004b05b1b7ad5e3482453a06087fc9d41ca2c3f197e90055180b2d915f34a926", "runs/cl-ed-sphere/raw/nu2_5_N4-12.csv sha256=648e2965d21e171694f9d50e44556c98a0d95b3a9d21cc12dd9edcc059409668", "runs/cl-ed-sphere/raw/nu3_7_N5-13.csv sha256=85830634f9318790ddcc5e7a312263cf9921881d051496562e7d58e6dbf34a9f", "runs/cl-gaps/ed/ed_nu1_3_w0.0.csv sha256=23411d15cfd90ab1051381352980472af49ab46e6aad7365e2ac775b0cbfc6ec", "runs/cl-gaps/ed/ed_nu1_3_w2.5.csv sha256=aaa77bed5b6fdf1ea5d8d083367ae91c9e5885acd009927c57d86c48d266544e", "runs/cl-gaps/ed/ed_nu1_3_w4.0.csv sha256=dad8ed0d68ec000d51618ae1d6ced34dd9667934dfc00a47bd0c2edcd5906b95", "runs/cl-gaps/ed/ed_nu1_3_w5.5.csv sha256=125ed10880a10faaf3f78eac9e4bb80c29bd38ac796a5b9234f81491d2c613f3", "runs/cl-gaps/ed/ed_nu2_3_w0.0.csv sha256=bd8ca64a34c137b08ce41c1e45a0b910a9cd33df2c855638e62cb7114a52b3f9", "runs/cl-gaps/ed/ed_nu2_3_w2.5.csv sha256=3a15ce4108d91200fc26eb7539e59ad39e3dad720f73fe3ab5782506d1228541", "runs/cl-gaps/ed/ed_nu2_3_w4.0.csv sha256=4b3158bc667016642d8e74d9a2951236df28c4de0ce39c7db731c176f7ea417e", "runs/cl-gaps/ed/ed_nu2_3_w5.5.csv sha256=65f56fc353d8546c10982ca1883f6a006a4e215edd108134958d1aab1a94c515", "runs/cl-gaps/ed/ed_nu2_5_w0.0.csv sha256=e57479347b070eae8e069aa70c81d330ca9c919e624e882a04b3ebb284d81755", "runs/cl-gaps/ed/ed_nu2_5_w2.5.csv sha256=5fe7c162d77187689e4f2f2bae8901c1b4150211e3c5d8c4a83955e57b927b21", "runs/cl-gaps/ed/ed_nu2_5_w4.0.csv sha256=b9c28b18093dbca28610455ed213d16a4b5fc8bd752fe78d428872601c8f474f", "runs/cl-gaps/ed/ed_nu2_5_w5.5.csv sha256=2deee60c621a3818808e5e30af41c770db39cf05ae0483d161a99cab88688425", "runs/cl-gaps/ed/ed_nu3_5_w0.0.csv sha256=e53d237f8e275c463e137451f80e12ca6a9b02d887de844065240b47ae4db932", "runs/cl-gaps/ed/ed_nu3_5_w2.5.csv sha256=e45ab65ee92b16344355af108e7204a029f254a6ae241ecc6bb498e625f8c2fd", "runs/cl-gaps/ed/ed_nu3_5_w4.0.csv sha256=0297c0da217c8ac9ecd36ac04e2676e08881ef09cb16bb09d4e1002d8c5160ee", "runs/cl-gaps/ed/ed_nu3_5_w5.5.csv sha256=7d9cc8062eabd2e8daeb3bd9ecf29f2a187c6bf221123441d199456b318b4850", "runs/cl-gaps/ed/ed_nu3_7_w0.0.csv sha256=7a3dabb42cced682462b1e04b1f6f26450a6dd856deee7cac06274c80e4283a3", "runs/cl-gaps/ed/ed_nu3_7_w2.5.csv sha256=519b612ffaeddba72f16e7094548bb91c65d6e4bb5ad8ee41da905856428f44a", "runs/cl-gaps/ed/ed_nu3_7_w4.0.csv sha256=0a0593245120836e5d3ec0b7cc07e318563b60068ba17868bac40007ddf375d8", "runs/cl-gaps/ed/ed_nu3_7_w5.5.csv sha256=dbc4404e0911119c070d1f4c8a4a7e327d5b7a17ea833118b312e6662b5e2a83", "runs/cl-gaps/ed/ed_nu4_7_w0.0.csv sha256=1509020dfa3062f60b1c32bc740487f3809d47609070eea6dd318dbb754e7cf1", "runs/cl-gaps/ed/ed_nu4_7_w2.5.csv sha256=fdab31d5a70ab64839c186df5fb7de8178615a5f7f10e3c56d0dfab220431b59", "runs/cl-gaps/ed/ed_nu4_7_w4.0.csv sha256=903a2460be107cf31ab4906b2ad04ef8c7f2a55405427ebc172d6b0c1c0ef394", "runs/cl-gaps/ed/ed_nu4_7_w5.5.csv sha256=64e4c8bc45984453571a3092d97275848dedebec9c53612f1a4d920def04ce2d", "runs/xv-llmix-ed/planar-coefficients.csv sha256=be39be3ab65c50471f512e9eeccee176b7f12d365544bf7edfda5c591c132059"]
+repo_head = "b33a066"
 sample = "csathy-711"
+generator = "src/cl-gaps/build_tables.jl sha256=285325dc6558bb10 (uncommitted at build time; the orchestrator's commit after this build holds this exact file: compare sha256)"
 well_width_nm = 49.0
+revision = 2
+cl_ed_sphere_revision = "29019e1"
+uncertainty_meaning = "every sigma/band/mu_err in these outputs is a SYSTEMATIC SENSITIVITY (model spread), not a 1-sigma error"
 
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 24.27528462614776
 w_over_lB = 2.7010224525507502
 file = "mu_B2.00T_central.csv"
+min_negative_slope_bound_from_inputs = 4.946562385791449
+H4_min_grid_spacing_lB_this_table = 40.075304645437974
 variant = "central"
 hwc_EC = 0.5376818808896472
 n_rows = 44
@@ -63,102 +73,109 @@ EZ_EC = 0.007925430929116342
     nu = 2.0
     Delta_mu = 1.094734030251
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 38.08225091100985
 w_over_lB = 2.7010224525507502
 file = "mu_B2.00T_plus.csv"
+min_negative_slope_bound_from_inputs = 8.039968414467491
+H4_min_grid_spacing_lB_this_table = 78.83430357821301
 variant = "plus"
 hwc_EC = 0.5376818808896472
 n_rows = 44
 B_T = 2.0
 nu_bar = 2.088512185666877
 kappa = 1.8598357793746039
-max_negative_slope = 16.608442632669153
+max_negative_slope = 17.198870887309127
 EZ_EC = 0.007925430929116342
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.404074896764
+    Delta_mu = 0.408378216554
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.36423800962299996
+    Delta_mu = 0.36714846982399996
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.43149529053299995
+    Delta_mu = 0.443711696403
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.43149529053299995
+    Delta_mu = 0.443711696403
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.36423800962400005
+    Delta_mu = 0.36714846982399996
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.404074896764
+    Delta_mu = 0.408378216553
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 1.337931664391
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.404074896764
+    Delta_mu = 0.40837821655400003
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.364238009623
+    Delta_mu = 0.36714846982399996
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.431495290533
+    Delta_mu = 0.443711696403
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.43149529053299995
+    Delta_mu = 0.443711696403
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.364238009624
+    Delta_mu = 0.36714846982399996
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.404074896764
+    Delta_mu = 0.408378216553
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 1.659711610542
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 10.318824989541492
 w_over_lB = 2.7010224525507502
 file = "mu_B2.00T_minus.csv"
+min_negative_slope_bound_from_inputs = 1.8531563571154042
+H4_min_grid_spacing_lB_this_table = 20.655455852309515
 variant = "minus"
 hwc_EC = 0.5376818808896472
 n_rows = 40
 B_T = 2.0
 nu_bar = 2.088512185666877
 kappa = 1.8598357793746039
-max_negative_slope = 4.2912756282912845
+max_negative_slope = 4.138476467721233
 EZ_EC = 0.007925430929116342
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.12390487819399998
+    Delta_mu = 0.119601558404
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.07544883205500003
+    Delta_mu = 0.072538371855
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.075448832056
+    Delta_mu = 0.07253837185399997
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.12390487819399998
+    Delta_mu = 0.119601558404
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.451260842083
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.12390487819399998
+    Delta_mu = 0.119601558404
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.07544883205500008
+    Delta_mu = 0.072538371855
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.07544883205600006
+    Delta_mu = 0.072538371855
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.12390487819399998
+    Delta_mu = 0.11960155840499997
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 0.529756449961
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.484608784437281
 variant = "steps"
 n_rows = 30
 B_T = 2.0
@@ -210,6 +227,7 @@ max_negative_slope = 0.0
     nu = 2.0
     Delta_mu = 1.0947340302509998
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.6652732212554526
 variant = "steps_plus"
 n_rows = 30
 B_T = 2.0
@@ -220,47 +238,48 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.404074896764
+    Delta_mu = 0.408378216553
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.364238009623
+    Delta_mu = 0.36714846982399996
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.43149529053300006
+    Delta_mu = 0.4437116964040001
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.43149529053299984
+    Delta_mu = 0.4437116964029999
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.364238009623
+    Delta_mu = 0.3671484698240002
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.4040748967640002
+    Delta_mu = 0.4083782165529999
     [[tables.jumps]]
     nu = 1.0
-    Delta_mu = 1.3379316643909998
+    Delta_mu = 1.3379316643910002
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.40407489676300035
+    Delta_mu = 0.40837821655299944
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.36423800962399966
+    Delta_mu = 0.3671484698240004
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.4314952905330003
+    Delta_mu = 0.4437116964029997
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.4314952905320002
+    Delta_mu = 0.44371169640400066
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.36423800962399966
+    Delta_mu = 0.3671484698239995
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.40407489676300035
+    Delta_mu = 0.40837821655300033
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 1.6597116105419998
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.32290707041488087
 variant = "steps_minus"
 n_rows = 30
 B_T = 2.0
@@ -271,37 +290,40 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.123904878194
+    Delta_mu = 0.119601558404
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.075448832055
+    Delta_mu = 0.072538371855
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.075448832056
+    Delta_mu = 0.072538371855
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.12390487819399998
+    Delta_mu = 0.119601558404
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.451260842083
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.12390487819399998
+    Delta_mu = 0.11960155840499997
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.07544883205499997
+    Delta_mu = 0.072538371855
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.07544883205499997
+    Delta_mu = 0.07253837185400003
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.1239048781940002
+    Delta_mu = 0.11960155840500009
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 0.5297564499609999
+    Delta_mu = 0.5297564499599998
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 23.873545239422295
 w_over_lB = 3.0198349063283385
 file = "mu_B2.50T_central.csv"
+min_negative_slope_bound_from_inputs = 4.800910631809687
+H4_min_grid_spacing_lB_this_table = 39.495020691593986
 variant = "central"
 hwc_EC = 0.6011466179695981
 n_rows = 44
@@ -354,102 +376,109 @@ EZ_EC = 0.008860901154241728
     nu = 2.0
     Delta_mu = 1.147880055206
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 36.36017358114788
 w_over_lB = 3.0198349063283385
 file = "mu_B2.50T_plus.csv"
+min_negative_slope_bound_from_inputs = 7.594490985224746
+H4_min_grid_spacing_lB_this_table = 77.29466664679714
 variant = "plus"
 hwc_EC = 0.6011466179695981
 n_rows = 44
 B_T = 2.5
 nu_bar = 1.6708097485335016
 kappa = 1.6634876918671664
-max_negative_slope = 16.198533166829176
+max_negative_slope = 16.790012600479148
 EZ_EC = 0.008860901154241728
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.384461039155
+    Delta_mu = 0.388392771803
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.34444290161900004
+    Delta_mu = 0.34704541895999996
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.41754421124100005
+    Delta_mu = 0.429677991949
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.41754421124100005
+    Delta_mu = 0.429677991949
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.344442901619
+    Delta_mu = 0.347045418959
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.3844610391550001
+    Delta_mu = 0.38839277180200005
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 1.2973955047249999
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.384461039154
+    Delta_mu = 0.388392771802
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.344442901619
+    Delta_mu = 0.347045418959
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.41754421124200003
+    Delta_mu = 0.42967799194800005
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.41754421124200003
+    Delta_mu = 0.429677991948
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.34444290162
+    Delta_mu = 0.34704541895999996
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.38446103915499996
+    Delta_mu = 0.388392771803
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 1.7034743935969998
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 11.239929438642951
 w_over_lB = 3.0198349063283385
 file = "mu_B2.50T_minus.csv"
+min_negative_slope_bound_from_inputs = 2.007330278394627
+H4_min_grid_spacing_lB_this_table = 22.786058752107863
 variant = "minus"
 hwc_EC = 0.6011466179695981
 n_rows = 40
 B_T = 2.5
 nu_bar = 1.6708097485335016
 kappa = 1.6634876918671664
-max_negative_slope = 4.695056530081406
+max_negative_slope = 4.558424369661366
 EZ_EC = 0.008860901154241728
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.13326648994700002
+    Delta_mu = 0.12933475729899996
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.083592664546
+    Delta_mu = 0.08099014720600001
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.083592664546
+    Delta_mu = 0.08099014720600001
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.13326648994700002
+    Delta_mu = 0.129334757299
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.438372435678
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.133266489946
+    Delta_mu = 0.129334757299
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.08359266454699998
+    Delta_mu = 0.08099014720500008
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.083592664546
+    Delta_mu = 0.08099014720599995
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.13326648994699997
+    Delta_mu = 0.129334757299
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 0.5922857168150001
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.47132046278985507
 variant = "steps"
 n_rows = 30
 B_T = 2.5
@@ -501,6 +530,7 @@ max_negative_slope = 0.0
     nu = 2.0
     Delta_mu = 1.147880055206
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.6402570910708837
 variant = "steps_plus"
 n_rows = 30
 B_T = 2.5
@@ -511,47 +541,48 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.384461039155
+    Delta_mu = 0.388392771802
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.344442901619
+    Delta_mu = 0.34704541896
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.4175442112419999
+    Delta_mu = 0.42967799194800005
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.41754421124100016
+    Delta_mu = 0.4296779919489999
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.3444429016199999
+    Delta_mu = 0.347045418959
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.3844610391540002
+    Delta_mu = 0.38839277180300025
     [[tables.jumps]]
     nu = 1.0
-    Delta_mu = 1.2973955047249999
+    Delta_mu = 1.2973955047239998
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.3844610391550001
+    Delta_mu = 0.3883927718029998
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.34444290161900026
+    Delta_mu = 0.34704541895900043
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.41754421124199936
+    Delta_mu = 0.42967799194900014
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.41754421124200025
+    Delta_mu = 0.42967799194800005
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.3444429016189998
+    Delta_mu = 0.34704541895899954
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.3844610391550001
+    Delta_mu = 0.3883927718029998
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 1.7034743935970003
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.32199333166918825
 variant = "steps_minus"
 n_rows = 30
 B_T = 2.5
@@ -562,37 +593,40 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.133266489947
+    Delta_mu = 0.129334757299
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.083592664546
+    Delta_mu = 0.08099014720599998
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.08359266454599998
+    Delta_mu = 0.08099014720599998
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.13326648994700002
+    Delta_mu = 0.129334757299
     [[tables.jumps]]
     nu = 1.0
-    Delta_mu = 0.43837243567699996
+    Delta_mu = 0.43837243567800005
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.13326648994699997
+    Delta_mu = 0.129334757299
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.08359266454600012
+    Delta_mu = 0.08099014720499986
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.08359266454699998
+    Delta_mu = 0.08099014720600017
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.13326648994599988
+    Delta_mu = 0.129334757299
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 0.5922857168160001
+    Delta_mu = 0.5922857168159998
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 23.554759785007825
 w_over_lB = 3.308063396275063
 file = "mu_B3.00T_central.csv"
+min_negative_slope_bound_from_inputs = 4.680270042010928
+H4_min_grid_spacing_lB_this_table = 38.89985854890594
 variant = "central"
 hwc_EC = 0.6585231260597788
 n_rows = 44
@@ -645,102 +679,109 @@ EZ_EC = 0.009706630884003515
     nu = 2.0
     Delta_mu = 1.196025655086
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 35.06128212239586
 w_over_lB = 3.308063396275063
 file = "mu_B3.00T_plus.csv"
+min_negative_slope_bound_from_inputs = 7.250781613096442
+H4_min_grid_spacing_lB_this_table = 76.33659195622211
 variant = "plus"
 hwc_EC = 0.6585231260597788
 n_rows = 44
 B_T = 3.0
 nu_bar = 1.3923414571112513
 kappa = 1.5185495549464165
-max_negative_slope = 15.926874372563622
+max_negative_slope = 16.518350196529163
 EZ_EC = 0.009706630884003515
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.36959632014599997
+    Delta_mu = 0.37324241684400006
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.32932048850499995
+    Delta_mu = 0.33169312565500003
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.4069045473880001
+    Delta_mu = 0.418961632609
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.40690454738799997
+    Delta_mu = 0.41896163260900005
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.329320488505
+    Delta_mu = 0.331693125655
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.36959632014599997
+    Delta_mu = 0.37324241684400006
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 1.2633059999360001
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.369596320145
+    Delta_mu = 0.373242416845
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.329320488504
+    Delta_mu = 0.331693125654
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.40690454738799997
+    Delta_mu = 0.418961632609
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.40690454738799997
+    Delta_mu = 0.418961632609
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.329320488504
+    Delta_mu = 0.331693125654
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.369596320145
+    Delta_mu = 0.37324241684500004
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 1.743234814996
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 11.901983721542901
 w_over_lB = 3.308063396275063
 file = "mu_B3.00T_minus.csv"
+min_negative_slope_bound_from_inputs = 2.1097584709254162
+H4_min_grid_spacing_lB_this_table = 24.171264795112126
 variant = "minus"
 hwc_EC = 0.6585231260597788
 n_rows = 40
 B_T = 3.0
 nu_bar = 1.3923414571112513
 kappa = 1.5185495549464165
-max_negative_slope = 4.942126171921478
+max_negative_slope = 4.817562721581436
 EZ_EC = 0.009706630884003515
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.139691233664
+    Delta_mu = 0.13604513696499998
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.089255136987
+    Delta_mu = 0.08688249983700003
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.089255136987
+    Delta_mu = 0.08688249983699997
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.139691233664
+    Delta_mu = 0.13604513696500004
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.427573087234
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.13969123366500003
+    Delta_mu = 0.13604513696499998
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.08925513698700005
+    Delta_mu = 0.08688249983700003
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.08925513698700005
+    Delta_mu = 0.08688249983699992
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.13969123366500003
+    Delta_mu = 0.13604513696499998
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 0.648816495176
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.46022379776421973
 variant = "steps"
 n_rows = 30
 B_T = 3.0
@@ -792,6 +833,7 @@ max_negative_slope = 0.0
     nu = 2.0
     Delta_mu = 1.1960256550850001
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.6205340094292199
 variant = "steps_plus"
 n_rows = 30
 B_T = 3.0
@@ -802,47 +844,48 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.369596320145
+    Delta_mu = 0.373242416845
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.32932048850500006
+    Delta_mu = 0.33169312565400005
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.40690454738799986
+    Delta_mu = 0.418961632609
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.4069045473880002
+    Delta_mu = 0.418961632609
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.32932048850499984
+    Delta_mu = 0.3316931256539999
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.3695963201449999
+    Delta_mu = 0.37324241684500015
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 1.2633059999360001
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.3695963201449999
+    Delta_mu = 0.3732424168449997
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.329320488504
+    Delta_mu = 0.3316931256540001
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.40690454738899984
+    Delta_mu = 0.4189616326090002
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.40690454738800064
+    Delta_mu = 0.4189616326090002
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.329320488504
+    Delta_mu = 0.33169312565399967
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.36959632014599997
+    Delta_mu = 0.3732424168449997
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 1.7432348149949997
+    Delta_mu = 1.7432348149960006
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.3202108299938863
 variant = "steps_minus"
 n_rows = 30
 B_T = 3.0
@@ -853,37 +896,40 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.139691233665
+    Delta_mu = 0.136045136965
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.08925513698599999
+    Delta_mu = 0.086882499837
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.089255136987
+    Delta_mu = 0.08688249983699997
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.13969123366500003
+    Delta_mu = 0.13604513696500004
     [[tables.jumps]]
     nu = 1.0
-    Delta_mu = 0.42757308723399995
+    Delta_mu = 0.427573087234
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.13969123366500014
+    Delta_mu = 0.13604513696499998
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.08925513698699983
+    Delta_mu = 0.08688249983699992
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.08925513698700005
+    Delta_mu = 0.08688249983700014
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.13969123366399994
+    Delta_mu = 0.13604513696499998
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 0.648816495176
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 23.275094464967268
 w_over_lB = 3.5731168475255215
 file = "mu_B3.50T_central.csv"
+min_negative_slope_bound_from_inputs = 4.573274915815246
+H4_min_grid_spacing_lB_this_table = 38.356576351832004
 variant = "central"
 hwc_EC = 0.7112862706497295
 n_rows = 44
@@ -936,102 +982,109 @@ EZ_EC = 0.010484359635730706
     nu = 2.0
     Delta_mu = 1.240413192508
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 33.99943372937703
 w_over_lB = 3.5731168475255215
 file = "mu_B3.50T_plus.csv"
+min_negative_slope_bound_from_inputs = 6.96541240325928
+H4_min_grid_spacing_lB_this_table = 75.54810308371442
 variant = "plus"
 hwc_EC = 0.7112862706497295
 n_rows = 44
 B_T = 3.5
 nu_bar = 1.1934355346667869
 kappa = 1.4059037004700552
-max_negative_slope = 15.699078438189206
+max_negative_slope = 16.28967214888917
 EZ_EC = 0.010484359635730706
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.35750470099099996
+    Delta_mu = 0.36092384371499997
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.316781229117
+    Delta_mu = 0.31897688929300005
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.39791340803
+    Delta_mu = 0.409894698768
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.397913408029
+    Delta_mu = 0.4098946987669999
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.316781229118
+    Delta_mu = 0.31897688929299994
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.35750470099000003
+    Delta_mu = 0.36092384371399994
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 1.233885670333
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.357504700991
+    Delta_mu = 0.36092384371499997
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.316781229118
+    Delta_mu = 0.318976889293
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.39791340802999997
+    Delta_mu = 0.409894698768
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.397913408029
+    Delta_mu = 0.409894698767
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.316781229118
+    Delta_mu = 0.318976889293
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.35750470099
+    Delta_mu = 0.360923843714
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 1.780024474001
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 12.404692914740625
 w_over_lB = 3.5731168475255215
 file = "mu_B3.50T_minus.csv"
+min_negative_slope_bound_from_inputs = 2.1811374283712133
+H4_min_grid_spacing_lB_this_table = 25.17125898384172
 variant = "minus"
 hwc_EC = 0.7112862706497295
 n_rows = 40
 B_T = 3.5
 nu_bar = 1.1934355346667869
 kappa = 1.4059037004700552
-max_negative_slope = 5.110260227661532
+max_negative_slope = 4.994988068491494
 EZ_EC = 0.010484359635730706
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.144151006071
+    Delta_mu = 0.140731863347
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.09334993161600003
+    Delta_mu = 0.09115427144100002
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.09334993161599997
+    Delta_mu = 0.09115427144100002
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.144151006072
+    Delta_mu = 0.140731863347
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.41828479653499995
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.14415100607200004
+    Delta_mu = 0.14073186334800003
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.09334993161600003
+    Delta_mu = 0.09115427144100008
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.09334993161600003
+    Delta_mu = 0.09115427144100008
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.14415100607099995
+    Delta_mu = 0.14073186334699994
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 0.7008019110139999
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.4504480561864389
 variant = "steps"
 n_rows = 30
 B_T = 3.5
@@ -1083,6 +1136,7 @@ max_negative_slope = 0.0
     nu = 2.0
     Delta_mu = 1.2404131925080004
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.6039440181441723
 variant = "steps_plus"
 n_rows = 30
 B_T = 3.5
@@ -1093,47 +1147,48 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.35750470099
+    Delta_mu = 0.360923843715
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.316781229118
+    Delta_mu = 0.318976889292
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.3979134080290001
+    Delta_mu = 0.409894698768
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.3979134080289999
+    Delta_mu = 0.4098946987679999
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.3167812291180001
+    Delta_mu = 0.31897688929300005
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.3575047009900001
+    Delta_mu = 0.3609238437150002
     [[tables.jumps]]
     nu = 1.0
-    Delta_mu = 1.2338856703339998
+    Delta_mu = 1.2338856703329997
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.35750470098999987
+    Delta_mu = 0.3609238437150002
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.3167812291169998
+    Delta_mu = 0.3189768892920002
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.39791340802999997
+    Delta_mu = 0.40989469876799944
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.39791340802900077
+    Delta_mu = 0.40989469876800033
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.3167812291179999
+    Delta_mu = 0.3189768892930003
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.35750470098999987
+    Delta_mu = 0.36092384371399966
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 1.7800244740010003
+    Delta_mu = 1.7800244740020004
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.31797425248177213
 variant = "steps_minus"
 n_rows = 30
 B_T = 3.5
@@ -1144,37 +1199,40 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.144151006072
+    Delta_mu = 0.140731863347
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.09334993161600003
+    Delta_mu = 0.091154271441
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.09334993161599997
+    Delta_mu = 0.091154271441
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.144151006071
+    Delta_mu = 0.140731863347
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.418284796535
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.14415100607200004
+    Delta_mu = 0.14073186334699994
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.09334993161600003
+    Delta_mu = 0.09115427144100008
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.09334993161600003
+    Delta_mu = 0.09115427144100008
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.14415100607199993
+    Delta_mu = 0.14073186334699983
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 0.7008019110139998
+    Delta_mu = 0.7008019110140002
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 23.026417516998023
 w_over_lB = 3.8198225846715106
 file = "mu_B4.00T_central.csv"
+min_negative_slope_bound_from_inputs = 4.47708292433241
+H4_min_grid_spacing_lB_this_table = 37.86079406423862
 variant = "central"
 hwc_EC = 0.7603970081964141
 n_rows = 44
@@ -1227,102 +1285,109 @@ EZ_EC = 0.01120825190760753
     nu = 2.0
     Delta_mu = 1.281842907411
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 33.10570500403749
 w_over_lB = 3.8198225846715106
 file = "mu_B4.00T_plus.csv"
+min_negative_slope_bound_from_inputs = 6.7218400259787625
+H4_min_grid_spacing_lB_this_table = 74.8622597089711
 variant = "plus"
 hwc_EC = 0.7603970081964141
 n_rows = 44
 B_T = 4.0
 nu_bar = 1.0442560928334386
 kappa = 1.3151024914891503
-max_negative_slope = 15.498834472379212
+max_negative_slope = 16.087915598369186
 EZ_EC = 0.01120825190760753
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.34733499358599995
+    Delta_mu = 0.35056739711100005
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.306084348794
+    Delta_mu = 0.30813852023399996
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.390065840282
+    Delta_mu = 0.40197115697200003
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.390065840282
+    Delta_mu = 0.40197115697100005
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.30608434879299995
+    Delta_mu = 0.30813852023399996
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.34733499358500003
+    Delta_mu = 0.35056739711100005
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 1.208013456953
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.347334993586
+    Delta_mu = 0.350567397111
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.306084348793
+    Delta_mu = 0.308138520233
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.390065840282
+    Delta_mu = 0.401971156971
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.390065840282
+    Delta_mu = 0.40197115697200003
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.306084348794
+    Delta_mu = 0.308138520234
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.347334993586
+    Delta_mu = 0.35056739711100005
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 1.8144970585309999
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 12.80107385997751
 w_over_lB = 3.8198225846715106
 file = "mu_B4.00T_minus.csv"
+min_negative_slope_bound_from_inputs = 2.2323258226860587
+H4_min_grid_spacing_lB_this_table = 25.921730534927452
 variant = "minus"
 hwc_EC = 0.7603970081964141
 n_rows = 40
 B_T = 4.0
 nu_bar = 1.0442560928334386
 kappa = 1.3151024914891503
-max_negative_slope = 5.227995373931565
+max_negative_slope = 5.120151373331538
 EZ_EC = 0.01120825190760753
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.14732866335100003
+    Delta_mu = 0.14409625982499996
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.09640630104099995
+    Delta_mu = 0.09435212960099998
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.09640630104100001
+    Delta_mu = 0.09435212960100003
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.14732866335099998
+    Delta_mu = 0.14409625982500007
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.41014332025600003
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.14732866335100003
+    Delta_mu = 0.14409625982499996
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.09640630104100001
+    Delta_mu = 0.09435212960099992
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.09640630104100001
+    Delta_mu = 0.09435212960100003
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.14732866335100003
+    Delta_mu = 0.14409625982499996
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 0.749188756289
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.4417015943056639
 variant = "steps"
 n_rows = 30
 B_T = 4.0
@@ -1374,6 +1439,7 @@ max_negative_slope = 0.0
     nu = 2.0
     Delta_mu = 1.2818429074100002
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.5896008808125021
 variant = "steps_plus"
 n_rows = 30
 B_T = 4.0
@@ -1384,47 +1450,48 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.347334993586
+    Delta_mu = 0.350567397111
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.306084348794
+    Delta_mu = 0.30813852023399996
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.390065840282
+    Delta_mu = 0.40197115697200003
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.3900658402820001
+    Delta_mu = 0.40197115697100005
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.30608434879299984
+    Delta_mu = 0.3081385202339999
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.34733499358599995
+    Delta_mu = 0.35056739711099993
     [[tables.jumps]]
     nu = 1.0
-    Delta_mu = 1.2080134569540002
+    Delta_mu = 1.208013456953
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.3473349935850001
+    Delta_mu = 0.35056739711099993
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.3060843487939997
+    Delta_mu = 0.3081385202339999
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.3900658402820003
+    Delta_mu = 0.40197115697200037
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.3900658402819994
+    Delta_mu = 0.4019711569719995
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.30608434879400015
+    Delta_mu = 0.30813852023300026
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.3473349935860002
+    Delta_mu = 0.35056739711099993
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 1.8144970585309999
+    Delta_mu = 1.814497058532
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.31552465251559714
 variant = "steps_minus"
 n_rows = 30
 B_T = 4.0
@@ -1435,37 +1502,40 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.14732866335
+    Delta_mu = 0.144096259825
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.09640630104100001
+    Delta_mu = 0.094352129601
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.09640630104100001
+    Delta_mu = 0.09435212960099998
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.14732866335
+    Delta_mu = 0.14409625982500002
     [[tables.jumps]]
     nu = 1.0
-    Delta_mu = 0.41014332025699995
+    Delta_mu = 0.410143320256
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.14732866335000006
+    Delta_mu = 0.14409625982500007
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.0964063010409999
+    Delta_mu = 0.09435212960099992
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.09640630104100012
+    Delta_mu = 0.09435212960100015
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.14732866334999994
+    Delta_mu = 0.14409625982499996
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 0.7491887562890001
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 22.80308880609763
 w_over_lB = 4.051533678826125
 file = "mu_B4.50T_central.csv"
+min_negative_slope_bound_from_inputs = 4.38971977917251
+H4_min_grid_spacing_lB_this_table = 37.40848245510929
 variant = "central"
 hwc_EC = 0.8065228213344708
 n_rows = 44
@@ -1518,102 +1588,109 @@ EZ_EC = 0.011888146393674512
     nu = 2.0
     Delta_mu = 1.32086552562
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 32.33775011353193
 w_over_lB = 4.051533678826125
 file = "mu_B4.50T_plus.csv"
+min_negative_slope_bound_from_inputs = 6.509814091071307
+H4_min_grid_spacing_lB_this_table = 74.241251289154
 variant = "plus"
 hwc_EC = 0.8065228213344708
 n_rows = 44
 B_T = 4.5
 nu_bar = 0.9282276380741676
 kappa = 1.2398905195830692
-max_negative_slope = 15.31678433865922
+max_negative_slope = 15.903879298299193
 EZ_EC = 0.011888146393674512
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.338569777719
+    Delta_mu = 0.341644502633
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.29677270804799993
+    Delta_mu = 0.2987104565309999
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.38306115606799995
+    Delta_mu = 0.394889833367
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.38306115606799995
+    Delta_mu = 0.39488983336600003
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.29677270804799993
+    Delta_mu = 0.29871045653100003
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.33856977771899993
+    Delta_mu = 0.34164450263300006
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 1.18493375732
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.338569777719
+    Delta_mu = 0.341644502633
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.296772708048
+    Delta_mu = 0.298710456531
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.383061156068
+    Delta_mu = 0.39488983336600003
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.383061156068
+    Delta_mu = 0.39488983336600003
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.296772708049
+    Delta_mu = 0.29871045653100003
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.338569777719
+    Delta_mu = 0.34164450263299995
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 1.847096376299
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 13.12233410798563
 w_over_lB = 4.051533678826125
 file = "mu_B4.50T_minus.csv"
+min_negative_slope_bound_from_inputs = 2.269625467273712
+H4_min_grid_spacing_lB_this_table = 26.50207022258247
 variant = "minus"
 hwc_EC = 0.8065228213344708
 n_rows = 40
 B_T = 4.5
 nu_bar = 0.9282276380741676
 kappa = 1.2398905195830692
-max_negative_slope = 5.311913687711592
+max_negative_slope = 5.2101818924401195
 EZ_EC = 0.011888146393674512
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.149624701962
+    Delta_mu = 0.14654997704800005
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.09873446102400002
+    Delta_mu = 0.09679671254099997
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.09873446102399996
+    Delta_mu = 0.09679671254
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.149624701962
+    Delta_mu = 0.14654997704800005
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.402903350036
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.14962470196199995
+    Delta_mu = 0.146549977047
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.09873446102399996
+    Delta_mu = 0.09679671254
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.09873446102400008
+    Delta_mu = 0.09679671254099997
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.14962470196200006
+    Delta_mu = 0.1465499770480001
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 0.794634674941
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.43378440098550536
 variant = "steps"
 n_rows = 30
 B_T = 4.5
@@ -1665,6 +1742,7 @@ max_negative_slope = 0.0
     nu = 2.0
     Delta_mu = 1.3208655256200004
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.5769532097615722
 variant = "steps_plus"
 n_rows = 30
 B_T = 4.5
@@ -1675,47 +1753,48 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.338569777719
+    Delta_mu = 0.341644502633
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.29677270804800004
+    Delta_mu = 0.298710456531
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.38306115606799995
+    Delta_mu = 0.3948898333659999
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.38306115606799995
+    Delta_mu = 0.39488983336600003
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.29677270804900013
+    Delta_mu = 0.298710456532
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.3385697777179999
+    Delta_mu = 0.34164450263299995
     [[tables.jumps]]
     nu = 1.0
-    Delta_mu = 1.18493375732
+    Delta_mu = 1.184933757319
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.338569777719
+    Delta_mu = 0.34164450263300017
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.29677270804800004
+    Delta_mu = 0.2987104565309999
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.38306115606799995
+    Delta_mu = 0.3948898333659998
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.38306115606799995
+    Delta_mu = 0.39488983336700034
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.2967727080479996
+    Delta_mu = 0.2987104565309995
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.3385697777190009
+    Delta_mu = 0.3416445026330006
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 1.8470963762999997
+    Delta_mu = 1.8470963762989996
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.31298717544757193
 variant = "steps_minus"
 n_rows = 30
 B_T = 4.5
@@ -1726,37 +1805,40 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.149624701962
+    Delta_mu = 0.146549977048
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.09873446102299999
+    Delta_mu = 0.09679671254
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.09873446102400002
+    Delta_mu = 0.09679671254100003
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.149624701962
+    Delta_mu = 0.146549977048
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.40290335003499994
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.14962470196199995
+    Delta_mu = 0.1465499770480001
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.09873446102400019
+    Delta_mu = 0.09679671254099986
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.09873446102299988
+    Delta_mu = 0.09679671254100009
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.14962470196200006
+    Delta_mu = 0.146549977047
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 0.794634674941
+    Delta_mu = 0.7946346749409998
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 22.601007896060757
 w_over_lB = 4.270691480657222
 file = "mu_B5.00T_central.csv"
+min_negative_slope_bound_from_inputs = 4.309748012976284
+H4_min_grid_spacing_lB_this_table = 36.99605878791836
 variant = "central"
 hwc_EC = 0.8501497001073232
 n_rows = 44
@@ -1809,102 +1891,109 @@ EZ_EC = 0.012531206587176063
     nu = 2.0
     Delta_mu = 1.3578790027249998
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 31.66768175087711
 w_over_lB = 4.270691480657222
 file = "mu_B5.00T_plus.csv"
+min_negative_slope_bound_from_inputs = 6.322531250662065
+H4_min_grid_spacing_lB_this_table = 73.66209950872388
 variant = "plus"
 hwc_EC = 0.8501497001073232
 n_rows = 44
 B_T = 5.0
 nu_bar = 0.8354048742667508
 kappa = 1.1762634273396317
-max_negative_slope = 15.14714786766923
+max_negative_slope = 15.731889079339199
 EZ_EC = 0.012531206587176063
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.33087277709099994
+    Delta_mu = 0.3338116845679999
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.28854395388
+    Delta_mu = 0.29038369293
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.376705892723
+    Delta_mu = 0.388457066915
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.376705892724
+    Delta_mu = 0.38845706691500004
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.288543953879
+    Delta_mu = 0.29038369293099997
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.33087277709099994
+    Delta_mu = 0.33381168456699994
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 1.164111669538
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.330872777091
+    Delta_mu = 0.333811684567
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.288543953879
+    Delta_mu = 0.29038369293099997
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.376705892724
+    Delta_mu = 0.38845706691399995
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.37670589272300004
+    Delta_mu = 0.38845706691500004
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.28854395388
+    Delta_mu = 0.29038369293
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.330872777091
+    Delta_mu = 0.33381168456800003
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 1.8781395119300002
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 13.388215475107954
 w_over_lB = 4.270691480657222
 file = "mu_B5.00T_minus.csv"
+min_negative_slope_bound_from_inputs = 2.296964775290502
+H4_min_grid_spacing_lB_this_table = 26.96206097482542
 variant = "minus"
 hwc_EC = 0.8501497001073232
 n_rows = 40
 B_T = 5.0
 nu_bar = 0.8354048742667508
 kappa = 1.1762634273396317
-max_negative_slope = 5.372338737641602
+max_negative_slope = 5.275752437481573
 EZ_EC = 0.012531206587176063
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.151290266733
+    Delta_mu = 0.14835135925600001
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.10052979029799997
+    Delta_mu = 0.098690051246
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.10052979029699999
+    Delta_mu = 0.09869005124700003
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.15129026673299995
+    Delta_mu = 0.14835135925599996
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.39639136090399996
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.15129026673299995
+    Delta_mu = 0.14835135925599996
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.10052979029800002
+    Delta_mu = 0.09869005124599994
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.10052979029700004
+    Delta_mu = 0.09869005124700003
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.15129026673299995
+    Delta_mu = 0.14835135925599996
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 0.83761849352
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.4265525435204629
 variant = "steps"
 n_rows = 30
 B_T = 5.0
@@ -1956,6 +2045,7 @@ max_negative_slope = 0.0
     nu = 2.0
     Delta_mu = 1.3578790027249998
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.5656340443884249
 variant = "steps_plus"
 n_rows = 30
 B_T = 5.0
@@ -1966,47 +2056,48 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.330872777091
+    Delta_mu = 0.333811684567
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.28854395387900006
+    Delta_mu = 0.290383692931
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.3767058927239999
+    Delta_mu = 0.38845706691500004
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.37670589272300004
+    Delta_mu = 0.38845706691500004
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.288543953879
+    Delta_mu = 0.2903836929299999
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.33087277709100005
+    Delta_mu = 0.33381168456800014
     [[tables.jumps]]
     nu = 1.0
-    Delta_mu = 1.1641116695390001
+    Delta_mu = 1.164111669539
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.3308727770909998
+    Delta_mu = 0.33381168456699983
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.288543953879
+    Delta_mu = 0.29038369293099997
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.3767058927239999
+    Delta_mu = 0.38845706691399995
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.3767058927229998
+    Delta_mu = 0.3884570669150005
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.28854395387900045
+    Delta_mu = 0.29038369293099997
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.3308727770909998
+    Delta_mu = 0.3338116845669994
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 1.8781395119299997
+    Delta_mu = 1.8781395119310007
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.31043036641822475
 variant = "steps_minus"
 n_rows = 30
 B_T = 5.0
@@ -2017,37 +2108,40 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.151290266733
+    Delta_mu = 0.148351359256
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.10052979029699999
+    Delta_mu = 0.098690051246
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.10052979029800002
+    Delta_mu = 0.098690051247
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.15129026673299995
+    Delta_mu = 0.14835135925600001
     [[tables.jumps]]
     nu = 1.0
-    Delta_mu = 0.39639136090400007
+    Delta_mu = 0.39639136090399996
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.15129026673300006
+    Delta_mu = 0.14835135925699994
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.10052979029800002
+    Delta_mu = 0.09869005124600005
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.10052979029699993
+    Delta_mu = 0.09869005124600005
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.15129026673300006
+    Delta_mu = 0.14835135925599996
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 0.83761849352
+    Delta_mu = 0.8376184935209998
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 22.41708398460112
 w_over_lB = 4.47913901271818
 file = "mu_B5.50T_central.csv"
+min_negative_slope_bound_from_inputs = 4.236082453998957
+H4_min_grid_spacing_lB_this_table = 36.62037196605614
 variant = "central"
 hwc_EC = 0.8916445277417617
 n_rows = 44
@@ -2100,102 +2194,109 @@ EZ_EC = 0.013142840346878345
     nu = 2.0
     Delta_mu = 1.393181892763
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 31.076095619331998
 w_over_lB = 4.47913901271818
 file = "mu_B5.50T_plus.csv"
+min_negative_slope_bound_from_inputs = 6.1552244450882965
+H4_min_grid_spacing_lB_this_table = 73.10993651988574
 variant = "plus"
 hwc_EC = 0.8916445277417617
 n_rows = 44
 B_T = 5.5
 nu_bar = 0.7594589766061371
 kappa = 1.1215231730661395
-max_negative_slope = 14.986123182519238
+max_negative_slope = 15.568220117093762
 EZ_EC = 0.013142840346878345
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.324013852691
+    Delta_mu = 0.326833918731
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.281186831786
+    Delta_mu = 0.282942522971
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.37086734033900004
+    Delta_mu = 0.382540131392
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.37086734034
+    Delta_mu = 0.382540131392
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.281186831786
+    Delta_mu = 0.28294252297
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.32401385269099997
+    Delta_mu = 0.32683391873100004
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 1.145153918368
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.32401385269099997
+    Delta_mu = 0.326833918731
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.281186831786
+    Delta_mu = 0.28294252297
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.37086734034
+    Delta_mu = 0.382540131392
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.37086734033900004
+    Delta_mu = 0.382540131392
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.281186831786
+    Delta_mu = 0.282942522971
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.324013852691
+    Delta_mu = 0.326833918731
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 1.9078620981299999
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 13.611960239594946
 w_over_lB = 4.47913901271818
 file = "mu_B5.50T_minus.csv"
+min_negative_slope_bound_from_inputs = 2.3169404629096175
+H4_min_grid_spacing_lB_this_table = 27.334720295001738
 variant = "minus"
 hwc_EC = 0.8916445277417617
 n_rows = 40
 B_T = 5.5
 nu_bar = 0.7594589766061371
 kappa = 1.1215231730661395
-max_negative_slope = 5.416068584781622
+max_negative_slope = 5.323894797621596
 EZ_EC = 0.013142840346878345
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.15249122928900005
+    Delta_mu = 0.14967116324899998
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.10192278643200003
+    Delta_mu = 0.100167095248
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.10192278643199998
+    Delta_mu = 0.100167095248
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.152491229289
+    Delta_mu = 0.14967116324899998
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.39047986635399995
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.15249122928899994
+    Delta_mu = 0.14967116324899998
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.10192278643200003
+    Delta_mu = 0.10016709524800005
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.10192278643200003
+    Delta_mu = 0.10016709524799994
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.15249122928900005
+    Delta_mu = 0.14967116324899998
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 0.878501687395
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.4198985346192795
 variant = "steps"
 n_rows = 30
 B_T = 5.5
@@ -2247,6 +2348,7 @@ max_negative_slope = 0.0
     nu = 2.0
     Delta_mu = 1.3931818927619997
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.5553859666859463
 variant = "steps_plus"
 n_rows = 30
 B_T = 5.5
@@ -2257,47 +2359,48 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.324013852691
+    Delta_mu = 0.326833918731
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.281186831786
+    Delta_mu = 0.28294252297
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.3708673403399999
+    Delta_mu = 0.382540131393
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.37086734033900015
+    Delta_mu = 0.38254013139200005
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.281186831786
+    Delta_mu = 0.28294252297099987
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.3240138526909999
+    Delta_mu = 0.32683391873
     [[tables.jumps]]
     nu = 1.0
-    Delta_mu = 1.1451539183680002
+    Delta_mu = 1.145153918368
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.3240138526909999
+    Delta_mu = 0.3268339187310003
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.281186831786
+    Delta_mu = 0.28294252297
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.3708673403399998
+    Delta_mu = 0.38254013139300014
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.37086734033900015
+    Delta_mu = 0.38254013139200005
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.281186831786
+    Delta_mu = 0.2829425229709992
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.32401385269099947
+    Delta_mu = 0.32683391873000023
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 1.9078620981310008
+    Delta_mu = 1.907862098131
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.30789319515364133
 variant = "steps_minus"
 n_rows = 30
 B_T = 5.5
@@ -2308,37 +2411,40 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.152491229289
+    Delta_mu = 0.149671163249
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.10192278643199998
+    Delta_mu = 0.100167095248
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.10192278643200003
+    Delta_mu = 0.10016709524800002
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.15249122928899994
+    Delta_mu = 0.14967116324799995
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.390479866354
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.15249122928799996
+    Delta_mu = 0.1496711632490001
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.10192278643200003
+    Delta_mu = 0.10016709524799983
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.10192278643300012
+    Delta_mu = 0.10016709524800005
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.15249122928799985
+    Delta_mu = 0.14967116324899998
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 0.878501687395
+    Delta_mu = 0.8785016873950002
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 22.24891951971479
 w_over_lB = 4.678308120202196
 file = "mu_B6.00T_central.csv"
+min_negative_slope_bound_from_inputs = 4.167880031740345
+H4_min_grid_spacing_lB_this_table = 36.27865576460354
 variant = "central"
 hwc_EC = 0.9312923360100666
 n_rows = 44
@@ -2391,102 +2497,109 @@ EZ_EC = 0.013727249041107318
     nu = 2.0
     Delta_mu = 1.427004944006
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 30.54896786931841
 w_over_lB = 4.678308120202196
 file = "mu_B6.00T_plus.csv"
+min_negative_slope_bound_from_inputs = 6.004425032623834
+H4_min_grid_spacing_lB_this_table = 72.57491080562639
 variant = "plus"
 hwc_EC = 0.9312923360100666
 n_rows = 44
 B_T = 6.0
 nu_bar = 0.6961707285556257
 kappa = 1.0737766878704247
-max_negative_slope = 14.831144017549246
+max_negative_slope = 15.410361664949216
 EZ_EC = 0.013727249041107318
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.317829150968
+    Delta_mu = 0.320543896148
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.27454805256799997
+    Delta_mu = 0.27623054939799996
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.36545122133400004
+    Delta_mu = 0.377044770704
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.36545122133399993
+    Delta_mu = 0.377044770704
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.274548052567
+    Delta_mu = 0.27623054939899994
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.31782915096700004
+    Delta_mu = 0.32054389614699996
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 1.12776250768
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.317829150967
+    Delta_mu = 0.32054389614699996
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.274548052567
+    Delta_mu = 0.276230549399
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.365451221334
+    Delta_mu = 0.377044770704
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.365451221334
+    Delta_mu = 0.377044770704
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.27454805256799997
+    Delta_mu = 0.27623054939799996
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.317829150968
+    Delta_mu = 0.320543896148
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 1.936444801044
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 13.80279912233677
 w_over_lB = 4.678308120202196
 file = "mu_B6.00T_minus.csv"
+min_negative_slope_bound_from_inputs = 2.331335030856857
+H4_min_grid_spacing_lB_this_table = 27.642759341554598
 variant = "minus"
 hwc_EC = 0.9312923360100666
 n_rows = 40
 B_T = 6.0
 nu_bar = 0.6961707285556257
 kappa = 1.0737766878704247
-max_negative_slope = 5.447742083141633
+max_negative_slope = 5.359410999531604
 EZ_EC = 0.013727249041107318
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.15334151381599997
+    Delta_mu = 0.150626768636
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.10300399852599995
+    Delta_mu = 0.10132150169499998
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.10300399852500003
+    Delta_mu = 0.10132150169499998
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.15334151381699995
+    Delta_mu = 0.15062676863700003
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.385072335254
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.15334151381600003
+    Delta_mu = 0.150626768636
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.10300399852600006
+    Delta_mu = 0.10132150169599996
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.10300399852600006
+    Delta_mu = 0.1013215016950001
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.153341513817
+    Delta_mu = 0.15062676863699997
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 0.9175650869690001
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.41373970508435565
 variant = "steps"
 n_rows = 30
 B_T = 6.0
@@ -2538,6 +2651,7 @@ max_negative_slope = 0.0
     nu = 2.0
     Delta_mu = 1.4270049440060002
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.5460216014131177
 variant = "steps_plus"
 n_rows = 30
 B_T = 6.0
@@ -2548,47 +2662,48 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.317829150967
+    Delta_mu = 0.320543896147
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.274548052568
+    Delta_mu = 0.276230549399
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.365451221334
+    Delta_mu = 0.377044770704
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.3654512213340001
+    Delta_mu = 0.377044770704
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.2745480525669999
+    Delta_mu = 0.27623054939900005
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.317829150968
+    Delta_mu = 0.32054389614699996
     [[tables.jumps]]
     nu = 1.0
-    Delta_mu = 1.1277625076800002
+    Delta_mu = 1.1277625076809998
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.317829150968
+    Delta_mu = 0.32054389614699996
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.2745480525669999
+    Delta_mu = 0.2762305493980004
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.36545122133399977
+    Delta_mu = 0.37704477070499953
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.3654512213340002
+    Delta_mu = 0.3770447707039999
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.27454805256799997
+    Delta_mu = 0.27623054939799996
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.3178291509670004
+    Delta_mu = 0.32054389614800005
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 1.9364448010439999
+    Delta_mu = 1.9364448010440007
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.3053979527737842
 variant = "steps_minus"
 n_rows = 30
 B_T = 6.0
@@ -2599,37 +2714,40 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.153341513817
+    Delta_mu = 0.150626768637
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.10300399852499997
+    Delta_mu = 0.10132150169500001
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.103003998526
+    Delta_mu = 0.10132150169499998
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.15334151381700006
+    Delta_mu = 0.15062676863600005
     [[tables.jumps]]
     nu = 1.0
-    Delta_mu = 0.385072335254
+    Delta_mu = 0.38507233525499995
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.153341513817
+    Delta_mu = 0.150626768636
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.10300399852600006
+    Delta_mu = 0.10132150169600007
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.10300399852499997
+    Delta_mu = 0.10132150169499998
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.153341513817
+    Delta_mu = 0.15062676863599989
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 0.917565086969
+    Delta_mu = 0.9175650869690002
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 22.094610813141685
 w_over_lB = 4.869337474425614
 file = "mu_B6.50T_central.csv"
+min_negative_slope_bound_from_inputs = 4.104470296489089
+H4_min_grid_spacing_lB_this_table = 35.96847694510014
 variant = "central"
 hwc_EC = 0.9693197957177725
 n_rows = 44
@@ -2682,102 +2800,109 @@ EZ_EC = 0.014287773797538593
     nu = 2.0
     Delta_mu = 1.459530868707
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 30.075832782648455
 w_over_lB = 4.869337474425614
 file = "mu_B6.50T_plus.csv"
+min_negative_slope_bound_from_inputs = 5.867527700241268
+H4_min_grid_spacing_lB_this_table = 72.05032696481298
 variant = "plus"
 hwc_EC = 0.9693197957177725
 n_rows = 44
 B_T = 6.5
 nu_bar = 0.6426191340513469
 kappa = 1.0316512717657944
-max_negative_slope = 14.680429845129254
+max_negative_slope = 15.25657392636923
 EZ_EC = 0.014287773797538593
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.312198166578
+    Delta_mu = 0.314818584825
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.268512775637
+    Delta_mu = 0.27013068890999997
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.36038827736400003
+    Delta_mu = 0.37190175476400006
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.3603882773639999
+    Delta_mu = 0.371901754764
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.26851277563799997
+    Delta_mu = 0.27013068890999997
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.31219816657800004
+    Delta_mu = 0.314818584825
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 1.111706013301
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.312198166579
+    Delta_mu = 0.314818584825
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.26851277563700005
+    Delta_mu = 0.27013068890999997
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.36038827736400003
+    Delta_mu = 0.371901754763
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.360388277364
+    Delta_mu = 0.371901754763
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.26851277563700005
+    Delta_mu = 0.270130688911
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.312198166578
+    Delta_mu = 0.314818584825
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 1.9640297154939999
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 13.96738411619768
 w_over_lB = 4.869337474425614
 file = "mu_B6.50T_minus.csv"
+min_negative_slope_bound_from_inputs = 2.3414128927369116
+H4_min_grid_spacing_lB_this_table = 27.90229636210435
 variant = "minus"
 hwc_EC = 0.9693197957177725
 n_rows = 40
 B_T = 6.5
 nu_bar = 0.6426191340513469
 kappa = 1.0316512717657944
-max_negative_slope = 5.470623148480103
+max_negative_slope = 5.385682701631613
 EZ_EC = 0.014287773797538593
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.153921919456
+    Delta_mu = 0.151301501208
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.10383837325399997
+    Delta_mu = 0.10222045998099999
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.10383837325399997
+    Delta_mu = 0.10222045998199997
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.153921919455
+    Delta_mu = 0.151301501209
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.38009385363199993
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.15392191945599998
+    Delta_mu = 0.151301501208
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.10383837325400003
+    Delta_mu = 0.10222045998200002
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.10383837325400003
+    Delta_mu = 0.10222045998200002
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.15392191945599998
+    Delta_mu = 0.151301501208
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 0.955032021921
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.4080109298313337
 variant = "steps"
 n_rows = 30
 B_T = 6.5
@@ -2829,6 +2954,7 @@ max_negative_slope = 0.0
     nu = 2.0
     Delta_mu = 1.4595308687079998
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.5374002356367338
 variant = "steps_plus"
 n_rows = 30
 B_T = 6.5
@@ -2839,47 +2965,48 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.312198166578
+    Delta_mu = 0.314818584825
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.26851277563799997
+    Delta_mu = 0.27013068891
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.36038827736400003
+    Delta_mu = 0.3719017547639999
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.36038827736400003
+    Delta_mu = 0.371901754764
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.26851277563700005
+    Delta_mu = 0.27013068891000014
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.31219816657800004
+    Delta_mu = 0.3148185848249998
     [[tables.jumps]]
     nu = 1.0
-    Delta_mu = 1.1117060133019998
+    Delta_mu = 1.1117060133020003
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.31219816657800026
+    Delta_mu = 0.3148185848249998
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.2685127756379999
+    Delta_mu = 0.27013068891000014
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.36038827736400014
+    Delta_mu = 0.371901754764
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.36038827736400014
+    Delta_mu = 0.3719017547629999
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.2685127756369994
+    Delta_mu = 0.27013068891000014
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.3121981665789999
+    Delta_mu = 0.3148185848259999
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 1.964029715494
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.3029572132003336
 variant = "steps_minus"
 n_rows = 30
 B_T = 6.5
@@ -2890,37 +3017,40 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.153921919455
+    Delta_mu = 0.151301501208
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.10383837325400003
+    Delta_mu = 0.10222045998199997
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.10383837325399997
+    Delta_mu = 0.10222045998100004
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.15392191945600003
+    Delta_mu = 0.15130150120799996
     [[tables.jumps]]
     nu = 1.0
-    Delta_mu = 0.380093853632
+    Delta_mu = 0.38009385363299997
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.153921919455
+    Delta_mu = 0.151301501208
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.10383837325400003
+    Delta_mu = 0.10222045998099993
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.10383837325400003
+    Delta_mu = 0.10222045998200002
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.15392191945599998
+    Delta_mu = 0.15130150120800012
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 0.9550320219200001
+    Delta_mu = 0.9550320219199999
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 21.9526167657382
 w_over_lB = 5.053150305714391
 file = "mu_B7.00T_central.csv"
+min_negative_slope_bound_from_inputs = 4.0453096501966685
+H4_min_grid_spacing_lB_this_table = 35.687687192960446
 variant = "central"
 hwc_EC = 1.0059106906826274
 n_rows = 44
@@ -2973,102 +3103,109 @@ EZ_EC = 0.014827123589647408
     nu = 2.0
     Delta_mu = 1.4909072773849998
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 29.648668539160955
 w_over_lB = 5.053150305714391
 file = "mu_B7.00T_plus.csv"
+min_negative_slope_bound_from_inputs = 5.742523240904724
+H4_min_grid_spacing_lB_this_table = 71.53153628979098
 variant = "plus"
 hwc_EC = 1.0059106906826274
 n_rows = 44
 B_T = 7.0
 nu_bar = 0.5967177673333934
 kappa = 0.9941240402976368
-max_negative_slope = 14.532715507029259
+max_negative_slope = 15.105622270549235
 EZ_EC = 0.014827123589647408
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.307029854836
+    Delta_mu = 0.309565041274
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.262992645896
+    Delta_mu = 0.264552923707
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.35562613424399997
+    Delta_mu = 0.36705873662800004
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.3556261342439999
+    Delta_mu = 0.367058736629
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.262992645896
+    Delta_mu = 0.264552923706
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.307029854836
+    Delta_mu = 0.30956504127400003
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 1.096800992764
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.307029854836
+    Delta_mu = 0.30956504127400003
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.262992645896
+    Delta_mu = 0.264552923707
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.355626134244
+    Delta_mu = 0.367058736629
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.355626134244
+    Delta_mu = 0.36705873662800004
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.262992645896
+    Delta_mu = 0.264552923707
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.307029854836
+    Delta_mu = 0.309565041275
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 1.990730987678
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 14.110644834772927
 w_over_lB = 5.053150305714391
 file = "mu_B7.00T_minus.csv"
+min_negative_slope_bound_from_inputs = 2.348096059488614
+H4_min_grid_spacing_lB_this_table = 28.125072516908233
 variant = "minus"
 hwc_EC = 1.0059106906826274
 n_rows = 40
 B_T = 7.0
 nu_bar = 0.5967177673333934
 kappa = 0.9941240402976368
-max_negative_slope = 5.487067359971637
+max_negative_slope = 5.405152774981613
 EZ_EC = 0.014827123589647408
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.15429129725500002
+    Delta_mu = 0.15175611081599996
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.10447381192600003
+    Delta_mu = 0.10291353411600002
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.10447381192600003
+    Delta_mu = 0.10291353411600002
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.15429129725500002
+    Delta_mu = 0.15175611081600004
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.375485079981
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.15429129725500002
+    Delta_mu = 0.15175611081599993
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.10447381192599992
+    Delta_mu = 0.10291353411600002
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.10447381192599992
+    Delta_mu = 0.10291353411600002
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.15429129725500002
+    Delta_mu = 0.15175611081599993
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 0.9910835670929998
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.402659871843833
 variant = "steps"
 n_rows = 30
 B_T = 7.0
@@ -3120,6 +3257,7 @@ max_negative_slope = 0.0
     nu = 2.0
     Delta_mu = 1.4909072773850003
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.5294134152751664
 variant = "steps_plus"
 n_rows = 30
 B_T = 7.0
@@ -3130,47 +3268,48 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.307029854836
+    Delta_mu = 0.309565041275
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.262992645896
+    Delta_mu = 0.26455292370699995
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.355626134244
+    Delta_mu = 0.36705873662800004
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.3556261342439999
+    Delta_mu = 0.3670587366279999
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.262992645897
+    Delta_mu = 0.2645529237070001
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.307029854836
+    Delta_mu = 0.30956504127499995
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 1.0968009927640001
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.30702985483599976
+    Delta_mu = 0.30956504127499995
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.26299264589600035
+    Delta_mu = 0.2645529237069999
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.3556261342439999
+    Delta_mu = 0.36705873662800004
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.35562613424400036
+    Delta_mu = 0.3670587366290001
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.26299264589699956
+    Delta_mu = 0.2645529237069999
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.3070298548360002
+    Delta_mu = 0.3095650412740003
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 1.990730987678
+    Delta_mu = 1.990730987679
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.3005777297158329
 variant = "steps_minus"
 n_rows = 30
 B_T = 7.0
@@ -3181,37 +3320,40 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.154291297255
+    Delta_mu = 0.151756110816
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.104473811926
+    Delta_mu = 0.10291353411600002
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.104473811927
+    Delta_mu = 0.10291353411600002
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.15429129725499996
+    Delta_mu = 0.151756110816
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.375485079981
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.15429129725500002
+    Delta_mu = 0.15175611081700002
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.10447381192600003
+    Delta_mu = 0.1029135341159999
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.10447381192700012
+    Delta_mu = 0.10291353411500004
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.1542912972549999
+    Delta_mu = 0.15175611081700002
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 0.991083567093
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 21.821669265538603
 w_over_lB = 5.230507488230685
 file = "mu_B7.50T_central.csv"
+min_negative_slope_bound_from_inputs = 3.9899500901295757
+H4_min_grid_spacing_lB_this_table = 35.43438132625749
 variant = "central"
 hwc_EC = 1.041216485121542
 n_rows = 44
@@ -3264,102 +3406,109 @@ EZ_EC = 0.015347530999992382
     nu = 2.0
     Delta_mu = 1.5212554579650002
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 29.261188903313965
 w_over_lB = 5.230507488230685
 file = "mu_B7.50T_plus.csv"
+min_negative_slope_bound_from_inputs = 5.627827884734811
+H4_min_grid_spacing_lB_this_table = 71.0152600885352
 variant = "plus"
 hwc_EC = 1.041216485121542
 n_rows = 44
 B_T = 7.5
 nu_bar = 0.5569365828445005
 kappa = 0.9604150666931376
-max_negative_slope = 14.387084968899272
+max_negative_slope = 14.95661395297924
 EZ_EC = 0.015347530999992382
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.302253854576
+    Delta_mu = 0.30471144400000005
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.257918170645
+    Delta_mu = 0.259426499777
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.3511242196
+    Delta_mu = 0.36247516710100003
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.35112421960000006
+    Delta_mu = 0.36247516710100003
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.257918170645
+    Delta_mu = 0.259426499777
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.30225385457599996
+    Delta_mu = 0.30471144399999994
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 1.08289949644
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.302253854576
+    Delta_mu = 0.304711444
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.257918170645
+    Delta_mu = 0.259426499776
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.351124219599
+    Delta_mu = 0.36247516710100003
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.351124219599
+    Delta_mu = 0.36247516710100003
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.257918170645
+    Delta_mu = 0.259426499777
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.302253854576
+    Delta_mu = 0.304711444
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 2.0166419618080003
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 14.236319908179624
 w_over_lB = 5.230507488230685
 file = "mu_B7.50T_minus.csv"
+min_negative_slope_bound_from_inputs = 2.3520722955243407
+H4_min_grid_spacing_lB_this_table = 28.31982413222676
 variant = "minus"
 hwc_EC = 1.041216485121542
 n_rows = 40
 B_T = 7.5
 nu_bar = 0.5569365828445005
 kappa = 0.9604150666931376
-max_negative_slope = 5.4988098860116414
+max_negative_slope = 5.419622606581624
 EZ_EC = 0.015347530999992382
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.154493476208
+    Delta_mu = 0.152035886784
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.10494646751700004
+    Delta_mu = 0.10343813838499999
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.10494646751799996
+    Delta_mu = 0.10343813838600002
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.15449347620800002
+    Delta_mu = 0.15203588678500002
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.371198186146
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.154493476209
+    Delta_mu = 0.15203588678500002
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.10494646751799996
+    Delta_mu = 0.10343813838600002
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.10494646751800008
+    Delta_mu = 0.10343813838599991
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.15449347620800002
+    Delta_mu = 0.15203588678400004
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 1.0258689541219999
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.3976437571682753
 variant = "steps"
 n_rows = 30
 B_T = 7.5
@@ -3411,6 +3560,7 @@ max_negative_slope = 0.0
     nu = 2.0
     Delta_mu = 1.5212554579649997
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.521975718871942
 variant = "steps_plus"
 n_rows = 30
 B_T = 7.5
@@ -3421,47 +3571,48 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.302253854576
+    Delta_mu = 0.304711444
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.25791817064499994
+    Delta_mu = 0.259426499777
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.35112421960000006
+    Delta_mu = 0.36247516710100003
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.3511242195990001
+    Delta_mu = 0.36247516710100003
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.257918170645
+    Delta_mu = 0.25942649977599985
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.30225385457699994
+    Delta_mu = 0.30471144400000005
     [[tables.jumps]]
     nu = 1.0
-    Delta_mu = 1.082899496439
+    Delta_mu = 1.08289949644
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.30225385457700016
+    Delta_mu = 0.30471144400000005
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.257918170645
+    Delta_mu = 0.2594264997769997
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.35112421959899986
+    Delta_mu = 0.36247516710100003
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.3511242196000004
+    Delta_mu = 0.3624751671010005
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.25791817064499956
+    Delta_mu = 0.25942649977599963
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.3022538545759996
+    Delta_mu = 0.3047114440000005
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 2.0166419618080003
+    Delta_mu = 2.0166419618079994
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.29826269030294195
 variant = "steps_minus"
 n_rows = 30
 B_T = 7.5
@@ -3472,37 +3623,40 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.154493476208
+    Delta_mu = 0.152035886785
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.10494646751799999
+    Delta_mu = 0.103438138386
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.10494646751800002
+    Delta_mu = 0.10343813838499999
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.15449347620799997
+    Delta_mu = 0.15203588678500002
     [[tables.jumps]]
     nu = 1.0
-    Delta_mu = 0.371198186146
+    Delta_mu = 0.37119818614699995
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.1544934762090001
+    Delta_mu = 0.15203588678400015
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.10494646751699999
+    Delta_mu = 0.10343813838599991
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.10494646751799985
+    Delta_mu = 0.10343813838599991
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.15449347620800014
+    Delta_mu = 0.15203588678500002
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 1.025868954122
+    Delta_mu = 1.0258689541210002
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 21.700710152995143
 w_over_lB = 5.4020449051015005
 file = "mu_B8.00T_central.csv"
+min_negative_slope_bound_from_inputs = 3.9380172082801046
+H4_min_grid_spacing_lB_this_table = 35.206861903878334
 variant = "central"
 hwc_EC = 1.0753637617792944
 n_rows = 44
@@ -3555,102 +3709,109 @@ EZ_EC = 0.015850861858232684
     nu = 2.0
     Delta_mu = 1.5506765213309999
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 28.90837554716053
 w_over_lB = 5.4020449051015005
 file = "mu_B8.00T_plus.csv"
+min_negative_slope_bound_from_inputs = 5.522170105196294
+H4_min_grid_spacing_lB_this_table = 70.49916104186137
 variant = "plus"
 hwc_EC = 1.0753637617792944
 n_rows = 44
 B_T = 8.0
 nu_bar = 0.5221280464167193
 kappa = 0.9299178896873019
-max_negative_slope = 14.242865144059277
+max_negative_slope = 14.808893917159248
 EZ_EC = 0.015850861858232684
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.297814730725
+    Delta_mu = 0.30020121237200004
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.253233674446
+    Delta_mu = 0.25469476573600003
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.346850459225
+    Delta_mu = 0.358118990096
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.34685045922499996
+    Delta_mu = 0.358118990096
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.253233674446
+    Delta_mu = 0.2546947657359999
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.29781473072500003
+    Delta_mu = 0.30020121237200004
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 1.06988041485
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.297814730725
+    Delta_mu = 0.300201212373
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.253233674446
+    Delta_mu = 0.254694765735
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.346850459225
+    Delta_mu = 0.358118990096
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.346850459225
+    Delta_mu = 0.35811899009500003
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.253233674446
+    Delta_mu = 0.254694765735
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.297814730725
+    Delta_mu = 0.300201212372
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 2.04184014274
 [[tables]]
+H4_min_grid_spacing_lB_any_table_with_these_inputs = 14.347299699134323
 w_over_lB = 5.4020449051015005
 file = "mu_B8.00T_minus.csv"
+min_negative_slope_bound_from_inputs = 2.3538643113639144
+H4_min_grid_spacing_lB_this_table = 28.493165196578108
 variant = "minus"
 hwc_EC = 1.0753637617792944
 n_rows = 40
 B_T = 8.0
 nu_bar = 0.5221280464167193
 kappa = 0.9299178896873019
-max_negative_slope = 5.507149968321648
+max_negative_slope = 5.430442675630125
 EZ_EC = 0.015850861858232684
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.154561717734
+    Delta_mu = 0.152175236086
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.10528415255599999
+    Delta_mu = 0.103823061268
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.10528415255700002
+    Delta_mu = 0.10382306126700003
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.15456171773400001
+    Delta_mu = 0.15217523608599998
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.367194046189
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.1545617177330001
+    Delta_mu = 0.152175236087
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.10528415255699997
+    Delta_mu = 0.10382306126700003
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.10528415255699997
+    Delta_mu = 0.10382306126700003
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.15456171773299998
+    Delta_mu = 0.152175236087
     [[tables.jumps]]
     nu = 2.0
     Delta_mu = 1.0595128999210002
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.39292712023495197
 variant = "steps"
 n_rows = 30
 B_T = 8.0
@@ -3702,6 +3863,7 @@ max_negative_slope = 0.0
     nu = 2.0
     Delta_mu = 1.5506765213309999
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.515018623909552
 variant = "steps_plus"
 n_rows = 30
 B_T = 8.0
@@ -3712,47 +3874,48 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.297814730725
+    Delta_mu = 0.300201212372
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.253233674446
+    Delta_mu = 0.254694765736
     [[tables.jumps]]
     nu = 0.428571428571429
-    Delta_mu = 0.346850459225
+    Delta_mu = 0.35811899009500003
     [[tables.jumps]]
     nu = 0.571428571428571
-    Delta_mu = 0.34685045922500013
+    Delta_mu = 0.358118990096
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.253233674446
+    Delta_mu = 0.25469476573500005
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.29781473072499987
+    Delta_mu = 0.300201212373
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 1.06988041485
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.29781473072499987
+    Delta_mu = 0.3002012123719999
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.2532336744460002
+    Delta_mu = 0.25469476573500005
     [[tables.jumps]]
     nu = 1.42857142857143
-    Delta_mu = 0.34685045922500013
+    Delta_mu = 0.358118990096
     [[tables.jumps]]
     nu = 1.57142857142857
-    Delta_mu = 0.34685045922500013
+    Delta_mu = 0.3581189900949999
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.2532336744459993
+    Delta_mu = 0.2546947657359997
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.2978147307250003
+    Delta_mu = 0.30020121237200037
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 2.04184014274
+    Delta_mu = 2.041840142741
 [[tables]]
+max_energy_error_at_fractions_EC_per_flux = 0.29601306695979
 variant = "steps_minus"
 n_rows = 30
 B_T = 8.0
@@ -3763,36 +3926,42 @@ max_negative_slope = 0.0
 
     [[tables.jumps]]
     nu = 0.333333333333333
-    Delta_mu = 0.154561717734
+    Delta_mu = 0.152175236086
     [[tables.jumps]]
     nu = 0.4
-    Delta_mu = 0.10528415255600002
+    Delta_mu = 0.10382306126799998
     [[tables.jumps]]
     nu = 0.6
-    Delta_mu = 0.10528415255700002
+    Delta_mu = 0.10382306126700003
     [[tables.jumps]]
     nu = 0.666666666666667
-    Delta_mu = 0.15456171773399996
+    Delta_mu = 0.15217523608599998
     [[tables.jumps]]
     nu = 1.0
     Delta_mu = 0.367194046189
     [[tables.jumps]]
     nu = 1.33333333333333
-    Delta_mu = 0.1545617177330001
+    Delta_mu = 0.15217523608600003
     [[tables.jumps]]
     nu = 1.4
-    Delta_mu = 0.10528415255699985
+    Delta_mu = 0.10382306126699992
     [[tables.jumps]]
     nu = 1.6
-    Delta_mu = 0.10528415255700008
+    Delta_mu = 0.103823061268
     [[tables.jumps]]
     nu = 1.66666666666667
-    Delta_mu = 0.1545617177330001
+    Delta_mu = 0.15217523608600003
     [[tables.jumps]]
     nu = 2.0
-    Delta_mu = 1.0595128999209997
+    Delta_mu = 1.059512899921
 
 [materials]
 g_star = -0.44
 epsilon_r = 12.35
 m_star = 0.067
+
+[code_sha256]
+"src/cl-gaps/cl-gaps.jl" = "0f22e04584f38c91c27341a1063e6335607ed769d69a97b3bcff174ab6ddd564"
+"src/cl-gaps/run_ed.jl" = "6c8165c076bad1af1831466b402dd1a5f8d77046958b2e2feefbe54f8c4bfca6"
+"src/cl-gaps/analyse.jl" = "59a1efff56e1917c51e0694529ce1170f9ae11809ea3858c95f45e71335c8434"
+"src/cl-gaps/build_tables.jl" = "285325dc6558bb100b941a8ec4f9a782d3422da5bdf299b58e57abc1fa63ef5f"

@@ -1,10 +1,11 @@
 # cl-gaps tests: exact identities first, then format round trip, then ground-truth (verified rows only).
 # run: bin/light -- julia --project=. test/cl-gaps/runtests.jl
-using Test, LinearAlgebra, CSV, DataFrames
+using Test, LinearAlgebra, CSV, DataFrames, TOML, SHA, Printf
 const ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 include(joinpath(ROOT, "src", "cl-gaps", "analyse.jl"))      # ClGaps, thermo, rows_for, FRAC
 include(joinpath(ROOT, "src", "cl-gaps", "run_ed.jl"))       # ClEdSphere, llmix_sphere, load_llmix, triplets
 include(joinpath(ROOT, "src", "dis-screening", "dis-screening.jl")); using .DisScreening
+row_file(B, t) = @sprintf("mu_B%.2fT_%s.csv", B, t)
 
 @testset "cl-gaps" begin
 
@@ -118,6 +119,14 @@ end
             n += 1
         end
         @test n ≥ 12
+        # the tracked cl-ed-sphere code (revision in the sidecar) reproduces stored finite-width rows (spot check)
+        for (fr, w, role, N, F) in (("1/3", 4.0, :C, 7, 18), ("2/5", 5.5, :P, 9, 18), ("3/7", 2.5, :H, 8, 14))
+            st = Dict(r.role => r for r in read_ed(joinpath(ROOT, "runs", "cl-gaps", "ed", "ed_nu$(replace(fr, "/" => "_"))_w$(w).csv")) if (r.N, r.F) == (N, F))
+            r = st[role]
+            prof = SquareWell(w * sqrt(F * Float64(r.nu) / N))
+            E = sector_spectrum(SphereProblem(N, F, pseudopotentials(F; n = 0, profile = prof)); nev = 1).energies[1]
+            @test E ≈ r.E atol = 1e-9
+        end
     else
         @info "runs/cl-gaps/ed not present; skipping driver reproduction"
     end
@@ -147,6 +156,14 @@ end
             ef, meta = DisScreening.load_energy_function(joinpath(dir, f); strict = true)
             @test meta["format"] == "dis-screening energy-function v1"
             @test haskey(meta, "jump_convention") && haskey(meta, "B_T")
+            # revision 2 provenance and labelling (round-1 majors 2 and 4; advisor: missing = not computed)
+            @test haskey(meta, "cl_ed_sphere_revision") && occursin("revision 2", meta["source"])
+            @test occursin("NOT COMPUTED", meta["fractions_not_computed"])
+            if !startswith(meta["variant"], "steps")
+                @test occursin("not a 1-sigma", meta["mu_err_meaning"])
+            else
+                @test startswith(meta["hypothesis"], "H-steps")
+            end
             B = meta["B_T"]
             if startswith(meta["variant"], "steps")
                 @test DisScreening.weak_convexity(ef) == 0          # convex: H4-safe on any grid
@@ -167,6 +184,99 @@ end
         end
     else
         @info "no tables yet"
+    end
+end
+
+@testset "9 input-based slope bound (exact construction) and delivered tables" begin
+    # μ with slope exactly −C on both neighbours of a jump J attains the bound: C ≥ 2(J + m_L − m_R)/(h_L + h_R)
+    C = 3.7; J = 0.4; x = [0.0, 0.3, 0.5]; μ0 = -0.2
+    μL = μ0 - C * 0.3                       # left interval: μ = μ0 − Cν, left limit at 0.3
+    μR = μL + J                             # right interval: μ = μR − C(ν − 0.3)
+    e = [0.0, μ0 * 0.3 - C * 0.3^2 / 2, 0.0]
+    e[3] = e[2] + μR * 0.2 - C * 0.2^2 / 2
+    @test slope_bound(x, e, [0.0, J, 0.0])[1] ≈ C atol = 1e-12
+    # any table: bound ≤ its own max negative slope; recomputed from fractions.csv and the delivered tables
+    dir = joinpath(ROOT, "runs", "cl-gaps", "T-A")
+    fr = CSV.read(joinpath(dir, "fractions.csv"), DataFrame; comment = "#")
+    cp_ = CSV.read(joinpath(dir, "compressibility.csv"), DataFrame; comment = "#")
+    for B in unique(fr.B_T)
+        rs = fr[fr.B_T .== B, :]
+        F = q -> formfactor(SquareWell(rs.w_over_lB[1]), q)
+        ε1 = eps1_exchange(F)
+        νs = [(a = parse.(Int, split(n, "/")); a[1] / a[2]) for n in rs.nu]
+        es = νs .* rs.eps
+        kv = vcat(0.0, νs, reverse(1 .- νs), 1.0)
+        ek = vcat(0.0, es, reverse([ph_energy(ν, e, ε1) for (ν, e) in zip(νs, es)]), ε1)
+        Jk = vcat(0.0, rs.Delta_mu, reverse(rs.Delta_mu), 0.0)
+        Cin = slope_bound(kv, ek, Jk)[1]
+        row = cp_[(cp_.B_T .== B) .& (cp_.variant .== "central"), :][1, :]
+        @test Cin ≈ row.C_inputs rtol = 1e-4          # fractions.csv prints 6 decimals
+        ef, _ = DisScreening.load_energy_function(joinpath(dir, row_file(B, "central")); strict = true)
+        @test DisScreening.weak_convexity(ef) ≈ row.C_table atol = 1e-5
+        @test Cin ≤ row.C_table
+        @test h4_wmin_formula(row.h_min_lB_table, F) ≈ row.C_table rtol = 1e-4
+    end
+end
+
+@testset "10 H4 threshold against the dis-screening solver's own guard (6 T, central)" begin
+    dir = joinpath(ROOT, "runs", "cl-gaps", "T-A")
+    cp_ = CSV.read(joinpath(dir, "compressibility.csv"), DataFrame; comment = "#")
+    row = cp_[(cp_.B_T .== 6.0) .& (cp_.variant .== "central"), :][1, :]
+    ef, _ = DisScreening.load_energy_function(joinpath(dir, row_file(6.0, "central")); strict = true)
+    F = q -> formfactor(SquareWell(row.w_over_lB), q)
+    ok(h) = try
+        DisScreening.setup(DisScreening.Grid(16, 16, 16h, 16h), zeros(16, 16), ef; formfactor = F); true
+    catch e
+        occursin("H4", sprint(showerror, e)) || rethrow(); false
+    end
+    @test ok(1.01 * row.h_min_lB_table)
+    @test !ok(0.99 * row.h_min_lB_table)
+    efs, _ = DisScreening.load_energy_function(joinpath(dir, row_file(6.0, "steps")); strict = true)
+    @test DisScreening.weak_convexity(efs) == 0
+end
+
+@testset "11 LL-mixing sensitivity follows the stated prescription H-LL" begin
+    fr = CSV.read(joinpath(ROOT, "runs", "cl-gaps", "T-A", "fractions.csv"), DataFrame; comment = "#")
+    for r in eachrow(fr)
+        @test r.sigma_LLmix ≈ r.kappa * (abs(r.LLmix_rel_slope_1_3) + r.LLmix_rel_slope_spread_1_3) * r.Delta_c atol = 2e-6
+        parts = [r.sigma_ext, r.sigma_winterp, r.spread_estimator, r.spread_PH_direct, r.sigma_LLmix, r.spread_alias_dropN0_6]
+        @test r.sigma_total ≈ sqrt(sum(abs2, parts)) atol = 3e-6
+        @test (r.nu == "3/7") == (r.spread_alias_dropN0_6 > 0)
+    end
+end
+
+@testset "12 aliased 3/7 sectors (exact identities) and CF quantum numbers" begin
+    # (6,9) is the 2/3 parent; (9,16) the 3/5 parent; (12,23) the 4/7 parent: identical sector energies at w = 0
+    r37 = Dict((r.N, r.F) => r for r in rows_for("3/7", 0.0) if r.role == :C)
+    r23 = Dict((r.N, r.F) => r for r in rows_for("2/3", 0.0) if r.role == :C)
+    r35 = Dict((r.N, r.F) => r for r in rows_for("3/5", 0.0) if r.role == :C)
+    r47 = Dict((r.N, r.F) => r for r in rows_for("4/7", 0.0) if r.role == :C)
+    @test r37[(6, 9)].E ≈ r23[(6, 9)].E atol = 1e-9
+    @test r37[(9, 16)].E ≈ r35[(9, 16)].E atol = 1e-9
+    @test r37[(12, 23)].E ≈ r47[(12, 23)].E atol = 1e-9
+    @test ALIAS_NMIN["3/7"] == 9 && twoQstar(6, 9) == -1 && twoQstar(9, 16) == 0
+    # CF prediction for the forward 3-Λ-level state: qh at L = l_2 = Q*+2, qp at L = l_3 = Q*+3 (own 2Q*), every width
+    for w in (0.0, 2.5, 4.0, 5.5), r in rows_for("3/7", w)
+        r.role == :C && (@test r.L == 0; continue)
+        Qs = twoQstar(r.N, r.F) / 2
+        @test r.L ≈ (r.role == :H ? Qs + 2 : Qs + 3)
+    end
+    # drop-N0=6 sensitivity recorded at every width
+    ta = CSV.read(joinpath(ROOT, "runs", "cl-gaps", "thermo_alt.csv"), DataFrame; comment = "#")
+    d = ta[ta.estimator .== "dropN0_6", :]
+    @test nrow(d) == 4
+    @test d[d.w .== 0, :Delta_c][1] ≈ thermo("3/7", 0.0; nmin = 9).gap.value atol = 1e-6
+end
+
+@testset "13 provenance: sidecar code hashes and cl-ed-sphere revision" begin
+    side = TOML.parsefile(joinpath(ROOT, "runs", "cl-gaps", "T-A", "sidecar.toml"))
+    for (f, h) in side["code_sha256"]
+        @test bytes2hex(open(sha256, joinpath(ROOT, f))) == h
+    end
+    @test side["cl_ed_sphere_tracked_and_clean"] == true
+    for item in side["inputs"]
+        f, h = split(item, " sha256=")
+        @test bytes2hex(open(sha256, joinpath(ROOT, f))) == h
     end
 end
 

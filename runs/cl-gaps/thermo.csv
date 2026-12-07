@@ -1,4 +1,4 @@
-# cl-gaps thermodynamic-limit sphere-ED values (src/cl-gaps/analyse.jl, commit 9853163)
+# cl-gaps thermodynamic-limit sphere-ED values (src/cl-gaps/analyse.jl, commit b33a066)
 # Delta_c: th-gaps estimator, E_C(l_inf); eps: energy per particle with background, E_C(l_inf); w: square-well width / l_inf
 # *_1: first-order LL-mixing coefficient d/dkappa (units E_C), pair D_m (m<=9) + non-degenerate triples M=3,5,6,7,8 only (M>=9 omitted)
 # sigma = spread of the extrapolation-model set (src/cl-gaps/cl-gaps.jl extrapolate); not statistical

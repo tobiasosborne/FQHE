@@ -12,7 +12,8 @@ module ClGaps
 using LinearAlgebra, Printf, QuadGK
 
 export EDRow, read_ed, read_cled_raw, read_cledb, ndef, sequences, extrapolate, ExtrapResult,
-       eps1_exchange, Xnn, ph_energy, ph_eps, build_mu_table, build_steps_table, MuInput, mu_rows_to_ef
+       eps1_exchange, Xnn, ph_energy, ph_eps, build_mu_table, build_steps_table, MuInput, mu_rows_to_ef,
+       slope_bound, h4_wmin_formula, h4_threshold
 
 struct EDRow
     nu::Rational{Int}; w::Float64; role::Symbol; N::Int; F::Int; L::Float64
@@ -282,6 +283,41 @@ function build_steps_table(jumps::Vector{Tuple{Float64,Float64}}; νmax = 2.5)
     end
     push!(rows, (νmax, μ, 0.0))
     rows
+end
+
+"""
+    slope_bound(knots, e, J) -> (C, k)
+
+Input-based lower bound on the negative slope of ANY μ(ν) that (i) has the jumps J[k] at the knots
+ν_k, (ii) reproduces the energies e(ν_k) (so the mean of μ on [ν_{k−1}, ν_k] is the secant
+m_k = (e_k − e_{k−1})/h_k) and (iii) has dμ/dν ≥ −C everywhere off the knots. For an interior knot
+with neighbouring widths h_L, h_R and secants m_L, m_R:
+  m_L ≤ μ(ν_k⁻) + C h_L/2,  m_R ≥ μ(ν_k⁺) − C h_R/2  ⇒  C ≥ 2(J_k + m_L − m_R)/(h_L + h_R).
+Returns the largest of these bounds (floored at 0) and the knot index where it is attained.
+The bound is attained when μ has slope exactly −C on both neighbouring intervals (test 9).
+"""
+function slope_bound(knots::AbstractVector, e::AbstractVector, J::AbstractVector)
+    h = diff(knots); m = diff(e) ./ h
+    C = 0.0; kk = 0
+    for k in 2:length(knots)-1
+        c = 2 * (J[k] + m[k-1] - m[k]) / (h[k-1] + h[k])
+        c > C && (C = c; kk = k)
+    end
+    (C, kk)
+end
+
+"H4 multiplier at the corner of an even square grid of spacing h (ℓ units): W_min ≈ F(q_max)/q_max, q_max = π√2/h (nodes/dis-screening.md H4)."
+h4_wmin_formula(h, F::Function) = (q = π * sqrt(2) / h; F(q) / q)
+
+"Smallest grid spacing h (ℓ units) with h4_wmin_formula(h, F) > C (bisection; W_min increases with h)."
+function h4_threshold(C, F::Function; lo = 1e-3, hi = 1e4)
+    C ≤ 0 && return 0.0
+    for _ in 1:200
+        mid = sqrt(lo * hi)
+        h4_wmin_formula(mid, F) > C ? (hi = mid) : (lo = mid)
+        hi / lo < 1 + 1e-13 && break
+    end
+    hi
 end
 
 "Convert rows to the ν, μ vectors (jump rows already repeated)."

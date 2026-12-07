@@ -1,47 +1,51 @@
 # B_T = 8.0
 # EZ_EC = 0.015850861858232684
 # box = "[0, 2.5]"
+# cl_ed_sphere_revision = "29019e1"
 # form_factor = "infinite square well, width 49.0 nm = 5.402 l_B"
 # format = "dis-screening energy-function v1"
+# fractions_not_computed = "4/9, 5/9, 6/11, 5/11, 7/11, 4/5, 5/7, 2/7, 1/5 and every other fraction not listed in jump_convention: NO jump here because NOT COMPUTED (no clean numerics in cl-gaps), NOT because the plateau is absent"
 # hwc_EC = 1.0753637617792944
+# hypothesis = "H-steps: compressible regions screen perfectly (mu flat between the jumps; CSG/Efros picture); the jumps are the computed D*Delta_c. Error: energies between fractions not reproduced (e.g. integrated e(1/3) = 0 vs the clean e(1/3) < 0), negative compressibility dropped; strip widths depend on this model. See compressibility.csv"
 # jump_convention = "Delta_mu = D*Delta_c (th-gaps G1-G2) at nu=p/D and 1+p/D; nu=1: X00+E_Z single-spin-flip; nu=2: HF"
 # kT_EC = 0.0
 # kappa = 0.9299178896873019
-# label = "cl-gaps T-A csathy-711 B=8.0 T, steps_plus (MODEL, CSG-type): same jumps as the plus table, mu flat between them; clean energies between fractions NOT reproduced (negative compressibility dropped)"
+# label = "cl-gaps T-A csathy-711 B=8.0 T, steps_plus (MODEL H-steps, CSG-type): same jumps as the plus table, mu flat between them; clean energies between fractions NOT reproduced (negative compressibility dropped)"
 # mu_unit = "E_C"
 # nu_bar = 0.5221280464167193
 # quantity = "mu"
-# source = "cl-gaps 5171e27"
+# source = "cl-gaps revision 2 (src/cl-gaps/build_tables.jl sha256=285325dc6558bb10; repo HEAD b33a066 + uncommitted cl-gaps working copy)"
 # spin = "polarised within each LLL spin level (H-spin)"
 # variant = "steps_plus"
+# variant_meaning = "steps on the central jumps moved by +S_total (systematic sensitivity, not 1 sigma; floored at 0)"
 nu,mu
 0,0.000000000000
 0.333333333333333,0.000000000000
-0.333333333333333,0.297814730725
-0.4,0.297814730725
-0.4,0.551048405171
-0.428571428571429,0.551048405171
-0.428571428571429,0.897898864396
-0.571428571428571,0.897898864396
-0.571428571428571,1.244749323621
-0.6,1.244749323621
-0.6,1.497982998067
-0.666666666666667,1.497982998067
-0.666666666666667,1.795797728792
-1,1.795797728792
-1,2.865678143642
-1.33333333333333,2.865678143642
-1.33333333333333,3.163492874367
-1.4,3.163492874367
-1.4,3.416726548813
-1.42857142857143,3.416726548813
-1.42857142857143,3.763577008038
-1.57142857142857,3.763577008038
-1.57142857142857,4.110427467263
-1.6,4.110427467263
-1.6,4.363661141709
-1.66666666666667,4.363661141709
-1.66666666666667,4.661475872434
-2,4.661475872434
-2,6.703316015174
-2.5,6.703316015174
+0.333333333333333,0.300201212372
+0.4,0.300201212372
+0.4,0.554895978108
+0.428571428571429,0.554895978108
+0.428571428571429,0.913014968203
+0.571428571428571,0.913014968203
+0.571428571428571,1.271133958299
+0.6,1.271133958299
+0.6,1.525828724034
+0.666666666666667,1.525828724034
+0.666666666666667,1.826029936407
+1,1.826029936407
+1,2.895910351257
+1.33333333333333,2.895910351257
+1.33333333333333,3.196111563629
+1.4,3.196111563629
+1.4,3.450806329364
+1.42857142857143,3.450806329364
+1.42857142857143,3.808925319460
+1.57142857142857,3.808925319460
+1.57142857142857,4.167044309555
+1.6,4.167044309555
+1.6,4.421739075291
+1.66666666666667,4.421739075291
+1.66666666666667,4.721940287663
+2,4.721940287663
+2,6.763780430404
+2.5,6.763780430404

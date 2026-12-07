@@ -1,0 +1,17 @@
+# cl-gaps alternative thermodynamic-limit estimators (src/cl-gaps/analyse.jl, repo HEAD b33a066 + working copy)
+# oddN: th-gaps <2>1 odd-N estimator for p=2 (H and P at the same odd N, parent interpolated linearly in 1/N), all available odd N >= 5
+# dropN0_6: 3/7 centred triplets without the aliased N0=6 parent (2Q* = -1, the 2/3 sector); two sizes, sigma = whole extrapolation distance
+# sigma = spread of the extrapolation-model set; not statistical
+nu,w,estimator,Delta_c,sigma_Delta_c,model,alternatives,sizes,seq_N,seq_Delta
+2/5,0,oddN,0.048962,0.002967,quadratic-all,linear-last3=0.050277;linear-all=0.051929,4,5 7 9 11,0.083907 0.075806 0.068925 0.066860
+2/3,0,oddN,0.099648,0.004071,quadratic-all,linear-last3=0.101168;linear-all=0.103719;quadratic-last4=0.098940,7,5 7 9 11 13 15 17,0.146998 0.136408 0.128468 0.124024 0.120730 0.118112 0.116128
+3/7,0,dropN0_6,0.045523,0.013050,linear-2pt,last size=0.058572,2,9 12,0.062922 0.058572
+2/5,2.5,oddN,0.044583,0.013243,linear-all3,quadratic-3pt=0.031340;linear-last2=0.040323,3,5 7 9,0.075169 0.067266 0.061279
+2/3,2.5,oddN,0.093686,0.003920,quadratic-all,linear-last3=0.092897;linear-all=0.093409;quadratic-last4=0.089766,5,7 9 11 13 15,0.123682 0.116741 0.112734 0.109788 0.107424
+3/7,2.5,dropN0_6,0.038665,0.012461,linear-2pt,last size=0.051127,2,9 12,0.055280 0.051127
+2/5,4,oddN,0.039704,0.009333,linear-all3,quadratic-3pt=0.030371;linear-last2=0.036702,3,5 7 9,0.068206 0.060652 0.055330
+2/3,4,oddN,0.085734,0.003148,quadratic-all,linear-last3=0.085391;linear-all=0.085980;quadratic-last4=0.082586,5,7 9 11 13 15,0.114038 0.107689 0.103923 0.101173 0.098961
+3/7,4,dropN0_6,0.033727,0.011696,linear-2pt,last size=0.045423,2,9 12,0.049322 0.045423
+2/5,5.5,oddN,0.035608,0.006648,linear-all3,quadratic-3pt=0.028960;linear-last2=0.033470,3,5 7 9,0.062108 0.054957 0.050182
+2/3,5.5,oddN,0.078554,0.002554,quadratic-all,linear-last3=0.078556;linear-all=0.079208;quadratic-last4=0.076000,5,7 9 11 13 15,0.105824 0.099872 0.096256 0.093629 0.091517
+3/7,5.5,dropN0_6,0.029660,0.010882,linear-2pt,last size=0.040542,2,9 12,0.044170 0.040542
