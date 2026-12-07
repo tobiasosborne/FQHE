@@ -9,7 +9,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | id | statement (one line) | depends on / checks | status | worker | reviewer |
 |---|---|---|---|---|---|
 | **Ground truth** | | | | | |
-| gt-library | Ground-truth literature collected in `refs/` and indexed in `refs/README.md` | — | draft (revised; round-2 review) | GPT-6 Luna | Sonnet 5.5 |
+| gt-library | Ground-truth literature collected in `refs/` and indexed in `refs/README.md` | — | rejected (r2: 4 duplicate-folder rows cite the wrong paper, 4 rows deny local copies, ≥7 false 'arXiv source present' provenance claims, counts misread; DOIs all verified, local copies sound — to advisor) | GPT-6 Luna | Sonnet 5.5 |
 | gt-benchmarks | `ground-truth/`: benchmark numbers (energies, gaps, pseudopotentials, exponents, measured activation gaps) with sources to the table/equation | gt-library | draft (revised; round-2 review) | Sonnet 5.5 | GPT-6.2 Sol |
 | gt-experiment-data | Measured R_xx, R_xy traces of GaAs electron gases in `data/samples/*/` (CSVs, converters, raw provenance); file `nodes/gt-experiment-data.md` | — | accepted (advisor split after r2 reject; labelling fixes by orchestrator) | Sonnet 5.5 | GPT-6.2 Sol |
 | gt-sheets | The four `sheet.toml` files under the strict rule (inputs = only what the sample's source states; calculated/trace-derived values outside inputs; modelled assumptions as named hypotheses); one sheet schema shared with dis-donors | gt-experiment-data, dis-donors | open (worker running) | Sonnet 5.5 | |

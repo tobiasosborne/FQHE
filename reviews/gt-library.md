@@ -99,3 +99,92 @@ The folders are in good shape: every indexed local copy I opened is the paper it
 - **Counts.** 160 rows ✓; 31 unavailable ✓; 144 folders on disk ✓ (129 indexed); 22 fetched ✓ (ids in `scratch/gt-library/metadata.json`, all on disk and in the index); DOI-less rows 31 (node: 30); arXiv rows 86 (node: 87); DOI rows 129 ✓.
 - **Not done.** I did not fetch new papers. I could not check how each local PDF was obtained or whether each copy is lawful. I did not read the content of the 22 retrieved papers beyond their title pages and extracted text.
 - Scratch files: `scratch/review-gt-library/` (scripts, parsed rows, Crossref and arXiv results, a few rendered pages).
+
+
+# Round 2
+Reviewer: Claude Sonnet 5.5
+Verdict: REJECT
+
+Most of the round-1 list is fixed. The nine wrong titles are corrected, every folder on disk is indexed, and the five labels I asked about are now truthful. But the revision added new wrong rows of the same kind as round 1 issue 1, and part of round 1 issue 2 is still open. The round-1 rule is that a wrong, confident citation is the failure, so I cannot accept.
+
+## Major issues
+
+1. **Four rows added in the revision cite a different paper from the one in their folder.**
+   Where: the "folder duplicate/alternate copy" rows at the end of `refs/README.md`. Each copies the citation of an indexed source instead of reading the folder.
+   - `refs/jain-1996-study-cf-beyond-few-cond-mat-9607147`: the row cites "Composite Fermions in the Hilbert Space of the Lowest Electronic Landau Level", IJMPB 11, 2621, arXiv:cond-mat/9704031. The folder's PDF is "Study of composite fermions: Beyond few particle systems", cond-mat/9607147v2.
+   - `refs/kamilla-1997-excitons-cf-cond-mat-9604023`: the row cites "Quantitative study of large composite-fermion systems", PRB 55, R4895. The folder's PDF is "Excitons of Composite Fermions", cond-mat/9604023 (PRB 54, 4873).
+   - `refs/wan-2005-mobility-gap-thickness`: the row cites Das Sarma & Hwang, PRB 88, 035439 (2013), arXiv:1304.4668. The folder's PDF is Wan, Sheng, Rezayi, Yang, Bhatt & Haldane, "Mobility gap in fractional quantum Hall liquids: Effects of disorder and layer thickness".
+   - `refs/pan-2003-cf-fqhe-cond-mat-0303429` is indexed twice with contradictory citations. The main row (Pan 2003, PRL 90, 016801) is right and matches the PDF. The duplicate row cites Pan et al. 2005 (PRL 95, 066808, cond-mat/0506623). The main row also writes the arXiv id as "arXiv:0303429", without "cond-mat/".
+   - A related unverified link is `refs/kamilla-1997-beyond-few-cond-mat-9607147`. Its row cites PRB 55, R4895 (title "Quantitative study of large…") with "arXiv: none". The folder is arXiv cond-mat/9607147, titled "Study of composite fermions: Beyond few particle systems". arXiv lists no DOI or journal reference for that id, so nothing local or on arXiv shows the two are the same work. The row states the link without saying so.
+   - Fix: take each duplicate row's citation from the folder's own first page. Alternatively delete the duplicate rows and state in one sentence that the duplicate folders hold the same paper. Mark the PRB 55, R4895 link as unconfirmed.
+
+2. **The index still denies local copies that exist (round 1 issue 2, second half).**
+   Check (2) asks that no row denies a local copy that exists. The folder-name comparison now passes: 144 on disk, 144 indexed. But four papers are marked "not available locally" in the main table while their PDFs are in `refs/` under other rows:
+   - Morf & Halperin, PRB 33, 2221 (topic 2): `refs/morf-1986-disk-excitations`. The title page matches, but that row gives only "Morf et al. (1986) … publication details unresolved", filed under topic 10.
+   - F. C. Zhang & Das Sarma, PRB 33, 2903 (topic 5): `refs/zhang-1986-excitation-gap`, which also has no details and is filed under topic 10.
+   - Kalmeyer & Zhang, PRB 46, 9889 (topic 9): `refs/kalmeyer-1992-metallic-phase`, "unresolved" and filed under topic 7.
+   - TKNN, PRL 49, 405 (topic 11): `refs/thouless-1982-tknn`, "unresolved", with an OCR-debris title.
+   - Each paper therefore has two rows, one denying the copy and one with garbled bibliography. The "23 unavailable" count is inflated by these four.
+   - Fix: merge each pair into one row with the full citation, the folder and the correct form.
+
+3. **The provenance column is false for at least seven rows.**
+   The column says "arXiv source/PDF (archive present; download origin not independently logged)", and the README says provenance is "unknown unless an arXiv source archive is present". For these folders there is no archive: only `source.pdf` and `source.txt`.
+   - Five of them have "arXiv: none": `adachi-1985-gaas-algaas`, `codata-2018-constants`, `vurgaftman-2001-bandparameters`, `yu-cardona-2010-fundamentals-semiconductors` (a 793-page Springer book) and `dx-tutorial-2016-defects` (a Kobo preview).
+   - The other two are `tutuc-2002-spin-polarization` and `snelling-1991-qw-gfactor` (Yugova 2007, physics/0610216).
+   - Labelling commercial books and journal PDFs as arXiv-sourced hides the open question of how they were obtained. That question is the reason for the column, and round 1 listed it as unverified.
+   - The label looks like a heuristic keyed on folder contents that is wrong for folders where `source.pdf` is the only file.
+   - Fix: mark these rows "unknown", or give the real source.
+
+4. **The node file's counts are wrong, and 11 rows contain raw MathML.**
+   - The counts come from line-based regexes. 11 rows (Chung 2022, Zhao 2011, Ito, Pfau, Balram 2018 and 2020, Du 1994, Rezayi, Samkharadze, Yugova, Dean, Tutuc) have raw `<mml:math …>` XML in the title, and these rows wrap over several lines. A regex run on `refs/README.md` that counts lines misreads them.
+   - Parsing whole rows, I get:
+
+     | Count | Node file | Actual |
+     |---|---|---|
+     | rows | 169 | 169 |
+     | distinct folders | 144 | 144 |
+     | metadata/webpage-only | 2 | 2 |
+     | "not available locally" | 23 | 24 (the Pfau row is split) |
+     | rows without a DOI | 40 | 31 |
+     | rows with an arXiv id | 93 | about 100 (99 by a strict `cond-mat/NNNNNNN` or `YYMM.NNNNN` pattern, plus the malformed Pan row) |
+
+   - The wrapped rows also break the markdown table, and a reader sees XML where the title should be.
+   - The header separator rows have 7 columns for 6 header cells in the first table, and the second table's header lists 5 columns for 6 cells per row.
+   - Fix: strip the MathML (use "ν = 5/2" or similar), recompute the counts from whole rows, and correct the table headers.
+
+## Minor issues and nits
+
+- **Bibliographic completeness (round 1 issue 4):**
+  - 27 rows (down from 47) still say "local source record; publication details unresolved". Each says so plainly, so none is misleading about its status.
+  - Several still carry OCR-debris titles: "gauge" (Laughlin 1981), "homotopy" (Avron 1983), "merized ground state…" (Thouless), "1242 J. P. HOBSON AND I. H. KHAN…" (Kohn), "Rapid Communications corrections…" (Haldane 1985), "…quantiitri Hall effect Surface Science Division…" (Girvin), "…Vadirn Kalmeyer and Shou-Cheng Zhang", "…A. L. ~ f r o s". For a reference index, these rows identify nothing useful.
+  - For the well-known papers (Girvin–MacDonald–Platzman, Laughlin 1981, Niu–Thouless–Wu, Kohn 1961, Haldane 1985, Kalmeyer–Zhang) the lookup is trivial.
+  - On its own this would not be a reject reason. The author states the limit.
+- **Row use text:** the use text of Haldane–Rezayi ("Spin-singlet model state…") and Balram 2015 ("LL-mixing influence on second-LL states") still describes the old wrong title. Both papers are about something else (finite-size studies; graphene).
+- **Hussain row:** the title is the dataset's but the DOI is the paper's (Crossref returns an empty title for it). The row says "dataset not downloaded", which is honest. Say plainly that it lists the paper.
+- **Form column:** "pdftotext" is claimed for `sammon-2018-mobility` and `simon-1993-response` but no `.txt` exists in either folder.
+- **Folder names:** the DX folder name (`dx-tutorial-2016`) and the Snelling folder (`snelling-1991`, Yugova 2007) are still wrong; the rows now say so correctly.
+- **Round-1 nits (not fixed):** CODATA authors are "Codata et al." instead of Tiesinga et al.; the Bonesteel year is 1994 against the PRB 51 issue year 1995; Bhatt–Ippoliti and Gattu lack volume and pages.
+
+## Checked
+
+- **Round 1 issue 1, nine wrong titles: resolved.**
+  - All 138 DOIs in the index were re-queried against Crossref (`scratch/review-gt-library/r2/doi2.py`, 0.8 s pause per call). 131 resolved on the first pass and 7 returned HTTP 429. I re-queried those 7 by hand after a pause (Du 1994, Geraedts, Hastings–Michalakis 2015, Hussain, Schweitzer–Markoš, Villegas Rosales 2022, Wang–Cooper–Halperin–Stern). The Crossref record agrees with the index for each of them.
+  - Title ratio is ≥ 0.85 for every row except those carrying raw MathML (all resolve once markup is stripped; the 11 rows are listed above).
+  - Volume, first page, first author and year also agree, except the known nits: Bonesteel year 1995, Weiße, d'Ambrumenil, García and Středa diacritics, CODATA authors, Bhatt–Ippoliti volume, Gattu volume and page.
+  - This covers far more than the 20 randomly chosen rows asked for. The nine round-1 DOIs (Haldane–Rezayi, Balram 2015, Sammon, Simon–Halperin, Slevin–Ohtsuki, Dean, Economou–Soukoulis, Lopez–Fradkin, Haldane 1985) all carry the correct titles now.
+- **Round 1 issue 2 (folders vs index).**
+  - `parse2.py` joins wrapped rows and compares them with `ls refs/`: 144 directories on disk, 144 distinct folders in the index, none missing either way. One folder (`pan-2003-…`) has two rows. No row with a folder is marked "not available".
+  - The remaining problem is that four papers have a local copy under another row (issue 2 above).
+  - Huckestein, Pan 2003, Simon–Halperin 1993, Slevin–Ohtsuki, Dean, Sammon and Park now point to their folders with arXiv ids.
+- **Round 1 issue 3 (labels):**
+  - DX-centres is now "Physics of DX Centers in GaAs Alloys, Solid State Phenomena 10, Trans Tech Publications (1990; 16-page front-matter/foreword sample, not full text)".
+  - Hussain is now "PNAS Nexus paper; dataset not downloaded".
+  - The Snelling folder now cites Yugova et al., PRB 75, 245302 (2007).
+  - Hu 1996 is "[citation unresolved: local folder contains only an APS Cloudflare challenge]".
+  - Ioffe is "Ioffe NSM, AlGaAs and GaAs materials webpages".
+  - All five are truthful. The provenance column on DX and Yugova is false (issue 3).
+- **Content of the new rows' folders.** `check2.py` extracts page 1–2 text of each folder's PDF (or the text/XML where there is no PDF) and tests the row title's words and arXiv id against it. It flagged the Jain, Pan and Wan rows. I looked at the PDF title pages of all four rows in issue 1 and of `kamilla-1996-excitons`, `kamilla-1997-beyond-few` and `jain-1996-study-of`.
+- **Round 1 issue 5 (counts):** computed from whole rows in `parse2.py`, see the table in issue 4. 169, 144 and 2 are right; 23, 40 and 93 are not.
+- **arXiv:** `export.arxiv.org` queried for cond-mat/9607147, 9604023 and 9704031: titles and DOIs as stated in issue 1 (9607147 has no DOI or journal reference).
+- **Not done:** I did not re-run the round-1 arXiv check on all ids. The ids of the rows I flagged are the only ones re-queried. I did not judge the lawfulness of any copy. Provenance is not established by the index.
+- Scratch: `scratch/review-gt-library/r2/` (`parse2.py`, `doi2.py`, `crossref2.json`, `check2.py`, `rows2.json`).
