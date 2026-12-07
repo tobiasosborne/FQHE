@@ -216,13 +216,17 @@ widths. Energies are in \(E_C\). Width is the full square-well width in
 
 A neighbouring torus cell \((N',M')\) aliases a catalogue filling \(p'/D'\)
 when \(D'N'=p'M'\). The torus shift is zero. This condition checks exact
-commensurability and flags a possible competing phase. The catalogue
+commensurability and flags a possible competing phase. For the fixed-flux
+\(2/5\) cell at \(N=6\), the \(N-1\) sector has the same pair energy as the
+\(1/3\) parent at \(N=5\) in the scan. The catalogue
 uses the fillings in the reviewer's `pointmodel.py`, including the CFL
 candidates at \(1/2\) and \(1/4\). The conservative screen also includes
 the reported experimental candidates \(4/11,5/13,6/17,4/13,5/17,3/10\)
 from Pan et al., with particle–hole conjugates throughout. Boldface marks
 the catalogue matches. The same geometry screen applies across widths
-and aspect ratios in this LLL scan.
+and aspect ratios in this LLL scan. Borderline neighbours outside the
+catalogue include \(1/6\) at \(1/5,N=6\) and \(5/12\) at fixed-flux
+\(1/3,N=4\) and fixed-\(N\) \(2/5,N=10\).
 
 | Parent filling | \(N\) | \(M\) | \((N-1)/M\) | \((N+1)/M\) |
 |---|---:|---:|---:|---:|
@@ -265,13 +269,19 @@ has a controlled remainder bound.
 |---|---:|---|---|---:|---:|
 | 1/3 | 0 | Fixed flux, round-one examples only | 4, 6, 7, 8 | 0.06364 | 0.02742 |
 | 1/3 | 0 | Fixed flux, narrower window of same screen | 6, 7, 8 | 0.07227 | |
-| 1/3 | 0 | Fixed \(N\), catalogue | 5, 7, 8 | 0.09917 | 0.00290 |
-| 2/5 | 0 | Fixed flux, catalogue | 8, 10 | 0.03341 | 0.00171 |
-| 2/5 | 0 | Fixed \(N\), reviewer catalogue only | 8, 10 | 0.04304 | 0.00681 |
-| 2/5 | 1 | Fixed flux, catalogue | 8, 10 | 0.03294 | 0.00014 |
+| 1/3 | 0 | Fixed \(N\), catalogue | 5, 7, 8 | 0.09917† | |
+| 2/5 | 0 | Fixed flux, catalogue | 8, 10 | 0.03341 | 0.00171‡ |
+| 2/5 | 0 | Fixed \(N\), reviewer catalogue only | 8, 10 | 0.04304 | 0.00681‡ |
+| 2/5 | 1 | Fixed flux, catalogue | 8, 10 | 0.03294 | 0.00014‡ |
 | 1/5 | 0 | Fixed flux, catalogue | 3, 5, 6 | 0.02693 | 0.00840 |
 | 1/5 | 1 | Fixed flux, catalogue | 3, 5, 6 | 0.02683 | 0.01024 |
 | 1/5 | 2 | Fixed flux, catalogue | 3, 5 | 0.02602 | 0.01105 |
+
+† The three sizes use a square point layer and leave one residual degree
+of freedom. Changing the fitted sizes gives \(0.089\)–\(0.105E_C\).
+
+‡ The two-size fits have zero residual degrees of freedom. These entries
+measure only the spread across fit models.
 
 The fixed-flux \(1/3\) point-model diagnostics remove \(N=3,5\), the
 sizes used in the round-one refits. The full catalogue also flags
@@ -291,6 +301,15 @@ is \(5.21\times10^{-11}E_C\). The fixed-\(N\) catalogue screen flags
 respectively. At \(2/5\), \(N=4,6,10\) have matches at \(4/9,4/11\),
 \(3/7,3/8\) and \(5/13\) respectively. With just \(N=8\) surviving,
 the \(2/5\) fixed-\(N\) route gives a finite-cell check.
+
+At \(1/3\), the square point-layer values after point subtraction run from
+\(0.094\) to \(0.100E_C\) over \(N=3\)–\(8\). Refitting these values to an
+intercept plus \(1/N\) gives \(0.0888E_C\) at \(N=7,8\), \(0.0988E_C\) at
+\(N=6,7,8\), \(0.1051E_C\) at \(N=4\)–\(8\), and \(0.0996E_C\) at
+\(N=3\)–\(8\). The last three refits restore catalogue-flagged sizes to
+test size-choice sensitivity. The point correction at \(N=8\) is
+\(+0.03531E_C\), about 36% of the corrected value. A free \(1/\sqrt N\)
+fit to the raw jumps at the three screened sizes gives \(0.09904E_C\).
 
 | Filling | \(N\) | Raw fixed flux \(\Delta_\mu/D\) | Fixed flux after point subtraction | Raw fixed \(N\) \(J_F/p\) | Fixed \(N\) after point subtraction |
 |---|---:|---:|---:|---:|---:|
@@ -337,9 +356,9 @@ The fixed-flux comparison at \(1/3\) cannot discriminate among these
 values. Even the original two-parameter sensitivity of \(0.03690E_C\)
 exceeds the shift of \(0.01698E_C\) from removing \(N=3,5\), and the
 broader screen precludes a fixed-flux fit. The single-defect fixed-\(N\)
-intercept \(0.09917E_C\) is within \(0.00240E_C\) of each of these sphere
-intercepts and of Feiguin et al.'s \(0.1010E_C\) sphere DMRG result.
-This comparison covers one torus shape.
+results for the square point layer support a value near \(0.10E_C\),
+within about \(0.01E_C\) of the sphere fits and Feiguin et al.'s
+\(0.1010E_C\) sphere DMRG result.
 
 At \(2/5\) the screened fixed-flux intercept differs from Morf et al.'s
 \(0.0500E_C\) by \(0.01659E_C\), within the original model and window
@@ -386,9 +405,10 @@ bin/light -- env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -B src/xv-ed-torus-b
 
 ## Unresolved / failed
 
-Aliasing drives the depressed earlier \(2/5\) intercept, and defect overlap
-is the leading explanation for the remaining estimator dependence. At
-fixed flux the cells pack five like-charge defects into at most 25 flux
+The earlier \(2/5\) intercept rises when the two catalogue-flagged sizes
+are omitted. Defect overlap is a possible cause of the remaining
+estimator dependence. At fixed flux the cells pack five like-charge
+defects into at most 25 flux
 quanta per side. The two-defect comparison tests sensitivity to defect
 density, while G2 itself remains unverified without defect density
 profiles, core separations, or evidence against binding. The torus
@@ -409,17 +429,19 @@ solver remain pending.
   with 21 passing tests. The matched-RMS entries are labelled separately
   in the comparisons CSV.
 
-Suggested text for the charge-gap row in `xv.md` for the orchestrator.
-“At \(2/5\), the old torus intercept \(0.01654E_C\) was depressed by
-aliasing. The two screened sizes \(N=8,10\) give \(0.03341E_C\) at fixed
-flux. The two-defect fixed-\(N\) estimator gives \(0.03548E_C\) after
+Suggested replacement for the round-one torus results in the `xv.md`
+charge-gap row.
+“At \(2/5\), the two screened sizes \(N=8,10\) give \(0.03341E_C\) at
+fixed flux. The two-defect fixed-\(N\) estimator gives \(0.03548E_C\) after
 point subtraction at \(N=8\). The possible \(5/13\) alias at \(N=10\)
-leaves one screened fixed-\(N\) size. The five-defect sectors are likely
-affected by core overlap. With the original fit sensitivity of roughly
-\(0.021E_C\), the torus data leave the \(2/5\) gap unresolved. At \(1/3\)
-the round-one exclusions give \(0.06364\)–\(0.07227E_C\) at fixed flux,
-the full alias screen leaves one size, and the single-defect fixed-\(N\)
-fit gives \(0.09917E_C\).”
+leaves one screened fixed-\(N\) size. Core overlap may affect the
+five-defect sectors. With the original fit sensitivity of roughly
+\(0.021E_C\), the torus data leave the \(2/5\) gap unresolved. At \(1/3\),
+the full alias screen leaves one fixed-flux size. The single-defect
+fixed-\(N\) fit gives \(0.09917E_C\) from three square point-layer sizes
+\(N=5,7,8\) with one residual degree of freedom. Changing the fitted sizes
+gives \(0.089\)–\(0.105E_C\). The results support a value near \(0.10E_C\),
+within about \(0.01E_C\) of the sphere fits.”
 
 ## Proposed dictionary entries
 

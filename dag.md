@@ -45,7 +45,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | sp-solver | A clean many-body solver beyond ED/DMRG reach on this laptop, with thickness and LL mixing | — | open (worker running) | Gemini 4 Neon | |
 | **Cross-validation (advisor addition; see `xv.md`)** | | | | | |
 | xv-cheap | Laughlin-wavefunction MC energy and SMA magnetoroton minimum (ν=1/3, 1/5), independent of the ED/CF codes | th-gaps, th-pseudopotentials | accepted (r1; minors fixed by author) | GPT-6.2 Sol | Opus 5.5 |
-| xv-ed-torus-b | Independent torus ED (Python); charge gap from the torus μ-discontinuity vs sphere qp+qh; thickness | th-pseudopotentials, th-gaps; checks cl-ed-torus, cl-ed-sphere* | accepted (r2; minors with author) | GPT-6.2 Sol | Opus 5.5 |
+| xv-ed-torus-b | Independent torus ED (Python); charge gap from the torus μ-discontinuity vs sphere qp+qh; thickness | th-pseudopotentials, th-gaps; checks cl-ed-torus, cl-ed-sphere* | accepted (r2; minors fixed by author) | GPT-6.2 Sol | Opus 5.5 |
 | xv-kubo-b | Independent non-interacting transport (Python): ED Kubo, Landauer/transfer matrix, Chern numbers; vs tr-kubo | th-cf-transport; checks tr-kubo | draft (revised; round-2 review) | GPT-6.2 Sol | Opus 5.5 |
 | xv-tr-local-b | Independent inhomogeneous-transport solver (Python FEM), Hall bar and van der Pauw square; vs tr-local. **Advisor: Route A back end once accepted (critical path)** | th-inhomogeneous-transport; checks tr-local | accepted (r2; minors fixed by author) | GPT-6.2 Sol | Opus 5.5 |
 | xv-llmix-ed | LL mixing two ways in ED: th-llmixing perturbative terms vs multi-LL ED, same sizes and κ | th-llmixing | accepted (r1; minors fixed by author) | GPT-6.2 Sol | Opus 5.5 |
