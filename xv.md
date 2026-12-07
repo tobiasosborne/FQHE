@@ -1,0 +1,60 @@
+# Cross-validation matrix
+
+Owned by the orchestrator, like `dag.md`. One row per quantity the pipeline produces or relies on.
+A **route** is one of our own calculations: a different method, or at least different code written by
+a different model without reading the other's code. A literature value is a **check**, not a route.
+A disagreement between routes is a finding: it is recorded here with the numbers and chased to a
+cause, never averaged away and never settled by picking the route that matches the literature.
+
+Target: every quantity has ≥ 2 independent routes; the quantities the final plot hinges on (marked ★)
+have ≥ 3. Status words: `agree` (measured, within stated tolerance), `disagree` (finding, being
+chased), `pending` (routes exist or are being built, no comparison yet), `1 route` (gap).
+
+Route notation: node · method · model · language. Draft routes count only once their node is accepted.
+
+## Stage 1 — model and disorder
+
+| quantity | route 1 | route 2 | route 3 | measured agreement | status |
+|---|---|---|---|---|---|
+| Material constants (m*, g, ε) | gt-materials · literature compilation · Luna | — | — | literature only (not a route) | n/a (input) |
+| Projected two-body matrix elements / pseudopotentials V_m^(n) with thickness ★ | th-pseudopotentials · analytic + Julia ref. · Astra · Julia | cl-ed-sphere-b · own sphere V_L · Muse · Python | cl-dmrg interaction · cylinder V · Opus · Julia; cl-ed-sphere, cl-ed-torus, cl-cf-mc each have own code (Opus) | sphere: cl-ed-sphere-b vs cl-ed-sphere V_L to 5e−13; cylinder: th-pseudopotentials vs cl-dmrg direct line 6.7e−16, absolute filled-LLL energy after conversion 1.6e−14 E_C (L_y=7); Fano 1986 check to 1e−6 | agree (sphere, cylinder); torus pending; independent re-derivation: xv-deriv-pp (open) |
+| LL-mixing two- and three-body coefficients (first order in κ) | th-llmixing · SM App. C decomposition · Astra · Julia | th-llmixing · PN-vertex evaluation (different method, same author) · Astra · Python | xv-llmix-ed · ED with perturbative terms vs multi-LL ED · Sol (open) | routes 1–2 agree to 4.2e−13 (n=1 pairs); both disagree with PN 2013 Table I (lit. check) by up to −0.0047 κE_C, cause unknown | agree (internal); 3rd route open |
+| Bare disorder spectrum P_U(q), Born τ_q, τ_t, mobility ★ | dis-donors · Born formulas · Muse · Python | th-screening · analytic Born formulas (τ_t/τ_q = 1630.51 check) · Astra | xv-mobility · direct numerical transport on the same donor configuration · Opus (open) | dis-donors reproduces th-screening normalisation (see dis-donors draft) | pending |
+| Nonlinear screening: filling map n(r) at T ★ | dis-screening · convex FFT minimiser · Opus · Julia | sp-transport · screening.jl / slot_screening.jl · Neon · Julia | analytic CSG strip (exact limit, a check) | dis-screening strip widths 5.125/8.125 ℓ vs CSG 5.198/8.219 ℓ at h=0.125 ℓ | pending (xv-screening comparison on identical inputs, open) |
+| Screening functional (derivation) | th-screening · Astra | xv-deriv-screening · independent re-derivation · Sol (open) | — | — | 1 route → pending |
+| Connectivity of incompressible set (diagnostic only) | th-spanning · grid clusters, 4/8-adjacency · Opus | dis-screening analysis.jl · Opus | — | — | pending (diagnostic; nothing depends on it) |
+
+## Stage 2 — clean many-body physics
+
+| quantity | route 1 | route 2 | route 3 | measured agreement | status |
+|---|---|---|---|---|---|
+| Sphere ground-state energies E_0(N, 2Q) per fraction ★ | cl-ed-sphere · ED · Opus · Julia | cl-ed-sphere-b · ED · Muse · Python | cl-cf-mc · CF Monte Carlo · Opus · Julia; xv-cheap · Laughlin-wavefunction MC · Sol (open) | routes 1–2: all 10 printed decimals on 28 rows (dim ≤ 48 417); vs Fano 1986 (check) ≤ 9.7e−7 | agree (1–2); 3rd pending |
+| Neutral gap per fraction (finite N) ★ | cl-ed-sphere · Opus | cl-ed-sphere-b · Muse | cl-ed-torus · Opus; xv-cheap · SMA magnetoroton · Sol (open) | routes 1–2 agree to 10 decimals | agree (1–2); torus, SMA pending |
+| Charge gap per fraction (finite N, then N→∞) ★ | cl-ed-sphere · qp+qh sectors · Opus | cl-ed-sphere-b · Muse | xv-ed-torus-b · μ discontinuity on the torus · Sol (open); cl-ed-torus · Opus | routes 1–2 agree; Fano check ≤ 1e−6 | agree (1–2); torus route open |
+| Torus spectra, ground-state degeneracy, Hall conductance from ED | cl-ed-torus · Opus · Julia | xv-ed-torus-b · Sol · Python (open) | tr-brute (clean limit) · Opus | — | pending |
+| Cylinder/infinite DMRG energies, correlation lengths | cl-dmrg · Opus · Julia/ITensors | cl-ed-* at small sizes (checks in cl-dmrg) | — | — | pending |
+| Thermodynamic-limit energy vs filling and gaps with error bars ★ | cl-gaps · extrapolation of all clean routes · Opus (not started) | sp-solver · Monte Carlo solver · Neon | cl-cf-mc · Opus | — | pending (cl-gaps must report the spread between methods) |
+| Thickness dependence of gaps (same form factor) | cl-ed-sphere (Opus) | cl-ed-torus (Opus) / cl-dmrg (Opus) | cl-cf-mc thickness.jl (Opus) | — | pending; all routes Opus → second model wanted (xv-ed-torus-b with thickness) |
+| LL-mixing effect on gaps at given κ | xv-llmix-ed · perturbative terms in ED · Sol (open) | xv-llmix-ed · multi-LL ED (different method) · Sol (open) | sp-solver · Neon | — | 1 route → open |
+
+## Stage 3 — disorder and transport
+
+| quantity | route 1 | route 2 | route 3 | measured agreement | status |
+|---|---|---|---|---|---|
+| Non-interacting Kubo σ_xx, σ_xy with disorder (incl. random B) ★ | tr-kubo · KPM · Opus · Julia | tr-kubo · ED Kubo / transfer matrix (different methods, same author) · Opus | xv-kubo-b · ED Kubo, Landauer/transfer matrix, Chern numbers · Sol · Python (open) | — | pending |
+| Chern number / σ_xy of interacting electrons with disorder (small) | tr-brute · many-body Chern / flux pumping · Opus | — | — | — | 1 route |
+| Resistivity via force balance (sp-transport-theory Eq. (1)–(2)) vs Kubo inversion | xv-force-balance · in tr-kubo (non-interacting) and tr-brute (interacting) (open, after those nodes) | tr-kubo / tr-brute Kubo inversion | — | — | open |
+| Inhomogeneous transport: R_xx, R_xy from σ(r) on a Hall bar / van der Pauw square ★ | tr-local · SG finite volumes · Neon (fix: Muse) · Julia | xv-tr-local-b · different discretisation · Sol · Python (open) | sp-transport · saddle network · Neon | tr-local exact benchmarks (Dykhne, homogeneous bar) — a check | pending |
+| CF transport rule ρ = σ_CF⁻¹ + 2p R_K J (derivation) | th-cf-transport · Astra | xv-deriv-cf · independent re-derivation · Opus (open) | — | — | 1 route → open |
+| Plateau positions, widths, R_xx(B) on a common synthetic sample ★ | Route A (dis-screening → tr-local) | Route B (tr-kubo CF) | Route C (tr-brute) | — | open (xv-routes, after the routes exist) |
+
+## Stage 4 — integration
+
+| quantity | route 1 | route 2 | route 3 | measured agreement | status |
+|---|---|---|---|---|---|
+| R_xx(B), R_xy(B) for target T-A (csathy-711, van der Pauw) ★ | int-first-trace via Route A (not started) | via Route B | via Route C (where sizes allow) | — | open |
+
+## Findings (disagreements between routes)
+
+None yet between our own routes. Literature disagreements recorded in their nodes: th-llmixing vs
+Peterson–Nayak 2013 Table I (cause unknown); gt-benchmarks Kumar activation-gap convention.
