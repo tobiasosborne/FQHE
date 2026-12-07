@@ -1,0 +1,26 @@
+# xv-deriv-pp round-2 key numbers. Units: energies in E_C = e^2/(4 pi eps eps0 l_B), lengths in l_B.
+# code: scratch/xv-deriv-pp/check_plane.py, check_sphere.py, check_torus.py, check_cyl.py (logs alongside), run under bin/light
+# commit at run time: 51917fc (scripts uncommitted working copy); mpmath 30 digits unless stated
+quantity,value,method
+V_0^(0) square well full width d=1 (PP058 corrected),0.7955061670,mpmath quad with -expm1 form
+V_1^(0) square well full width d=1 (PP059 corrected),0.4376112705,mpmath quad with -expm1 form
+V_2^(0) square well full width d=1 (PP060 corrected),0.3306081631,mpmath quad with -expm1 form
+V_3^(0) square well full width d=1 (PP061 corrected),0.2760595973,mpmath quad with -expm1 form
+V_5^(0) square well full width d=1 (PP062 corrected),0.2177026984,mpmath quad with -expm1 form
+V_1^(1) square well full width d=1,0.409289975537,mpmath quad
+V_1^(0) Fang-Howard b=1,0.333973553302,mpmath quad
+V_1^(1) Fang-Howard b=1,0.310741945940,mpmath quad
+sphere V_L n=1 2Q=12 m=1 (L=13),0.502893343982,Wooten-Macek Eq.(10) = M-summed density (exact) = quadrature
+sphere V_L n=1 2Q=12 m=3 (L=11),0.403429346282,same three routes
+sphere V_L n=1 2Q=12 m=5 (L=9),0.308568556790,same three routes
+sphere V_L n=1 2Q=9 m=1 (L=10),0.530260623405,same three routes
+sphere V_L n=1 2Q=9 m=3 (L=8),0.432441876705,same three routes
+sphere V_L n=1 2Q=9 m=5 (L=6),0.334804701911,same three routes
+torus two-body phase N_phi=5 (0 2)->(4 3) (a b)=(1 1),-0.8090169944+0.5877852523i,explicit periodic-orbital quadrature / F_0^2
+square cell L*M_1,-3.900264920002,own Ewald sum (alpha-independent to 1e-13)
+torus filled LLL absolute E/N N_phi=16 square,-0.628926943371,exchange + M_1/2 + Bragg Hartree
+cylinder Bragg-harmonic background difference L_y=2 nu=1 LLL point,0.0677515098,series = FFT of explicit density
+cylinder filled LLL absolute E/N L_y=7 uniform matched sheet with self-images,-0.628485349191,-sqrt(pi/8)+sum_s g(s L_y)+Bragg
+cylinder LLL element L_y=10 ket (0 3) bra (1 2),0.140239099767,q-form = K0 convolution (diff 3e-17)
+cylinder LLL element L_y=10 ket (0 5) bra (1 4),0.048730448353,q-form = K0 convolution
+cylinder LLL element L_y=10 ket (0 4) bra (2 2),0.042055585066,q-form = K0 convolution
