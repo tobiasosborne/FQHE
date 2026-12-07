@@ -132,3 +132,69 @@ Verdict: FIX NEEDED
   entries at `w=1.6`, `L_y=7`, with transfers `t=1:3` and separations `s=0:4`. The comparison
   covers the specified pair channels, spectrum and image constant. The direct-line and
   absolute-energy results above come from separate checks.
+
+# Round 2
+Reviewer: GPT-6.2 Sol
+Verdict: ACCEPT
+
+## Major issues
+
+None remaining.
+
+## Minor issues and nits
+
+- The new suite includes `src/cl-dmrg/interaction.jl`, which is present in the shared checkout and
+  still untracked at review time. Include that dependency when publishing the revision so the
+  documented test command also runs from a fresh checkout.
+- The cylinder conversion uses the single-component chain of `cl-dmrg`. State that scope
+  explicitly next to `n_i² = n_i`. The updated node-specific PDF gives the `bin/light` command.
+  The checked-in aggregate PDF still predates the revised derivation.
+
+## Checked
+
+- **Cylinder energy zero.** At fixed filling, inserting the diagonal into the direct pair sum
+  contributes `−D₀/2` per electron and expanding around the uniform orbital occupation contributes
+  `(ν/2)Σ_s D_s`. Subtracting `D₀` from the fluctuation kernel drops out by fixed total charge.
+  Poisson summation in the orbital coordinate gives `Σ_s D_s = Σ_j K_n(|j|L_y)/(2π)`.
+  The matched uniform background cancels the `j=0` term. The exchange identity
+  `D₀ + 2S_V = Σ_h K_n^∨(|h|L_y)` then cancels the isolated projected self term from
+  `energy_constants`. The remaining projected images are subtracted from the fixed-separation
+  images. This gives both terms in Eq. `pp-cylzero` with the stated signs and factors.
+- **Independent cylinder calculation.** For a filled point-layer LLL and regulator `μ`, substitute
+  `k = sqrt(p²+μ²) sinh(u)` in the exchange integral at `p=2πt/L_y`. It gives
+  `X_t = exp((μ²−p²)/4) K₀((μ²+p²)/4)/L_y`, with modified Bessel function `K₀`.
+  The image energy minus `X₀/2` has the exact limit
+  `[γ/2 − log(L_y) − log(8)/2]/L_y`. I evaluated this limit, the nonzero exchanges and the
+  Hartree harmonics with 65-digit mpmath under `bin/light`. At `L_y=7` this gives
+  `−0.628485349191093936 E_C` per electron and at `L_y=4` it gives `−0.637633418370653825 E_C`.
+  The `L_y=7` result is `7.09e−12 E_C` below the rounded round-one estimate and agrees with
+  the author's converted result to the displayed precision. Its image correction is
+  `−0.001828280536614860 E_C` and its Hartree term is `+3.27104977949e−12 E_C`.
+  The conversion and regulated quadrature in the suite differ by `1.51e−14 E_C` at `L_y=7`
+  and `1.83e−14 E_C` at `L_y=4`.
+- **Torus truncation.** On the generating-function circle `|z|=1/2`,
+  `Re[(1+z)/(1−z)] ≥ 1/3`. Cauchy's bound followed by squaring gives the stated
+  `2π·4^(n+1) exp(−q²/6)/q` envelope when `|F|≤1`. Every shear preserves the reciprocal
+  spacing lower bound `2δ`, using the vertical component when `t≠0` and the horizontal
+  component otherwise. The disk integration gives the factor `1+δ/u` and
+  `∫_u^∞ exp(−r²/6) dr ≤ (3/u) exp(−u²/6)`. The conditions `u≥1,δ` then give the claimed
+  prefactor. The guarantee is per ordered element in `E_C` and covers truncation under the
+  stated kernel hypothesis. The code requires an explicit cutoff for every supplied kernel.
+- **Independent torus calculation.** I summed the square reciprocal lattice at `M=5` with
+  exact binomial Laguerre coefficients and 65-digit arithmetic. For `W₀₁;₀₁` only `t≡0 mod 5`
+  contributes, with real phase weight `cos(2πs/5)`. The cutoffs for `10⁻¹³ E_C` are
+  `20.2645264035` and `24.2041088169` for `n=20,40`. They give
+  `0.01556946963719773488 E_C` and `0.00103621380177185606 E_C`. Both agree with radii
+  `32` and `40` to the digits quoted here. Radius `13` shifts their values by
+  `−5.9818e−5 E_C` and `+6.5639e−5 E_C`, respectively.
+- **Other round-one items.** The plane coefficient is the normalized binomial expansion of
+  the relative and centre-of-mass creation operators. The torus zero-mode term follows by
+  combining all three transverse kernels with the same regulator. For two offset delta
+  profiles it gives the uniform capacitor energy `2πdN²/A`. The square Epstein identity
+  supplies the point-layer Madelung benchmark. The softened and matched bilayer benchmarks
+  also test the finite zero-mode subtraction through the `+2πd/A` term.
+- **Runs.** `bin/light -- julia --project=. test/th-pseudopotentials/runtests.jl` passed
+  all `29+47+676+11+81 = 844` checks. The separate `bin/light -- julia --project=.
+  scratch/th-pseudopotentials/crosscheck.jl` run reproduced the sphere and torus comparisons
+  and the cylinder comparisons. The maximum discrepancies in the LL1 square-well hopping
+  and direct differences against `cl-dmrg` were `1.32e−16 E_C` and `6.66e−16 E_C`.

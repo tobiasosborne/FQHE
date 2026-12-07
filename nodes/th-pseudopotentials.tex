@@ -1,4 +1,4 @@
-\nodehead{th-pseudopotentials}{Two-body interactions projected to a Landau level}{draft}
+\nodehead{th-pseudopotentials}{Two-body interactions projected to a Landau level}{accepted}
 {\texttt{th-model}, dictionary (Fourier transform, charge, gauges, magnetic length and geometries).
 Source equations are identified at their point of use.}
 
@@ -557,7 +557,7 @@ For a neutral bulk at fixed filling, with the full interaction sums,
 \pf Work first with the common regulator $\mu>0$. On a long neutral
 periodic chain write $n_i=\nu+\delta n_i$ with $\sum_i\delta n_i=0$.
 Including the diagonal in the direct sum requires subtracting $ND_0/2$
-because $n_i^2=n_i$. The fluctuation sum is unchanged on replacing
+because $n_i^2=n_i$ (this holds for the single-component, spin-polarised orbital chain of \texttt{cl-dmrg}, the only case this conversion covers). The fluctuation sum is unchanged on replacing
 $D_s$ by $D_s-D_0$, whose diagonal is zero. Its difference from the full
 direct pair sum, expressed as full minus fluctuation per particle, is
 $-D_0/2+(\nu/2)\sum_s D_s$. Poisson summation in the orbital separation
