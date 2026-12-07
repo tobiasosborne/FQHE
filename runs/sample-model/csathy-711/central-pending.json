@@ -1,4 +1,4 @@
-{"format":"fqhe-sample-model","version":1,"sha256":"20e1a00a876e24756c1ace6376960db103c08d2fb0f1a74bb86c72beeabd83c6","model":{
+{"format":"fqhe-sample-model","version":2,"sha256":"b6223c1d2682f06e0bba9c4ef1afbc046329282278f0047f30ee530e8927e256","model":{
  "bound_to_forward_code": null,
  "calibration": null,
  "format": "fqhe-sample-model",
@@ -28,7 +28,7 @@
     "nodes/dis-donors.md, Statement and 'What was built' (Hwang-Das Sarma 2008 Eq. (1) at T = 0)",
     "nodes/xv-mobility.md (draft): exact partial waves give mu x1.22-1.26 above Born where in-well background is present"
    ],
-   "error": "Born is not controlled for the in-well background scatterers: xv-mobility (draft, under review) finds the exact mobility 1.22-1.26 x the Born value where in-well background is present, i.e. a Born-calibrated n_bg biased low by about x1.16-1.27. tau_q agrees between the two. Finite-temperature screening at 7.6 mK is neglected.",
+   "error": "Born is not controlled for the in-well background scatterers: xv-mobility (draft, under review) finds the exact mobility 1.22-1.26 x the Born value where in-well background is present, i.e. a Born-calibrated n_bg biased low by about x1.16-1.27. tau_q agrees between the two. Finite-temperature screening at the measurement temperature is neglected.",
    "independent_of_stated_mobility": true,
    "origin": "request",
    "statement": "Zero-field lifetimes are computed in the first Born approximation with T = 0 RPA screening (full static Lindhard function, envelope form factor, no local-field correction), as implemented by dis-donors-2 (all_lifetimes)."
@@ -96,6 +96,7 @@
  "lineage": {
   "operation": "build",
   "params": {},
+  "parent_body": null,
   "parent_sha256": null
  },
  "model": {
@@ -130,6 +131,10 @@
   "roughness": {
    "hypothesis": "H_roughness_omitted",
    "value": "omitted"
+  },
+  "well_structure": {
+   "hypothesis": "stated:structure.description",
+   "value": "single_well"
   }
  },
  "name": "central",
@@ -165,7 +170,7 @@
   },
   "d_s_well_edge_to_donor_sheet_m": {
    "hypothesis": "H_spacer",
-   "source": "H_spacer: declared value 256.595 (declared [217.395, 256.595, 259.395])",
+   "source": "H_spacer: declared value 256.595 nm from the well edge (declared [217.395, 256.595, 259.395])",
    "status": "modelled",
    "unit": "m",
    "value": 2.5659500000000003e-07
@@ -176,6 +181,12 @@
    "unit": "1",
    "value": 12.35
   },
+  "g_star_dimensionless": {
+   "source": "data/materials/gaas.toml [constants.gaAs_bulk_electron_g_factor] (Yugova et al. (2007); Tutuc, Melinte & Shayegan (2002); Yugova source text refs/snelling-1991-qw-gfactor/source.txt, signed g(GaAs)=-0.445; Tutuc refs/tutuc-2002-spin-polarization/source.txt, |g_b|=0.44)",
+   "status": "stated",
+   "unit": "1",
+   "value": -0.44
+  },
   "m_star_over_m_e_dimensionless": {
    "source": "data/materials/gaas.toml [constants.gaAs_band_edge_electron_mass] (Vurgaftman, Meyer & Ram-Mohan (2001), Band parameters for III-V compound semiconductors and their alloys; Table I, journal p. 5825)",
    "status": "stated",
@@ -184,39 +195,39 @@
   },
   "mu_B0_m2_per_Vs": {
    "note": "comparison value; if the model is calibrated it is the fitted-to quantity and no longer a check",
-   "source": "data/samples/csathy-711/sheet.toml inputs.electrons.mobility_cm2_per_Vs: H25 Methods, first paragraph: 'low-temperature mobility 35 x 10^6 cm^2/Vs'; H24 p. 1, same value",
+   "source": "data/samples/csathy-711/sheet.toml inputs.electrons.mobility_cm2_per_Vs = 35000000.0 cm^2/Vs: H25 Methods, first paragraph: 'low-temperature mobility 35 x 10^6 cm^2/Vs'; H24 p. 1, same value",
    "status": "stated",
    "unit": "m^2 V^-1 s^-1",
    "value": 3500.0
   },
   "n_d_total_per_m2": {
    "hypothesis": "H_donor_sheet",
-   "source": "H_donor_sheet: declared value 101000000000.0 (declared [101000000000.0, 300000000000.0])",
+   "source": "H_donor_sheet: declared value 101000000000.0 cm^-2 (declared [101000000000.0, 300000000000.0])",
    "status": "modelled",
    "unit": "m^-2",
    "value": 1010000000000000.0
   },
   "n_e_per_m2": {
-   "source": "data/samples/csathy-711/sheet.toml inputs.electrons.n_per_cm2: H25 Methods, first paragraph: 'a density of 1.01 x 10^11 /cm^2'; H24 p. 1 (introduction), same value",
+   "source": "data/samples/csathy-711/sheet.toml inputs.electrons.n_per_cm2 = 101000000000.0 cm^-2: H25 Methods, first paragraph: 'a density of 1.01 x 10^11 /cm^2'; H24 p. 1 (introduction), same value",
    "status": "stated",
    "unit": "m^-2",
    "value": 1010000000000000.0
   },
   "temperature_K": {
    "note": "carried for later stages; the dis-donors Born/RPA forward model screens at T = 0",
-   "source": "data/samples/csathy-711/sheet.toml inputs.measurement.temperature_mK: H25 Fig. 1 caption and Results ('Data were taken at 7.6 mK'; He-3 immersion cell)",
+   "source": "data/samples/csathy-711/sheet.toml inputs.measurement.temperature_mK = 7.6 mK: H25 Fig. 1 caption and Results ('Data were taken at 7.6 mK'; He-3 immersion cell)",
    "status": "stated",
    "unit": "K",
    "value": 0.0076
   },
   "well_width_m": {
-   "source": "data/samples/csathy-711/sheet.toml inputs.structure.well_width_nm: H25 Methods, first paragraph; H24 p. 1",
+   "source": "data/samples/csathy-711/sheet.toml inputs.structure.well_width_nm = 49.0 nm: H25 Methods, first paragraph; H24 p. 1",
    "status": "stated",
    "unit": "m",
    "value": 4.9e-08
   }
  },
  "sample": "csathy-711",
- "version": 1
+ "version": 2
 }
 }

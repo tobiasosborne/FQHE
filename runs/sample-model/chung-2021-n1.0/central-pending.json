@@ -1,0 +1,229 @@
+{"format":"fqhe-sample-model","version":2,"sha256":"78935086bc46e65d1b7e240e791f4b0130f50d1f668a4126560d6bbd5b729159","model":{
+ "bound_to_forward_code": null,
+ "calibration": null,
+ "format": "fqhe-sample-model",
+ "hypotheses": {
+  "H_background_AlGaAs": {
+   "basis": [
+    "C22 Sec. V.1, text after Eq. (1) (Al as getter) and Fig. 2 caption, p. 4 (2.5e13 /cm^3 in the AlGaAs barrier)"
+   ],
+   "error": "As H_background_GaAs; the factor 2 is an assumption of C22.",
+   "independent_of_stated_mobility": false,
+   "origin": "sheet",
+   "statement": "Residual ionised impurity density in the AlGaAs barriers, uniform, scanned between 2.0e13 and 2.5e13 cm^-3 (= 2 x the GaAs value of the same row)."
+  },
+  "H_background_regions": {
+   "basis": [
+    "C22 Sec. V.1, Eqs. (2)-(3) and the text after Eq. (3) (p. 5): barrier taken as infinite, 'contributions from layers with z >~ 200 nm have minimal impact on the scattering rate' (a statement about the scattering rate, i.e. transport; not about the quantum lifetime)",
+    "C22 Fig. 2 caption (p. 4): (1.25e13, 2.5e13) cm^-3 for GaAs QW and AlGaAs barriers"
+   ],
+   "error": "The 200 nm cutoff is C22's statement for the TRANSPORT rate; the quantum-lifetime rate has no (1 - cos theta) weight and is not covered by that statement (measured with dis-donors for this model, nodes/gt-sheets.md, Depth cutoff). TRANSPORT: cutoff 200 nm -> 3200 nm lowers the central mobility by 0.056% (converged); the finite well thickness, not the cutoff, accounts for the bulk of the thin-limit gap. QUANTUM LIFETIME: NOT converged: +3.6% at 200 nm relative to 3200 nm (central hypotheses, high pair, N_d = n); tau_q from this model is therefore labelled with its barrier depth and has no meaning as a limit. The two background hypotheses and this one are checked together (mobility check: fails for this sample).",
+   "independent_of_stated_mobility": true,
+   "origin": "sheet",
+   "statement": "Geometry and pairing of the background-impurity model: the GaAs density applies in the well slab (0, w); the AlGaAs density applies in a barrier slab of depth 200 nm on EACH side of the well (z in (-200 nm, 0) and (w, w + 200 nm)); both regions are uniform; the scan values of H_background_GaAs and H_background_AlGaAs are PAIRED BY INDEX (first with first, second with second), so a scan has two pairs, not four combinations."
+  },
+  "H_born_rpa": {
+   "basis": [
+    "nodes/dis-donors.md, Statement and 'What was built' (Hwang-Das Sarma 2008 Eq. (1) at T = 0)",
+    "nodes/xv-mobility.md (draft): exact partial waves give mu x1.22-1.26 above Born where in-well background is present"
+   ],
+   "error": "Born is not controlled for the in-well background scatterers: xv-mobility (draft, under review) finds the exact mobility 1.22-1.26 x the Born value where in-well background is present, i.e. a Born-calibrated n_bg biased low by about x1.16-1.27. tau_q agrees between the two. Finite-temperature screening at the measurement temperature is neglected.",
+   "independent_of_stated_mobility": true,
+   "origin": "request",
+   "statement": "Zero-field lifetimes are computed in the first Born approximation with T = 0 RPA screening (full static Lindhard function, envelope form factor, no local-field correction), as implemented by dis-donors-2 (all_lifetimes)."
+  },
+  "H_donor_mirror": {
+   "basis": [
+    "C22 Sec. V.2, Eq. (4) (n_RI is the total sheet density of remote impurities from both sides of the QW)",
+    "C21-SI Fig. S3 (upper and lower stacks drawn with the same symbols)"
+   ],
+   "error": "The lower side is the 'same symbols' reading of Fig. S3, not a separate measurement; unequal real setbacks of the two planes are not excluded and not quantified; an unequal split of N_d at equal setbacks would not matter.",
+   "independent_of_stated_mobility": true,
+   "origin": "sheet",
+   "statement": "The doping planes on the two sides of the well are replaced by ONE effective sheet carrying the total N_d at the single distance d_s: exact for a mirror-symmetric (square-well) envelope when the two independent planes have equal setbacks, for any split N_d = N_1 + N_2 of the total (the rates add, so only the sum enters; equal densities N_d/2 are sufficient but not necessary)."
+  },
+  "H_donor_plane": {
+   "basis": [
+    "C21-SI Fig. S3 right panel",
+    "C22 Eq. (4) (remote impurities as one sheet at distance s + w/2)"
+   ],
+   "error": "Real charge distribution in the doping well (donors, X-valley electrons in the AlAs) is not stated; a +-3.4 nm shift of the sheet changes d_s by 1.3%. Nominal thicknesses.",
+   "independent_of_stated_mobility": true,
+   "origin": "sheet",
+   "statement": "Supplies the distance d_s of the effective donor sheet (H_donor_mirror): the nominal centre of the Si-doped GaAs layer, calculated.donor_layer_centre_from_well_edge_nm (259.395 nm) from the well edge. The lower stack is the one drawn with the same symbols in Fig. S3 (equal setback)."
+  },
+  "H_donor_sheet": {
+   "basis": [
+    "C22 Sec. V.2, text around Eq. (4), p. 5 (N_RI >= n; Fig. 2(b) uses N_RI = n and 3.0e11 cm^-2)"
+   ],
+   "error": "Not measured. The sample was illuminated (inputs.measurement.illumination), which changes the ionised fraction; the double-sided doping-well structure keeps part of the donor charge compensated by electrons in the doping well, which is not modelled. N_d enters the remote-impurity mobility as 1/N_d.",
+   "independent_of_stated_mobility": true,
+   "origin": "sheet",
+   "statement": "Total sheet density N_d of ionised remote donors, both sides together, scanned between N_d = n and N_d = 3.0e11 cm^-2."
+  },
+  "H_donor_statistics": {
+   "basis": [
+    "C22 Eqs. (1)-(4) (rates linear in the impurity density n_imp; p. 4-5)",
+    "C22 Sec. V.2, text around Eq. (4) (remote impurities as an isolated layer of n_RI impurities)"
+   ],
+   "error": "Spatial correlation among ionised donors (ordering, charge compensation) suppresses long-wavelength scattering and raises both tau_q and mu; dis-donors supports it only as a labelled rate sensitivity (corr_model 'suppressed-longwave'), which is not run here. Not stated for any sample; the size of the effect is not quantified.",
+   "independent_of_stated_mobility": true,
+   "origin": "sheet",
+   "statement": "Remote donors and background impurities are independent (uncorrelated, Poisson) charges: the structure factor of both is 1 at all q (dis-donors corr_model = 'uncorrelated')."
+  },
+  "H_envelope": {
+   "basis": [
+    "C22 Sec. V.1, text after Eq. (1) (p. 4)",
+    "GAAS gaAs_band_edge_electron_mass (E_1 = pi^2 hbar^2 / 2 m* w^2)"
+   ],
+   "error": "E_1 = 2.2 meV and E_F = pi hbar^2 n / m* = 3.6 meV (m* = 0.067, w = 50 nm, n = 1.0e11 cm^-2) are comparable, so the neglected Hartree potential is NOT small; its effect is unquantified here.",
+   "independent_of_stated_mobility": true,
+   "origin": "sheet",
+   "statement": "The electron envelope in z is the ground state of an infinite square well of width inputs.structure.well_width_nm (dis-donors 'square-well'); barrier penetration and the Hartree potential of the electrons themselves are neglected."
+  },
+  "H_roughness_omitted": {
+   "basis": [
+    "C22 Sec. V.3, p. 6, and Fig. 2(c) (Delta = 2.83 or 5.67 Angstrom; Lambda = 30-340 Angstrom)"
+   ],
+   "error": "Omission can only increase the predicted mobility; the size of the roughness term for the real interfaces is unknown.",
+   "independent_of_stated_mobility": true,
+   "origin": "sheet",
+   "statement": "Interface and alloy roughness scattering are not included in the disorder model."
+  }
+ },
+ "lineage": {
+  "operation": "build",
+  "params": {},
+  "parent_body": null,
+  "parent_sha256": null
+ },
+ "model": {
+  "approximation": {
+   "hypothesis": "H_born_rpa",
+   "value": "born_rpa_T0_no_local_field"
+  },
+  "background_geometry": {
+   "hypothesis": "H_background_regions",
+   "value": "well_slab_plus_barrier_slabs_both_sides"
+  },
+  "background_state": "pending_calibration",
+  "donor_reduction": {
+   "hypothesis": "H_donor_mirror",
+   "value": "single_effective_sheet"
+  },
+  "donor_statistics": {
+   "hypothesis": "H_donor_statistics",
+   "value": "uncorrelated"
+  },
+  "envelope": {
+   "hypothesis": "H_envelope",
+   "value": "infinite_square_well"
+  },
+  "mechanisms": [
+   "remote",
+   "background"
+  ],
+  "mechanisms_excluded": [
+   "roughness"
+  ],
+  "roughness": {
+   "hypothesis": "H_roughness_omitted",
+   "value": "omitted"
+  },
+  "well_structure": {
+   "hypothesis": "stated:structure.description",
+   "value": "single_well"
+  }
+ },
+ "name": "central",
+ "provenance": {
+  "builder": "src/sample-model/sample_model.py build()",
+  "materials": {
+   "path": "data/materials/gaas.toml",
+   "sha256": "722df41b7f3e77dae18dc2d25e2978937867bd49afdcb65744d90c77643c3a42"
+  },
+  "sheet": {
+   "path": "data/samples/chung-2021-n1.0/sheet.toml",
+   "sha256": "4ebc3a288649a1a9bce0bf58c3967c0b5647fe009843b30fc255c8e8ff0a2a26"
+  },
+  "sheet_calibrated_entries_not_read": [],
+  "units": "SI; the unit of every quantity is the suffix of its key (src/sample-model/registry.json)"
+ },
+ "quantities": {
+  "barrier_depth_each_side_m": {
+   "hypothesis": "H_background_regions",
+   "source": "H_background_regions (barrier slab depth 200.0 nm on each side)",
+   "status": "modelled",
+   "unit": "m",
+   "value": 2e-07
+  },
+  "bg_AlGaAs_over_GaAs_dimensionless": {
+   "hypothesis": "H_background_AlGaAs",
+   "source": "H_background_AlGaAs: AlGaAs/GaAs of every declared pair [(10000000000000.0, 20000000000000.0), (12500000000000.0, 25000000000000.0)]",
+   "status": "modelled",
+   "unit": "1",
+   "value": 2.0
+  },
+  "d_s_well_edge_to_donor_sheet_m": {
+   "hypothesis": "H_donor_plane",
+   "source": "H_donor_plane: calculated.donor_layer_centre_from_well_edge_nm = 259.395 nm (from the well edge to the nominal centre of the Si-doped GaAs layer; nominal thicknesses; assumes the stack order of Fig. S3)",
+   "status": "modelled",
+   "unit": "m",
+   "value": 2.59395e-07
+  },
+  "epsilon_r_dimensionless": {
+   "source": "data/materials/gaas.toml [constants.gaAs_static_dielectric_low_temperature] (Strzalkowski, Joshi & Crowell (1976), Dielectric constant and its temperature dependence for GaAs, CdTe, and ZnSe; abstract; local abstract-only record refs/strzalkowski-1976-gaas-dielectric/abstract.txt; full AIP article paywalled)",
+   "status": "stated",
+   "unit": "1",
+   "value": 12.35
+  },
+  "g_star_dimensionless": {
+   "source": "data/materials/gaas.toml [constants.gaAs_bulk_electron_g_factor] (Yugova et al. (2007); Tutuc, Melinte & Shayegan (2002); Yugova source text refs/snelling-1991-qw-gfactor/source.txt, signed g(GaAs)=-0.445; Tutuc refs/tutuc-2002-spin-polarization/source.txt, |g_b|=0.44)",
+   "status": "stated",
+   "unit": "1",
+   "value": -0.44
+  },
+  "m_star_over_m_e_dimensionless": {
+   "source": "data/materials/gaas.toml [constants.gaAs_band_edge_electron_mass] (Vurgaftman, Meyer & Ram-Mohan (2001), Band parameters for III-V compound semiconductors and their alloys; Table I, journal p. 5825)",
+   "status": "stated",
+   "unit": "1",
+   "value": 0.067
+  },
+  "mu_B0_m2_per_Vs": {
+   "note": "comparison value; if the model is calibrated it is the fitted-to quantity and no longer a check",
+   "source": "data/samples/chung-2021-n1.0/sheet.toml inputs.electrons.mobility_cm2_per_Vs = 36000000.0 cm^2/Vs: C21-SI Table S1, row n = 1.00 (mu = 36.0 x 10^6 cm^2/Vs); identified with the Fig. 3 sample through the main-text pointer to SI Table 1",
+   "status": "stated",
+   "unit": "m^2 V^-1 s^-1",
+   "value": 3600.0
+  },
+  "n_d_total_per_m2": {
+   "hypothesis": "H_donor_sheet",
+   "source": "H_donor_sheet: declared value 100000000000.0 cm^-2 (declared [100000000000.0, 300000000000.0])",
+   "status": "modelled",
+   "unit": "m^-2",
+   "value": 1000000000000000.0
+  },
+  "n_e_per_m2": {
+   "source": "data/samples/chung-2021-n1.0/sheet.toml inputs.electrons.n_per_cm2 = 100000000000.0 cm^-2: C21 Fig. 3 caption and text below Fig. 3 ('n ~ 1.0 x 10^11 /cm^2', one significant figure); C21-SI Table S1 row n = 1.00 x 10^11",
+   "status": "stated",
+   "unit": "m^-2",
+   "value": 1000000000000000.0
+  },
+  "temperature_K": {
+   "note": "carried for later stages; the dis-donors Born/RPA forward model screens at T = 0",
+   "source": "data/samples/chung-2021-n1.0/sheet.toml inputs.measurement.temperature_mK = 30.0 mK: C21 Fig. 3 caption ('T ~ 30 mK') and Methods, Transport measurements (dilution refrigerator)",
+   "status": "stated",
+   "unit": "K",
+   "value": 0.03
+  },
+  "well_width_m": {
+   "source": "data/samples/chung-2021-n1.0/sheet.toml inputs.structure.well_width_nm = 50.0 nm: C21-SI Table S1, row n = 1.00 (w)",
+   "status": "stated",
+   "unit": "m",
+   "value": 5e-08
+  }
+ },
+ "sample": "chung-2021-n1.0",
+ "version": 2
+}
+}

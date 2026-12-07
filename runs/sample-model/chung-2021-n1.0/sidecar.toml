@@ -1,0 +1,21 @@
+# runs/sample-model/chung-2021-n1.0: frozen sample models (node sample-model). Each .json is self-describing and hash-checked;
+# this sidecar is an index only. Forward = dis-donors-2 Born/RPA T = 0 through sample_model.forward().
+git_head = "0a65599"
+code = "src/sample-model/build_runs.py"
+forward_code_sha256 = "1acb8276963ac5dd844d54ccb286fb464a299ea775e0a9ceb9137a8bd16d0595"
+
+[models.central-declared-bg]
+file = "central-declared-bg.json"
+sha256 = "09f67464aefda2aa3ea7a7ab097670ee5595d8fce0a1f70adf89de4780900548"
+background_state = "modelled"
+parent_sha256 = ""
+n_bg_GaAs_per_m3 = 1.25e+19
+n_bg_AlGaAs_per_m3 = 2.5e+19
+mu_m2_per_Vs = 2082.5378193426186
+tau_q_ps = 7.7240443561801
+
+[models.central-pending]
+file = "central-pending.json"
+sha256 = "78935086bc46e65d1b7e240e791f4b0130f50d1f668a4126560d6bbd5b729159"
+background_state = "pending_calibration"
+parent_sha256 = ""

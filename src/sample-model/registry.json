@@ -1,7 +1,7 @@
 {
  "format": "fqhe-sample-model",
- "version": 1,
- "note": "Closed registry of the frozen sample-model format (node sample-model). Read by src/sample-model/sample_model.py and src/sample-model/SampleModel.jl. Every quantity key ends in the suffix of its SI unit.",
+ "version": 2,
+ "note": "Closed registry of the frozen sample-model format (node sample-model). Read by src/sample-model/sample_model.py and src/sample-model/SampleModel.jl. Every quantity key ends in the suffix of its SI unit. `domain` is the declared domain of validity [lo, hi] (both inclusive, SI) of every quantity; both readers and the builder refuse a value outside it.",
  "unit_suffixes": {
   "m": "m",
   "per_m2": "m^-2",
@@ -12,12 +12,13 @@
   "dimensionless": "1"
  },
  "quantities": {
-  "n_e_per_m2": "electron sheet density",
+  "n_e_per_m2": "electron sheet density of the (primary) well",
   "well_width_m": "quantum-well width",
   "temperature_K": "measurement temperature (carried; the Born/RPA forward model is T = 0)",
   "mu_B0_m2_per_Vs": "stated zero-field mobility (comparison value, or the calibration target)",
   "m_star_over_m_e_dimensionless": "band-edge effective mass over the bare electron mass",
   "epsilon_r_dimensionless": "static relative permittivity",
+  "g_star_dimensionless": "effective g-factor (dictionary sign convention: negative in bulk GaAs; E_Z = |g*| mu_B B)",
   "n_d_total_per_m2": "total ionised remote-donor sheet density (single effective sheet)",
   "d_s_well_edge_to_donor_sheet_m": "distance from the well edge to the effective donor sheet",
   "barrier_depth_each_side_m": "depth of the AlGaAs background slab on each side of the well",
@@ -28,8 +29,26 @@
   "roughness_correlation_length_m": "interface-roughness correlation length Lambda",
   "roughness_coupling_J_per_m": "interface-roughness coupling dE/dh"
  },
+ "domain": {
+  "n_e_per_m2": [1e14, 1e16],
+  "well_width_m": [5e-09, 1e-07],
+  "temperature_K": [0.001, 4.2],
+  "mu_B0_m2_per_Vs": [1.0, 10000.0],
+  "m_star_over_m_e_dimensionless": [0.05, 0.1],
+  "epsilon_r_dimensionless": [10.0, 15.0],
+  "g_star_dimensionless": [-1.0, -0.01],
+  "n_d_total_per_m2": [1e13, 1e17],
+  "d_s_well_edge_to_donor_sheet_m": [1e-08, 1e-06],
+  "barrier_depth_each_side_m": [1e-08, 1e-05],
+  "bg_AlGaAs_over_GaAs_dimensionless": [0.0, 100.0],
+  "n_bg_GaAs_per_m3": [0.0, 1e23],
+  "n_bg_AlGaAs_per_m3": [0.0, 1e23],
+  "roughness_rms_height_m": [1e-11, 1e-08],
+  "roughness_correlation_length_m": [1e-10, 1e-06],
+  "roughness_coupling_J_per_m": [1e-16, 1e-11]
+ },
  "always_required": [
-  "n_e_per_m2", "well_width_m", "temperature_K", "m_star_over_m_e_dimensionless", "epsilon_r_dimensionless",
+  "n_e_per_m2", "well_width_m", "temperature_K", "m_star_over_m_e_dimensionless", "epsilon_r_dimensionless", "g_star_dimensionless",
   "n_d_total_per_m2", "d_s_well_edge_to_donor_sheet_m", "barrier_depth_each_side_m", "bg_AlGaAs_over_GaAs_dimensionless"
  ],
  "background_keys": ["n_bg_GaAs_per_m3", "n_bg_AlGaAs_per_m3"],
@@ -38,6 +57,7 @@
  "statuses": ["stated", "modelled", "calibrated"],
  "background_states": ["pending_calibration", "modelled", "calibrated"],
  "choices": {
+  "well_structure": ["single_well", "single_well_other_wells_empty"],
   "envelope": ["infinite_square_well"],
   "donor_statistics": ["uncorrelated"],
   "donor_reduction": ["single_effective_sheet"],
@@ -45,7 +65,10 @@
   "approximation": ["born_rpa_T0_no_local_field"],
   "roughness": ["omitted", "included"]
  },
+ "stated_choices": {"well_structure": {"single_well": "stated:structure.description"}},
  "mechanisms": ["remote", "background", "roughness"],
  "calibration_fitted_to": ["mu_B0_m2_per_Vs"],
- "operations": ["build", "calibrate", "scale_background"]
+ "calibration_relative_residual_max": 1e-09,
+ "operations": ["build", "calibrate", "scale_background"],
+ "forward_code_path": "src/dis-donors/dis_donors.py"
 }

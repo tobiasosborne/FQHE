@@ -1,0 +1,15 @@
+# runs/sample-model/nakamura-2020: frozen sample models (node sample-model). Each .json is self-describing and hash-checked;
+# this sidecar is an index only. Forward = dis-donors-2 Born/RPA T = 0 through sample_model.forward().
+git_head = "0a65599"
+code = "src/sample-model/build_runs.py"
+forward_code_sha256 = "1acb8276963ac5dd844d54ccb286fb464a299ea775e0a9ceb9137a8bd16d0595"
+
+[models.central-declared-bg]
+file = "central-declared-bg.json"
+sha256 = "093ec6b07ce5c49faafae685d4719f6899873baae56200470fb9a7cf5d8ef4cf"
+background_state = "modelled"
+parent_sha256 = ""
+n_bg_GaAs_per_m3 = 1.25e+19
+n_bg_AlGaAs_per_m3 = 2.5e+19
+mu_m2_per_Vs = 812.8104144894128
+tau_q_ps = 3.4188454529520205
