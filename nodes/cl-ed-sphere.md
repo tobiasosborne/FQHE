@@ -2,6 +2,47 @@
 
 Status: **draft**. Worker: Opus 5.5. Nothing here is established until reviewed.
 
+## HANDOFF (wind-up, 2026-12-07 ~13:15)
+
+**1. Done and checked**
+- The code is complete under `src/cl-ed-sphere/`. Test suite `test/cl-ed-sphere/runtests.jl`: **287/287 pass**, taking 4.6 min CPU (9 min wall at load ≈ 50; the 2-minute target is not shown).
+- Reproduces Fano–Ortolani–Colombo 1986 (1/3: E/N and neutral gaps for N = 4–10; qh/qp from Tables II/III; 1/5 from Tables V–VI) to the last printed digit.
+- Morf 2002 N = 4–6 extrapolation: qh/qp/gap = 0.07573 / 0.02672 / 0.10245 against the published 0.0757 / 0.0267 / 0.1024.
+- ν = 1: ε = −0.626657 (exact). Agrees with cl-ed-sphere-b to 10 decimals on 30 sectors; the th-pseudopotentials cross-check passes.
+- Light production runs (N ≤ 10 for 1/3) are in `runs/cl-ed-sphere/`; the analysis has been run.
+- Zero-thickness, lowest-LL (LLL) charge gaps, extrapolated linearly in 1/N (quadratic fit in brackets): 1/3 0.1014 (0.0984), 2/5 0.0519 (0.0490), 2/3 0.1037, 1/5 0.0222. These are fits, not error-barred results.
+- Fang–Howard 1/b = 1 ℓ_B at 1/3: gap 0.0665. LL1 at 1/3 is unreliable. Details in Results.
+
+**2. Half-done**
+- The heavy runs (larger N) have not produced data yet.
+- The Results tables reflect the light runs only.
+- 3/7 and 2/7 extrapolations are unstable (only three sizes).
+- The th-gaps reconciliation has not started.
+- The node has not been reviewed.
+
+**3. Heavy jobs** (at wind-up: one running, nine queued; all `bin/heavy cl-ed-sphere-<g> 8 4 -- src/cl-ed-sphere/jobs.sh <g>`)
+- Running: `lll2`, started 12:39, priority 20, no rows written yet. It is the ν = 1/3 ground state at N = 12 (dim ≈ 8·10⁶); expect more than 1 h on 4 threads. Log: `runs/logs/heavy-cl-ed-sphere-lll2.log`.
+- Queued at priority 20: `lll1`, `lll2q`, `fh2`, `ll2`, `lll3`, `fh1`.
+- Queued at priority 50: `lll1b`, `lll3b`, `fh1b`.
+- What each group computes is listed in `src/cl-ed-sphere/jobs.sh`.
+- Rows are flushed one at a time to `runs/cl-ed-sphere/raw/<case>_N<a>-<b>[_what].csv`, so a killed job keeps its finished rows.
+- To resume a group that died or was withdrawn:
+  `HEAVY_PRIO=20 setsid nohup bin/heavy cl-ed-sphere-<g> 8 4 -- src/cl-ed-sphere/jobs.sh <g> >/dev/null 2>&1 </dev/null &`
+  Before rerunning, delete any partial raw CSV for that case, so the light-run rows are kept in the deduplication.
+- Analysis after any group ends:
+  `bin/light -- julia --project=. src/cl-ed-sphere/analysis.jl`
+  then `bin/light -- julia --project=. scratch/cl-ed-sphere/tables.jl` (writes `scratch/cl-ed-sphere/tables.md`)
+  then `python3 scratch/cl-ed-sphere/splice.py` (refreshes the tables between the TABLES markers below).
+- Then update by hand: the "Key comparisons" table, the largest sizes reached, and the cost scaling from `runs/cl-ed-sphere/cost.csv`.
+
+**4. Next steps**
+1. Collect the heavy results and rerun the analysis as above.
+2. Add the cost-scaling table.
+3. Send the node to review (a different model).
+4. Reconcile the charge-gap definition with th-gaps.
+5. Decide on the chord vs planar prescription (H1; the difference is large in LL1).
+6. Use L_z → −L_z and particle–hole (PH) symmetry to reach larger N.
+
 ## Statement
 
 A Julia ED code on the Haldane sphere (`src/cl-ed-sphere/`) for N electrons in one Landau level

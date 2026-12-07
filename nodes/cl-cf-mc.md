@@ -3,6 +3,40 @@
 Status: **draft**. Nothing here is established until the node is reviewed and accepted.
 Worker: Opus 5.5. All energies in E_C = e²/(4πεε₀ℓ_B), lengths in ℓ_B (dictionary).
 
+## HANDOFF (wind-up, 2026-12-07 13:45)
+
+**(1) Done and checked** (`test/cl-cf-mc/runtests.jl`: 70/70 pass; details in "How it was checked"):
+JK forward and Möller–Simon reverse-flux projection, derivatives via Taylor coefficients (Float64 = 300-bit
+BigFloat to ≤1e−13 up to reverse N=80); exact identities (n=1 = Laughlin, reverse n=1 = filled LL, all
+ground states exactly L=0, CF excitons exact L eigenstates only with the hole phase (−1)^{l_h+m}, L=1
+exciton vanishes identically); independent small ED reproduces Fano ED/Laughlin energies and overlaps to
+all printed digits; CF–ED overlaps 2/5 N=8 0.99937, 3/7 N=9 0.99856, 2/3 N=8 0.99394; exact CF energies
+match JK Table I (2/5 N=6 −0.5003662 vs −0.50034(4)); MC sampler checks (N=2 exact moments + KS test,
+Laughlin N=5 vs exact) pass. UNVERIFIED ground-truth rows never decide a test (gt_value errors on them)
+or a validation (validate.jl reports them with status UNVERIFIED, no z).
+**CF044–045:** table arithmetic done (below): N=14 is the only 2/5 row of JK Table II inconsistent beyond
+rounding (−0.00018 E_C). The MC value (run X1) was **not obtained** — job never started.
+
+**(2) Half-done:** all production. No thermodynamic number exists. Code for gap/exc/defect/thickness modes,
+analysis (`analyze.jl`) and validation (`validate.jl`) is written; `analyze.jl`/`validate.jl` were only
+smoke-tested on scratch data.
+
+**(3) Heavy jobs** (none ever started; all WAITING in the priority queue at prio 30, 6 GB, 5 threads):
+`cl-cf-mc-A` (ticket pid 280658), `cl-cf-mc-B1` (280786), `cl-cf-mc-B2` (280915), `cl-cf-mc-X1` (280947).
+If they are lost, resume each with
+`HEAVY_PRIO=30 setsid nohup bin/heavy cl-cf-mc-<J> 6 5 -- runs/cl-cf-mc/jobs_<J>.sh >/dev/null 2>&1 </dev/null &`
+(J ∈ A, B1, B2, X1). Written but never queued (same command): B3–B6 (3/7…6/13), C1–C4 (reverse 2/3…5/9),
+D1–D4 (p=2). Each job appends to `runs/cl-cf-mc/<file>.csv` (header written on first creation); a
+re-run appends duplicate rows, which `analyze.jl` combines by inverse variance.
+Analysis after any job: `julia --project=. src/cl-cf-mc/analyze.jl` (→ thermodynamic.csv, defect_gaps.csv),
+then `julia --project=. src/cl-cf-mc/validate.jl` (→ validation.csv); for X1 read
+`runs/cl-cf-mc/discrepancy_cf044.csv` (observable `stretched_exciton_energy`, N=14) into the CF044–045 section.
+
+**(4) Next steps:** check A/B1/B2 against verified JK rows (validate.jl) before queueing B3–D4; write
+job scripts for the separate-defect estimator (`production.jl ... removed|added`) and exciton
+dispersions (`exc`); thickness runs once th-model fixes the sample width; fill Results and reconcile the
+three gap estimators with th-gaps; consider variance reduction (gap σ ≈ 0.95 E_C per sweep).
+
 ## Statement
 
 Variational Monte Carlo (Metropolis) of lowest-Landau-level-projected Jain composite-fermion (CF)
@@ -160,7 +194,30 @@ closed-form F(q) = (1 + 9t/8 + 3t²/8)/(1+t)³ (t = q/b) to 2e−3 at r = 0.7, 2
 
 ## Results
 
-(production running through `bin/heavy`; filled in below as jobs finish)
+**Status at 13:25 2026-12-07: no production results yet.** The production jobs have not run: the
+heavy queue (`bin/heavy`, priority queue since 11:59) has had higher-priority jobs ahead of them all
+day. The jobs below are written and either queued (prio 30, 5 threads) or held back; each writes
+`runs/cl-cf-mc/*.csv` with a commented header (commit, conventions) and the columns
+`nu,n,p,sign,N,twoQ,interaction,observable,L,value,stat_err,units,sweeps,chains,acceptance,commit`.
+
+| job | content | state |
+|---|---|---|
+| A | Laughlin 1/3, 1/5, 1/7 ground states, N = 10…200 (fast path) | queued |
+| B1, B2 | 1/3 (N = 10…100), 2/5 (N = 10…80): ground state + antipodal charge gap | queued |
+| X1 | 2/5, N = 14 high-statistics raw gap (CF044–CF045) | queued |
+| B3–B6 | 3/7, 4/9, 5/11, 6/13 | written, not queued (wait for A/B1/B2 to be checked) |
+| C1–C4 | reverse flux 2/3, 3/5, 4/7, 5/9 | written, not queued |
+| D1–D4 | p = 2: 2/9, 3/13, 2/7, 3/11 | written, not queued |
+| (none yet) | separate-defect estimator runs (`production.jl removed/added`), exciton dispersions (`exc`), thickness | code ready, no job scripts yet |
+
+To finish: run the jobs, then `julia --project=. src/cl-cf-mc/analyze.jl` (→ `thermodynamic.csv`,
+`defect_gaps.csv`) and `julia --project=. src/cl-cf-mc/validate.jl` (→ `validation.csv`, comparison with
+the verified rows of ground-truth/cf-mc.csv).
+
+The only production-type numbers so far are smoke runs (2 chains, scratch only, not in `runs/`):
+2/5 N = 8: E/N = −0.480226(15) (exact CF −0.4802013; JK −0.48022(3)), raw antipodal gap 0.0701(13)
+(JK 0.07021(87)), corrected 0.0772(13) (JK 0.0773(9)); 2/5 N = 10: E/N = −0.46944(19) (JK −0.469341(66)),
+raw gap 0.0729(21) (JK 0.0681(12), 2.0σ).
 
 ## CF044–CF045 discrepancy
 
@@ -201,7 +258,19 @@ Result of run X1: (pending — job queued in `bin/heavy`).
 
 ## Unresolved / failed
 
-(pending)
+* **No thermodynamic extrapolations yet** (energies, charge gaps, neutral gaps) — production not run (see Results).
+  Nothing in this node is a thermodynamic result yet.
+* **Statistical efficiency of the gap estimator is poor**: single-sweep standard deviation of the
+  antipodal gap ≈ 0.95 E_C (2/5, N = 14), so ±0.002 E_C per size needs ≈ 2×10⁵ sweeps. Larger N and
+  n will have larger errors than JK's at equal effort; no variance reduction beyond correlated sampling
+  is implemented.
+* Reverse flux is costly (sweep O(N⁴·D²/N), D ≈ N/n): N ≤ 60 planned.
+* Neutral-gap extrapolation (minimum of the exciton dispersion) is a rough procedure (minimum over L at
+  each N, then linear in 1/N); not yet run.
+* Thickness: implemented and tested, no production; the sample's width parameter must come from th-model/dis nodes.
+* The charge-gap definition is to be reconciled with th-gaps: three estimators are implemented
+  (antipodal JK, antipodal × density factor, separate-defect Eq. thgaps-ed); their spread will be reported.
+* Test runtime: 65–75 s on a quiet machine; 8.7 min under load average ≈ 72.
 
 ## Proposed dictionary entries
 
