@@ -1,6 +1,6 @@
 # cl-ed-torus — exact diagonalisation on the torus
 
-Status: draft (work in progress). Worker: Opus 5.5.
+Status: draft. Worker: Opus 5.5.
 
 ## Statement
 Exact diagonalisation of spin-polarised electrons projected to one Landau level (n = 0, 1) on a
@@ -104,8 +104,9 @@ Units ℓ_B = 1, energies in E_C (dictionary). Charge −e, B>0.
 
 ## How it was checked
 
-`JULIA_NUM_THREADS=2 julia --project=. test/cl-ed-torus/runtests.jl`: **379/379 pass, 51 s** (wall,
-2 threads, loaded machine). `CLEDTORUS_TESTS=2,6` runs a subset. Exact analytic results first:
+`JULIA_NUM_THREADS=2 julia --project=. test/cl-ed-torus/runtests.jl`: **379/379 pass**; wall time 51 s
+(load ≈ 18) and 7.4 min (load ≈ 25, the time is then dominated by compilation; e.g. the trivial
+algebra test takes 54 s), 2 threads, on the shared laptop. The suite is under 2 min only when the machine is not oversubscribed. `CLEDTORUS_TESTS=2,6` runs a subset. Exact analytic results first:
 
 | # | Test | Compared with | Result / tolerance |
 |---|---|---|---|
@@ -192,11 +193,24 @@ thermodynamic extrapolation of gaps is claimed here** (that is cl-gaps' job).
 
 Infinite square well (sin² profile, **H2**) of the sample's 49 nm width at n_e = 1.01e11 cm⁻²
 (data/samples/csathy-711/sheet.toml, the only numbers read), at the field of the total filling:
-w/ℓ_B = w√(2πn_e/ν_tot) = 6.761 (1/3), 6.172 (2/5), 5.963 (3/7), 4.781 (2/3), 2.469 (LL1 1/2 at
-ν_tot = 5/2), 2.638 (LL1 1/3 at ν_tot = 7/3). The large w/ℓ_B ≈ 6–7 in the LLL makes this a strong
+w/ℓ_B = w√(2πn_e/ν_tot) = 6.761 (1/3), 6.172 (2/5), 5.963 (3/7), 4.781 (2/3), 8.728 (1/5), 2.469 (LL1 1/2 at
+ν_tot = 5/2), 2.555 (LL1 1/3 at ν_tot = 7/3). The large w/ℓ_B ≈ 6–7 in the LLL makes this a strong
 softening.
 
-@@THICK@@
+| ν (LL) | N | w/ℓ_B | E/N | Δ_n (zero-thickness value) | at \|k\| |
+|---|---|---|---|---|---|
+| 1/3 (0) | 6, 7, 8, 9 | 6.761 | −0.26187, −0.26139, −0.26132, −0.26126 | 0.03847, 0.03798, 0.03653, 0.03515 (0.06301, 0.06235, 0.06027, 0.05845) | 1.77, 1.55, 1.45, 1.45 |
+| 2/5 (0) | 8, 10 | 6.172 | −0.27637, −0.27614 | 0.01330, 0.02316 (0.02300, 0.03545) | 1.59, 1.42 |
+| 3/7 (0) | 9 | 5.963 | −0.28335 | 0.02650 (0.04044) | 0.55 |
+| 2/3 (0) | 16 | 4.781 | −0.33077 | 0.04297 (0.06027) | 1.45 |
+| 1/5 (0) | 7 | 8.728 | −0.20902 | 0.00625 (0.00906) | 1.20 |
+| 1/3 (1) | 9 | 2.555 | −0.27251 | 0.01395 (0.01450) | 1.45 |
+| 1/2 (1) | 12 | 2.469 | −0.28802 | 0.00532 (0.00500); triplet (0,6),(6,0),(6,6) split 3.4e-4 | — |
+
+Thickness at w/ℓ_B ≈ 6–7 lowers the LLL neutral gaps by ~40 % at fixed N (1/3: 0.0585 → 0.0352 at
+N = 9); the 1/3 roton minimum stays at |k| ≈ 1.45. In LL1 the w/ℓ_B ≈ 2.5 well changes the gaps
+little; at ν = 1/2 it makes the three-fold manifold much more nearly degenerate (splitting 1.5e-3 →
+3.4e-4 at N = 12) with the gap above it essentially unchanged.
 
 ### LL1 (n = 1), zero thickness
 
@@ -219,7 +233,17 @@ softening.
     by eye above, and the "gap" is a torus neutral gap at one aspect ratio (aspect 1) only;
     torus 5/2 results are known to depend on aspect ratio (not scanned here).
 
-@@HEAVY@@
+### Larger sizes (heavy queue) — status at hand-off
+
+Queued through `bin/heavy` (job files in `runs/cl-ed-torus/jobs_heavy_*.txt`; outputs will appear as
+`runs/cl-ed-torus/spectrum_<tag>[_partK].csv`, merged automatically by `analyse.jl`):
+`cl-ed-torus-n10w` (1/3, N = 10, wedge, 21 sectors of ≈1.0e5 states), `cl-ed-torus-n11-{1,2,3}`
+(1/3, N = 11, wedge, 21 sectors of ≈5.3e5 states, ≈2e8 non-zeros each), `cl-ed-torus-half14-{1,2}`
+(LL1 1/2, N = 14, wedge, 36 sectors of ≈1.0e5 states). **None had started when this file was
+written** (≈30 jobs ahead in the machine-wide queue; an earlier N = 10 submission was lost in a queue
+migration and resubmitted). To finish: let them run, then `julia --project=. src/cl-ed-torus/analyse.jl`
+and add the rows to the tables above. Until then the largest completed sizes are: 1/3 N = 9
+(N_φ = 27), 2/5 N = 10, 3/7 N = 9, 2/3 N = 16, 1/5 N = 7, LL1 1/3 N = 9, LL1 1/2 N = 12.
 
 ## Unresolved / failed
 
@@ -227,8 +251,8 @@ softening.
   Energies and gaps agree exactly with the independent code xv-ed-torus-b, and the V_1 zero mode is
   exact, so our Coulomb Hamiltonian is the standard periodic one; Haldane notes the torus prescription
   "is not a unique prescription" (p. 2096) and does not state his; the 1.0e-3 difference is not explained.
-- **Largest sizes:** ν = 1/3 N = 9 complete (all sectors); N = 10, 11 and LL1 ν = 1/2 N = 14 were
-  queued as heavy jobs (see the section above for what finished). N = 12 at 1/3 (2.9e6 states per
+- **Largest sizes:** ν = 1/3 N = 9 complete (all sectors); N = 10, 11 and LL1 ν = 1/2 N = 14 are
+  queued as heavy jobs and had not run at hand-off (section "Larger sizes"). N = 12 at 1/3 (2.9e6 states per
   sector, ~1.5e9 non-zeros) needs a matrix-free Lanczos with an O(1) state index (Lin tables); not
   built. LL1 ν = 1/2 beyond N = 14 likewise.
 - **Thermodynamic E/N:** torus values at N ≤ 9 sit 0.001 below the sphere/DMRG extrapolations
