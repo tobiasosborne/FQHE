@@ -3,7 +3,9 @@
 Dykhne (1971a), Eqs.~(1)--(9), and (1971b), Eq.~(14).
 Dykhne--Ruzin (1994), Eqs.~(8)--(23). Simon--Halperin (1994), Eqs.~(1)--(4).}
 
-\subsection*{1. From microscopic response to a Hall-bar problem}
+\subsection*{1. Modelled local response and the Hall-bar problem}
+\noindent IT1--IT3 are \emph{modelled} hypotheses. This node does not derive when
+the local description follows from the interacting disordered Hamiltonian.
 \hyp{IT1}{Work in stationary, isothermal, linear dc response. A bath and reservoirs maintain
 local equilibrium with one electrochemical potential and one temperature per bulk patch.
 Use the transport sheet current (equilibrium magnetization currents subtracted).
@@ -25,8 +27,9 @@ Here $\sigma$ is the patch response at the local density and disorder state at $
 $\eta$ is the error in using this response. The averaged driving field has
 $|\mathbf E(\vr')-\mathbf E(\vr)|\le E_0|\vr'-\vr|/\xi_E$ for pairs sampled
 by the kernel.
-These extra assumptions quantify locality when verified. Neither $\eta$ nor a moment
-bound for the disordered interacting model is known here. In particular a clean gap
+There is no microscopic bound here on $\eta$ or on the kernel's first absolute
+moment. Its finiteness itself needs justification in the presence of long-range
+Coulomb interactions. In particular a clean gap
 or density map alone does not supply $\sigma_{xx}(\vr)$.}
 \hyp{IT3}{For the classical boundary problem take a bounded, connected Lipschitz bar,
 bounded measurable local tensors with symmetric part $\succeq s_{\min}\mathbf1$,
@@ -37,9 +40,10 @@ Physical contact impedances and incomplete equilibration are additional sample i
 A limit $s_{\min}\downarrow0$ is taken after solving the regularized problems.}
 
 \begin{statement}
-In the bulk, IT1--IT2 imply $\mathbf j=\sigma(\vr)\mathbf E+\delta\mathbf j$ with
+In the bulk, IT2 implies $\mathbf j=\sigma(\vr)\mathbf E+\delta\mathbf j$ with
 $\norm{\delta\mathbf j}\le S_0 E_0(a/\xi_E+\eta)$ when $\norm{\mathbf E}_\infty\le E_0$.
-Retaining the local term gives the stationary boundary problem
+This estimate restates the locality assumptions of IT2. Retaining the local term
+under IT1 and imposing the contacts of IT3 gives the stationary boundary problem
 \[
  \mathbf E=-\nabla\phi,\qquad \mathbf j=-\sigma\nabla\phi,\qquad
  \nabla\!\cdot\mathbf j=0 .                                          \tag{IT.1}
@@ -184,6 +188,13 @@ at the outset loses ellipticity. Dykhne--Ruzin, Eqs.~(17)--(18), and Ruzin--Feng
 \]
 \pf In dictionary signs $\rho_{xy}^*+\ii\rho_{xx}^*=-1/z_*$. Substitute into (IT.4)
 or use $s_*^2+H_*^2-(H_1+H_2)H_*+H_1H_2=0$.
+At equal finite loss $s_1=s_2=\epsilon$, $c=(H_1+H_2)/2$ and
+$R^2=[(H_1-H_2)/2]^2+\epsilon^2$. If $uv=c^2-R^2=H_1H_2-\epsilon^2\ne0$,
+inversion maps the real intercepts to $-1/u,-1/v$. The radius of the resistivity
+circle, hence the finite-loss peak for a sweep through its apex, is
+\[
+ \max \rho_{xx}^*=\tfrac12|1/u-1/v|=\frac{R}{|H_1H_2-\epsilon^2|}.
+\]
 \qedstep{1} \pf If the sweep is continuous between both plateau endpoints (an additional
 condition for equality), the peak sheet resistivity is $|P_1-P_2|/2=
 (R_K/2)|\nu_1^{-1}-\nu_2^{-1}|$ at $\rho_{xy}^*=(P_1+P_2)/2$.
@@ -197,6 +208,12 @@ $\rho_{xx}$ peak. See Dykhne--Ruzin, Eqs.~(19)--(21), and Hilke et al.\ (Nature
 preprint), Eq.~(1) and Fig.~3, for the measured $\nu=1$--insulator case
 (the figure plots the positive Hall-conductivity convention).
 \end{proof}
+\begin{remark}
+Dykhne--Ruzin (Sec.~IV, p.~2374) report agreement with the relative heights of
+many Hall-bar peaks. Three integer resistivity peaks in one low-mobility sample
+were lower than their Eq.~(21) by factors of 1.8--2.3. In a separate Corbino
+data set the \emph{conductivity} peaks were systematically 35\% below their Eq.~(18).
+\end{remark}
 
 \subsection*{4. Density inhomogeneity and the resistivity rule}
 \hyp{IT7}{At fixed $T$, let the local Hall sheet resistivity be $P=f(\nu)$ with no
@@ -237,7 +254,8 @@ $j_x=I(g/r)e^{-gy/r}/(1-e^{-gW/r})$. In the uniform limit it gives $I/W$.
 \pf Integrate $E_x$ along each edge and divide by $I$ to obtain
 $R_{\rm bottom}=gL/(1-e^{-gW/r})$ and $R_{\rm top}=R_{\rm bottom}e^{-gW/r}$.
 Their difference is $gL$, and sorting them gives (IT.6). Integrating $-E_y$ across
-the bar gives $\phi(x,W)-\phi(x,0)=IP(x)$. Reversing $g$ interchanges the edges.
+the bar gives $\phi(x,W)-\phi(x,0)=IP(x)$. Under field reversal the Hall
+resistivity changes sign, so $g\mapsto-g$ interchanges the two edge readings.
 \step{1}{3} $n_0\partial_{n_0} f(\nu_0)=\nu_0 f'(\nu_0)=-B\partial_B f(\nu_0)$.
 \pf Differentiate $\nu_0=n_0 h/(eB)$ at fixed $B$ and at fixed density, respectively.
 Between probes the leading Hall contrast is $|\nu_0 f'(\nu_0)\Delta n_\parallel/n_0|$.
@@ -247,10 +265,20 @@ affine-profile approximation in IT8.
 \qedstep{1} \pf The leading coefficient for the larger edge reading is
 $\alpha_{\rm edge}=L|\partial_x n|/n_0$ for a constant density gradient. The relative
 correction from finite $r$ in (IT.6) is $e^{-|g|W/r}/(1-e^{-|g|W/r})$.
-Averaging the two edges gives half the gradient-dominated peak. Converting an edge
-reading to an apparent sheet resistivity adds the factor $W/L$. The intrinsic local
-dissipative coefficient is still $r$. Pan et al., Figs.~2--3, compare the Hall
-finite difference at two densities with the measured longitudinal resistance.
+The Joule power $\mathcal P$ in the section between probes follows by integrating
+$\mathbf E\cdot\mathbf j=rj_x^2$ with the normalized profile of step~1:
+\[
+ \frac{\mathcal P}{I^2}=\frac{rL}{I^2}\int_0^W j_x^2\,\dd y
+ =\frac{R_{\rm bottom}+R_{\rm top}}{2}
+ =\frac{|g|L}{2}\coth\!\left(\frac{|g|W}{2r}\right).
+\]
+For $|g|W\gg r$ the larger edge reading approaches the Hall contrast $|g|L$,
+while the dissipation per $I^2$ approaches $|g|L/2$. Both leading values are
+independent of $r$. Multiplying the latter by $W/L$ gives the apparent dissipative
+sheet resistivity $|g|W/2$ to leading order. Pan et al., Figs.~2--3, compare the
+Hall finite difference at two densities with the measured edge resistance and
+discuss its field-polarity dependence. The random-medium coefficient
+$\alpha_{\rm bulk}$ in (IT.7) depends on the density statistics.
 \end{proof}
 
 \hyp{IT9}{For the Simon--Halperin bulk model take a stationary, statistically
@@ -300,7 +328,9 @@ matter. The variance alone does not determine $C$.
 \pf Combine steps 1--2 with the chain rule in the strip proof and the Hall-derivative
 condition in IT9. Simon--Halperin, Eqs.~(1)--(4), use $R_{xx}$ for macroscopic
 sheet resistivity and $\mu$ for rms density. Their filling convention contains the Gaussian
-unit factor $c$. Differentiating the SI filling at fixed density gives the minus sign above.
+unit factor $c$. In the text after Eq.~(4) they omit the minus sign in
+$B\,\dd f(\nu_0)/\dd B=-\nu_0 f'(\nu_0)$ at fixed density. The magnitude in
+(IT.7) is unaffected.
 For $\omega=0$, $\alpha=C\delta n_{\rm rms}/n_0$. Approximating this same \emph{value} at
 small nonzero $\omega$ needs $|\omega\log(r/\lambda)|\ll1$. An approximately constant
 but different value only requires a slowly varying factor.
@@ -312,6 +342,13 @@ following their Eqs.~(4)--(5). Smooth fluctuations by themselves do not yield an
 derivative law. The empirical observations of Chang--Tsui, St\"ormer et al.\ and
 R\"otger et al.\ are identified in their Refs.~1--2.
 \end{proof}
+\begin{remark}
+Simon--Halperin (preprint pp.~8--9) assume that the Dykhne--Ruzin two-phase
+bound $|P_1-P_2|/2$ also bounds the continuum response. On that assumption,
+the typical measured $\alpha\simeq0.03$ would require large-scale density
+variations $\delta n/n$ of order $6\%$, which they judge implausibly large.
+IT9 supplies no sample-specific value for $C$ or $\alpha_{\rm bulk}$.
+\end{remark}
 
 \subsection*{Scope of the bulk model}
 \begin{remark}
@@ -322,7 +359,7 @@ a domain or saddle separation removes the locality window in IT1. Ruzin--Feng,
 Eqs.~(3)--(8), relate the semicircle in their network to perpendicular mean phase
 currents. Their coherent-network extension uses scattering amplitudes and numerical
 evidence. The coincidence of a bulk arc does not identify a quantum critical exponent.
-Chklovskii--Shklovskii--Glazman, Fig.~1 and Eqs.~(25)--(27), resolve electrostatic
+Chklovskii--Shklovskii--Glazman, Fig.~1(d)--(f) and Eqs.~(25)--(27), resolve electrostatic
 edge strips at a smooth boundary. Chklovskii--Matveev--Shklovskii, Eq.~(2), treat
 short ballistic channels under distinct assumptions. A scalar contact voltage contains
 no channel-resolved occupations, selective transmission, or edge equilibration length.
@@ -342,13 +379,15 @@ $48\times48$ periodic square bond networks, half the bonds had conductance 1 and
 half 9 (NumPy seed 1971). Two imposed mean fields and Kirchhoff's node equations
 gave mean $\Tr(\sigma_*)/2=3.005409$ with seed-to-seed standard error $0.004533$.
 The isotropic infinite-network prediction is $\sqrt{1\cdot9}=3$ by square-lattice
-duality, the bond version of (IT.2). The $0.18\%$ discrepancy includes finite size, whereas
-the standard error measures only sampling.
+duality, the bond version of (IT.2). The $0.18\%$ offset is $1.2$ sampling standard
+errors from 3 and is statistically insignificant. The code checks an absolute
+tolerance of $0.02$. A single network size cannot resolve a finite-size bias here.
 \item \emph{Hall fixed point.} In a periodic four-square checkerboard with
 $(s_1,H_1)=(0.8,-1)$, $(s_2,H_2)=(1.2,-1/3)$, solve the two potential correctors by
 bilinear finite elements and integrate the flux. Equation (IT.2) predicts
 $(s_*,H_*)=(1.03279556,-0.73333333)$. Meshes of $16^2,32^2,64^2$ elements gave
 maximum absolute tensor-component errors $1.90\,10^{-3},6.27\,10^{-4},2.06\,10^{-4}$.
+The error fell by a factor of about 3 per mesh halving (observed order $1.6$).
 At $64^2$ the pair was $(1.03278768,-0.73312709)$.
 \item \emph{Semicircle at unequal fractions.} Use a circular core of area fraction $p$
 inside a concentric unit disk, with affine boundary voltage. The harmonic dipole
@@ -364,12 +403,18 @@ zero field gives $s_2[(s_1+s_2)+p(s_1-s_2)]/[(s_1+s_2)-p(s_1-s_2)]=27/7$. This i
 medium has equal fractions but its law changes under phase exchange.
 At $p=0.37$ with the checkerboard's constituent tensors, applying
 $T(z)=(1.3z+0.2)/(0.9-0.4z)$ to both constituents gave a disk response within
-$1.57\,10^{-16}$ of $T(z_*)$ in the stated reduced units.
+$1.57\,10^{-16}$ of $T(z_*)$ in the stated reduced units. This checks algebraic
+consistency of the matching system under the map. The checkerboard tests the fixed
+point by solving the periodic field equations. The disk sweep below tests the
+finite-loss circle by varying the core fraction without imposing the circle in the solve.
 With $H_1=-1$, $H_2=-1/3$, $s_1=s_2=\epsilon$, the squared-radius residual in
 the limiting circle is exactly $\epsilon^2$ by the finite-loss formula. The table
 gives maximum absolute residuals over 241 core fractions
 ($1-p$ logarithmically spaced from $0.01\epsilon$ to 1). The peak is optimized
-separately over $p$. Equation (IT.5) predicts a limiting peak of $1\,R_K$.
+separately over $p$. The finite-loss radius from \S3 gives, in the test units,
+$\max_p\rho_{xx}/R_K=\sqrt{1/9+\epsilon^2}/|1/3-\epsilon^2|
+=1+7.5\epsilon^2+O(\epsilon^4)$. This accounts for the excess above $1\,R_K$
+at each loss in the table.
 \[
 \begin{array}{c|c|c|c}
 \epsilon & \text{limiting circle} & \text{finite-loss circle} &
@@ -386,12 +431,23 @@ against 3, with finite $\rho_{xx}/R_K=1.51127,1.50113$.
 $r=0.01$, $gW=0.1$, a 1000-interval trapezoidal discretization of the normalized strip
 current equation gave bottom/top readings $0.200009080$ and $0.00000907964$.
 Equation (IT.6) gives $0.200009080$ and $0.00000908040$. Reversing $g$ interchanged
-the probes. For the independent curved Hall step $f(\nu)=2-\tanh[3(\nu-1)]$ evaluated
+the probes. This compares the one-dimensional current ODE with its own closed form.
+The two-dimensional strip solution follows analytically under IT8.
+For the curved Hall step $f(\nu)=2-\tanh[3(\nu-1)]$ evaluated
 about $\nu_0=0.9$, dividing its two-probe Hall difference by
 $|B\partial_B f|$ gave $0.019996378,0.009999547,0.004999943$ for imposed fractional
-density differences $0.02,0.01,0.005$. These tests check the strip solution and
-the Taylor coefficient. They do not measure a random-disorder percolation exponent.
+density differences $s=0.02,0.01,0.005$. The two densities are symmetric about
+$n_0$, so for this smooth step the relative error in the first-order coefficient
+is $O(s^2)$, about $-1.1\,10^{-5}$ at $s=0.005$. The proof above bounds the
+absolute remainder of a one-sided expansion. Neither check measures the IT9 exponent.
 \end{itemize}
+
+\begin{remark}
+\textbf{Changes after round-1 review.} Section~1 labels the locality and contact
+hypotheses as modelled. Sections~3--4 give the finite-loss peak and the strip
+power, and qualify the empirical comparisons. Each numerical check now identifies
+the prediction it tests.
+\end{remark}
 
 \subsection*{References fetched}
 \noindent The names below are subdirectories of \texttt{refs/}. Each contains

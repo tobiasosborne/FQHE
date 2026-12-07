@@ -17,8 +17,10 @@ SI (m, $\mathrm m^{-2}$ and J).
 
 \subsection*{Hypotheses and their accuracy}
 \hyp{S1}{Static electrostatics and one occupied subband with fixed transverse
-density $\rho_z$ from \texttt{th-model}. Specify the dielectric profile and
-metal boundaries. Closed forms for a sheet use uniform $\epsilon_b=\varepsilon_0
+density $\rho_z$ from \texttt{th-model}. M3 uses a uniform dielectric and
+prescribed gate profiles. Dielectric contrast and responding metal boundaries
+are extensions that require a specified electrostatic boundary-value problem.
+Closed forms for a free sheet use uniform $\epsilon_b=\varepsilon_0
 \varepsilon$ (F/m) and unbounded dielectric. For a single dielectric step the
 relative image amplitude is $|(\epsilon_1-\epsilon_2)/(\epsilon_1+\epsilon_2)|$;
 a nearby metal can produce order-one corrections. Subband admixture is small
@@ -39,19 +41,25 @@ a signed layer covariance must be specified. Approximate Gaussian statistics
 for a smoothed Poisson sheet require $n_d d^2\gg1$; the normalised third
 cumulant of the smoothed density scales as $(n_d d^2)^{-1/2}$.
 A covariance match alone gives no accuracy guarantee for connectivity.}
-\hyp{S4}{Small smooth interface displacements, first-order subband response,
-and independent random cation occupation for the alloy model below. Errors
+\hyp{S4}{Small smooth interface displacements and first-order projection of
+the external confinement perturbation in the flat reference orbital. The
+closed width-fluctuation spectrum assumes a Gaussian spatial covariance.
+The alloy model assumes independent random cation occupation. Errors
 in the interface energy start at second order in displacement for a smooth
 shape response. Step bunching, interface correlations and alloy clustering
 change the spectra. The alloy white-noise limit requires $qa_{\rm lat}\ll1$.
 Use measured or growth-derived roughness/alloy inputs where available;
 unreported amplitudes remain unknown.}
-\hyp{S5}{Zero-field degenerate, isotropic, parabolic 2DEG; static RPA and
-linear response, $T\ll T_F$, $|U_{\rm scr}|\ll E_F$. The polarisation used
+\hyp{S5}{Zero-field degenerate, isotropic, parabolic 2DEG with static RPA and
+linear response, $T\ll T_F$, $|U_{\rm scr}|\ll E_F$. The scalar transport
+rate assumes an isotropic disorder spectrum. The polarisation used
 below is exact for noninteracting electrons at $T=0$; using it for the
 irreducible interacting response neglects local-field corrections. RPA has a
 high-density limit ($r_s=1/(a_B^*\sqrt{\pi n})\ll1$); a general GaAs growth
-sheet supplies no uniform error bound. Elastic, scalar, intraband first Born
+sheet supplies no uniform error bound. For the all-$q$ Thomas--Fermi
+variance estimate replace $\Pi_0(q)$ by $\Pi_0(0)=D_F$ at every $q$.
+This replacement agrees with static RPA for $q\le 2k_F$.
+Elastic, scalar, intraband first Born
 scattering, with weak single-impurity scattering and sharp Fermi states
 ($k_F v_F\tau_t\gg1$, $\hbar/\tau_q\ll E_F$). Multiple scattering,
 localisation, phonons and inelastic Dingle damping lie outside these lifetimes.}
@@ -158,7 +166,11 @@ pairs with their disconnected part subtracted. Multiply the transformed
 number fluctuation by \eqref{sc:proj}. Here $d=|z_d-z_{\rm e}|$, equal to
 $d_s$ only when the quoted setback refers to the electron plane. A symmetric
 well of width $w$ with a donor sheet $d_s$ from its edge has
-$d=d_s+w/2$; use the full $D$ for a thick layer.
+$d=d_s+w/2$; use the full $D$ for a thick layer. For ideal planes
+AFS Eqs.~(4.25)--(4.27) give $e^{-qd}$ in the amplitude. Gold (1988),
+Eq.~(1), squares the form factor, while the printed Eq.~(2) already gives
+$e^{-2qd}$. The text before Gold's Eq.~(20a) puts $e^{-2qd}$ in the
+power, in agreement with \eqref{sc:sheet}.
 
 \step{2}{2} For independent depth slices of number density $N_j(z)$
 (m$^{-3}$, species $j$), including a donor slab or backgrounds in well and
@@ -230,25 +242,42 @@ description (subband, lattice/core or spatial averaging).
 
 \step{2}{5} Interface and alloy disorder enter through their own subband
 energy spectra.
-\pf Let $\delta h_j(\vr)$ be a signed displacement of interface $j$ and
-$H_j=\partial E_0/\partial h_j$ (J/m) at fixed external sources, using
-the same confinement model. To first order $U_{\rm ir}=\sum_jH_j\delta h_j$;
-hence $P_{\rm ir}=\sum_{ij}H_iH_jP_{h_i h_j}$. For a single width fluctuation
-with $\langle\delta w(0)\delta w(r)\rangle=\Delta_w^2 e^{-r^2/\Lambda^2}$,
+\pf Let $\delta h_j(\vr)$ be the signed displacement of interface $j$
+in the growth direction.
+In S1 and S4 the bare coefficient (J/m) is
+$H_j=\langle\xi_0|\partial_{h_j}V_{\rm conf}^{\rm ext}|\xi_0\rangle$,
+evaluated at the flat interface with the other external fields and the
+reference electronic Hartree potential $U_H(z)$ held fixed. For a finite
+band step $\Delta_j\Theta(z-z_j-h_j)$ the derivative at $h_j=0$ is
+$-\Delta_j\delta(z-z_j)$, giving $H_j=-\Delta_j\rho_z(z_j)$.
+If the subband eigenvalue $E_0^{\rm sc}$ is instead obtained by re-solving
+Schr\"odinger--Poisson, the Hellmann--Feynman formula in a common potential
+reference gives $H_j=\dd E_0^{\rm sc}/\dd h_j-
+\langle\xi_0|\dd U_H/\dd h_j|\xi_0\rangle$ at the flat interface.
+The subtraction comes from the Hartree counterterm in \texttt{th-model}.
+Even at fixed areal density the transverse density can change.
+To first order $U_{\rm ir}=\sum_jH_j\delta h_j$, hence
+$P_{\rm ir}=\sum_{ij}H_iH_jP_{h_i h_j}$. For a single width fluctuation
+use $H_w=\sum_jH_j\,\partial h_j/\partial w$ for the specified wall motion.
+With the S4 covariance
+$\langle\delta w(0)\delta w(r)\rangle=\Delta_w^2 e^{-r^2/\Lambda^2}$,
+the roughness and alloy spectra are
 \begin{align}
- P_{\rm ir}(q)&=(\partial_w E_0)^2\pi\Delta_w^2\Lambda^2e^{-q^2\Lambda^2/4},
+ P_{\rm ir}(q)&=H_w^2\pi\Delta_w^2\Lambda^2e^{-q^2\Lambda^2/4},
  & P_{\rm al}(q)&=\int\dd z\,\rho_z(z)^2\,\Omega_0 x(z)[1-x(z)]\,U_a(z)^2 .
  \label{sc:short}
 \end{align}
-For ideal hard walls $\partial_w E_0=-\pi^2\hbar^2/(m_z w^3)$ with
-transverse mass $m_z$. Rigid common translation then causes no width
-fluctuation. In the alloy formula, $\Omega_0=a_{\rm lat}^3/4$ is the
+For a hard wall use the moving-domain eigenvalue derivative with $U_H$
+fixed. In an ideal square well with constant interior potential and
+transverse mass $m_z$, differentiating $\pi^2\hbar^2/(2m_z w^2)$
+gives $H_w=-\pi^2\hbar^2/(m_z w^3)$. Rigid common translation then causes
+no width fluctuation. In the alloy formula, $\Omega_0=a_{\rm lat}^3/4$ is the
 volume per cation in zinc blende, $x$ the Al fraction and $U_a$ the
 effective substitution energy contrast (J). Bernoulli occupation gives
 variance $x(1-x)$ per site, hence the 3D delta-correlator with weight
 $\Omega_0 x(1-x)U_a^2$ on envelope scales (S4). Projection gives
 \eqref{sc:short}; barrier alloy scattering depends on wavefunction
-penetration. Gold (1988), Sec.~II A, Eqs.~(1)--(8), gives benchmark
+penetration. Gold (1988), Sec.~II A, Eqs.~(6)--(7), gives benchmark
 ideal-well cases. $\Delta_w,\Lambda$ and $U_a$ are inputs, independent of
 the transport trace. A spectrum already including a self-consistent 2DEG
 response must be converted to the external perturbation, or that response
@@ -292,8 +321,15 @@ $q e^{-2qd}/(q+q_{\rm TF})^2$ gives
  \big[(1+x)e^x E_1(x)-1\big].
  \label{sc:rmstf}
 \end{equation}
-For exact static RPA integrate \eqref{sc:rpa} using the full $\Pi_0$;
-the two prescriptions agree on all Fermi-circle scattering modes.
+For static RPA integrate \eqref{sc:rpa} using the full $\Pi_0$.
+Above $2k_F$, $0\le\Pi_0(q)\le D_F$, so the RPA power exceeds or equals
+the Thomas--Fermi power and is bounded above by the bare sheet power.
+Below and at $2k_F$ the powers coincide. Integrating the bare tail in
+\eqref{sc:rms} therefore gives
+\[
+ 0\le\sigma_{U,\rm RPA}^2-\sigma_{U,\rm TF}^2
+ \le\frac{n_dK^2}{2\pi}E_1(4k_F d).
+\]
 Under S6, $P_{\rm scr}\simeq n_d e^{-2qd}/D_F^2$ and
 \begin{equation}
  \sigma_{U,\rm scr}^2\simeq \frac{n_d}{8\pi d^2D_F^2},\qquad
@@ -333,8 +369,10 @@ $1-\cos\theta$; loss of a momentum eigenstate has weight one. Folding the
 two halves of the circle gives the second line. Units are s$^{-1}$.
 Das Sarma--Stern (1985), Eq.~(3) and its 2D specialisation at Fig.~2;
 Gold (1988), Eqs.~(11),(16); Hwang--Das Sarma (2008), Eq.~(1).
-For independent sources insert their summed spectra; anisotropic spectra
-require the directional collision operator for transport.
+For independent sources insert their summed spectra. Roughness contributes
+$P_{\rm ir}(\vq)/|\epsilon_{\rm el}(q)|^2$ to \eqref{sc:rates} for both
+lifetimes, with the bare coefficients above. Anisotropic spectra require
+the directional collision operator for transport.
 
 \step{2}{3} Remote-donor and background contributions follow without a new
 disorder normalisation.
@@ -454,8 +492,10 @@ equation gives a positive electrostatic self-energy with pair factor $1/2$.
 The neutral, clean $u$ contains exchange and correlation and excludes this
 macroscopic direct term. Use the same electrostatic convention in both
 terms. The $V_{\rm dis}$ in \eqref{sc:functional} is \emph{bare with
-respect to the mobile 2DEG}; inserting its $B=0$ screened version would
-screen twice. $n$ denotes physical coarse-grained sheet density. A calculation
+respect to the mobile 2DEG}. Each roughness realisation contributes
+$U_{\rm ir}(\vr)=\sum_jH_j\delta h_j(\vr)$ directly to that term. The
+functional supplies the mobile Hartree response. $n$ denotes physical
+coarse-grained sheet density. A calculation
 in LL guiding-centre density instead has to insert the dictionary's LL
 form factor on each physical density leg (one for a source, two for
 Hartree), with compatible local energy and variables. In the smooth limit
@@ -502,7 +542,7 @@ This proves sufficiency as well as necessity. The density is unique even
 if the allowed $\lambda$ is an interval.
 
 \step{2}{3} For $0<n<n_{\max}$ on a differentiable branch,
-$u'(n)+\Phi=\lambda$. At $n_\star$ pinning requires
+$u'(n)+\Phi=\lambda$. At an interior cusp $0<n_\star<n_{\max}$ pinning requires
 $\mu_-\le\lambda-\Phi\le\mu_+$. Strict interior values force $n=n_\star$
 by monotonicity of convex slopes. At $n=0$, $\lambda-\Phi\le u'_+(0)$,
 and at $n_{\max}$ it is $\ge u'_-(n_{\max})$.
@@ -523,11 +563,16 @@ $-|n-n_\star|^{3/2}$ correlation term of Pikus--Efros (1993/1994),
 Eq.~(2), or Efros--Pikus--Burnett (1993), Eqs.~(15)--(16).
 General equilibrium convexity under macroscopic mixing of neutral additive
 phases does not imply convexity of this subtracted function for a gate
-at fixed charge environment. On a given finite density grid a sufficient
-extension is that $u(n)+M n^2/2$ be convex and the smallest eigenvalue of
+at fixed charge environment. On a finite spatial grid with continuous
+site densities a sufficient extension is that $u(n)+M n^2/2$ be convex
+and the smallest eigenvalue of
 the Hartree operator on mean-zero variations (with area-weighted inner
 product) exceed $M$. Subtract the quadratic and apply the same strict
-convexity argument. A continuous energy on the finite grid always attains
+convexity argument. For $-c|n-n_\star|^{3/2}$ with $c>0$ the branch curvature
+is $-3c/(4\sqrt{|n-n_\star|})$, which diverges to $-\infty$ at the cusp.
+Adding $M n^2/2$ shifts this curvature by $M$, so the sufficient test
+fails for that cusp model for every finite $M$.
+A continuous energy on the finite grid always attains
 a minimum on the compact mass-constrained box; uniqueness is then
 conditional. In the continuum $v(q)\to0$ at large $q$: negative local
 curvature can favour structure below the averaging scale. A microscopic
@@ -551,8 +596,8 @@ charge available to screen a local fluctuation and the chemical-potential
 jump relative to the disorder energy on the setback scale.
 \pf In S9 the density $N$ for perfect screening (metal everywhere) obeys
 $N(\vq)=e^{-qd}\delta n_d(\vq)$ for $\vq\ne0$, with mean $\bar n$.
-By \eqref{sc:sheet} its continuum variance and the energy scale per
-logarithmic band of bare wavelengths are
+By \eqref{sc:sheet} its continuum variance, the disorder energy scale
+and the dimensionless detuning and gap are
 \begin{equation}
  \sigma_N^2=\frac{n_d}{8\pi d^2},\qquad
  W_d=b\sqrt{n_d},\qquad
@@ -560,8 +605,11 @@ logarithmic band of bare wavelengths are
  \gamma=\frac{\Delta_\mu}{W_d}.
  \label{sc:scales}
 \end{equation}
-$W_d$ is in J; \eqref{sc:rms} has coefficient $2\pi W_d^2$.
-Thus $W_d$ is independent of $d$ for this sheet while the required
+$W_d$ is in J. The bare power per $\dd\ln q$ is
+$q^2P_d(q)/(2\pi)=2\pi W_d^2 e^{-2qd}$. Efros (1992), Eq.~(9),
+uses $W=\sqrt{2\pi}\,W_d$. Pikus--Efros (1993), Eqs.~(1),(19), and
+Efros (1999), Sec.~II and Eq.~(6), use $W=W_d$ for the area comparison.
+Here $W_d$ is independent of $d$ for this sheet while the required
 density modulation decreases as $1/d$. If the density distance to the
 nearest branch edge greatly exceeds $\sigma_N$ and $|K_B|\ll v(1/d)$,
 typical fluctuations are well screened. Near the edge this approximation
@@ -621,12 +669,14 @@ The Rayleigh gradient satisfies
 $\langle|\nabla N|^{1/2}\rangle=(2s_g^2)^{1/4}\Gamma(5/4)$.
 Multiplying by the Gaussian density with variance $\sigma_N^2$ yields
 \eqref{sc:frac}, equivalent to Efros (1999), Eq.~(6). At zero detuning
-the coefficient is $0.57$ to two significant digits; e.g.\
-$Q_\star\simeq0.36$ at $\gamma=0.4$.
-Pikus--Efros (1993), Fig.~2 and Sec.~III B, compare near-centre
-area fractions at this gap with simulation (reported numerical accuracy
-about $10\%$); agreement deteriorates in the tails and agreement for
-area does not imply agreement for thermodynamic density of states.
+the coefficient of $\sqrt{\gamma}$ is $0.57$ to two significant digits.
+For the finite-gap numerical comparison at $\gamma=0.4$, the formula
+gives $Q_\star\simeq0.36$. Substituting the rms gradient $\sqrt{2}s_g$
+in \eqref{sc:strip} gives $l/d\simeq0.815$, so the narrow-strip hierarchy
+is marginal. Pikus--Efros (1993), Fig.~2 and Sec.~III B, find agreement
+near the centre and quote about $10\%$ numerical accuracy for their
+simulated area fraction. Agreement deteriorates in the tails and the
+thermodynamic density of states requires a separate check.
 
 \step{2}{3} In this narrow-gap model, the critical level of the
 sign-symmetric ideal-screening field is the mean in the classical
@@ -644,10 +694,12 @@ and discussion after Eq.~(12). A one-point fraction counts strip area
 but does not decide which strips join at saddles. No universal finite
 narrow-gap interval or critical area fraction follows from
 \eqref{sc:frac}. For arbitrary $\gamma$, samples, correlated dopants
-or several cusps, compute $Q_\star=A^{-1}\int\mathbf{1}_{n(\vr)=n_\star}\dd^2r$
-and test connected spanning (wrapping on a torus) for the minimiser of
-\eqref{sc:functional}. For a random ensemble specify the geometry,
-crossing probability, ensemble and size extrapolation. This is a
+or several cusps, if the model or discretisation admits a unique minimiser
+of \eqref{sc:functional} (e.g.\ under S8), compute
+$Q_\star=A^{-1}\int\mathbf{1}_{n(\vr)=n_\star}\dd^2r$ and test connected
+spanning (wrapping on a torus) for that density. If several minimisers
+exist, report any dependence on their selection. For a random ensemble
+specify the geometry, crossing probability, ensemble and size extrapolation. This is a
 geometric observable; deriving $R_{xx},R_{xy}$ also requires transport
 and localisation physics.
 
@@ -721,7 +773,17 @@ fixed $B$ (J), related to the elementary pair gap by \eqref{sc:jump}
 under its charge-counting hypothesis.
 \item[Ideal screening fluctuations and pinned area.] $\sigma_N$ (m$^{-2}$)
 is the rms sheet charge in electron-number units required for perfect
-screening, $W_d$ (J) is the Efros disorder energy scale, and $Q_\star$ is
+screening, $W_d=b\sqrt{n_d}$ (J) is the disorder energy scale in
+\eqref{sc:scales}, and $Q_\star$ is
 the area fraction pinned at $n_\star$ at $T=0$. Specify the full charge
 ensemble and the connectivity criterion for any percolation claim.
 \end{description}
+
+\begin{remark}[Changes after round-1 review]
+The bare confinement derivative now fixes roughness in both Born lifetimes
+and the high-field functional. S1, S4 and S5 specify the boundary extensions,
+height covariance, isotropy and all-$q$ Thomas--Fermi approximation. The
+revision bounds the variance error, reconciles the donor and disorder-scale
+conventions, checks the finite-gap strip width and states the conditions
+for two-sided pinning, stability and spanning.
+\end{remark}
