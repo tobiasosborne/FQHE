@@ -15,6 +15,10 @@ SAMPLES = ["csathy-711", "chung-2021-n1.0", "pan-2003-n1.0", "nakamura-2020"]
 PATH = lambda s: ROOT / f"data/samples/{s}/sheet.toml"
 RAW = lambda s: tomllib.load(open(PATH(s), "rb"))
 LOAD = {s: sheets.load(PATH(s)) for s in SAMPLES}
+# The pre-calibration Csathy sheet (commit 9853163, before cb224d5 calibrated it): a tracked fixture for the tests of the WRITER/READER/ADAPTER MACHINERY, which
+# need a sheet with scan background hypotheses and a mobility check.  The live sheet is tested separately (calibration-state tests).
+CS_PRE = ROOT / "test/gt-sheets/fixtures/csathy-711-precalibration.toml"
+RAW_PRE = lambda: tomllib.load(open(CS_PRE, "rb"))
 
 
 def must_fail(raw, exc=SheetError, what=""):
@@ -109,6 +113,7 @@ def test_every_modelled_value_has_name_and_check():
             assert name.startswith("H_"), (s, name)
             ck = h["check"]
             for k in ("method", "against", "status", "result"):
+                if k == "result" and h.get("kind") == "calibrated" and ck["status"] == "pending": continue    # a provisional calibrated entry's check has not been run
                 assert isinstance(ck[k], str) and ck[k], (s, name, k)
             assert "PENDING-RUN" not in ck["result"], (s, name)
             assert ck["status"].split()[0].rstrip(":") in ("pending", "pass", "fail", "not"), (s, name)
@@ -137,8 +142,12 @@ def test_mobility_checks_only_where_mobility_is_stated():
                 assert h.check["against"] == "input:electrons.mobility_cm2_per_Vs"
             if not stated and h.name in ("H_donor_sheet", "H_background_GaAs"):
                 assert h.check["status"].startswith("not possible"), (s, h.name)
-    # checks run against a mobility informed by the same family are labelled non-independent
-    assert LOAD["csathy-711"].hypothesis("H_background_GaAs").independent_of_stated_mobility is False
+    # csathy-711 is calibrated on mu(B=0) (cb224d5): the live sheet has no scan background entry and nothing is checked against mu
+    cs = LOAD["csathy-711"]
+    assert "H_background_GaAs" not in cs.hypotheses and "H_background_AlGaAs" not in cs.hypotheses
+    assert cs.hypothesis("H_background_calibrated").independent_of_stated_mobility is False
+    # checks run against a mobility informed by the same family are labelled non-independent (pre-calibration sheet = fixture)
+    assert sheets.Sheet("pre-calibration", RAW_PRE()).hypothesis("H_background_GaAs").independent_of_stated_mobility is False
     assert LOAD["chung-2021-n1.0"].hypothesis("H_background_GaAs").independent_of_stated_mobility is False
     assert LOAD["pan-2003-n1.0"].hypothesis("H_background_GaAs").independent_of_stated_mobility is True
 
@@ -202,7 +211,7 @@ def test_provenance_of_every_input():
             for l in sh.layers: assert l["source"].split()[0] in codes, (s, l["name"])
         # every provenance row is accounted for in one of the five kinds
         kinds = {r[1] for r in sh.provenance()}
-        assert kinds <= {"input", "not stated", "calculated", "modelled", "trace"}
+        assert kinds <= {"input", "not stated", "calculated", "modelled", "calibrated", "trace"}
 
 
 # ------------------------------------------------------------------ trace metadata matches the CSV files
@@ -343,7 +352,7 @@ def test_fills_validated_against_not_stated_paths():
     must_fail(mut(lambda r: r["modelled"]["H_donor_sheet"].update(fills=["structure.nonsense"])), what="fills an unregistered key")
     must_fail(mut(lambda r: r["modelled"]["H_donor_sheet"].update(interprets=["structure.nonsense"])), what="interprets an unstated path")
     # the same hypothesis on a sheet where the path IS 'not stated' is accepted (Csathy: layers not stated)
-    cs = copy.deepcopy(RAW("csathy-711")); cs["modelled"]["H_donor_sheet"]["fills"] = ["structure.layers"]; sheets.Sheet("synthetic", cs)
+    cs = copy.deepcopy(RAW_PRE()); cs["modelled"]["H_donor_sheet"]["fills"] = ["structure.layers"]; sheets.Sheet("synthetic", cs)
     # a path stated in the layers but marked not stated in the scalar section cannot occur: layers stated -> refused (above)
     # supplies / uses_calculated / params are validated
     must_fail(mut(lambda r: r["modelled"]["H_donor_sheet"].update(supplies=["something_else"])), what="supplies an unregistered model quantity")
@@ -371,9 +380,18 @@ def _calibrated_raw(**over):
     return r
 
 
-def test_no_sheet_is_calibrated_yet():
-    for s, sh in LOAD.items(): assert sh.calibrated == {}, (s, "no value may be calibrated before dis-donors is accepted and xv-mobility agrees")
-    for s in SAMPLES: assert not any(h.get("kind") == "calibrated" for h in RAW(s)["modelled"].values())
+def test_only_csathy_is_calibrated_and_provisionally():
+    """After cb224d5 (stage-1, PROVISIONAL): exactly csathy-711 carries a calibrated entry, labelled PROVISIONAL and calibrated on mu(B=0); no entry of any
+    sheet is checked against the stated mobility (a calibrated quantity is no check); the other three sheets carry none."""
+    for s, sh in LOAD.items():
+        assert set(sh.calibrated) == ({"H_background_calibrated"} if s == "csathy-711" else set()), s
+        assert [n for n, h in RAW(s)["modelled"].items() if h.get("kind") == "calibrated"] == list(sh.calibrated), s
+        for n, h in RAW(s)["modelled"].items():
+            if h["check"]["against"] == "input:electrons.mobility_cm2_per_Vs":
+                assert s != "csathy-711", (s, n, "nothing may be checked against mu once it is the calibration")
+    h = LOAD["csathy-711"].calibrated["H_background_calibrated"]
+    assert "PROVISIONAL" in h.statement and h.calibrated_on["label"] == "mu(B=0)" and h.calibrated_on["quantity"] == "electrons.mobility_cm2_per_Vs"
+    assert h.independent_of_stated_mobility is False
 
 
 def test_calibrated_entry_supported_by_reader():
@@ -415,7 +433,7 @@ def must_choice_error(path, choices, what):
 
 
 def test_adapter_rejects_out_of_scan_and_unknown_choices():
-    P = PATH("csathy-711")
+    P = CS_PRE
     disorder.load_sheet(P, CS_OK)                                               # a fully declared choice is accepted
     must_choice_error(P, {**CS_OK, "H_spacer": 1.0}, "1 nm spacer is outside the declared scan")
     must_choice_error(P, {**CS_OK, "H_donor_sheet": 500.0}, "500 cm^-2 donors is outside the declared scan")
@@ -437,7 +455,7 @@ def test_adapter_rejects_out_of_scan_and_unknown_choices():
 
 def test_adapter_carries_provenance_and_actual_background_regions():
     w = 49e-9
-    m = disorder.load_sheet(PATH("csathy-711"), CS_OK)
+    m = disorder.load_sheet(CS_PRE, CS_OK)
     assert [(r[0].split(" [")[0], r[1], r[2], r[3]) for r in m.bg_regions] == [
         ("GaAs well", 1.25e19, 0.0, w), ("AlGaAs barrier front", 2.5e19, -200e-9, 0.0), ("AlGaAs barrier back", 2.5e19, w, w + 200e-9)]
     assert m.provenance["n"]["status"] == "stated" and m.provenance["temperature"]["status"] == "stated"
@@ -447,18 +465,18 @@ def test_adapter_carries_provenance_and_actual_background_regions():
     assert m.sheet.n_bg is None and m.sheet.bg_slab is None and m.sheet.corr_model == "uncorrelated" and m.sheet.measured_mu_cm2Vs == 35.0e6
     assert math.isclose(m.sheet.n, 1.01e15) and math.isclose(m.sheet.n_d, 1.01e15) and math.isclose(m.sheet.temperature_K, 7.6e-3)
     # the model follows the sheet's hypotheses: a different depth, pairing or pair changes the consumer's regions
-    r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_background_regions"]["params"]["barrier_depth_nm"] = 400.0
+    r = copy.deepcopy(RAW_PRE()); r["modelled"]["H_background_regions"]["params"]["barrier_depth_nm"] = 400.0
     m4 = disorder.load_sheet(sheets.Sheet("synthetic", r), CS_OK)
     assert max(x[3] for x in m4.bg_regions) == w + 400e-9 and len(m4.bg_regions) == 5
-    r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_background_GaAs"]["scan"] = [3.0e13, 4.0e13]
+    r = copy.deepcopy(RAW_PRE()); r["modelled"]["H_background_GaAs"]["scan"] = [3.0e13, 4.0e13]
     m5 = disorder.load_sheet(sheets.Sheet("synthetic", r), {**CS_OK, "H_background_GaAs": 4.0e13})
     assert m5.bg_regions[0][1] == 4.0e19 and m5.bg_regions[1][1] == 2.5e19
     for key, bad in (("pairing", "cross"),):
-        r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_background_regions"]["params"][key] = bad
+        r = copy.deepcopy(RAW_PRE()); r["modelled"]["H_background_regions"]["params"][key] = bad
         try: disorder.load_sheet(sheets.Sheet("synthetic", r), CS_OK)
         except disorder.UnsupportedSample: pass
         else: raise AssertionError("unsupported pairing accepted")
-    r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_background_AlGaAs"]["scan"] = [2.0e13]
+    r = copy.deepcopy(RAW_PRE()); r["modelled"]["H_background_AlGaAs"]["scan"] = [2.0e13]
     try: disorder.spec(sheets.Sheet("synthetic", r))
     except disorder.UnsupportedSample: pass
     else: raise AssertionError("unequal paired scans accepted")
@@ -470,15 +488,15 @@ def test_adapter_rejects_unsupported_samples():
         try: disorder.load_sheet(path, {})
         except disorder.UnsupportedSample: pass
         else: raise AssertionError("willett-1987 has no disorder hypotheses: must be refused")
-    r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_donor_statistics"]["params"]["model"] = "suppressed-longwave"
+    r = copy.deepcopy(RAW_PRE()); r["modelled"]["H_donor_statistics"]["params"]["model"] = "suppressed-longwave"
     try: disorder.load_sheet(sheets.Sheet("synthetic", r), CS_OK)
     except disorder.UnsupportedSample: pass
     else: raise AssertionError("correlated donors accepted")
-    r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_roughness_omitted"]["value"] = "included"
+    r = copy.deepcopy(RAW_PRE()); r["modelled"]["H_roughness_omitted"]["value"] = "included"
     try: disorder.spec(sheets.Sheet("synthetic", r))
     except disorder.UnsupportedSample: pass
     else: raise AssertionError("roughness hypothesis other than 'omitted' accepted")
-    r = copy.deepcopy(RAW("csathy-711")); del r["modelled"]["H_donor_mirror"]
+    r = copy.deepcopy(RAW_PRE()); del r["modelled"]["H_donor_mirror"]
     try: disorder.spec(sheets.Sheet("synthetic", r))
     except disorder.UnsupportedSample: pass
     else: raise AssertionError("missing mirror reduction accepted")
@@ -508,7 +526,7 @@ def test_full_remote_plus_background_path_matches_dis_donors_direct():
     """The adapter's total (remote + well + both barriers) equals the same terms evaluated directly with dis_donors (imported, read-only)."""
     import copy as _c
     mat = dd.load_materials(str(ROOT / "data/materials/gaas.toml"))
-    m = disorder.load_sheet(PATH("csathy-711"), CS_OK)
+    m = disorder.load_sheet(CS_PRE, CS_OK)
     s = m.sheet; rt = rq = 0.0
     lt = dd.lifetimes(lambda q: dd.S_remote(q, s, mat), s, mat); rt += lt["rate_t"]; rq += lt["rate_q"]
     for (lab, nbg, z0, z1) in m.bg_regions:
@@ -529,7 +547,7 @@ def test_mirror_reduction_is_exact_only_for_equal_setbacks():
     """Two planes of N_d/2 at setbacks d_s on both sides equal one sheet N_d at d_s (symmetric envelope); unequal setbacks do not."""
     import copy as _c
     mat = dd.load_materials(str(ROOT / "data/materials/gaas.toml"))
-    m = disorder.load_sheet(PATH("csathy-711"), CS_OK); s = m.sheet; w = s.width; delta = 1e-9
+    m = disorder.load_sheet(CS_PRE, CS_OK); s = m.sheet; w = s.width; delta = 1e-9
     one = dd.lifetimes(lambda q: dd.S_remote(q, s, mat), s, mat)["rate_t"]
     def plane(z, n_plane):                      # a thin slab of thickness delta carrying n_plane per m^2
         sb = _c.copy(s); sb.bg_slab = (z - delta / 2, z + delta / 2)
@@ -560,10 +578,12 @@ def test_mobility_scan_uses_the_sheets_hypotheses():
     import mobility_check as mc
     src = (ROOT / "src/gt-sheets/mobility_check.py").read_text()
     assert "BG_LOW" not in src and "BG_HIGH" not in src and "1.25e13" not in src and "200e-9" not in src
-    sp = disorder.spec(LOAD["csathy-711"])
+    live = disorder.spec(LOAD["csathy-711"])                                   # calibrated: no background scan on the live sheet
+    assert live.bg_pairs is None and live.bg_calibrated == "H_background_calibrated" and live.barrier_depth_nm == 200.0 and mc.scan_cases("csathy-711") == []
+    sp = disorder.spec(sheets.load(CS_PRE))                                    # the pre-calibration sheet (fixture) has the scan pairs
     assert sp.bg_pairs == ((1.0e13, 2.0e13), (1.25e13, 2.5e13)) and sp.barrier_depth_nm == 200.0 and sp.distance[1] == [217.395, 256.595, 259.395]
     assert disorder.spec(LOAD["chung-2021-n1.0"]).distance == ("H_donor_plane", None, "donor_layer_centre_from_well_edge_nm")
-    counts = {s: mc.scan_cases(s) for s in mc.SAMPLES}
+    counts = {s: mc.scan_cases(s, CS_PRE if s == "csathy-711" else None) for s in mc.SAMPLES}      # csathy-711 on the fixture
     assert {s: len(c) for s, c in counts.items()} == {"csathy-711": 12, "chung-2021-n1.0": 4, "pan-2003-n1.0": 8} and sum(map(len, counts.values())) == 24
     for s, cases in counts.items():
         spec_s = cases[0]["spec"]
@@ -587,6 +607,17 @@ def test_mobility_scan_main_runs_into_a_temporary_output():
         lines = [l for l in out.read_text().splitlines() if not l.startswith("#")]
     assert len(rows) == 4 and len(lines) == 5 and {r["barrier_depth_nm"] for r in rows} == {200.0}
     assert all(0 < r["mu_dd"] < r["mu_c22"] for r in rows) and all(math.isclose(r["mu_stated"], 36.0e6) for r in rows)
+
+
+def test_mobility_scan_records_the_skip_of_a_calibrated_sample(capsys=None):
+    """csathy-711 is calibrated: main() skips it VISIBLY (printed and written into the CSV header), it is not silently dropped; the other sample still runs."""
+    import mobility_check as mc, tempfile, io, contextlib
+    with tempfile.TemporaryDirectory() as td:
+        out = Path(td) / "scan.csv"; buf = io.StringIO()
+        with contextlib.redirect_stdout(buf): rows = mc.main(str(out), samples=["csathy-711", "chung-2021-n1.0"])
+        head = [l for l in out.read_text().splitlines() if l.startswith("#")]
+    assert {r["sample"] for r in rows} == {"chung-2021-n1.0"}
+    assert any("csathy-711: SKIPPED" in l for l in head) and "csathy-711: SKIPPED" in buf.getvalue()
 
 
 def test_no_test_reads_the_ignored_scratch_directory():
@@ -655,32 +686,32 @@ def test_near_miss_check_targets_are_refused_by_the_reader():
 
 # ------------------------------------------------------------------ review round 2, finding 2: out-of-contract adapter choices raise
 def test_adapter_central_goes_through_the_scan_membership_check():
-    r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_spacer"]["central"] = 1.0                    # the reviewer's 1 nm case
+    r = copy.deepcopy(RAW_PRE()); r["modelled"]["H_spacer"]["central"] = 1.0                    # the reviewer's 1 nm case
     sh = sheets.Sheet("synthetic", r)
     must_choice_error(sh, {**CS_OK, "H_spacer": "central"}, "central = 1 nm is not in the declared scan 217.395 / 256.595 / 259.395 nm")
-    r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_donor_sheet"]["central"] = 5.0e11             # a central outside its scan, another quantity
+    r = copy.deepcopy(RAW_PRE()); r["modelled"]["H_donor_sheet"]["central"] = 5.0e11             # a central outside its scan, another quantity
     must_choice_error(sheets.Sheet("synthetic", r), {**CS_OK, "H_donor_sheet": "central"}, "central donor sheet outside the scan")
-    r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_background_GaAs"]["central"] = 9.0e13
+    r = copy.deepcopy(RAW_PRE()); r["modelled"]["H_background_GaAs"]["central"] = 9.0e13
     must_choice_error(sheets.Sheet("synthetic", r), {**CS_OK, "H_background_GaAs": "central"}, "central GaAs density outside the scan")
-    r = copy.deepcopy(RAW("csathy-711")); del r["modelled"]["H_spacer"]["central"]
+    r = copy.deepcopy(RAW_PRE()); del r["modelled"]["H_spacer"]["central"]
     must_choice_error(sheets.Sheet("synthetic", r), {**CS_OK, "H_spacer": "central"}, "no central and a three-valued scan")
     # an in-scan central is still accepted and resolved to its number
-    m = disorder.load_sheet(PATH("csathy-711"), {**CS_OK, "H_spacer": "central"})
+    m = disorder.load_sheet(CS_PRE, {**CS_OK, "H_spacer": "central"})
     assert math.isclose(m.sheet.d_s, 256.595e-9) and m.choices["H_spacer"] == 256.595 and m.requested["H_spacer"] == "central"
     # non-numeric / non-finite / boolean choices
     for bad in (float("nan"), float("inf"), True, None, [256.595]):
-        must_choice_error(PATH("csathy-711"), {**CS_OK, "H_spacer": bad}, f"choice {bad!r}")
+        must_choice_error(CS_PRE, {**CS_OK, "H_spacer": bad}, f"choice {bad!r}")
 
 
 def test_adapter_rejects_unphysical_slab_depth_and_other_declared_numbers():
     for depth in (-200.0, 0.0, float("nan"), float("inf")):
-        r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_background_regions"]["params"]["barrier_depth_nm"] = depth
+        r = copy.deepcopy(RAW_PRE()); r["modelled"]["H_background_regions"]["params"]["barrier_depth_nm"] = depth
         sh = sheets.Sheet("synthetic", r)
         for call in (lambda: disorder.spec(sh), lambda: disorder.load_sheet(sh, CS_OK)):
             try: call()
             except disorder.UnsupportedSample as e: assert "barrier_depth_nm" in str(e), str(e)
             else: raise AssertionError(f"slab depth {depth!r} accepted: both barriers would be dropped or unbounded")
-    r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_background_regions"]["params"]["barrier_depth_nm"] = "200"
+    r = copy.deepcopy(RAW_PRE()); r["modelled"]["H_background_regions"]["params"]["barrier_depth_nm"] = "200"
     try: disorder.spec(sheets.Sheet("synthetic", r))
     except disorder.UnsupportedSample: pass
     else: raise AssertionError("text depth accepted")
@@ -690,7 +721,7 @@ def test_adapter_rejects_unphysical_slab_depth_and_other_declared_numbers():
             except ValueError: pass
             else: raise AssertionError(f"depth {bad} accepted by a builder")
     for path, val in (("H_spacer", -5.0), ("H_donor_sheet", 0.0)):
-        r = copy.deepcopy(RAW("csathy-711")); r["modelled"][path]["scan"] = [val, 256.595]
+        r = copy.deepcopy(RAW_PRE()); r["modelled"][path]["scan"] = [val, 256.595]
         try: disorder.spec(sheets.Sheet("synthetic", r))
         except disorder.UnsupportedSample: pass
         else: raise AssertionError(f"declared {path} scan value {val} accepted")
@@ -703,10 +734,10 @@ def test_adapter_rejects_caller_values_for_a_calibrated_entry():
         must_choice_error(sh, {**ch, "H_background_calibrated": bad}, f"caller value {bad!r} for the fixed calibrated entry")
     assert "H_background_calibrated" not in base.choices and base.bg_regions[0][1] == 7.0e18 and base.provenance["background"]["status"] == "calibrated"
     # the model never records a caller value that it did not use
-    m = disorder.load_sheet(PATH("csathy-711"), CS_OK)
+    m = disorder.load_sheet(CS_PRE, CS_OK)
     assert m.choices == {"H_donor_sheet": 1.01e11, "H_spacer": 256.595, "H_background_GaAs": 1.25e13, "H_background_AlGaAs": 2.5e13} and m.requested == CS_OK
     # a stated value cannot be 'chosen': Csathy's density / temperature are inputs, the hypotheses H_density / H_temperature do not exist for it
-    must_choice_error(PATH("csathy-711"), {**CS_OK, "H_density": 1.0e11}, "choice for a quantity the sheet states")
+    must_choice_error(CS_PRE, {**CS_OK, "H_density": 1.0e11}, "choice for a quantity the sheet states")
 
 
 # ------------------------------------------------------------------ review round 2, finding 1: Nakamura's typical excitation current is context
@@ -735,7 +766,7 @@ def test_mirror_reduction_depends_only_on_the_sum_of_densities_at_equal_setbacks
     """Equal densities are sufficient but not necessary: independent planes at equal setbacks (symmetric envelope) with ANY split of N_d equal one sheet N_d."""
     import copy as _c
     mat = dd.load_materials(str(ROOT / "data/materials/gaas.toml"))
-    m = disorder.load_sheet(PATH("csathy-711"), CS_OK); s = m.sheet; w = s.width; delta = 1e-9
+    m = disorder.load_sheet(CS_PRE, CS_OK); s = m.sheet; w = s.width; delta = 1e-9
     one = dd.lifetimes(lambda q: dd.S_remote(q, s, mat), s, mat)["rate_t"]
     def plane(z, n_plane):
         sb = _c.copy(s); sb.bg_slab = (z - delta / 2, z + delta / 2)
@@ -758,14 +789,19 @@ def test_depth_cutoff_is_sheet_driven():
     for s in SAMPLES:
         m = dc.central_model(s); sh = LOAD[s]
         sp = disorder.spec(sh)
-        assert m.sheet.d_s > 0 and m.bg_regions[0][1] == sh.hypothesis("H_background_GaAs").central * 1e6
-        assert m.bg_regions[1][1] == sh.hypothesis("H_background_AlGaAs").central * 1e6
+        assert m.sheet.d_s > 0
+        if sp.bg_calibrated:                                                       # csathy-711 after cb224d5: the calibrated entry, not a scan pair
+            hc = sh.hypothesis(sp.bg_calibrated)
+            assert m.bg_regions[0][1] == hc.value * 1e6 and math.isclose(m.bg_regions[1][1], hc.params["barrier_over_well"] * hc.value * 1e6)
+        else:
+            assert m.bg_regions[0][1] == sh.hypothesis("H_background_GaAs").central * 1e6
+            assert m.bg_regions[1][1] == sh.hypothesis("H_background_AlGaAs").central * 1e6
         if sp.distance[1] is not None: assert math.isclose(m.sheet.d_s * 1e9, sh.hypothesis(sp.distance[0]).central)
         # the sheet methods point at the script and the 3200 nm reference
         h = sh.hypothesis("H_background_regions")
         assert "src/gt-sheets/depth_cutoff.py" in h.check["method"] and "3200 nm" in h.check["method"] and "3200 nm" in h.check["result"], s
     # a changed sheet changes the case: a different central spacer
-    r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_spacer"]["central"] = 217.395
+    r = copy.deepcopy(RAW_PRE()); r["modelled"]["H_spacer"]["central"] = 217.395
     cm = disorder.load_sheet(sheets.Sheet("synthetic", r), dc.central_choices(disorder.spec(sheets.Sheet("synthetic", r))))
     assert math.isclose(cm.sheet.d_s, 217.395e-9)
     # the depths in the sheets' statements are the ones the script reports (full table: scratch output of the script, regenerated by the node)
@@ -804,7 +840,7 @@ CS_BASE = {"H_donor_sheet": "central", "H_spacer": "central"}
 
 def _synthetic_csathy_raw(scans=False):
     """A copy of the Csathy sheet with a stated mobility of 33e6 (synthetic) and no check against it; the scan background hypotheses are removed unless `scans`."""
-    r = copy.deepcopy(RAW("csathy-711"))
+    r = copy.deepcopy(RAW_PRE())
     r["inputs"]["electrons"]["mobility_cm2_per_Vs"]["value"] = MOB_TARGET
     for n, h in r["modelled"].items():
         if h["check"]["against"] == "input:electrons.mobility_cm2_per_Vs":
@@ -828,7 +864,7 @@ def _writer_entry(depth_nm):
 def _roundtrip(entry, scans=False):
     """Writer entry -> TOML file (the repository's Csathy sheet with the synthetic substitutions + the entry) -> reader (sheets.load); returns (path, Sheet)."""
     import re
-    src = PATH("csathy-711").read_text().replace("mobility_cm2_per_Vs = { value = 35.0e6", f"mobility_cm2_per_Vs = {{ value = {MOB_TARGET:g}")
+    src = CS_PRE.read_text().replace("mobility_cm2_per_Vs = { value = 35.0e6", f"mobility_cm2_per_Vs = {{ value = {MOB_TARGET:g}")
     assert f"{MOB_TARGET:g}" in src
     src = src.replace('against = "input:electrons.mobility_cm2_per_Vs"', 'against = "none stated"')
     if not scans:
@@ -920,10 +956,10 @@ def test_adapter_refuses_a_calibrated_entry_that_is_not_about_the_background():
 
 # ------------------------------------------------------------------ review round 1 (gt-sheets-2), minor items: exact scan membership; no vanishing slabs
 def test_scan_membership_is_exact_for_numbers_and_central():
-    P = PATH("csathy-711")
+    P = CS_PRE
     for near in (256.5950001, 256.595 * (1 + 1e-12), 256.595 * (1 - 1e-12)):
         must_choice_error(P, {**CS_OK, "H_spacer": near}, f"{near!r} is not the declared scan value 256.595")
-        r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_spacer"]["central"] = near
+        r = copy.deepcopy(RAW_PRE()); r["modelled"]["H_spacer"]["central"] = near
         must_choice_error(sheets.Sheet("synthetic", r), {**CS_OK, "H_spacer": "central"}, f"central {near!r} is not a scan value")
     m = disorder.load_sheet(P, CS_OK)
     assert m.choices["H_spacer"] == 256.595 == m.requested["H_spacer"]                                # the resolved value IS the number the caller gave
@@ -937,7 +973,7 @@ def test_every_positive_barrier_depth_keeps_its_slabs():
         front = [r for r in regs if r[2] < 0]; back = [r for r in regs if r[2] >= 49e-9]
         assert math.isclose(-min(r[2] for r in front), depth_m, rel_tol=1e-12) and math.isclose(max(r[3] for r in back) - 49e-9, depth_m, rel_tol=1e-6, abs_tol=0.0)   # w + depth is rounded at ulp(w) ~ 7e-24 m
         assert all(r[3] > r[2] for r in regs), regs
-    r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_background_regions"]["params"]["barrier_depth_nm"] = 1e-7      # 1e-16 m
+    r = copy.deepcopy(RAW_PRE()); r["modelled"]["H_background_regions"]["params"]["barrier_depth_nm"] = 1e-7      # 1e-16 m
     m = disorder.load_sheet(sheets.Sheet("synthetic", r), CS_OK)
     assert len(m.bg_regions) == 3                                                                       # the well and BOTH barriers: nothing silently dropped
 

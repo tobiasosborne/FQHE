@@ -80,7 +80,8 @@ end
     @testset "hypotheses: names, checks, fills only unstated inputs" begin
         for s in SAMPLES, (name, h) in SH[s].hypotheses
             @test startswith(name, "H_")
-            @test all(k -> haskey(h.check, k) && !isempty(h.check[k]), ("method", "against", "status", "result"))
+            # a provisional calibrated entry's check has not been run: its `result` is empty while its status is "pending"
+            @test all(k -> haskey(h.check, k) && (!isempty(h.check[k]) || (k == "result" && h.entry_kind == "calibrated" && h.check["status"] == "pending")), ("method", "against", "status", "result"))
             @test !isempty(h.basis) && !isempty(h.error) && !isempty(h.reasoning)
             @test all(p -> p in SH[s].not_stated, h.fills)
         end
@@ -116,8 +117,12 @@ end
             ok
         end
     end
-    @testset "calibrated kind: supported, never populated" begin
-        for s in SAMPLES; @test isempty(Sheets.calibrated(SH[s])); end
+    @testset "calibrated kind: supported; only csathy-711 populated (provisional)" begin
+        # after cb224d5 exactly csathy-711 carries a calibrated entry: PROVISIONAL, calibrated on mu(B=0); nothing is checked against mu (any sheet)
+        for s in SAMPLES; @test (collect(keys(Sheets.calibrated(SH[s]))) == (s == "csathy-711" ? ["H_background_calibrated"] : String[])); end
+        hcs = Sheets.calibrated(SH["csathy-711"])["H_background_calibrated"]
+        @test occursin("PROVISIONAL", hcs.statement) && hcs.calibrated_on["label"] == "mu(B=0)"
+        @test all(h.check["against"] != "input:electrons.mobility_cm2_per_Vs" for h in values(SH["csathy-711"].hypotheses))
         @test !refuses(raw -> cal!(raw))
         tmp = tempname() * ".toml"
         raw = TOML.parsefile(path("chung-2021-n1.0")); cal!(raw); open(tmp, "w") do io; TOML.print(io, raw); end

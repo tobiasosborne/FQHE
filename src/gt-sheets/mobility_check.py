@@ -58,12 +58,13 @@ def c22_mobility(n, w, s_spacer, n_ri, bg_gaas, bg_algaas, depth_nm=None):
     return dict(mu_total=mu(r_ri + r_g + r_a), mu_remote=mu(r_ri), mu_bg=mu(r_g + r_a))
 
 
-def scan_cases(name):
+def scan_cases(name, path=None):
     """The scan of one sheet as a list of cases (no physics is evaluated here): every combination of the sheet's declared donor-sheet scan,
     donor-distance scan (or its calculated distance) and background PAIRS, as the choices `disorder.load_sheet` is called with.  Read from the sheet
     through disorder.spec; used by main() and by the tests (which validate these inputs in memory, without a stored output)."""
-    path = ROOT / f"data/samples/{name}/sheet.toml"
+    path = Path(path) if path else ROOT / f"data/samples/{name}/sheet.toml"     # `path`: a stand-in sheet (tests use the pre-calibration fixture)
     sh = sheets.load(path); sp = disorder.spec(sh)
+    if sp.bg_pairs is None: return []     # a calibrated sample (kind = "calibrated") has no background scan; main() records the skip
     d_list = sp.distance[1] if sp.distance[1] is not None else [sh.calculated(sp.distance[2]).value]
     cases = []
     for d_nm, nd, (ip, (g, a_)) in itertools.product(d_list, sp.donor_sheet[1], list(enumerate(sp.bg_pairs))):
@@ -77,9 +78,13 @@ def main(out, samples=None):
     mat_hash = hashlib.sha256((ROOT / "src/dis-donors/dis_donors.py").read_bytes()).hexdigest()
     try: commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     except Exception: commit = "?"
-    rows = []
+    rows, skipped = [], []
     for name in (samples or SAMPLES):
-        for c in scan_cases(name):
+        cases = scan_cases(name)
+        if not cases:
+            skipped.append(f"{name}: SKIPPED, background calibrated on mu(B=0) ({disorder.spec(sheets.load(ROOT / f'data/samples/{name}/sheet.toml')).bg_calibrated}); no background scan, and mu is no longer a check")
+            print(skipped[-1])
+        for c in cases:
             sh, sp, ch, d_nm, nd, ip, g, a_ = c["sheet"], c["spec"], c["choices"], c["d_nm"], c["nd"], c["ip"], c["g"], c["a"]
             mu_st = sh.input("electrons.mobility_cm2_per_Vs")
             model = disorder.load_sheet(sh, ch)                    # validated against the declared scans, regions from the hypotheses
@@ -95,6 +100,7 @@ def main(out, samples=None):
     hdr = list(rows[0].keys())
     with open(out, "w") as f:
         f.write(f"# gt-sheets mobility check; dis_donors.py sha256 {mat_hash}; repo commit {commit}; materials data/materials/gaas.toml; roughness omitted; T=0 Born\n")
+        for sk in skipped: f.write(f"# {sk}\n")
         f.write(",".join(hdr) + "\n")
         for r in rows: f.write(",".join(f"{r[k]:.6g}" if isinstance(r[k], float) else str(r[k]) for k in hdr) + "\n")
     # scales for the envelope hypothesis

@@ -1,0 +1,246 @@
+# Sample sheet, schema v1 (data/samples/SCHEMA.md; reader src/gt-sheets/sheets.py).  Node: gt-sheets.
+# Sample of Huang et al. (Nat. Commun. 15, 1461, 2024) and Hussain et al. (PNAS Nexus 4, pgaf254, 2025).  Target T-A (primary).
+# RULES (SCHEMA.md): [inputs.*] holds only what the sample's own source states, each value with its source location; unknown = the string "not stated".
+#   Calculated, trace-derived and modelled values live in [calculated], [trace.*], [modelled.*]; [context] holds other samples' values and is never used.
+
+[schema]
+version = 1
+
+[sources]
+H25 = { cite = "W. Hussain, H. Huang, L.N. Pfeiffer, K.W. West, K.W. Baldwin, G.A. Csathy, PNAS Nexus 4, pgaf254 (2025)", local = "refs/hussain-2025-711-pnasnexus/paper.txt" }
+H24 = { cite = "H. Huang, W. Hussain, S.A. Myers, L.N. Pfeiffer, K.W. West, K.W. Baldwin, G.A. Csathy, Nat. Commun. 15, 1461 (2024)", local = "refs/huang-2024-sixflux-natcomm/paper.txt" }
+C21 = { cite = "Y.J. Chung et al., Nat. Mater. 20, 632 (2021), main text and Methods", local = "refs/chung-2021-ultrahq-2010.02283/paper.txt" }
+C21-SI = { cite = "Y.J. Chung et al., Nat. Mater. 20, 632 (2021), Supplementary Information (Fig. S3, Table S1)", local = "refs/chung-2021-ultrahq-2010.02283/supplement_nmat_MOESM1.pdf" }
+C22 = { cite = "Y.J. Chung, A. Gupta, K.W. Baldwin, K.W. West, M. Shayegan, L.N. Pfeiffer, Phys. Rev. B 106, 075134 (2022)", local = "refs/chung-2022-understanding-limits-2206.13902/paper.txt" }
+GAAS = { cite = "data/materials/gaas.toml (node gt-materials)", local = "data/materials/gaas.toml" }
+
+[identity]
+name = "csathy-711"
+material = "GaAs/AlGaAs, electron gas (2DEG)"
+carrier = "electrons"
+open_dataset = "Zenodo doi:10.5281/zenodo.16236508 (CC-BY-4.0); trace = Fig. 1 (Fig1.xlsx); Fig. 2 (fig2.xlsx) is the 5.90-6.95 T window at four temperatures"
+grown_by_stated = "Pfeiffer, West, Baldwin (author list of [H25]/[H24]); [H24] p. 1: 'a GaAs/AlGaAs sample that belongs to the newest generation of samples of the highest quality', citing [C21]"
+same_wafer_as_chung_2021 = "NOT established (same growth series, similar density and well width; wafer identity is not stated in any source)"
+traces = ["rxx.csv", "rxy.csv"]
+
+# ----------------------------------------------------------------------------- INPUTS: only what the source states
+[inputs.electrons]
+n_per_cm2 = { value = 1.01e11, source = "H25 Methods, first paragraph: 'a density of 1.01 x 10^11 /cm^2'; H24 p. 1 (introduction), same value" }
+mobility_cm2_per_Vs = { value = 35.0e6, source = "H25 Methods, first paragraph: 'low-temperature mobility 35 x 10^6 cm^2/Vs'; H24 p. 1, same value", note = "temperature of the mobility measurement is not stated" }
+mobility_temperature_K = "not stated"
+quantum_lifetime_ps = "not stated"
+
+[inputs.structure]
+description = { value = "single GaAs quantum well; nothing else about the layer structure is stated", source = "H25 Methods, first paragraph ('confined to a 49 nm wide quantum well'); H24 p. 1" }
+well_width_nm = { value = 49.0, source = "H25 Methods, first paragraph; H24 p. 1" }
+layers = "not stated"
+donor_sheet_density_per_cm2 = "not stated"
+background_impurity_density_per_cm3 = "not stated"
+growth_substrate_temperature_C = "not stated"
+
+[inputs.measurement]
+temperature_mK = { value = 7.6, source = "H25 Fig. 1 caption and Results ('Data were taken at 7.6 mK'; He-3 immersion cell)" }
+wiring = { value = "van der Pauw geometry", source = "H24 Methods, first paragraph" }
+piece_shape = "not stated"
+piece_size_mm = "not stated"
+contacts = "not stated"
+contact_configuration_of_traces = "not stated"
+hall_bar_width_um = "not stated"
+hall_bar_length_um = "not stated"
+illumination = { value = "none: 'our sample was cooled in dark'", source = "H24 Methods, first paragraph" }
+excitation_current_nA = { value = 3.0, source = "H25 Methods, first paragraph; H24 Methods, first paragraph" }
+excitation_frequency_Hz = { value = 13.0, source = "H25 Methods, first paragraph; H24 Methods, first paragraph" }
+
+# ----------------------------------------------------------------------------- CALCULATED (none: the stack is not stated)
+
+# ----------------------------------------------------------------------------- TRACE metadata and trace-derived values (never inputs)
+[trace.rxx]
+file = "rxx.csv"
+channel = "R_xx"
+B_min_T = 2.0
+B_max_T = 8.0
+n_points = 6001
+note = "Fig. 1 of [H25] (Fig1.xlsx), unscaled; covers nu = 2 ... 0.52; does NOT include nu = 1/3 (about 12.5 T) nor B < 2 T; R_xx is a van der Pauw-configuration resistance, not rho_xx L/W"
+
+[trace.rxy]
+file = "rxy.csv"
+channel = "R_xy"
+B_min_T = 2.0
+B_max_T = 8.0
+n_points = 6001
+Rxy_sign = "positive for B > 0 in the file (dictionary sign); the laboratory voltage-lead polarity is not stated by H24/H25"
+note = "R_xy increases overall from 0.5 to 1.9 h/e^2 but is not monotonic (1631 of 6000 consecutive steps are downward)"
+
+[trace.derived_checks]
+file = "rxx.csv, rxy.csv"
+n_h_over_e_T = 4.177024        # n h/e for the stated n = 1.01e11 cm^-2 (nu = 1/3 would be at 12.531 T)
+nu1_contiguous_plateau_window_T = [4.128, 4.187]   # |R_xy/R_K - 1| < 2e-4, contiguous around n h/e; midpoint implies n = 1.005e11 cm^-2 (0.5% below the stated value)
+Rxx_noise_window_T = [4.1, 4.3]                    # central nu = 1 plateau; R_xx in -1.08 .. +1.03 Ohm there
+matched_point_7_11 = "R_xx dip associated with 7/11 at 6.590 T in Fig. 1 (R_xx = 113.88 Ohm, R_xy = 1.56896 h/e^2); the same point is at 6.555 T in Fig. 2d, which H25 rescales by 0.5% in density"
+Rxy_over_RK_at_features = "nu=2: 0.49904 (nominal 0.5); nu=1: 1.00004; nu=2/3: 1.50038; nu=3/5: 1.66710 (nodes/gt-experiment-data.md, checks 1)"
+
+# ----------------------------------------------------------------------------- CONTEXT (other samples; never used as input)
+[context]
+used_as_input = false
+chung_2021_series_row_n_1_00 = "C21-SI Table S1: n = 1.00e11, mu = 36.0e6, s1 = 136 nm, s2 = 120 nm, w = 50.0 nm; doping-well stack AlAs 1.98 / Si:GaAs 2.83 / AlAs 1.98 nm. A different sample of the same group; this sample's barrier, spacer and doping scheme are NOT stated (see modelled.H_spacer)"
+symmetric_note = "'symmetric' / 'doping well' for this device is unverified (not stated in H24/H25); it is true only of the C21 structure"
+source_of_nBI = "no source states a residual impurity density for this sample; the values used in [modelled] are from C22 (fitted to mobilities of other samples)"
+
+# ----------------------------------------------------------------------------- MODELLED: named hypotheses, each with value/scan, reasoning, basis, error and a check
+[modelled.H_envelope]
+fills = []
+statement = "The electron envelope in z is the ground state of an infinite square well of width inputs.structure.well_width_nm (dis-donors 'square-well'); barrier penetration and the Hartree potential of the electrons themselves are neglected."
+value = "infinite square well, width = inputs.structure.well_width_nm"
+reasoning = "The simplest envelope that needs no self-consistent solver; C22 Sec. V.1 treats the QW the same way ('for the sake of simplicity ... neglect such corrections')."
+basis = ["C22 Sec. V.1, text after Eq. (1) (p. 4)", "GAAS gaAs_band_edge_electron_mass (E_1 = pi^2 hbar^2 / 2 m* w^2)"]
+error = "E_1 = 2.3 meV and E_F = pi hbar^2 n / m* = 3.6 meV (m* = 0.067, w = 49 nm, n = 1.01e11 cm^-2) are comparable, so the neglected Hartree potential is NOT small; its effect on the form factors and on the mobility is unquantified here."
+independent_of_stated_mobility = true
+[modelled.H_envelope.check]
+method = "compare with the self-consistent envelope of th-model / sp-solver when available; until then the scan over H_spacer and H_background bounds the effect only indirectly"
+against = "none stated"
+status = "pending"
+result = "dis-donors (finite-thickness square-well envelope) and the C22 thin-layer formula agree in the thin limit (w = 0.5 nm: remote 0.999, background 0.97; thin_limit_check.py) but differ at w = 50 nm (remote 0.90, background 0.60): the finite thickness of the envelope changes the predicted mobility by tens of percent; the Hartree potential is not included in either; no self-consistent envelope has been run"
+
+[modelled.H_donor_sheet]
+fills = ["structure.donor_sheet_density_per_cm2"]
+unit = "cm^-2"
+scan = [1.01e11, 3.0e11]
+central = 1.01e11
+statement = "Total sheet density N_d of ionised remote donors, both sides together, scanned between N_d = n and N_d = 3.0e11 cm^-2."
+reasoning = "Charge neutrality: if all electrons come from modulation doping at least one ionised donor per electron is needed (N_d >= n); more are needed if charged defects elsewhere must be compensated. C22 takes the two cases N_RI = n and N_RI = 3.0e11 cm^-2 (the highest density of its sample series)."
+basis = ["C22 Sec. V.2, text around Eq. (4), p. 5 (N_RI >= n; Fig. 2(b) uses N_RI = n and 3.0e11 cm^-2)"]
+error = "Not measured for any sample of the series. The sample was cooled in the dark (inputs.measurement.illumination), so the ionised fraction may differ from the illuminated samples of C22. N_d enters the remote-impurity mobility as 1/N_d."
+independent_of_stated_mobility = true
+[modelled.H_donor_sheet.check]
+method = "zero-field mobility from dis-donors (remote + background terms) for each scan value, compared with the stated mobility; see nodes/gt-sheets.md, Mobility checks"
+against = "input:electrons.mobility_cm2_per_Vs"
+status = "not possible: every scan value fails the 25% tolerance mainly for background reasons (background-only mu 22-28e6 vs remote-only 87-419e6 cm^2/Vs), so the mobility cannot select N_d; N_d moves the prediction by up to 16% (24.99 vs 20.97e6 at d_s = 217.395 nm, low pair)"
+result = "dis-donors total mu = 20.4-26.0e6 (N_d = n) and 17.6-23.2e6 (N_d = 3.0e11 cm^-2) over the other scans, vs stated 35e6; C22 thin-layer formula 32.9-42.2e6 and 26.9-35.8e6. dis_donors.py working copy sha256 18ad65af (repo HEAD 9ed38b0; dis-donors is a draft under revision, re-run after it is accepted)"
+
+[modelled.H_background_GaAs]
+fills = ["structure.background_impurity_density_per_cm3"]
+supplies = ["background_density_GaAs_per_cm3"]
+unit = "cm^-3"
+scan = [1.0e13, 1.25e13]
+central = 1.25e13
+statement = "Residual (background) ionised impurity density inside the GaAs well, uniform, scanned between 1.0e13 and 1.25e13 cm^-3."
+reasoning = "Two published estimates for the growth series that H24 cites for this sample generation (C21): ~1e13 cm^-3 (C21) and 1.25e13 cm^-3 (C22 Fig. 2(a) caption). That this sample was grown in the same chamber under the same conditions is NOT stated."
+basis = ["C21 main text, Results (~1e13 /cm^3 residual impurity concentration in the GaAs QWs)", "C22 Fig. 2 caption (p. 4) and Eq. (2) (1.25e13 /cm^3 in the GaAs QW)"]
+error = "The pairs, the barrier depth and the donor statistics are defined once in H_background_regions / H_donor_statistics and shared by the check and its consumer. Both values were obtained from mu(n) data of the same sample family (C22 Fig. 2(a) fit; C21 by mu(n) models), so that family's mobilities informed them. Whether this sample (or the 36e6 sample of C21 Table S1) is among the fitted data is not stated. The mobility check below is therefore a CONSISTENCY check, not an independent one."
+independent_of_stated_mobility = false
+[modelled.H_background_GaAs.check]
+method = "as H_donor_sheet; additionally the independent implementation of C22 Eqs. (1)-(4) in src/gt-sheets/mobility_check.py"
+against = "input:electrons.mobility_cm2_per_Vs"
+status = "fail: with dis-donors no scan value gets within 25% of the stated mobility"
+result = "dis-donors total mu = 17.6-26.0e6 cm^2/Vs over the whole scan (N_d, d_s, background), predicted/stated = 0.50-0.74, roughness omitted. The C22 thin-layer formula gives 26.9-42.2e6 (brackets 35e6) because C22 fitted these n_BI with that zero-thickness formula (the values are formula-dependent); not independent (independent_of_stated_mobility = false). Diagnostic only, NOT an input: the GaAs density that would reproduce 35e6 at d_s = 256.6 nm and N_d = n is 7.2e12 cm^-3 in dis-donors (AlGaAs scaled with it) and 1.22e13 cm^-3 with the C22 formula. dis_donors.py working copy sha256 18ad65af (repo HEAD 9ed38b0; dis-donors is a draft under revision, re-run after it is accepted)"
+
+[modelled.H_background_AlGaAs]
+fills = ["structure.background_impurity_density_per_cm3"]
+supplies = ["background_density_AlGaAs_per_cm3"]
+unit = "cm^-3"
+scan = [2.0e13, 2.5e13]
+central = 2.5e13
+statement = "Residual ionised impurity density in the AlGaAs barriers, uniform, scanned between 2.0e13 and 2.5e13 cm^-3 (= 2 x the GaAs value of the same row)."
+reasoning = "C22 argues Al is a getter, so the barrier can carry more impurities than the well, and uses 2.5e13 cm^-3 (twice its GaAs value). The lower scan value 2.0e13 is 2 x 1.0e13 and has NO source of its own."
+basis = ["C22 Sec. V.1, text after Eq. (1) (Al as getter) and Fig. 2 caption, p. 4 (2.5e13 /cm^3 in the AlGaAs barrier)"]
+error = "As H_background_GaAs; the factor 2 between barrier and well is an assumption of C22."
+independent_of_stated_mobility = false
+[modelled.H_background_AlGaAs.check]
+method = "as H_background_GaAs"
+against = "input:electrons.mobility_cm2_per_Vs"
+status = "fail: as H_background_GaAs (the two background hypotheses are checked together)"
+result = "see H_background_GaAs; background-only dis-donors mu = 27.7e6 (low pair) / 22.1e6 (high pair) alone is already below the stated 35e6"
+
+[modelled.H_spacer]
+fills = []
+supplies = ["donor_distance_from_well_edge_nm"]
+unit = "nm"
+scan = [217.395, 256.595, 259.395]
+central = 256.595
+statement = "Supplies ONE number: the distance d_s from the well edge to the centre of the ionised donor sheet (the effective single sheet of H_donor_mirror). It does not supply a layer stack (the layers stay \"not stated\"). The value is the spacer sum s1+s2 of C21-SI Table S1 (rows n = 1.15e11 and 1.00e11, and the interpolation between them) plus 3.395 nm (AlAs 1.98 nm + half of the 2.83 nm Si:GaAs layer of Fig. S3), i.e. it ASSUMES this sample has the doping-well structure of that sample series."
+reasoning = "The barrier, spacer and doping scheme of THIS sample are not stated; H24 only places it in the newest sample generation of C21. C21-SI Table S1 lists (n, s1+s2): (1.15e11, 214 nm), (1.00e11, 256 nm). The stated n = 1.01e11 lies between the two rows, 6.7% of the way from 1.00 to 1.15 if s varies linearly with n, giving s = 253.2 nm; if s decreases monotonically with n it lies in [214, 256] nm. Scan values are the lower row (214 + 3.395), the interpolated value (253.2 + 3.395) and the n = 1.00 row (256 + 3.395)."
+basis = ["C21-SI Table S1 rows n = 1.15e11 and n = 1.00e11 (s1 + s2 = 214 nm and 256 nm)", "C21-SI Fig. S3 (stack AlAs 1.98 / Si:GaAs 2.83 / AlAs 1.98 nm)", "H24 p. 1 (citing C21 for the sample generation)"]
+error = "Sensitivity of the prediction to d_s is NOT negligible at the larger donor density: raising d_s from 217.395 to 259.395 nm raises the predicted mobility by 3-4% at N_d = n and by up to +10.4% (20.97 -> 23.15e6) at N_d = 3.0e11 cm^-2, where the remote share of the transport rate reaches 24.2% (the earlier statements <= 4% and < 10% held only for N_d = n). Wafer identity with the C21 row is NOT established; the doping scheme (doping well vs delta-doping) is not stated (the 3.4 nm of the stack is <= 1.6% of d_s and is inside the scan). The sample's well width (49 nm) differs from the 50.0 nm of the n = 1.00 row, so its spacer may differ from the interpolation."
+independent_of_stated_mobility = true
+[modelled.H_spacer.check]
+method = "zero-field mobility versus d_s over the scan (dis-donors), compared with the stated mobility; the stated mobility is NOT used to choose a value inside the scan"
+against = "input:electrons.mobility_cm2_per_Vs"
+status = "not possible: the stated mobility cannot select d_s: the whole scan misses it (predicted/stated 0.50-0.74, mainly background scattering, see H_background_GaAs) although d_s moves the prediction by 3-4% at N_d = n and up to 10.4% at N_d = 3.0e11"
+result = "dis-donors total mu, d_s = 217.395 -> 259.395 nm with the other hypotheses fixed: N_d = n: +3.9% (low pair 24.99 -> 25.97e6), +3.2% (high pair 20.39 -> 21.04e6); N_d = 3.0e11 cm^-2: +10.4% (low pair 20.97 -> 23.15e6), +8.6% (high pair 17.63 -> 19.15e6). Remote share of the transport rate: 5.0-9.7% at N_d = n, 13.6-24.2% at N_d = 3.0e11 cm^-2. The measured 35e6 exceeds the whole scan (17.6-26.0e6): every Csathy combination fails the 25% tolerance whatever d_s. dis_donors.py working copy sha256 18ad65af (repo HEAD 9ed38b0; dis-donors is a draft under revision, re-run after it is accepted)"
+
+
+[modelled.H_background_regions]
+fills = []
+supplies = ["background_regions"]
+statement = "Geometry and pairing of the background-impurity model: the GaAs density applies in the well slab (0, w); the AlGaAs density applies in a barrier slab of depth 200 nm on EACH side of the well (z in (-200 nm, 0) and (w, w + 200 nm)); both regions are uniform; the scan values of H_background_GaAs and H_background_AlGaAs are PAIRED BY INDEX (first with first, second with second), so a scan has two pairs, not four combinations."
+value = "well slab (0, w); barrier slabs 200 nm deep on both sides; densities paired by scan index"
+params = { barrier_depth_nm = 200.0, pairing = "by_index" }
+reasoning = "C22 writes the same two regions (Eqs. (2) and (3)) and truncates the barrier effectively at about 200 nm for the scattering rate. The pairs follow its (1.0e13, 2.0e13)-(1.25e13, 2.5e13) cm^-3 structure with the barrier density twice the well density (Al as getter)."
+basis = ["C22 Sec. V.1, Eqs. (2)-(3) and the text after Eq. (3) (p. 5): barrier taken as infinite, 'contributions from layers with z >~ 200 nm have minimal impact on the scattering rate' (a statement about the scattering rate, i.e. transport; not about the quantum lifetime)", "C22 Fig. 2 caption (p. 4): (1.25e13, 2.5e13) cm^-3 for GaAs QW and AlGaAs barriers"]
+error = "The 200 nm cutoff is C22's statement for the TRANSPORT rate; the quantum-lifetime rate has no (1 - cos theta) weight and is not covered by that statement (measured with dis-donors for this model, nodes/gt-sheets.md, Depth cutoff). TRANSPORT: cutoff 200 nm -> 3200 nm lowers the central mobility by 0.056% (converged); the finite well thickness, not the cutoff, accounts for the bulk of the thin-limit gap. QUANTUM LIFETIME: NOT converged: +3.5% at 200 nm relative to 3200 nm (central hypotheses, high pair, N_d = n); tau_q from this model is therefore labelled with its barrier depth and has no meaning as a limit. The two background hypotheses and this one are checked together (mobility check: fails for this sample)."
+independent_of_stated_mobility = true
+[modelled.H_background_regions.check]
+method = "convergence of the dis-donors transport and quantum rates with the barrier depth (100, 200, 400, 800, 1600, 3200 nm; REFERENCE 3200 nm) at the central hypotheses of this sheet, run by src/gt-sheets/depth_cutoff.py (sheet-driven: it reads the central donor sheet, distance, background pair, density and temperature through disorder.load_sheet; output scratch/gt-sheets/depth_cutoff.csv)"
+against = "none stated"
+status = "fail: the quantum rate is not converged at 200 nm (tau_q) although the transport rate is (mu changes by 0.056%, 200 -> 3200 nm)"
+result = "mu(200 nm) / mu(3200 nm) - 1 = +0.056%; tau_q(200 nm) / tau_q(3200 nm) - 1 = +3.5% at 200 nm relative to the 3200 nm reference; each doubling of the depth lowers tau_q by about 0.9% (logarithmic growth of the small-q quantum rate), so no finite depth defines a converged tau_q. src/gt-sheets/depth_cutoff.py, scratch/gt-sheets/depth_cutoff.csv"
+
+[modelled.H_donor_statistics]
+fills = []
+supplies = ["donor_statistics"]
+statement = "Remote donors and background impurities are independent (uncorrelated, Poisson) charges: the structure factor of both is 1 at all q (dis-donors corr_model = 'uncorrelated')."
+value = "uncorrelated"
+params = { model = "uncorrelated" }
+reasoning = "The rate formulas of C22 Eqs. (1)-(4) are linear in the impurity density, i.e. independent scatterers; no correlation of donors or impurities is stated for any sample."
+basis = ["C22 Eqs. (1)-(4) (rates linear in the impurity density n_imp; p. 4-5)", "C22 Sec. V.2, text around Eq. (4) (remote impurities as an isolated layer of n_RI impurities)"]
+error = "Spatial correlation among ionised donors (ordering, charge compensation) suppresses long-wavelength scattering and raises both tau_q and mu; dis-donors supports it only as a labelled rate sensitivity (corr_model 'suppressed-longwave'), which is not run here. Not stated for any sample; the size of the effect is not quantified."
+independent_of_stated_mobility = true
+[modelled.H_donor_statistics.check]
+method = "none possible from the source; dis-donors rate sensitivity with a suppressed-longwave structure factor would bound it"
+against = "none stated"
+status = "pending"
+result = "not run"
+
+[modelled.H_donor_mirror]
+fills = []
+supplies = ["donor_reduction"]
+statement = "The doping planes on the two sides of the well are replaced by ONE effective sheet carrying the total N_d at the single distance d_s: exact for a mirror-symmetric (square-well) envelope when the two independent planes have equal setbacks, for any split N_d = N_1 + N_2 of the total (the rates add, so only the sum enters; equal densities N_d/2 are sufficient but not necessary)."
+value = "single effective sheet (total N_d at d_s)"
+params = { reduction = "single_effective_sheet" }
+reasoning = "Two doping planes (double-sided structure) are the premise of H_spacer; the sample is of the series of C21 whose structures are double-sided (C21-SI Fig. S3), which this sheet does not establish for this device."
+basis = ["C22 Sec. V.2, Eq. (4) (n_RI is the total sheet density of remote impurities from both sides of the QW)", "C21-SI Fig. S3 (double-sided doping-well structure of the series)"]
+error = "Equal setbacks on the two sides are NOT stated for this device (context: symmetric_note); the split of N_d between the planes does not matter at equal setbacks. A device with unequal setbacks (or a broken envelope symmetry) would give a form-factor sum that differs from the single-sheet rate; the size is not quantified for this device (test_mirror_reduction: a 20% setback asymmetry changes the rate by more than 3%)."
+independent_of_stated_mobility = true
+[modelled.H_donor_mirror.check]
+method = "algebra: for rho_z(z) = rho_z(w - z) the form factor of a plane at -d_s and of a plane at w + d_s are equal, so the rates add (checked numerically in test_sheets.py::test_mirror_reduction)"
+against = "none stated"
+status = "pass: the reduction is exact under the stated conditions (symmetric envelope, equal setbacks, independent planes; any split of N_d); the conditions themselves are hypotheses"
+result = "the equal-setback condition (and the envelope symmetry) are not stated by the source of every sample (see error); the split of N_d between the planes does not enter at equal setbacks"
+
+[modelled.H_roughness_omitted]
+fills = []
+statement = "Interface and alloy roughness scattering are not included in the disorder model."
+value = "omitted"
+reasoning = "No roughness parameters (height, correlation length) are stated for this sample; dis-donors has no defaults for them (review r1 major issue 2). C22 Fig. 2(c) shows that for Lambda >= 200 Angstrom the interface-roughness mobility is large compared with background-impurity scattering at w ~ 50 nm, but that two of the four parameter sets considered would reduce the mobility."
+basis = ["C22 Sec. V.3, p. 6, and Fig. 2(c) (Delta = 2.83 or 5.67 Angstrom; Lambda = 30-340 Angstrom)"]
+error = "Omission can only increase the predicted mobility; the unquantified size is that of the roughness term for the real interfaces."
+independent_of_stated_mobility = true
+[modelled.H_roughness_omitted.check]
+method = "if predicted mobility is BELOW the stated mobility with roughness omitted, the check fails regardless of roughness (roughness only lowers it)"
+against = "input:electrons.mobility_cm2_per_Vs"
+status = "fail: the prediction without roughness is already below the stated mobility, and roughness can only lower it"
+result = "max predicted mu 26.0e6 < stated 35e6 over the whole scan (dis-donors); the discrepancy is not caused by the omission"
+
+[modelled.H_vdp_corner_contacts]
+fills = ["measurement.piece_shape", "measurement.contacts", "measurement.contact_configuration_of_traces"]
+statement = "The sample is a square van der Pauw piece with point-like contacts at the four corners; R_xx is the four-terminal resistance with current into and out of two adjacent corners and voltage across the other two (R_12,43), R_xy the Hall configuration (current between opposite corners, voltage across the other diagonal, odd part in B). The piece size is NOT supplied (irrelevant for a homogeneous sample; measurement.piece_size_mm stays \"not stated\")."
+value = "square, corner contacts; R_xx = R_12,43 ; R_xy = odd part of R_13,24"
+reasoning = "Van der Pauw wiring is stated (inputs.measurement.wiring); shape, size, contact positions and which contacts form the traces are not. The same group's samples are square 4 mm x 4 mm with all-configuration averaging for the zero-field resistivity (C21 Methods). The delivered R_xy is quantised to h/(nu e^2) within 0.2% on the plateaus nu = 2, 1, 2/3, 3/5 (trace.derived_checks), as expected for a Hall configuration."
+basis = ["H24 Methods, first paragraph (van der Pauw geometry)", "C21 Methods, Transport measurements (the samples of that paper are square; typical size 4 mm x 4 mm, not adopted; rho = pi R_ave / ln 2 at B = 0)"]
+error = "Contact positions (corners vs edge midpoints) and the R_xx configuration are unknown; for a non-homogeneous sample the R_xx of a van der Pauw piece is not rho_xx L/W and depends on both."
+independent_of_stated_mobility = true
+[modelled.H_vdp_corner_contacts.check]
+method = "tr-local (van der Pauw back end): at B = 0 a homogeneous isotropic sample must reproduce rho = pi R_ave / ln 2 (C21 Methods); R_xy plateau value h/(nu e^2) for the Hall configuration"
+against = "none stated"
+status = "pending"
+result = "no stated contact configuration to check against; not run here; the 0.2% plateau quantisation of the delivered R_xy is consistent with a Hall configuration but does not identify the R_xx configuration"
