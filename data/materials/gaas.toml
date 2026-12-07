@@ -18,25 +18,25 @@ default = true
 # Default is the recommended band-edge mass; do not fold phonon-polaron or nonparabolic corrections into it.
 
 [constants.gaAs_nonresonant_polaron_mass]
-value = [0.06767, 0.06834]
+value = "not assigned"
 unit = "m_e"
-uncertainty = "1%-2% above the bare band mass; converted from the recommended 0.067 m_e"
-conditions = "Approximate nonresonant polaron mass in polar III-V compounds; correction depends on electron-phonon coupling"
+uncertainty = "Vurgaftman et al. state the measured nonresonant polaron mass in polar III-V compounds is about 1%-2% above the bare mass; they do not convert the adopted 0.067 m_e into a GaAs polaron mass here"
+conditions = "Approximate nonresonant polaron correction in polar III-V compounds; material-dependent"
 temperature = 'Not specified by the compilation; correction is material-dependent'
 source = "Vurgaftman, Meyer & Ram-Mohan (2001)"
-location = "discussion of effective mass and polaron correction, journal p. 5819 (printed page; text extraction near Sec. II)"
+location = "discussion of effective mass and polaron correction, journal p. 5819"
 default = false
 
 [constants.gaAs_2d_high_field_polaron]
-value = "not a universal scalar; resonant enhancement occurs near Landau-level/LO-phonon crossings"
+value = "not assigned; source not available locally"
 unit = "m_e"
-uncertainty = "structure-, density-, and magnetic-field-dependent; no transferable numerical mass established by the cited 2D experiment"
-conditions = "Quasi-2D GaAs/AlGaAs; high-field resonant magnetopolaron regime; extension only"
-temperature = 'Not stated in accessible abstract; full article is paywalled'
-source = "Hu, Batke, Köhler & Ganser (1996), Resonant Polaron Coupling of High Index Electron Landau Levels in GaAs Heterostructures"
-location = "abstract, PRL 76, 1904; full text is paywalled (local copy: refs/hu-1996-resonant-polaron/abstract.html)"
+uncertainty = "not available from a readable local source"
+conditions = "Potential quasi-2D GaAs/AlGaAs high-field polaron extension; no quantitative claim assigned"
+temperature = 'Not established from available local source content'
+source = "Hu, Batke, Köhler & Ganser (1996), Resonant Polaron Coupling of High Index Electron Landau Levels in GaAs Heterostructures; source not available locally"
+location = "PRL 76, 1904; local refs/hu-1996-resonant-polaron/abstract.html is an APS bot-check page, not article content"
 default = false
-note = "The 2D experiment reports strong mass enhancement near specified LL plus LO-phonon crossings and a model Fröhlich coupling alpha=0.06-0.07, not a universal mass multiplier."
+note = "Source not available: the local file does not establish a numerical Fröhlich coupling, mass enhancement, or resonance claim; no alpha range is assigned."
 
 [constants.gaAs_nonparabolicity]
 value = "extension: energy-dependent Gamma-band mass; excluded from default parabolic model"
@@ -49,26 +49,27 @@ location = "discussion of effective mass and nonparabolic dispersion, journal pp
 default = false
 
 [constants.gaAs_static_dielectric_low_temperature]
-value = 12.6
+value = 12.35
 unit = "relative_permittivity"
-uncertainty = 0.5
-conditions = "GaAs; low-frequency static dielectric constant from infrared Drude fit at 8 K"
-temperature = '8 K'
-source = "Johnson, Sherman & Weil (1969), Far Infrared Measurement of the Dielectric Properties of GaAs and CdTe at 300 K and 8 K"
-location = "abstract, PubMed record; full-text paper not locally available (Applied Optics 8, 1667-1671)"
+uncertainty = 0.09
+conditions = "GaAs; low-frequency static dielectric constant extrapolated to 0 K from 100-300 K capacitance data; abstract-only source"
+temperature = '0 K extrapolation from measurements at 100-300 K'
+source = "Strzalkowski, Joshi & Crowell (1976), Dielectric constant and its temperature dependence for GaAs, CdTe, and ZnSe"
+location = "abstract; local abstract-only record refs/strzalkowski-1976-gaas-dielectric/abstract.txt; full AIP article paywalled"
 default = true
-literature_alternatives = ["12.35 +/- 0.09 at 0 K, extrapolated from 100-300 K low-frequency capacitance data (Strzalkowski et al., 1976)"]
-# Low-temperature value is used because the target FQHE samples are cryogenic; 300 K tabulations are not substituted. The direct 8 K result has a relatively large fit uncertainty.
+literature_alternatives = ["12.6 +/- 0.5 at 8 K (Johnson et al., 1969; source not available locally)", "12.90 at nominal 300 K (Ioffe NSM)", "13.18 at nominal 300 K (Adachi, 1985)"]
+# Chosen because this is the low-temperature value and uncertainty actually present in a readable local source. It is an extrapolation from 100-300 K, not a direct cryogenic measurement. The unverified Johnson record is not used as default.
 
 [constants.gaAs_static_dielectric_zeroK_extrapolated]
 value = 12.35
 unit = "relative_permittivity"
 uncertainty = 0.09
-conditions = "GaAs; low-frequency static dielectric constant extrapolated to 0 K from 100-300 K capacitance data"
+conditions = "duplicate source record for the selected low-frequency 0 K extrapolation; abstract-only"
 temperature = '0 K extrapolation from measurements at 100-300 K'
-source = "Strzalkowski, Joshi & Crowell (1976), Dielectric constant and its temperature dependence for GaAs, CdTe, and ZnSe"
-location = "abstract; local abstract-only record refs/strzalkowski-1976-gaas-dielectric/abstract.txt; full AIP article paywalled"
+source = "Strzalkowski, Joshi & Crowell (1976)"
+location = "abstract; local abstract-only record refs/strzalkowski-1976-gaas-dielectric/abstract.txt"
 default = false
+note = "Retained as a named source-specific record for compatibility; the identical value is selected as gaAs_static_dielectric_low_temperature."
 
 [constants.algaas_static_dielectric]
 # Use this composition curve only when modeling the dielectric interface; baseline Coulomb screening uses GaAs epsilon_s.
@@ -117,13 +118,14 @@ default = false
 [constants.gaAs_bulk_electron_g_factor]
 value = -0.44
 unit = "dimensionless"
-uncertainty = "approximately +/-0.02 in commonly cited bulk value; source reports -0.44 at 4 K"
-conditions = "dilute bulk GaAs conduction electrons, 4 K; g sign follows conduction-band convention"
-temperature = '4 K'
-source = "Oestreich et al. (1996), Temperature and density dependence of the electron Lande g factor in semiconductors"
-location = "abstract; Physical Review B 53, 7911"
+uncertainty = "no statistical uncertainty stated; local bulk values are -0.44 (magnitude reported by Tutuc et al.) and -0.445 (signed value reported by Yugova et al.)"
+conditions = "bulk GaAs conduction-band edge, low temperature; negative sign follows the conduction-band convention; no temperature or density trend assigned"
+temperature = 'Low-temperature bulk value; local records give 1.6 K and low-temperature context'
+source = "Yugova et al. (2007); Tutuc, Melinte & Shayegan (2002)"
+location = "Yugova source text refs/snelling-1991-qw-gfactor/source.txt, signed g(GaAs)=-0.445; Tutuc refs/tutuc-2002-spin-polarization/source.txt, |g_b|=0.44"
 default = true
-# Bulk band value is the default Zeeman input; 2D exchange enhancement is sample- and filling-dependent.
+# Select the rounded conventional magnitude, with sign supplied by Yugova; do not imply a statistical error bar. 2D exchange enhancement is sample- and filling-dependent.
+literature_alternatives = ["Yugova et al.: g(GaAs)=-0.445", "Tutuc et al.: |g_b|=0.44"]
 
 [constants.gaAs_2d_effective_g_factor]
 value = "3-6 times |g_band| (|g*| approximately 1.32-2.64) in the measured dilute 2DES"
@@ -138,12 +140,13 @@ default = false
 [constants.algaas_conduction_band_mass]
 value = "0.067 + 0.083*x"
 unit = "m_e"
-uncertainty = "linear interpolation with zero mass bowing is recommended; valid for Gamma valley and x<about 0.45"
-conditions = "Al_xGa_(1-x)As direct Gamma valley; low-Al composition, band-edge mass model"
-temperature = '300 K Ioffe NSM tabulation, for the direct Gamma valley below its crossover'
-source = "Ioffe NSM Archive, AlGaAs Basic Parameters; Vurgaftman, Meyer & Ram-Mohan (2001)"
-location = "Ioffe Basic Parameters table, effective electron mass; Vurgaftman Sec. IV.A.1 and Table XII, journal pp. 5838-5839"
+uncertainty = "linear interpolation with zero mass bowing; no separate uncertainty stated; Ioffe's distinct 300 K fit is 0.063 + 0.083*x"
+conditions = "Al_xGa_(1-x)As direct Gamma valley; low-Al band-edge mass interpolation; x<about 0.45"
+temperature = '0 K band-edge interpolation from Vurgaftman recommended binary values'
+source = "Vurgaftman, Meyer & Ram-Mohan (2001)"
+location = "GaAs recommended mass Table I, AlAs Gamma mass discussion following Table XII, and AlGaAs Sec. IV.A.1; journal pp. 5825, 5838-5839"
 default = true
+literature_alternatives = ["Ioffe NSM 300 K fit: 0.063 + 0.083*x (x<0.45)"]
 
 [constants.algaas_direct_band_gap_300K]
 value = "1.424 + 1.247*x for 0<=x<=0.45; 1.424 + 1.247*x + 1.147*(x-0.45)^2 for 0.45<x<=1"
@@ -152,7 +155,7 @@ uncertainty = "empirical interpolation; direct-to-indirect crossover composition
 conditions = "Al_xGa_(1-x)As Gamma direct gap at 300 K"
 temperature = '300 K'
 source = "Adachi (1985)"
-location = "Eqs. (20a)-(20b), printed p. R9"
+location = "Eqs. (20a)-(20b), printed p. R8"
 default = true
 
 [constants.algaas_indirect_band_gaps_300K]
@@ -162,7 +165,7 @@ uncertainty = "empirical interpolation; crossover region about x=0.4-0.5 is sour
 conditions = "Al_xGa_(1-x)As indirect valley gaps at 300 K"
 temperature = '300 K'
 source = "Adachi (1985)"
-location = "Eqs. (21)-(22), printed p. R9"
+location = "Eqs. (21)-(22), printed p. R8"
 default = true
 
 [constants.gaAs_gamma_band_gap]
@@ -179,10 +182,11 @@ default = true
 value = "0.65 * (E_gamma_AlGaAs(x) - E_gamma_GaAs)"
 unit = "eV"
 uncertainty = "composition-dependent; source alternatives at x<0.41 include 0.79*x eV (Ioffe) and 1.1*x eV (Adachi); direct-gap offset partition is uncertain"
-conditions = "GaAs/Al_xGa_(1-x)As conduction-band discontinuity; 65:35 CBO:VBO baseline intended for the low-Al direct-gap range x<about 0.38"
-temperature = '300 K, paired with the recorded 300 K direct-gap interpolation'
+conditions = "GaAs/Al_xGa_(1-x)As conduction-band discontinuity; 65:35 CBO:VBO baseline, only for the low-Al direct-gap range"
+x_max = 0.38
+temperature = '300 K direct-gap model paired with an offset ratio whose source temperature is unspecified'
 source = "Vurgaftman, Meyer & Ram-Mohan (2001); Ioffe NSM Archive; Adachi (1985)"
-location = "Vurgaftman GaAs/AlAs offset discussion, journal p. 5856; Ioffe AlGaAs bandstr heterointerface section; Adachi Eq. (27a), printed p. R10"
+location = "Vurgaftman GaAs/AlAs offset discussion, journal p. 5855; Ioffe AlGaAs bandstr heterointerface section; Adachi Eq. (27a), printed p. R10"
 default = true
 # The 65% partition is the review's composite experimental result; alternatives are retained because they differ substantially. Formula is baseline for low-Al direct-gap barriers, not high-x indirect valley alignment.
 literature_alternatives = ["Ioffe x<0.41: 0.79*x eV; x>0.41: 0.475 - 0.335*x + 0.143*x^2 eV", "Adachi x<0.45: 1.1*x eV; x>0.45: 0.43 + 0.14*x eV"]
@@ -194,7 +198,7 @@ uncertainty = "composite experimental partition; VBO complement is approximately
 conditions = "GaAs/AlAs endpoint and approximately linear GaAs/AlGaAs offset trend; low-temperature band alignment"
 temperature = 'Offset review does not state a temperature; baseline is used with the selected gap model'
 source = "Vurgaftman, Meyer & Ram-Mohan (2001)"
-location = "GaAs/AlAs offset discussion, journal p. 5856"
+location = "GaAs/AlAs offset discussion, journal p. 5855"
 default = true
 
 [constants.si_donor_dx_center]
@@ -236,7 +240,7 @@ uncertainty = "source tabulation; no uncertainty stated"
 conditions = "long-wavelength GaAs-like LO phonon; completeness/polaron context"
 temperature = 'Temperature not stated in Adachi table; long-wavelength optical phonon'
 source = "Adachi (1985)"
-location = "Table I, printed p. R4"
+location = "Table I, printed p. R3"
 default = false
 
 [constants.algaas_lo_phonon_energy]
@@ -247,7 +251,7 @@ uncertainty = "two-mode alloy interpolation; mode assignment matters"
 conditions = "long-wavelength optical modes of Al_xGa_(1-x)As"
 temperature = 'Temperature not stated in Adachi table; long-wavelength optical phonon modes'
 source = "Adachi (1985)"
-location = "Table I, printed p. R4; discussion Sec. III.D"
+location = "Table I, printed p. R3; discussion Sec. III.D"
 default = false
 
 [constants.gaAs_density]
@@ -279,7 +283,7 @@ uncertainty = "exact in SI"
 conditions = "CODATA 2018 / revised SI"
 temperature = 'Universal constant; no temperature dependence'
 source = "Tiesinga et al. (2021), CODATA Recommended Values of the Fundamental Physical Constants: 2018"
-location = "Table XXXI, printed p. 033105-46"
+location = "Table XXXI, printed p. 033105-45"
 default = true
 
 [constants.planck_constant]
@@ -289,17 +293,17 @@ uncertainty = "exact in SI"
 conditions = "CODATA 2018 / revised SI"
 temperature = 'Universal constant; no temperature dependence'
 source = "Tiesinga et al. (2021), CODATA 2018"
-location = "Table XXXI, printed p. 033105-46"
+location = "Table XXXI, printed p. 033105-45"
 default = true
 
 [constants.reduced_planck_constant]
-value = 1.054571817e-34
+value = 1.0545718176461565e-34
 unit = "J s"
-uncertainty = "exact; tabulated rounded decimal (CODATA gives trailing ellipsis)"
-conditions = "CODATA 2018 / revised SI; h/(2*pi)"
+uncertainty = "derived from exact SI h/(2*pi)"
+conditions = "CODATA 2018 / revised SI; exactly h/(2*pi) at the stored precision"
 temperature = 'Universal constant; no temperature dependence'
 source = "Tiesinga et al. (2021), CODATA 2018"
-location = "Table XXXI, printed p. 033105-46"
+location = "Table XXXI, printed p. 033105-45"
 default = true
 
 [constants.vacuum_permittivity]
@@ -309,7 +313,7 @@ uncertainty = 1.3e-21
 conditions = "CODATA 2018 recommended value"
 temperature = 'CODATA 2018 recommended constant; no temperature dependence'
 source = "Tiesinga et al. (2021), CODATA 2018"
-location = "Table XXXI, printed p. 033105-46"
+location = "Table XXXI, printed p. 033105-45"
 default = true
 
 [constants.electron_mass]
@@ -329,7 +333,7 @@ uncertainty = 2.8e-33
 conditions = "CODATA 2018 recommended value"
 temperature = 'CODATA 2018 recommended constant; no temperature dependence'
 source = "Tiesinga et al. (2021), CODATA 2018"
-location = "Table XXXI, printed p. 033105-46"
+location = "Table XXXI, printed p. 033105-45"
 default = true
 
 [constants.boltzmann_constant]
@@ -339,5 +343,5 @@ uncertainty = "exact in SI"
 conditions = "CODATA 2018 / revised SI"
 temperature = 'Universal constant; no temperature dependence'
 source = "Tiesinga et al. (2021), CODATA 2018"
-location = "Table XXXI, printed p. 033105-47"
+location = "Table XXXI, printed pp. 033105-45-46"
 default = true
