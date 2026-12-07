@@ -33,9 +33,10 @@ filling(n_cm2, B) = n_cm2 * 1e4 * 2π * HBAR / (E_CHARGE * B)
 
 SYNTHETIC TEST ENERGY FUNCTION (not a model of record, not from cl-gaps): independent spin-split
 Landau levels E = ħω_c(n+½) ± E_Z/2 (bare band mass and bare |g*| from data/materials) with a
-box-shaped density of states of chosen width (a free synthetic parameter), plus jumps of μ of
-chosen sizes (in units of E_C) at chosen fractions. Energies returned in units of E_C at B.
-Gap values are arbitrary placeholders chosen for testing; they are not literature values.
+box-shaped density of states of chosen width (a free synthetic parameter), plus chemical-potential
+jumps Δ_μ of chosen sizes (in units of E_C) at chosen fractions. Energies returned in units of E_C
+at B. The Δ_μ values are arbitrary placeholders chosen for testing; they are not literature values
+and not charge gaps Δ_c (under th-gaps' hypotheses Δ_μ = D·Δ_c at ν = p/D).
 """
 function ef_synthetic_ll(mat, B::Float64; nlevels=4, box_width_meV=0.2,
                          frac_jumps=Pair{Float64,Float64}[])
@@ -48,7 +49,7 @@ function ef_synthetic_ll(mat, B::Float64; nlevels=4, box_width_meV=0.2,
     ef = ef_from_dos_boxes(E, W, deg;
         label="SYNTHETIC: free spin-split LLs, box DOS width $(box_width_meV) meV, B=$(B) T")
     for (νf, Δ) in frac_jumps
-        ef = add_jump(ef, νf, Δ; label=ef.label * ", synthetic jump $(Δ) E_C at ν=$(νf)")
+        ef = add_jump(ef, νf, Δ; label=ef.label * ", synthetic mu jump Delta_mu=$(Δ) E_C at nu=$(νf)")
     end
     ef
 end

@@ -5,26 +5,45 @@ box = [448.3992973118343, 448.3992973118343]
 box_nm = 4000.0
 box_units = "box in l_B at this B; lB_nm gives the conversion"
 code = "src/dis-screening/dis-screening.jl"
-commit = "b447257"
+commit = "c80a327"
+contraction_factor = 0.9986748335318941
 converged = true
+dist_bound_note = "certified (modelled floating point) bound on the l2 norm over cells of nu - nu_exact; bounds the sup-norm error"
+dist_bound_nu = 6.72842221748605e-7
 donor_count = 15983
 donor_form_factor = "Fang-Howard (b/(b+q))^3, b=0.2/nm"
 donor_source = "generated in run_bscan.jl (DEMO: Poisson sheet, not a real sample)"
 ee_form_factor = "Fang-Howard b=0.2/nm (synthetic choice for demo)"
-el_residual = 9.949936558006911e-8
-el_residual_dnu = 1.0e-12
-el_residual_strict = 9.949958107435819e-8
-energy_function = "SYNTHETIC: free spin-split LLs, box DOS width 0.1 meV, B=8.271335388779711 T, synthetic jump 0.02 E_C at ν=0.3333333333333333, synthetic jump 0.02 E_C at ν=0.4, synthetic jump 0.02 E_C at ν=0.6, synthetic jump 0.02 E_C at ν=0.6666666666666666 | T-smoothing H5 kT/E_C=0.0019779001774207676"
+el_residual_local_diag = 9.992559224514252e-9
+el_residual_local_dnu = 1.0e-12
+el_residual_strict_diag = 9.992680571890844e-9
+energy_function = "SYNTHETIC: free spin-split LLs, box DOS width 0.1 meV, B=8.271335388779711 T, synthetic mu jump Delta_mu=0.02 E_C at nu=0.3333333333333333, synthetic mu jump Delta_mu=0.02 E_C at nu=0.4, synthetic mu jump Delta_mu=0.02 E_C at nu=0.6, synthetic mu jump Delta_mu=0.02 E_C at nu=0.6666666666666666 | T-smoothing H5 kT/E_C=0.0019779001774207676"
 energy_unit = "E_C at this B"
+fixed_point_residual = 8.846361316908116e-10
+git_head_at_start = "c80a327"
 grid = [256, 256]
-iterations = 440
+iterations = 520
+kkt_residual = 1.0907219877354131e-8
+kkt_residual_note = "sup_i |e_i| with lambda - u_i + e_i in dF(nu_i) at this nu (coupled: Hartree updated, neutrality kept); energy_unit"
 lB_nm = 8.920620580763856
-lambda = 0.5786949797932501
+lambda = 0.5786949782280926
 layout = "row i <-> x=(i-1)*Lx/Nx, column j <-> y=(j-1)*Ly/Ny; periodic"
 materials = "data/materials/gaas.toml"
-mean_nu_achieved = 0.4999999999999168
+mean_nu_achieved = 0.5
 n_cm2 = 1.0e11
 n_d_cm2 = 1.0e11
 nu_bar = 0.5
 seed = 1
 spacer_nm = 80.0
+src_dirty_vs_head = "yes: M src/dis-screening/analysis.jl;  M src/dis-screening/dis-screening.jl;  M src/dis-screening/energyfunction.jl;  M src/dis-screening/io.jl;  M src/dis-screening/physical.jl;  M src/dis-screening/run_bscan.jl;  M src/dis-screening/solver.jl; ?? src/dis-screening/summarize_bscan.jl"
+tol_nu = 1.0e-6
+
+[src_sha256]
+"analysis.jl" = "477b2492f71e5adb779f356e03184f666eb3f1591790105a96bfdcd76537a50b"
+"dis-screening.jl" = "bc63d9fea16010b160fac1247b25731bd7540f46a29fdf4f4f132348be7698f1"
+"energyfunction.jl" = "d75a38e039869f4dc1368e271d115db6093959c8855bbc9073c70f6c7aec9ab8"
+"io.jl" = "437369573905b1daf458800cc148857a9470c83255dff86c14998478323316ec"
+"physical.jl" = "33a478d5ee0a973d2b16cd133a682ec63d67cfa53d834d63c4c1fd0cc7be4300"
+"run_bscan.jl" = "93689400f74c2a4452ecd2fd1b7b6ad6737b3534a376663a2edc7b5134ecea3b"
+"solver.jl" = "bdfa8c7985bb9ed1b9af18211dc79ec1ebfd12e4eadaf1b3f953f2fd3ded6fd8"
+"summarize_bscan.jl" = "07c0c4b01e849712c681d4c792ffded02409ac022b5226a9cf78c6a71cff84f7"

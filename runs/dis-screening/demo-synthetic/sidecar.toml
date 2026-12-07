@@ -1,17 +1,32 @@
 T_K = 0.3
 box_nm = 4000.0
 code = "src/dis-screening/run_bscan.jl"
-commit = "3768121"
+commit = "c80a327"
+criteria = "chemical margin_kT 0 and 3 (w inside T=0 jump interval shrunk by margin*kT); filling tol 1e-3; DIAGNOSTIC (th-spanning), transport uses nu maps"
 donor_count = 15983
+donor_count_note = "Poisson count drawn with the rounded-normal approximation for mean > 500 (io.jl rand_poisson)"
 donor_form_factor = "Fang-Howard (b/(b+q))^3, b=0.2/nm"
 donor_source = "generated in run_bscan.jl (DEMO: Poisson sheet, not a real sample)"
+git_head_at_start = "c80a327"
 grid = 256
-incompressible_criterion = "w = lambda - u inside T=0 gap interval of the jump, shrunk by margin_kT*kT at each edge (stats.csv column margin_kT)"
 n_cm2 = 1.0e11
 n_d_cm2 = 1.0e11
+report_fillings = [0.3333333333333333, 0.4, 0.6, 0.6666666666666666, 1.0, 2.0, 3.0]
 seed = 1
 spacer_nm = 80.0
+src_dirty_vs_head = "yes: M src/dis-screening/analysis.jl;  M src/dis-screening/dis-screening.jl;  M src/dis-screening/energyfunction.jl;  M src/dis-screening/io.jl;  M src/dis-screening/physical.jl;  M src/dis-screening/run_bscan.jl;  M src/dis-screening/solver.jl; ?? src/dis-screening/summarize_bscan.jl"
 synthetic_box_dos_width_meV = 0.1
 synthetic_fractions = [0.3333333333333333, 0.4, 0.6, 0.6666666666666666]
-synthetic_jump_EC = 0.02
+synthetic_mu_jump_EC = 0.02
+tol_nu = 1.0e-6
 what = "B-scan stats.csv + maps nu*/ (SYNTHETIC energy function)"
+
+[src_sha256]
+"analysis.jl" = "477b2492f71e5adb779f356e03184f666eb3f1591790105a96bfdcd76537a50b"
+"dis-screening.jl" = "bc63d9fea16010b160fac1247b25731bd7540f46a29fdf4f4f132348be7698f1"
+"energyfunction.jl" = "d75a38e039869f4dc1368e271d115db6093959c8855bbc9073c70f6c7aec9ab8"
+"io.jl" = "437369573905b1daf458800cc148857a9470c83255dff86c14998478323316ec"
+"physical.jl" = "33a478d5ee0a973d2b16cd133a682ec63d67cfa53d834d63c4c1fd0cc7be4300"
+"run_bscan.jl" = "93689400f74c2a4452ecd2fd1b7b6ad6737b3534a376663a2edc7b5134ecea3b"
+"solver.jl" = "bdfa8c7985bb9ed1b9af18211dc79ec1ebfd12e4eadaf1b3f953f2fd3ded6fd8"
+"summarize_bscan.jl" = "07c0c4b01e849712c681d4c792ffded02409ac022b5226a9cf78c6a71cff84f7"

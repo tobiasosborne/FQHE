@@ -1,23 +1,43 @@
-# Incompressible-region statistics and percolation on the periodic grid.
+# Incompressible-region statistics and connectivity on the periodic grid.
+#
+# DIAGNOSTIC ONLY (advisor ruling after th-screening round 2): connectivity / wrapping of the
+# incompressible set is the subject of node th-spanning; nothing in the pipeline may depend on it.
+# Transport (tr-local) uses the filling map ν(r), never these masks.
 
 """
-    incompressible_mask(ef0, res, νf; margin=0.0)
+    incompressible_mask(ef0, r, νf; criterion=:filling, tol=nothing, margin=0.0)
 
-Cells whose local electrochemical potential w_i = λ − u_i lies inside the T=0 gap interval
-[μL, μR] of the jump at νf of the (T=0) energy function `ef0`, shrunk by `margin` on each side.
-At T = 0 this is exactly the set of cells pinned at νf (solver output). At T > 0 it is the set where
-the T=0 map would pin; under H5 the local compressibility there is ≤ (gap-scale)·exp(−margin/kT).
+Two declared criteria:
+
+- `:filling` (the T = 0 criterion; th-screening ⟨2⟩3 "use the solved density to measure pinned
+  area"): cells with |ν_i − νf| ≤ tol. Default tol = r.dist_bound (the certified bound on the
+  distance to the exact minimiser; cells closer than this to νf cannot be resolved). Use
+  `pinned_mask(r, νf; tol=0)` for exactly pinned prox output.
+- `:chemical` (the declared FINITE-temperature convention): cells whose w_i = λ − u_i lies in the
+  T=0 jump interval [μL + margin, μR − margin] of `ef0` at νf. At T = 0 this is NOT the pinned set:
+  at an endpoint of the interval an adjacent flat compressible branch shares the slope, so unpinned
+  cells can be marked (review round 1, issue 2). Under H5 the local compressibility inside the
+  shrunk interval is ≤ (jump scale)·exp(−margin/kT); margin = 0 is not a measure of
+  incompressibility at T > 0.
 """
-function incompressible_mask(ef0::EnergyFunction, r::ScreeningResult, νf::Float64; margin=0.0)
-    k = findfirst(==(νf), ef0.ν)
-    k === nothing && error("νf = $νf is not a breakpoint of the T=0 energy function")
-    lo = ef0.μL[k] + margin; hi = ef0.μR[k] - margin
-    w = r.λ .- r.u
-    (lo .<= w) .& (w .<= hi)
+function incompressible_mask(ef0::EnergyFunction, r::ScreeningResult, νf::Float64;
+                             criterion::Symbol=:filling, tol=nothing, margin=0.0)
+    if criterion === :filling
+        τ = tol === nothing ? r.dist_bound : Float64(tol)
+        return abs.(r.ν .- νf) .<= τ
+    elseif criterion === :chemical
+        margin >= 0 || error("margin must be ≥ 0")
+        k = findfirst(==(νf), ef0.ν)
+        k === nothing && error("νf = $νf is not a breakpoint of the T=0 energy function")
+        lo = ef0.μL[k] + margin; hi = ef0.μR[k] - margin
+        w = r.λ .- r.u
+        return (lo .<= w) .& (w .<= hi)
+    end
+    error("criterion must be :filling or :chemical")
 end
 
-"Cells exactly pinned at νf (|ν−νf| ≤ tol)."
-pinned_mask(r::ScreeningResult, νf; tol=1e-12) = abs.(r.ν .- νf) .<= tol
+"Cells pinned at νf to within tol (|ν−νf| ≤ tol; tol = 0 is exact prox pinning)."
+pinned_mask(r::ScreeningResult, νf; tol=0.0) = abs.(r.ν .- νf) .<= tol
 
 """
     clusters(mask) -> (labels, sizes, wraps)
@@ -71,18 +91,31 @@ function mask_stats(mask::AbstractMatrix{Bool})
 end
 
 """
-    incompressible_stats(ef0, r; mingap, margin)
+    incompressible_stats(ef0, r; fillings=nothing, mingap=0.0, criterion=:filling, tol=nothing, margin=0.0)
 
-For every jump (incompressible filling) of the T=0 energy function: area fraction of the
-incompressible region, percolation (wrapping) of it and of its complement.
+One row per filling νf: either every jump of the T=0 energy function `ef0` with Δ_μ > mingap
+(fillings = nothing), or the given list `fillings` (then a filling with no jump in `ef0` gives a row
+with jump = 0 and NaN statistics: an explicit "absent" row, never an omitted one). Statistics:
+area fraction, clusters, largest cluster, wrapping in x / y of the set and of its complement
+(4-neighbour periodic adjacency; DIAGNOSTIC, see th-spanning). `area_exact` is the exactly pinned
+fraction (|ν − νf| = 0) for comparison with the tolerance mask.
 """
-function incompressible_stats(ef0::EnergyFunction, r::ScreeningResult; mingap=0.0, margin=0.0)
+function incompressible_stats(ef0::EnergyFunction, r::ScreeningResult; fillings=nothing, mingap=0.0,
+                              criterion::Symbol=:filling, tol=nothing, margin=0.0)
     out = []
-    for J in jumps(ef0; mingap=mingap)
-        m = incompressible_mask(ef0, r, J.ν; margin=margin)
+    Js = fillings === nothing ? jumps(ef0; mingap=mingap) : [jump_at(ef0, Float64(f)) for f in fillings]
+    for J in Js
+        if !(J.jump > mingap)
+            push!(out, (νf=J.ν, jump=J.jump, present=false, area=NaN, area_exact=NaN, nclusters=-1,
+                        largest=NaN, wraps_x=false, wraps_y=false, complement_wraps_x=false,
+                        complement_wraps_y=false))
+            continue
+        end
+        m = incompressible_mask(ef0, r, J.ν; criterion=criterion, tol=tol, margin=margin)
         s = mask_stats(m); sc = mask_stats(.!m)
-        push!(out, (νf=J.ν, gap=J.gap, area=s.area, nclusters=s.nclusters, largest=s.largest,
-                    wraps_x=s.wraps_x, wraps_y=s.wraps_y,
+        push!(out, (νf=J.ν, jump=J.jump, present=true, area=s.area,
+                    area_exact=count(pinned_mask(r, J.ν)) / length(r.ν), nclusters=s.nclusters,
+                    largest=s.largest, wraps_x=s.wraps_x, wraps_y=s.wraps_y,
                     complement_wraps_x=sc.wraps_x, complement_wraps_y=sc.wraps_y))
     end
     out

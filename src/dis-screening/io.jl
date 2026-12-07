@@ -1,6 +1,6 @@
 # Inputs (dis-donors potential grids, test donor configurations) and outputs (runs/dis-screening).
 
-using TOML, Random
+using TOML, Random, SHA
 
 "Minimal reader for NumPy .npy (little-endian float64, C or Fortran order) as used by dis-donors."
 function read_npy(path::AbstractString)
@@ -69,7 +69,9 @@ function random_donors(rng::AbstractRNG, g::Grid, nd::Float64)
     vcat((rand(rng, Nd) .* g.Lx)', (rand(rng, Nd) .* g.Ly)')
 end
 function rand_poisson(rng, λ)
-    # normal approximation is not exact; use inversion for moderate λ, sum of chunks for large
+    # APPROXIMATION for λ > 500: rounded normal N(λ, λ) (not an exact Poisson draw; relative error
+    # of the count distribution O(λ^{-1/2}) in shape). Kept unchanged so that the demo donor
+    # configuration (seed 1) is reproducible. Exact inversion for λ ≤ 500.
     λ > 500 && return max(0, round(Int, λ + sqrt(λ) * randn(rng)))
     L = exp(-λ); k = 0; p = 1.0
     while true
@@ -78,6 +80,23 @@ function rand_poisson(rng, λ)
 end
 
 gitcommit() = try strip(read(`git -C $(@__DIR__) rev-parse --short HEAD`, String)) catch; "unknown" end
+
+"""
+    provenance() -> Dict
+
+Verifiable provenance of the code that runs: repository HEAD, whether src/dis-screening differs
+from HEAD (`git status --porcelain`), and the SHA-256 of every source file in src/dis-screening/.
+Call once at the start of a run (HEAD can move during a long run in this shared checkout).
+"""
+function provenance()
+    dir = @__DIR__
+    files = sort(filter(f -> endswith(f, ".jl"), readdir(dir)))
+    hashes = Dict(f => bytes2hex(open(SHA.sha256, joinpath(dir, f))) for f in files)
+    st = try strip(read(`git -C $dir status --porcelain -- .`, String)) catch; "unknown" end
+    Dict{String,Any}("git_head_at_start" => gitcommit(),
+                     "src_dirty_vs_head" => st == "" ? "no" : "yes: " * replace(st, "\n" => "; "),
+                     "src_sha256" => hashes)
+end
 
 """
     write_case(dir, grid, r, meta::Dict)
@@ -93,8 +112,15 @@ function write_case(dir::AbstractString, g::Grid, r::ScreeningResult, meta::Dict
         "grid" => [g.Nx, g.Ny], "box" => [g.Lx, g.Ly],
         "layout" => "row i <-> x=(i-1)*Lx/Nx, column j <-> y=(j-1)*Ly/Ny; periodic",
         "mean_nu_achieved" => sum(r.ν) / length(r.ν),
-        "lambda" => r.λ, "el_residual" => r.residual, "el_residual_strict" => r.residual_strict,
-        "el_residual_dnu" => r.res_δν, "converged" => r.converged,
+        "lambda" => r.λ,
+        "dist_bound_nu" => r.dist_bound,
+        "dist_bound_note" => "certified (modelled floating point) bound on the l2 norm over cells of nu - nu_exact; bounds the sup-norm error",
+        "tol_nu" => r.tol,
+        "kkt_residual" => r.residual,
+        "kkt_residual_note" => "sup_i |e_i| with lambda - u_i + e_i in dF(nu_i) at this nu (coupled: Hartree updated, neutrality kept); energy_unit",
+        "fixed_point_residual" => r.cert.fixed_point, "contraction_factor" => r.cert.kappa,
+        "el_residual_strict_diag" => r.residual_strict, "el_residual_local_diag" => r.residual_local,
+        "el_residual_local_dnu" => r.res_δν, "converged" => r.converged,
         "iterations" => r.iterations, "code" => "src/dis-screening/dis-screening.jl",
         "commit" => gitcommit())
     merge!(sc, meta)

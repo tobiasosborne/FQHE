@@ -1,4 +1,5 @@
 # B-scan driver: one donor configuration, fixed electron density, a list of fields B.
+# Summary of wrapping rows / iteration range: src/dis-screening/summarize_bscan.jl.
 # Usage:
 #   julia --project=. src/dis-screening/run_bscan.jl <case> [donors_dir|generate] [nu_min nu_max dnu] [T_K] [N]
 # With `generate`, a Poisson donor sheet is generated here (DEMO parameters below, not a real sample).
@@ -15,6 +16,8 @@ T_K = length(ARGS) >= 6 ? parse(Float64, ARGS[6]) : 0.3
 Ngen = length(ARGS) >= 7 ? parse(Int, ARGS[7]) : 256
 
 root = normpath(joinpath(@__DIR__, "..", ".."))
+prov = DS.provenance()          # HEAD + source hashes, recorded ONCE at start (HEAD moves in this checkout)
+tol_ν = 1e-6                    # certified bound on ‖ν − ν*‖₂ (≥ sup-norm error), filling units
 mat = DS.load_materials(joinpath(root, "data/materials/gaas.toml"))
 out = joinpath(root, "runs/dis-screening", case); mkpath(out)
 
@@ -43,21 +46,26 @@ N = size(U_meV, 1)
 
 kT_meV = DS.K_B * T_K / DS.MEV
 fracs = [1/3, 2/5, 3/5, 2/3]
-Δsyn = 0.02          # SYNTHETIC jump size in E_C at every fraction above (placeholder, not literature)
+Δsyn = 0.02          # SYNTHETIC μ jump Δ_μ in E_C at every fraction above (placeholder, not literature; not Δ_c)
+report_fillings = [1/3, 2/5, 3/5, 2/3, 1.0, 2.0, 3.0]   # one row each, explicit present=false if no jump
 mapsat = [1/3, 0.5, 2/3, 1.0, 1.5, 2.0]
-# incompressible = w = λ−u inside the T=0 gap by at least margin_kT·kT from both edges (convention;
-# margin 0 is the T=0 pinning set, margin 3 excludes cells whose thermally activated carrier density
-# under H5 is within e^-3 of the gap-edge value)
-margins_kT = [0.0, 3.0]
+# Declared finite-T conventions (T > 0: no cell is exactly pinned; DIAGNOSTIC statistics only):
+#  chemical, margin_kT ∈ {0, 3}: w = λ − u inside the T=0 jump interval shrunk by margin·kT
+#    (margin 0 is NOT an incompressibility measure at T>0; margin 3: H5 compressibility ≤ e^-3 of edge)
+#  filling, tol 1e-3: |ν − ν_f| ≤ 1e-3 (th-screening ⟨2⟩5 "declared filling tolerance")
+criteria = [(:chemical, 0.0), (:chemical, 3.0), (:filling, 1e-3)]
 
 statsf = open(joinpath(out, "stats.csv"), "w")
-println(statsf, "# dis-screening B-scan; SYNTHETIC energy function; columns: B_T,nu_bar,lB_nm,EC_meV,kT_over_EC,",
-        "nu_std,el_residual_EC,iterations,converged,margin_kT,nu_f,gap_EC,area_incompressible,nclusters,largest_cluster,",
-        "wraps_x,wraps_y,complement_wraps_x,complement_wraps_y")
-println(statsf, "B_T,nu_bar,lB_nm,EC_meV,kT_over_EC,nu_std,el_residual_EC,iterations,converged,margin_kT,nu_f,gap_EC,",
-        "area_incompressible,nclusters,largest_cluster,wraps_x,wraps_y,complement_wraps_x,complement_wraps_y")
+cols = "B_T,nu_bar,lB_nm,EC_meV,kT_over_EC,nu_std,dist_bound_nu,kkt_residual_EC,el_residual_strict_EC," *
+       "el_residual_local_EC,iterations,converged,criterion,param,nu_f,mu_jump_EC,present,area,area_exact," *
+       "nclusters,largest_cluster,wraps_x,wraps_y,complement_wraps_x,complement_wraps_y"
+println(statsf, "# dis-screening B-scan; SYNTHETIC energy function (demo only). One row per (nu_bar, criterion, nu_f).")
+println(statsf, "# criterion=chemical: param = margin in units of kT; criterion=filling: param = |nu - nu_f| tolerance.")
+println(statsf, "# present=false: the T=0 energy function has no jump at nu_f at this B (mu_jump_EC=0, statistics NaN).")
+println(statsf, "# mu_jump_EC = Delta_mu (chemical-potential jump), NOT the charge gap Delta_c. Wrapping columns: 4-neighbour periodic, diagnostic only (th-spanning).")
+println(statsf, "# dist_bound_nu: certified bound on l2 norm over cells of nu - nu_exact (>= sup error). kkt_residual_EC: coupled KKT residual (sup).")
+println(statsf, cols)
 t0 = time()
-νprev = nothing
 for ν̄ in νmin:dν:νmax
     B = DS.n_cm2_to_B(n_cm2, ν̄)
     s = DS.scales(mat, B)
@@ -68,15 +76,20 @@ for ν̄ in νmin:dν:νmax
     kT = kT_meV / s.EC_meV
     ef = kT > 0 ? thermal_smooth(ef0, kT) : ef0
     bl = fh_b * s.ℓ_nm
-    r = solve_screening(g, V, ef, ν̄; formfactor=fang_howard(bl), tol=1e-7 * 1.0, maxiter=60_000)
+    r = solve_screening(g, V, ef, ν̄; formfactor=fang_howard(bl), tol=tol_ν, maxiter=60_000)
     νstd = sqrt(sum(abs2, r.ν .- ν̄) / N^2)
-    for mk in margins_kT, J in incompressible_stats(ef0, r; mingap=1e-9, margin=mk * kT)
-        @printf(statsf, "%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.3e,%d,%s,%g,%.6g,%.6g,%.6g,%d,%.6g,%s,%s,%s,%s\n",
-                B, ν̄, s.ℓ_nm, s.EC_meV, kT, νstd, r.residual, r.iterations, r.converged, mk, J.νf, J.gap,
-                J.area, J.nclusters, J.largest, J.wraps_x, J.wraps_y, J.complement_wraps_x, J.complement_wraps_y)
+    for (crit, par) in criteria
+        kw = crit === :chemical ? (criterion=:chemical, margin=par * kT) : (criterion=:filling, tol=par)
+        for J in incompressible_stats(ef0, r; fillings=report_fillings, mingap=1e-9, kw...)
+            @printf(statsf, "%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.3e,%.3e,%.3e,%.3e,%d,%s,%s,%g,%.6g,%.6g,%s,%.6g,%.6g,%d,%.6g,%s,%s,%s,%s\n",
+                    B, ν̄, s.ℓ_nm, s.EC_meV, kT, νstd, r.dist_bound, r.residual, r.residual_strict, r.residual_local,
+                    r.iterations, r.converged, crit, par, J.νf, J.jump, J.present, J.area, J.area_exact,
+                    J.nclusters, J.largest, J.wraps_x, J.wraps_y, J.complement_wraps_x, J.complement_wraps_y)
+        end
     end
     flush(statsf)
-    @printf("ν̄=%.3f B=%.3f T  res=%.2e it=%d  ν std=%.3f  t=%.0fs\n", ν̄, B, r.residual, r.iterations, νstd, time() - t0)
+    @printf("ν̄=%.3f B=%.3f T  dist≤%.2e kkt=%.2e it=%d conv=%s ν std=%.3f  t=%.0fs\n", ν̄, B, r.dist_bound,
+            r.residual, r.iterations, r.converged, νstd, time() - t0)
     if any(abs(ν̄ - m) < dν / 2 for m in mapsat)
         DS.write_case(joinpath(out, @sprintf("nu%.3f", ν̄)), g, r, merge(Dict{String,Any}(
             "B_T" => B, "T_K" => T_K, "nu_bar" => ν̄, "n_cm2" => n_cm2, "box_nm" => box_nm,
@@ -84,15 +97,19 @@ for ν̄ in νmin:dν:νmax
             "EC_meV" => s.EC_meV, "energy_unit" => "E_C at this B",
             "energy_function" => ef0.label * " | T-smoothing H5 kT/E_C=$(kT)",
             "materials" => "data/materials/gaas.toml",
-            "ee_form_factor" => "Fang-Howard b=$(fh_b)/nm (synthetic choice for demo)"), donor_meta))
+            "ee_form_factor" => "Fang-Howard b=$(fh_b)/nm (synthetic choice for demo)",
+            "commit" => prov["git_head_at_start"]), donor_meta, prov))
     end
 end
 close(statsf)
 open(joinpath(out, "sidecar.toml"), "w") do io
     TOML.print(io, merge(Dict{String,Any}("what" => "B-scan stats.csv + maps nu*/ (SYNTHETIC energy function)",
-        "T_K" => T_K, "n_cm2" => n_cm2, "box_nm" => box_nm, "grid" => N, "synthetic_jump_EC" => Δsyn,
-        "synthetic_fractions" => fracs, "synthetic_box_dos_width_meV" => 0.1,
-        "incompressible_criterion" => "w = lambda - u inside T=0 gap interval of the jump, shrunk by margin_kT*kT at each edge (stats.csv column margin_kT)",
-        "commit" => DS.gitcommit(), "code" => "src/dis-screening/run_bscan.jl"), donor_meta); sorted=true)
+        "T_K" => T_K, "n_cm2" => n_cm2, "box_nm" => box_nm, "grid" => N, "synthetic_mu_jump_EC" => Δsyn,
+        "synthetic_fractions" => fracs, "synthetic_box_dos_width_meV" => 0.1, "tol_nu" => tol_ν,
+        "report_fillings" => report_fillings,
+        "criteria" => "chemical margin_kT 0 and 3 (w inside T=0 jump interval shrunk by margin*kT); filling tol 1e-3; DIAGNOSTIC (th-spanning), transport uses nu maps",
+        "commit" => prov["git_head_at_start"], "code" => "src/dis-screening/run_bscan.jl",
+        "donor_count_note" => "Poisson count drawn with the rounded-normal approximation for mean > 500 (io.jl rand_poisson)"),
+        donor_meta, prov); sorted=true)
 end
 println("done in $(round(time()-t0)) s")

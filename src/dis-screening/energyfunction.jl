@@ -1,8 +1,11 @@
 # Energy function of the clean electron liquid at fixed B, as a function of filling ν.
 #
 # Representation: μ(ν) = ∂F/∂ν is piecewise linear between breakpoints ν[1] < … < ν[K+1],
-# with left/right limits μL[k] ≤ μR[k] at each breakpoint (a jump μR−μL > 0 is a cusp of F,
-# i.e. an incompressible filling with charge gap μR−μL). Box ends: μL[1] = −Inf, μR[end] = +Inf
+# with left/right limits μL[k] ≤ μR[k] at each breakpoint. A jump Δ_μ = μR−μL > 0 is a cusp of F,
+# i.e. an incompressible filling; Δ_μ is the electron CHEMICAL-POTENTIAL JUMP (addition minus
+# removal energy per electron at fixed B), NOT the dictionary charge gap Δ_c (elementary pair
+# energy). Under th-gaps' unbinding/charge-counting hypotheses Δ_μ = D·Δ_c at ν = p/D
+# (th-gaps step ⟨2⟩4; dictionary "Charge gap"). Box ends: μL[1] = −Inf, μR[end] = +Inf
 # (ν is confined to [ν[1], ν[K+1]]: the normal cone of the box).
 #
 # Units: μ in the solver's energy unit (E_C unless stated); ν dimensionless.
@@ -50,14 +53,27 @@ end
 "Maximal negative slope dμ/dν (≥ 0); 0 for a convex F."
 weak_convexity(ef::EnergyFunction) = max(0.0, maximum(-slope(ef, k) for k in 1:nseg(ef)))
 
-"Jumps (incompressible fillings) as a vector of (ν, μL, μR, gap), excluding the box ends."
+"""
+    jumps(ef; mingap=0) -> vector of (ν, μL, μR, jump)
+
+Interior jumps of μ (incompressible fillings), excluding the box ends; `jump` = Δ_μ = μR − μL, the
+chemical-potential jump (not Δ_c; see the header). Only jumps > mingap are returned.
+"""
 function jumps(ef::EnergyFunction; mingap=0.0)
-    out = NamedTuple{(:ν, :μL, :μR, :gap),NTuple{4,Float64}}[]
+    out = NamedTuple{(:ν, :μL, :μR, :jump),NTuple{4,Float64}}[]
     for k in 2:length(ef.ν)-1
         g = ef.μR[k] - ef.μL[k]
-        g > mingap && push!(out, (ν=ef.ν[k], μL=ef.μL[k], μR=ef.μR[k], gap=g))
+        g > mingap && push!(out, (ν=ef.ν[k], μL=ef.μL[k], μR=ef.μR[k], jump=g))
     end
     out
+end
+
+"The jump Δ_μ of `ef` at filling νf (0.0 if νf is not a breakpoint with a jump)."
+function jump_at(ef::EnergyFunction, νf::Float64; atol=1e-12)
+    for k in 2:length(ef.ν)-1
+        abs(ef.ν[k] - νf) <= atol && return (ν=ef.ν[k], μL=ef.μL[k], μR=ef.μR[k], jump=ef.μR[k] - ef.μL[k])
+    end
+    (ν=νf, μL=NaN, μR=NaN, jump=0.0)
 end
 
 "Subdifferential [lo, hi] of F at ν (exact breakpoint ⇒ the jump interval)."
@@ -92,7 +108,7 @@ function Fprim(ef::EnergyFunction, v::Float64)
     acc
 end
 
-"Return a new energy function with μ shifted by +Δ for ν > νf (a synthetic jump of size Δ at νf)."
+"Return a new energy function with μ shifted by +Δ for ν > νf (a synthetic μ jump Δ_μ = Δ at νf)."
 function add_jump(ef::EnergyFunction, νf::Float64, Δ::Float64; label=ef.label)
     Δ >= 0 || error("jump must be ≥ 0")
     ef.ν[1] < νf < ef.ν[end] || error("jump outside table")
@@ -125,7 +141,9 @@ end
 # T = 0 density map n0(w): the filling at local electrochemical potential w, i.e. the inverse of
 # μ(ν) (a monotone staircase-with-ramps). Stored as a sum of ramps and steps in w:
 #   n0(w) = ν[1] + Σ_j r_j (w - w_j)_+ + Σ_j h_j θ(w - w_j).
-# Requires a convex F (μ nondecreasing).
+# Requires a convex F (μ nondecreasing): H5 needs a monotone T=0 μ(ν) to define n0. A descending
+# branch is refused here even when the Hartree term stabilises the full grid objective (H4); in that
+# case supply a finite-temperature free-energy table f(ν,T) directly (format v1, kT_EC > 0).
 function n0_pieces(ef::EnergyFunction)
     weak_convexity(ef) == 0 || error("thermal smoothing needs a nondecreasing μ(ν)")
     rw = Float64[]; rc = Float64[]; sw = Float64[]; sh = Float64[]
@@ -157,7 +175,9 @@ end
 
 Thermally smoothed density map n_T(w) = ∫ n0(w+s) k_T(s) ds with the Fermi kernel
 k_T(s) = (4kT)⁻¹ sech²(s/2kT) — exact for independent particles with the T=0 density of states
-dn0/dw ("rigid effective DOS", hypothesis H5 in nodes/dis-screening.md). Closed form:
+dn0/dw ("rigid effective DOS", hypothesis H5 in nodes/dis-screening.md); a MODEL for the
+interacting liquid. Midgap thermal occupation then scales as exp(−Δ_μ/(2kT)) (Δ_μ the μ jump);
+identifying that with a transport activation energy needs further physics. Closed form:
 ramps → kT·softplus, steps → logistic.
 """
 function nT(p, ν1::Float64, w::Float64, kT::Float64)
@@ -237,40 +257,85 @@ function ef_from_dos_boxes(E::AbstractVector, W::AbstractVector, deg::AbstractVe
     EnergyFunction(νs, μs; label=label)
 end
 
-"""
-    load_energy_function(path)
+# ---------------------------------------------------------------------------------------------
+# File format "dis-screening energy-function v1" (proposed interface for node cl-gaps; see
+# nodes/dis-screening.md, "Energy-function file format"). Header lines `# key = value` (TOML values),
+# then the CSV header `nu,mu` or `nu,mu,mu_err`, then rows sorted by nu; a repeated nu marks a jump
+# (left limit first, right limit second).
 
-Read a μ(ν) table: CSV with header line `nu,mu` and optional `#` comment lines; a repeated ν marks a
-jump (left limit first). Comment line `# mu_unit = "..."` and `# label = "..."` are recorded.
-This is the interface for node cl-gaps (format to be reconciled when it delivers).
+const EF_FORMAT = "dis-screening energy-function v1"
+const EF_REQUIRED = ("format", "quantity", "mu_unit", "kT_EC", "label", "source")
+
 """
-function load_energy_function(path::AbstractString)
-    νs = Float64[]; μs = Float64[]; unit = "unspecified"; label = "file:" * path
+    load_energy_function(path; strict=true) -> (ef, meta::Dict)
+
+Read a μ(ν) table in format v1. With strict=true the keys $(join(EF_REQUIRED, ", ")) are required,
+`format` must equal "$(EF_FORMAT)", `quantity` must be "mu" and `mu_unit` must be "E_C".
+The optional column mu_err (1σ, same unit) is returned in meta["mu_err"]; the solver ignores it.
+"""
+function load_energy_function(path::AbstractString; strict::Bool=true)
+    νs = Float64[]; μs = Float64[]; errs = Float64[]
+    meta = Dict{String,Any}()
+    header = nothing
     for line in eachline(path)
         s = strip(line)
         isempty(s) && continue
         if startswith(s, "#")
-            m = match(r"#\s*mu_unit\s*=\s*\"?([^\"]*)\"?", s); m !== nothing && (unit = m[1])
-            m = match(r"#\s*label\s*=\s*\"?([^\"]*)\"?", s); m !== nothing && (label *= " | " * m[1])
+            body = strip(s[2:end])
+            m = match(r"^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$", body)
+            if m !== nothing
+                key = String(m[1]); val = String(strip(m[2]))
+                meta[key] = try
+                    TOML.parse("v = " * val)["v"]
+                catch
+                    strip(val, '"')
+                end
+            end
             continue
         end
-        startswith(lowercase(s), "nu") && continue
-        a, b = split(s, ',')[1:2]
-        push!(νs, parse(Float64, a)); push!(μs, parse(Float64, b))
+        if header === nothing && occursin(r"^[A-Za-z]", s)
+            header = strip.(split(s, ','))
+            header[1:2] == ["nu", "mu"] || error("$path: CSV header must start with nu,mu")
+            continue
+        end
+        f = split(s, ',')
+        push!(νs, parse(Float64, f[1])); push!(μs, parse(Float64, f[2]))
+        length(f) >= 3 && push!(errs, parse(Float64, f[3]))
     end
-    EnergyFunction(νs, μs; label=label * " | mu_unit=" * unit), unit
+    if strict
+        for k in EF_REQUIRED
+            haskey(meta, k) || error("$path: required header key `$k` missing")
+        end
+        meta["format"] == EF_FORMAT || error("$path: format must be \"$(EF_FORMAT)\"")
+        meta["quantity"] == "mu" || error("$path: quantity must be \"mu\"")
+        meta["mu_unit"] == "E_C" || error("$path: mu_unit must be \"E_C\"")
+    end
+    isempty(errs) || (meta["mu_err"] = errs)
+    label = "file:" * path * " | " * string(get(meta, "label", "unlabelled"))
+    EnergyFunction(νs, μs; label=label), meta
 end
 
-function write_energy_function(path::AbstractString, ef::EnergyFunction; mu_unit="E_C")
+"""
+    write_energy_function(path, ef; kT_EC=0.0, source, extra=Dict())
+
+Write `ef` in format v1 (μ in E_C). `extra` adds further header keys (TOML-serialisable values).
+"""
+function write_energy_function(path::AbstractString, ef::EnergyFunction; kT_EC=0.0,
+                               source="dis-screening (test/demo)", extra=Dict{String,Any}())
+    hdr = Dict{String,Any}("format" => EF_FORMAT, "quantity" => "mu", "mu_unit" => "E_C",
+                           "kT_EC" => Float64(kT_EC), "label" => ef.label, "source" => source)
+    merge!(hdr, extra)
     open(path, "w") do io
-        println(io, "# mu_unit = \"$mu_unit\"")
-        println(io, "# label = \"$(ef.label)\"")
+        for k in sort(collect(keys(hdr)))
+            buf = IOBuffer(); TOML.print(buf, Dict("v" => hdr[k]))
+            println(io, "# ", k, " = ", strip(String(take!(buf)))[5:end])
+        end
         println(io, "nu,mu")
         for k in eachindex(ef.ν)
             lo = isinf(ef.μL[k]) ? ef.μR[k] : ef.μL[k]
             hi = isinf(ef.μR[k]) ? ef.μL[k] : ef.μR[k]
-            println(io, ef.ν[k], ",", lo)
-            hi != lo && println(io, ef.ν[k], ",", hi)
+            println(io, repr(ef.ν[k]), ",", repr(lo))
+            hi != lo && println(io, repr(ef.ν[k]), ",", repr(hi))
         end
     end
 end
