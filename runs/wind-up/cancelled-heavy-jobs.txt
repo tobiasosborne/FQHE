@@ -1,0 +1,86 @@
+# Heavy jobs cancelled at wave-1 wind-up (2026-12-07T14:15:23+01:00); resume = re-submit the exact line
+running | cl-ed-sphere-lll2 | HEAVY_PRIO=20 bin/heavy cl-ed-sphere-lll2 8 4 -- src/cl-ed-sphere/jobs.sh lll2 | cwd=/home/tobias/Projects/FQHE
+# NOTE: the owning node file's HANDOFF section is authoritative where it differs (some entries below are superseded or withdrawn, e.g. cl-gaps-ed). xv-mobility scripts moved from scratch/xv-mobility/ to src/xv-mobility/jobs/.
+running | ift-tr-sens | HEAVY_PRIO=5 bin/heavy ift-tr-sens 6 6 -- src/int-first-trace/jobs_transport.sh sens | cwd=/home/tobias/Projects/FQHE
+waiting | cl-cf-mc-A | HEAVY_PRIO=30 bin/heavy cl-cf-mc-A 6 5 -- runs/cl-cf-mc/jobs_A.sh | cwd=/home/tobias/Projects/FQHE
+waiting | cl-cf-mc-B1 | HEAVY_PRIO=30 bin/heavy cl-cf-mc-B1 6 5 -- runs/cl-cf-mc/jobs_B1.sh | cwd=/home/tobias/Projects/FQHE
+waiting | cl-cf-mc-B2 | HEAVY_PRIO=30 bin/heavy cl-cf-mc-B2 6 5 -- runs/cl-cf-mc/jobs_B2.sh | cwd=/home/tobias/Projects/FQHE
+waiting | cl-cf-mc-X1 | HEAVY_PRIO=30 bin/heavy cl-cf-mc-X1 6 5 -- runs/cl-cf-mc/jobs_X1.sh | cwd=/home/tobias/Projects/FQHE
+waiting | cl-ed-sphere-fh1 | HEAVY_PRIO=20 bin/heavy cl-ed-sphere-fh1 8 4 -- src/cl-ed-sphere/jobs.sh fh1 | cwd=/home/tobias/Projects/FQHE
+waiting | cl-ed-sphere-fh1b | HEAVY_PRIO=50 bin/heavy cl-ed-sphere-fh1b 8 4 -- src/cl-ed-sphere/jobs.sh fh1b | cwd=/home/tobias/Projects/FQHE
+waiting | cl-ed-sphere-fh2 | HEAVY_PRIO=20 bin/heavy cl-ed-sphere-fh2 8 4 -- src/cl-ed-sphere/jobs.sh fh2 | cwd=/home/tobias/Projects/FQHE
+waiting | cl-ed-sphere-ll2 | HEAVY_PRIO=20 bin/heavy cl-ed-sphere-ll2 8 4 -- src/cl-ed-sphere/jobs.sh ll2 | cwd=/home/tobias/Projects/FQHE
+waiting | cl-ed-sphere-lll1 | HEAVY_PRIO=20 bin/heavy cl-ed-sphere-lll1 8 4 -- src/cl-ed-sphere/jobs.sh lll1 | cwd=/home/tobias/Projects/FQHE
+waiting | cl-ed-sphere-lll1b | HEAVY_PRIO=50 bin/heavy cl-ed-sphere-lll1b 8 4 -- src/cl-ed-sphere/jobs.sh lll1b | cwd=/home/tobias/Projects/FQHE
+waiting | cl-ed-sphere-lll2q | HEAVY_PRIO=20 bin/heavy cl-ed-sphere-lll2q 8 4 -- src/cl-ed-sphere/jobs.sh lll2q | cwd=/home/tobias/Projects/FQHE
+waiting | cl-ed-sphere-lll3 | HEAVY_PRIO=20 bin/heavy cl-ed-sphere-lll3 8 4 -- src/cl-ed-sphere/jobs.sh lll3 | cwd=/home/tobias/Projects/FQHE
+waiting | cl-ed-sphere-lll3b | HEAVY_PRIO=50 bin/heavy cl-ed-sphere-lll3b 8 4 -- src/cl-ed-sphere/jobs.sh lll3b | cwd=/home/tobias/Projects/FQHE
+waiting | ift-tr-checks | HEAVY_PRIO=7 bin/heavy ift-tr-checks 10 6 -- src/int-first-trace/jobs_transport.sh checks | cwd=/home/tobias/Projects/FQHE
+
+# Jobs queued during wave 1 that NEVER started (latest submission each; includes waiters lost in the 11:59 migration or at workers' session ends)
+never-started | cl-cf-mc-A | HEAVY_PRIO=30 bin/heavy cl-cf-mc-A 6 5 -- runs/cl-cf-mc/jobs_A.sh | last queued 2026-12-07T12:22:29+01:00
+never-started | cl-cf-mc-B1 | HEAVY_PRIO=30 bin/heavy cl-cf-mc-B1 6 5 -- runs/cl-cf-mc/jobs_B1.sh | last queued 2026-12-07T12:22:30+01:00
+never-started | cl-cf-mc-B2 | HEAVY_PRIO=30 bin/heavy cl-cf-mc-B2 6 5 -- runs/cl-cf-mc/jobs_B2.sh | last queued 2026-12-07T12:22:31+01:00
+never-started | cl-cf-mc-B3 | HEAVY_PRIO=50 bin/heavy cl-cf-mc-B3 8 10 -- runs/cl-cf-mc/jobs_B3.sh | last queued 2026-12-07T10:16:08+01:00
+never-started | cl-cf-mc-B4 | HEAVY_PRIO=50 bin/heavy cl-cf-mc-B4 8 10 -- runs/cl-cf-mc/jobs_B4.sh | last queued 2026-12-07T10:16:44+01:00
+never-started | cl-cf-mc-B5 | HEAVY_PRIO=50 bin/heavy cl-cf-mc-B5 8 10 -- runs/cl-cf-mc/jobs_B5.sh | last queued 2026-12-07T10:16:45+01:00
+never-started | cl-cf-mc-B6 | HEAVY_PRIO=50 bin/heavy cl-cf-mc-B6 8 10 -- runs/cl-cf-mc/jobs_B6.sh | last queued 2026-12-07T10:16:48+01:00
+never-started | cl-cf-mc-C1 | HEAVY_PRIO=50 bin/heavy cl-cf-mc-C1 8 10 -- runs/cl-cf-mc/jobs_C1.sh | last queued 2026-12-07T10:16:46+01:00
+never-started | cl-cf-mc-C2 | HEAVY_PRIO=50 bin/heavy cl-cf-mc-C2 8 10 -- runs/cl-cf-mc/jobs_C2.sh | last queued 2026-12-07T10:16:47+01:00
+never-started | cl-cf-mc-C3 | HEAVY_PRIO=50 bin/heavy cl-cf-mc-C3 8 10 -- runs/cl-cf-mc/jobs_C3.sh | last queued 2026-12-07T10:16:49+01:00
+never-started | cl-cf-mc-C4 | HEAVY_PRIO=50 bin/heavy cl-cf-mc-C4 8 10 -- runs/cl-cf-mc/jobs_C4.sh | last queued 2026-12-07T10:16:50+01:00
+never-started | cl-cf-mc-D1 | HEAVY_PRIO=50 bin/heavy cl-cf-mc-D1 8 10 -- runs/cl-cf-mc/jobs_D1.sh | last queued 2026-12-07T10:16:51+01:00
+never-started | cl-cf-mc-D2 | HEAVY_PRIO=50 bin/heavy cl-cf-mc-D2 8 10 -- runs/cl-cf-mc/jobs_D2.sh | last queued 2026-12-07T10:16:52+01:00
+never-started | cl-cf-mc-D3 | HEAVY_PRIO=50 bin/heavy cl-cf-mc-D3 8 10 -- runs/cl-cf-mc/jobs_D3.sh | last queued 2026-12-07T10:16:53+01:00
+never-started | cl-cf-mc-D4 | HEAVY_PRIO=50 bin/heavy cl-cf-mc-D4 8 10 -- runs/cl-cf-mc/jobs_D4.sh | last queued 2026-12-07T10:16:54+01:00
+never-started | cl-cf-mc-X1 | HEAVY_PRIO=30 bin/heavy cl-cf-mc-X1 6 5 -- runs/cl-cf-mc/jobs_X1.sh | last queued 2026-12-07T12:22:32+01:00
+never-started | cl-dmrg-n12a | HEAVY_PRIO=50 bin/heavy cl-dmrg-n12a 8 4 -- src/cl-dmrg/jobs.sh n12a | last queued 2026-12-07T12:37:06+01:00
+never-started | cl-dmrg-n13a | HEAVY_PRIO=50 bin/heavy cl-dmrg-n13a 8 4 -- src/cl-dmrg/jobs.sh n13a | last queued 2026-12-07T12:37:03+01:00
+never-started | cl-dmrg-n13b | HEAVY_PRIO=50 bin/heavy cl-dmrg-n13b 8 4 -- src/cl-dmrg/jobs.sh n13b | last queued 2026-12-07T12:37:04+01:00
+never-started | cl-dmrg-n13c | HEAVY_PRIO=50 bin/heavy cl-dmrg-n13c 8 4 -- src/cl-dmrg/jobs.sh n13c | last queued 2026-12-07T12:37:08+01:00
+never-started | cl-dmrg-n13d | HEAVY_PRIO=50 bin/heavy cl-dmrg-n13d 8 4 -- src/cl-dmrg/jobs.sh n13d | last queued 2026-12-07T12:37:09+01:00
+never-started | cl-dmrg-n13w | HEAVY_PRIO=50 bin/heavy cl-dmrg-n13w 8 4 -- src/cl-dmrg/jobs.sh n13w | last queued 2026-12-07T12:37:07+01:00
+never-started | cl-dmrg-n25a | HEAVY_PRIO=50 bin/heavy cl-dmrg-n25a 8 4 -- src/cl-dmrg/jobs.sh n25a | last queued 2026-12-07T12:37:05+01:00
+never-started | cl-ed-sphere-b-benchmark-r1fix | HEAVY_PRIO=50 bin/heavy cl-ed-sphere-b-benchmark-r1fix 12 4 -- .venv/bin/python src/cl-ed-sphere-b/benchmark.py | last queued 2026-12-07T10:32:16+01:00
+never-started | cl-ed-sphere-b-benchmark2 | HEAVY_PRIO=50 bin/heavy cl-ed-sphere-b-benchmark2 8 4 -- .venv/bin/python src/cl-ed-sphere-b/benchmark.py | last queued 2026-12-07T10:06:04+01:00
+never-started | cl-ed-sphere-fh1 | HEAVY_PRIO=20 bin/heavy cl-ed-sphere-fh1 8 4 -- src/cl-ed-sphere/jobs.sh fh1 | last queued 2026-12-07T12:39:40+01:00
+never-started | cl-ed-sphere-fh1b | HEAVY_PRIO=50 bin/heavy cl-ed-sphere-fh1b 8 4 -- src/cl-ed-sphere/jobs.sh fh1b | last queued 2026-12-07T12:39:43+01:00
+never-started | cl-ed-sphere-fh2 | HEAVY_PRIO=20 bin/heavy cl-ed-sphere-fh2 8 4 -- src/cl-ed-sphere/jobs.sh fh2 | last queued 2026-12-07T12:39:37+01:00
+never-started | cl-ed-sphere-ll2 | HEAVY_PRIO=20 bin/heavy cl-ed-sphere-ll2 8 4 -- src/cl-ed-sphere/jobs.sh ll2 | last queued 2026-12-07T12:39:38+01:00
+never-started | cl-ed-sphere-lll1 | HEAVY_PRIO=20 bin/heavy cl-ed-sphere-lll1 8 4 -- src/cl-ed-sphere/jobs.sh lll1 | last queued 2026-12-07T12:39:35+01:00
+never-started | cl-ed-sphere-lll1b | HEAVY_PRIO=50 bin/heavy cl-ed-sphere-lll1b 8 4 -- src/cl-ed-sphere/jobs.sh lll1b | last queued 2026-12-07T12:39:41+01:00
+never-started | cl-ed-sphere-lll2q | HEAVY_PRIO=20 bin/heavy cl-ed-sphere-lll2q 8 4 -- src/cl-ed-sphere/jobs.sh lll2q | last queued 2026-12-07T12:39:36+01:00
+never-started | cl-ed-sphere-lll3 | HEAVY_PRIO=20 bin/heavy cl-ed-sphere-lll3 8 4 -- src/cl-ed-sphere/jobs.sh lll3 | last queued 2026-12-07T12:39:39+01:00
+never-started | cl-ed-sphere-lll3b | HEAVY_PRIO=50 bin/heavy cl-ed-sphere-lll3b 8 4 -- src/cl-ed-sphere/jobs.sh lll3b | last queued 2026-12-07T12:39:42+01:00
+never-started | cl-ed-torus-half14-1 | HEAVY_PRIO=50 bin/heavy cl-ed-torus-half14-1 6 4 -- julia --project=. src/cl-ed-torus/run_spectrum.jl --batch runs/cl-ed-torus/jobs_heavy_half14_1.txt | last queued 2026-12-07T12:26:44+01:00
+never-started | cl-ed-torus-half14-2 | HEAVY_PRIO=50 bin/heavy cl-ed-torus-half14-2 6 4 -- julia --project=. src/cl-ed-torus/run_spectrum.jl --batch runs/cl-ed-torus/jobs_heavy_half14_2.txt | last queued 2026-12-07T12:26:44+01:00
+never-started | cl-ed-torus-n10-1 | HEAVY_PRIO=30 bin/heavy cl-ed-torus-n10-1 8 4 -- julia --project=. src/cl-ed-torus/run_spectrum.jl --batch runs/cl-ed-torus/jobs_heavy_n10_1.txt | last queued 2026-12-07T12:00:02+01:00
+never-started | cl-ed-torus-n10-2 | HEAVY_PRIO=30 bin/heavy cl-ed-torus-n10-2 8 4 -- julia --project=. src/cl-ed-torus/run_spectrum.jl --batch runs/cl-ed-torus/jobs_heavy_n10_2.txt | last queued 2026-12-07T12:00:04+01:00
+never-started | cl-ed-torus-n10w | HEAVY_PRIO=50 bin/heavy cl-ed-torus-n10w 6 4 -- julia --project=. src/cl-ed-torus/run_spectrum.jl --batch runs/cl-ed-torus/jobs_heavy_n10w.txt | last queued 2026-12-07T12:37:29+01:00
+never-started | cl-ed-torus-n11-1 | HEAVY_PRIO=50 bin/heavy cl-ed-torus-n11-1 12 4 -- julia --project=. src/cl-ed-torus/run_spectrum.jl --batch runs/cl-ed-torus/jobs_heavy_n11_1.txt | last queued 2026-12-07T12:26:44+01:00
+never-started | cl-ed-torus-n11-2 | HEAVY_PRIO=50 bin/heavy cl-ed-torus-n11-2 12 4 -- julia --project=. src/cl-ed-torus/run_spectrum.jl --batch runs/cl-ed-torus/jobs_heavy_n11_2.txt | last queued 2026-12-07T12:26:44+01:00
+never-started | cl-ed-torus-n11-3 | HEAVY_PRIO=50 bin/heavy cl-ed-torus-n11-3 12 4 -- julia --project=. src/cl-ed-torus/run_spectrum.jl --batch runs/cl-ed-torus/jobs_heavy_n11_3.txt | last queued 2026-12-07T12:26:44+01:00
+never-started | cl-gaps-ed | HEAVY_PRIO=50 bin/heavy cl-gaps-ed 14 8 -- julia --project=. src/cl-gaps/run_ed.jl runs/cl-gaps/ed 0,3,4,5,2,6 | last queued 2026-12-07T11:48:19+01:00
+never-started | dis-screening-bscan-r2 | HEAVY_PRIO=6 bin/heavy dis-screening-bscan-r2 6 2 -- julia --project=. src/dis-screening/run_bscan.jl demo-synthetic generate | last queued 2026-12-07T13:40:44+01:00
+never-started | ift-tr-checks | HEAVY_PRIO=7 bin/heavy ift-tr-checks 10 6 -- src/int-first-trace/jobs_transport.sh checks | last queued 2026-12-07T13:25:38+01:00
+never-started | tr-brute-donor | HEAVY_PRIO=50 bin/heavy tr-brute-donor 6 5 -- src/tr-brute/jobs.sh donor | last queued 2026-12-07T12:07:34+01:00
+never-started | tr-brute-groups | HEAVY_PRIO=50 bin/heavy tr-brute-groups 6 5 -- src/tr-brute/jobs.sh groups | last queued 2026-12-07T12:07:32+01:00
+never-started | tr-brute-groups6 | HEAVY_PRIO=50 bin/heavy tr-brute-groups6 8 5 -- src/tr-brute/jobs.sh groups6 | last queued 2026-12-07T12:07:35+01:00
+never-started | tr-brute-n7 | HEAVY_PRIO=50 bin/heavy tr-brute-n7 8 5 -- src/tr-brute/jobs.sh n7 | last queued 2026-12-07T12:07:37+01:00
+never-started | tr-brute-offfill5 | HEAVY_PRIO=50 bin/heavy tr-brute-offfill5 6 5 -- src/tr-brute/jobs.sh offfill5 | last queued 2026-12-07T12:07:33+01:00
+never-started | tr-brute-offfill6 | HEAVY_PRIO=50 bin/heavy tr-brute-offfill6 8 5 -- src/tr-brute/jobs.sh offfill6 | last queued 2026-12-07T12:07:36+01:00
+never-started | tr-brute-wscan45 | HEAVY_PRIO=50 bin/heavy tr-brute-wscan45 6 5 -- src/tr-brute/jobs.sh wscan45 | last queued 2026-12-07T12:07:30+01:00
+never-started | tr-brute-wscan6 | HEAVY_PRIO=50 bin/heavy tr-brute-wscan6 6 5 -- src/tr-brute/jobs.sh wscan6 | last queued 2026-12-07T12:07:31+01:00
+never-started | tr-kubo-fss-b | HEAVY_PRIO=40 bin/heavy tr-kubo-fss-b 4 10 -- julia --project=. -t 10 src/tr-kubo/scripts/fss.jl 96,128 0.02 | last queued 2026-12-07T12:09:37+01:00
+never-started | tr-kubo-fss-b128 | HEAVY_PRIO=40 bin/heavy tr-kubo-fss-b128 4 10 -- julia --project=. -t 10 src/tr-kubo/scripts/fss.jl 128 0.025 | last queued 2026-12-07T12:10:08+01:00
+never-started | tr-kubo-fss-b96 | HEAVY_PRIO=40 bin/heavy tr-kubo-fss-b96 4 10 -- julia --project=. -t 10 src/tr-kubo/scripts/fss.jl 96 0.015 | last queued 2026-12-07T12:10:07+01:00
+never-started | tr-kubo-rmf | HEAVY_PRIO=40 bin/heavy tr-kubo-rmf 8 4 -- julia --project=. src/tr-kubo/scripts/rmf.jl kubo 512 4096 2 | last queued 2026-12-07T12:09:34+01:00
+never-started | tr-kubo-rmf-tm | HEAVY_PRIO=40 bin/heavy tr-kubo-rmf-tm 14 5 -- julia --project=. -t 5 src/tr-kubo/scripts/rmf.jl tm 16,32,64,128 100000 | last queued 2026-12-07T12:09:39+01:00
+never-started | tr-kubo-routeb-maps | HEAVY_PRIO=35 bin/heavy tr-kubo-routeb-maps 12 4 -- src/tr-kubo/scripts/routeb_maps.sh | last queued 2026-12-07T12:09:33+01:00
+never-started | tr-kubo-sxxpeak-long | HEAVY_PRIO=40 bin/heavy tr-kubo-sxxpeak-long 10 4 -- julia --project=. src/tr-kubo/scripts/sxx_peak.jl long 64:16,128:8,256:4 | last queued 2026-12-07T12:09:36+01:00
+never-started | tr-kubo-sxxpeak-shortB | HEAVY_PRIO=40 bin/heavy tr-kubo-sxxpeak-shortB 10 4 -- julia --project=. src/tr-kubo/scripts/sxx_peak.jl short 256:12 512,1024,2048 1000 B | last queued 2026-12-07T12:09:36+01:00
+never-started | xv-ed-torus-b-finite-size | HEAVY_PRIO=50 bin/heavy xv-ed-torus-b-finite-size 5 2 -- timeout -k 20s 55m env PYTHONDONTWRITEBYTECODE=1 NUMBA_NUM_THREADS=2 .venv/bin/python -Bu src/xv-ed-torus-b/scan.py runs/xv-ed-torus-b/large_cells.csv --aspect 1 --profile point square:1 square:2 --task 1/3:8 --task 2/3:16 --task 1/5:6 --task 2/5:10 | last queued 2026-12-07T10:38:20+01:00
+never-started | xv-ra2 | HEAVY_PRIO=8 bin/heavy xv-ra2 5 4 -- scratch/xv-mobility/routea2_all.sh | last queued 2026-12-07T13:19:27+01:00
+never-started | xv-ra2-A | HEAVY_PRIO=8 bin/heavy xv-ra2-A 6 8 -- scratch/xv-mobility/routea2_ens.sh ens_A 0.0 2e9 512 3000 0.005 15 1 101 102 103 104 105 106 107 108 | last queued 2026-12-07T12:59:35+01:00
+never-started | xv-ra2-BCD | HEAVY_PRIO=8 bin/heavy xv-ra2-BCD 8 8 -- scratch/xv-mobility/routea2_BCD.sh | last queued 2026-12-07T13:03:28+01:00
+never-started | xv-routeb-r2 | HEAVY_PRIO=8 bin/heavy xv-routeb-r2 4 4 -- scratch/xv-mobility/routeb_r2.sh | last queued 2026-12-07T12:53:42+01:00
