@@ -126,7 +126,7 @@ and `source` (a `[sources]` code); `value` is one number; the entry supplies som
 quantity is the mobility; the entry's own `check.against` is not the calibrated quantity, **and no other entry may be checked against it** (that quantity is no longer
 a check); a model quantity has one supplier, so a calibrated entry replaces the scan hypotheses it supplies. Provenance shows
 status `calibrated`, source "calibrated on μ(B=0) (…)". `disorder.load_sheet` uses the calibrated value (GaAs region = `value`, AlGaAs
-region = `value × params.barrier_over_well`) and records `status = "calibrated"` for the background.
+region = `value × params.barrier_over_well`) and records `status = "calibrated"` for the background. **The adapter additionally requires the calibrated entry to match the model it builds**: it supplies both background quantities (the writer's `fills`-only well-only form is `UnsupportedSample`); `params` is exactly `barrier_over_well` and `barrier_depth_nm`, finite and > 0; `params.barrier_depth_nm` equals `H_background_regions` `params.barrier_depth_nm` (relative 1e-9); no other entry still fills or supplies the background; otherwise `UnsupportedSample`.
 
 #### Check targets: a closed set
 
@@ -166,7 +166,7 @@ One function reads what the sheet declares for the disorder model (`disorder.spe
 distance, paired background densities, barrier depth, donor statistics, mirror reduction, roughness omitted) and one builds the model from
 **explicit caller choices** (`disorder.load_sheet(path_or_sheet, {hypothesis name: value or "central"})`). The mobility check and any consumer use the same two functions, so a
 changed hypothesis changes both. A choice must lie in the sheet's declared scan (or be the word `"central"`, which is resolved to the sheet's `central` and then passes the **same**
-scan-membership check: a `central` outside its scan is refused); the two background values must form a declared
+scan-membership check: a `central` outside its scan is refused). Membership is **exact** (float equality with a declared scan value, no tolerance; the resolved value is that number; only a distance the sheet *calculates* is compared at relative 1e-12). The two background values must form a declared
 pair (paired by index); a sheet that lacks a needed hypothesis, or declares donor statistics, reduction or roughness this adapter cannot map, raises
 `UnsupportedSample`; nothing is defaulted. Provenance (`stated` | `calculated` | `hypothesis` | `calibrated`) and the actual background regions
 (well slab and the 200 nm barrier slabs on both sides, in segments) are carried in the returned `DisorderModel`.

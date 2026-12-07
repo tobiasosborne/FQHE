@@ -41,6 +41,7 @@ class ChoiceError(ValueError):
     """A caller choice is missing, undefined for the sheet, or outside the sheet's declared scan."""
 
 
+BG_FILL = "structure.background_impurity_density_per_cm3"
 Q_DIST, Q_BGG, Q_BGA = "donor_distance_from_well_edge_nm", "background_density_GaAs_per_cm3", "background_density_AlGaAs_per_cm3"
 
 
@@ -106,12 +107,30 @@ def spec(sh: sheets.Sheet) -> Spec:
         raise UnsupportedSample(f"{nm}: background regions need params pairing = 'by_index' and a numeric barrier_depth_nm")
     _positive(nm, "H_background_regions params.barrier_depth_nm (physical slab depth)", [hrg.params["barrier_depth_nm"]])
     carries += [hst.name, hre.name, hrg.name, hd.name]
-    # background densities: a calibrated entry, or the two scan hypotheses
-    cal = [h for h in sh.calibrated.values() if Q_BGG in h.supplies or Q_BGA in h.supplies]
+    # background densities: ONE fixed calibrated entry that matches the effective model, or the two scan hypotheses
+    cal_all = list(sh.calibrated.values())
+    cal = [h for h in cal_all if BG_FILL in h.fills or Q_BGG in h.supplies or Q_BGA in h.supplies]
+    other_cal = [h.name for h in cal_all if h not in cal]
+    if other_cal: raise UnsupportedSample(f"{nm}: calibrated entries {other_cal} do not concern the background and this adapter has no mapping for them (they would be dropped)")
     if cal:
+        if len(cal) != 1: raise UnsupportedSample(f"{nm}: more than one calibrated background entry ({[h.name for h in cal]})")
         h = cal[0]
-        if not (Q_BGG in h.supplies and Q_BGA in h.supplies and isinstance(h.params.get("barrier_over_well"), (int, float))):
-            raise UnsupportedSample(f"{nm}: a calibrated background entry must supply both regions and give params.barrier_over_well")
+        rivals = [x.name for x in sh.hypotheses.values() if x is not h and (BG_FILL in x.fills or Q_BGG in x.supplies or Q_BGA in x.supplies)]
+        if rivals:
+            raise UnsupportedSample(f"{nm}: {h.name} is a FIXED calibrated background entry but {rivals} still fill or supply the same background quantities; "
+                                    "the adapter will neither choose between them nor drop the calibrated entry")
+        if not (Q_BGG in h.supplies and Q_BGA in h.supplies):
+            raise UnsupportedSample(f"{nm}: {h.name} supplies {list(h.supplies)}: the sheet's H_background_regions declares AlGaAs barrier slabs, so a calibrated entry must supply both "
+                                    f"{Q_BGG} and {Q_BGA} (a well-only / fills-only calibration describes a different model)")
+        extra = set(h.params) - {"barrier_over_well", "barrier_depth_nm"}
+        if extra: raise UnsupportedSample(f"{nm}: {h.name} params {sorted(extra)} have no mapping in this adapter")
+        for key in ("barrier_over_well", "barrier_depth_nm"):
+            if key not in h.params: raise UnsupportedSample(f"{nm}: a calibrated background entry must give params.{key} (the geometry it was calibrated for)")
+        _positive(nm, f"{h.name} params.barrier_over_well", [h.params["barrier_over_well"]])
+        _positive(nm, f"{h.name} params.barrier_depth_nm (physical slab depth)", [h.params["barrier_depth_nm"]])
+        if not math.isclose(float(h.params["barrier_depth_nm"]), float(hrg.params["barrier_depth_nm"]), rel_tol=1e-9, abs_tol=0.0):
+            raise UnsupportedSample(f"{nm}: {h.name} was calibrated for barrier slabs {h.params['barrier_depth_nm']!r} nm deep but H_background_regions declares {hrg.params['barrier_depth_nm']!r} nm; "
+                                    "the calibrated density is a property of that geometry, so the model would not be the calibrated one")
         bg_pairs, bg_names, bg_cal = None, None, h.name
         carries.append(h.name)
     else:
@@ -155,12 +174,11 @@ def background_regions(w, depth, n_gaas_m3, n_algaas_m3, segment=SEGMENT_M):
     if not (isinstance(depth, (int, float)) and math.isfinite(depth) and depth > 0): raise ValueError(f"barrier slab depth must be a finite number > 0 (got {depth!r}); a non-positive depth would silently drop both barriers")
     if not (isinstance(w, (int, float)) and math.isfinite(w) and w > 0): raise ValueError(f"well width must be > 0 (got {w!r})")
     regs = [("GaAs well", n_gaas_m3, 0.0, w)]
-    k = 0
-    while k * segment < depth - 1e-15:
+    n_seg = max(1, math.ceil(depth / segment * (1 - 1e-12)))          # every positive depth keeps at least one slab; no sliver from rounding
+    for k in range(n_seg):
         a, b = k * segment, min((k + 1) * segment, depth)
         regs.append((f"AlGaAs barrier front [{-b*1e9:g},{-a*1e9:g}] nm", n_algaas_m3, -b, -a))
         regs.append((f"AlGaAs barrier back [{(w+a)*1e9:g},{(w+b)*1e9:g}] nm", n_algaas_m3, w + a, w + b))
-        k += 1
     return regs
 
 
@@ -184,29 +202,30 @@ class DisorderModel:
     requested: dict = field(default_factory=dict)      # the caller's words, as given
 
 
-def _member(name, value, scan):
-    """The scan value that `value` equals (rel 1e-9), else ChoiceError.  The ONE membership check every choice passes, 'central' included."""
+def _member(name, value, scan, rel_tol=0.0):
+    """The scan value that `value` equals EXACTLY (float equality; `rel_tol` > 0 only for a value the sheet calculates), else ChoiceError.  The ONE
+    membership check every choice passes, 'central' included.  The returned number is the scan's own value (identical to what was asked for)."""
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
         raise ChoiceError(f"{name}: {value!r} is not a finite number")
     for s in scan:
-        if math.isclose(float(value), float(s), rel_tol=1e-9, abs_tol=0.0): return float(s)
-    raise ChoiceError(f"{name}: {value!r} is outside the declared scan {scan}; the sheet allows only those values (or 'central')")
+        if float(value) == float(s) or (rel_tol > 0 and math.isclose(float(value), float(s), rel_tol=rel_tol, abs_tol=0.0)): return float(s)
+    raise ChoiceError(f"{name}: {value!r} is not one of the declared scan values {scan}; the sheet allows exactly those values (or 'central')")
 
 
-def _resolve(name, value, scan, central):
-    """A choice value: a number in the declared scan (rel 1e-9) or the word 'central'.  'central' is resolved to the sheet's `central` (or the only
+def _resolve(name, value, scan, central, rel_tol=0.0):
+    """A choice value: a number EXACTLY equal to a declared scan value or the word 'central'.  'central' is resolved to the sheet's `central` (or the only
     scan value) and then passes the SAME scan-membership check as an explicit number: a `central` outside the scan is refused, never loaded."""
     if isinstance(value, str):
         if value != "central": raise ChoiceError(f"{name}: choice {value!r} is not a number or 'central'")
         if central is None and len(scan) != 1: raise ChoiceError(f"{name}: has no `central` value; choose a number from its scan {scan}")
-        try: return _member(f"{name} (central)", central if central is not None else scan[0], scan), True
+        try: return _member(f"{name} (central)", central if central is not None else scan[0], scan, rel_tol), True
         except ChoiceError as e: raise ChoiceError(f"{e}; the sheet's `central` must lie in its declared scan") from None
-    return _member(name, value, scan), False
+    return _member(name, value, scan, rel_tol), False
 
 
 def _index(value, scan):
     for i, s in enumerate(scan):
-        if math.isclose(float(value), float(s), rel_tol=1e-9): return i
+        if float(value) == float(s): return i
     raise ChoiceError(f"{value!r} not in {scan}")
 
 
@@ -253,7 +272,7 @@ def load_sheet(path, choices: dict | None = None) -> DisorderModel:
                            note=sh.calculated(calc).reference_plane)
         used.add(hname)
         if hname in choices:
-            resolved[hname] = _resolve(hname, choices[hname], [d_nm], d_nm)[0]           # a given choice must equal the calculated value
+            resolved[hname] = _resolve(hname, choices[hname], [d_nm], d_nm, rel_tol=1e-12)[0]    # a given choice must equal the calculated value (rel 1e-12: it is a sum of floats)
     else:
         d_nm, h, c = pick(hname, dscan, "donor distance from the well edge", "nm"); prov["d_s"] = hyp_prov(h, d_nm, c)
     # background densities
@@ -292,7 +311,7 @@ def _unit_rates(kind, s, region=None):
     """(rate_t, rate_q) per unit density for the remote sheet (per m^-2) or one background region (per m^-3); rates are linear in density."""
     import copy
     mat = materials()
-    key = (kind, round(s.n, 3), round(s.width * 1e12), None if kind == "remote" else (round(region[2] * 1e12), round(region[3] * 1e12)),
+    key = (kind, round(s.n, 3), round(s.width * 1e12), None if kind == "remote" else (region[2], region[3]),
            round(s.d_s * 1e12) if kind == "remote" else None, s.corr_model)
     if key not in _UNIT:
         if kind == "remote":
