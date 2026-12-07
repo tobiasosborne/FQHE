@@ -7,35 +7,35 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | id | statement (one line) | depends on / checks | status | worker | reviewer |
 |---|---|---|---|---|---|
 | **Ground truth** | | | | | |
-| gt-library | Ground-truth literature collected in `refs/` and indexed in `refs/README.md` | — | open | GPT-6 Luna | |
-| gt-benchmarks | `ground-truth/`: benchmark numbers (energies, gaps, pseudopotentials, exponents, measured activation gaps) with sources to the table/equation | gt-library | open | Sonnet 5.5 | |
-| gt-experiment | Measured R_xx, R_xy traces for GaAs electron gases with growth sheets in `data/samples/`; recommended target sample | — | open | Sonnet 5.5 | |
-| gt-materials | `data/materials/gaas.toml`: m*, ε, g*, band/alloy constants with sources | — | open | GPT-6 Luna | |
+| gt-library | Ground-truth literature collected in `refs/` and indexed in `refs/README.md` | — | open (worker running) | GPT-6 Luna | |
+| gt-benchmarks | `ground-truth/`: benchmark numbers (energies, gaps, pseudopotentials, exponents, measured activation gaps) with sources to the table/equation | gt-library | open (worker running) | Sonnet 5.5 | |
+| gt-experiment | Measured R_xx, R_xy traces for GaAs electron gases with growth sheets in `data/samples/`; recommended target sample | — | open (worker running) | Sonnet 5.5 | |
+| gt-materials | `data/materials/gaas.toml`: m*, ε, g*, band/alloy constants with sources | — | open (worker running) | GPT-6 Luna | |
 | **Stage 1 — sample model** | | | | | |
-| th-model | Model of record stated exactly; reduction to a 2D LL-projected Hamiltonian; form factors; energy scales; named hypotheses with errors | gt-materials | open | GPT-6.2 Astra | |
-| th-screening | Remote-donor potential statistics from the growth sheet; linear and nonlinear screening with a cusped energy function; incompressible regions | th-model | open | GPT-6.2 Astra | |
-| dis-donors | Donor configurations → potential in the electron plane; zero-field mobility and τ_q from the same model vs the sample's | th-screening (checks), gt-experiment, gt-materials | open | Muse Wonder Full | |
-| dis-screening | Nonlinear screening solver: local filling map at T for a donor configuration and an energy function | dis-donors, cl-gaps (energy function) | open | Opus 5.5 | |
+| th-model | Model of record stated exactly; reduction to a 2D LL-projected Hamiltonian; form factors; energy scales; named hypotheses with errors | gt-materials | open (worker running) | GPT-6.2 Astra | |
+| th-screening | Remote-donor potential statistics from the growth sheet; linear and nonlinear screening with a cusped energy function; incompressible regions | th-model | open (worker running) | GPT-6.2 Astra | |
+| dis-donors | Donor configurations → potential in the electron plane; zero-field mobility and τ_q from the same model vs the sample's | th-screening (checks), gt-experiment, gt-materials | open (worker running) | Muse Wonder Full | |
+| dis-screening | Nonlinear screening solver: local filling map at T for a donor configuration and an energy function | dis-donors, cl-gaps (energy function) | open (worker running) | Opus 5.5 | |
 | **Stage 2 — clean many-body physics** | | | | | |
-| th-pseudopotentials | Haldane pseudopotentials and two-body matrix elements on plane, sphere, torus, cylinder, any LL and form factor; background and self-energy terms | th-model | open | GPT-6.2 Astra | |
-| th-llmixing | LL-mixing corrections: induced two- and three-body terms, checked against published tables | th-pseudopotentials | open | GPT-6.2 Astra | |
-| th-gaps | Exact definitions of charge, neutral, activation gaps per geometry; finite-size corrections; activation law | th-model | open | GPT-6.2 Astra | |
-| cl-ed-sphere | Sphere ED, any filling with correct shift, L-resolved; ground-state energies, neutral and charge gaps | th-pseudopotentials, th-gaps (checks) | open | Opus 5.5 | |
-| cl-ed-sphere-b | Independent second sphere ED (separate code, separate pseudopotentials) for cross-checks | — | open | Muse Wonder Full | |
-| cl-ed-torus | Torus ED with full magnetic-translation symmetry | th-pseudopotentials (checks) | open | Opus 5.5 | |
-| cl-dmrg | DMRG on the cylinder (infinite if possible), checked against ED | cl-ed-sphere, cl-ed-torus (checks) | open | Opus 5.5 | |
-| cl-cf-mc | Composite-fermion wavefunctions with Monte Carlo, Jain sequences beyond ED sizes | cl-ed-sphere (checks) | open | Opus 5.5 | |
-| cl-gaps | Thermodynamic-limit energy vs filling and gap of every fraction, error bars, spread between methods → `runs/` | cl-ed-*, cl-dmrg, cl-cf-mc, th-gaps | open | Opus 5.5 | |
+| th-pseudopotentials | Haldane pseudopotentials and two-body matrix elements on plane, sphere, torus, cylinder, any LL and form factor; background and self-energy terms | th-model | open (worker running) | GPT-6.2 Astra | |
+| th-llmixing | LL-mixing corrections: induced two- and three-body terms, checked against published tables | th-pseudopotentials | open (worker running) | GPT-6.2 Astra | |
+| th-gaps | Exact definitions of charge, neutral, activation gaps per geometry; finite-size corrections; activation law | th-model | open (worker running) | GPT-6.2 Astra | |
+| cl-ed-sphere | Sphere ED, any filling with correct shift, L-resolved; ground-state energies, neutral and charge gaps | th-pseudopotentials, th-gaps (checks) | open (worker running) | Opus 5.5 | |
+| cl-ed-sphere-b | Independent second sphere ED (separate code, separate pseudopotentials) for cross-checks | — | open (worker running) | Muse Wonder Full | |
+| cl-ed-torus | Torus ED with full magnetic-translation symmetry | th-pseudopotentials (checks) | open (worker running) | Opus 5.5 | |
+| cl-dmrg | DMRG on the cylinder (infinite if possible), checked against ED | cl-ed-sphere, cl-ed-torus (checks) | open (worker running) | Opus 5.5 | |
+| cl-cf-mc | Composite-fermion wavefunctions with Monte Carlo, Jain sequences beyond ED sizes | cl-ed-sphere (checks) | open (worker running) | Opus 5.5 | |
+| cl-gaps | Thermodynamic-limit energy vs filling and gap of every fraction, error bars, spread between methods → `runs/` | cl-ed-*, cl-dmrg, cl-cf-mc, th-gaps | open (waits for clean numerics) | Opus 5.5 | |
 | **Stage 3 — disorder and transport** | | | | | |
-| th-no-plateau | Linear-response ρ; translation invariance ⇒ ρ_xy = B/(ne), ρ_xx = 0; what is rigorous about quantisation given a mobility gap | th-model | open | GPT-6.2 Astra | |
-| th-cf-transport | CF mapping, CF→electron resistivity rule, effective-field fluctuations from density fluctuations; approximations named | th-model | open | GPT-6.2 Astra | |
-| th-inhomogeneous-transport | Local-conductivity description and when it follows; Dykhne duality; Dykhne–Ruzin semicircle; Simon–Halperin resistivity law | th-no-plateau | open | GPT-6.2 Astra | |
-| tr-local | Route A back end: current flow through an inhomogeneous σ(r) on a Hall bar; checked against exact duality results | th-inhomogeneous-transport (checks), dis-screening | open | Gemini 4 Neon | |
-| tr-kubo | Route B engine: Kubo conductivities of non-interacting fermions in B with disorder incl. random magnetic field; integer-effect checks | th-cf-transport (checks) | open | Opus 5.5 | |
-| tr-brute | Route C: interacting electrons with explicit disorder on small tori/cylinders; Hall conductance from many-body Chern numbers or flux pumping | cl-ed-torus (checks) | open | Opus 5.5 | |
+| th-no-plateau | Linear-response ρ; translation invariance ⇒ ρ_xy = B/(ne), ρ_xx = 0; what is rigorous about quantisation given a mobility gap | th-model | open (worker running) | GPT-6.2 Astra | |
+| th-cf-transport | CF mapping, CF→electron resistivity rule, effective-field fluctuations from density fluctuations; approximations named | th-model | open (worker running) | GPT-6.2 Astra | |
+| th-inhomogeneous-transport | Local-conductivity description and when it follows; Dykhne duality; Dykhne–Ruzin semicircle; Simon–Halperin resistivity law | th-no-plateau | open (worker running) | GPT-6.2 Astra | |
+| tr-local | Route A back end: current flow through an inhomogeneous σ(r) on a Hall bar; checked against exact duality results | th-inhomogeneous-transport (checks), dis-screening | open (worker running) | Gemini 4 Neon | |
+| tr-kubo | Route B engine: Kubo conductivities of non-interacting fermions in B with disorder incl. random magnetic field; integer-effect checks | th-cf-transport (checks) | open (worker running) | Opus 5.5 | |
+| tr-brute | Route C: interacting electrons with explicit disorder on small tori/cylinders; Hall conductance from many-body Chern numbers or flux pumping | cl-ed-torus (checks) | open (worker running) | Opus 5.5 | |
 | **Speculative research** | | | | | |
-| sp-transport | Most faithful computable path from the disordered interacting H to ρ(B,T) | — | open | Gemini 4 Neon | |
-| sp-transport-theory | What can be derived or proved about stage 3 from the microscopic model | — | open | GPT-6.2 Astra | |
-| sp-solver | A clean many-body solver beyond ED/DMRG reach on this laptop, with thickness and LL mixing | — | open | Gemini 4 Neon | |
+| sp-transport | Most faithful computable path from the disordered interacting H to ρ(B,T) | — | open (worker running) | Gemini 4 Neon | |
+| sp-transport-theory | What can be derived or proved about stage 3 from the microscopic model | — | open (worker running) | GPT-6.2 Astra | |
+| sp-solver | A clean many-body solver beyond ED/DMRG reach on this laptop, with thickness and LL mixing | — | open (worker running) | Gemini 4 Neon | |
 | **Stage 4 — integration** | | | | | |
-| int-first-trace | End-to-end run of any route for the target sample; R_xy, R_xx over the measured trace with provenance table | everything available | open | Opus 5.5 | |
+| int-first-trace | End-to-end run of any route for the target sample; R_xy, R_xx over the measured trace with provenance table | everything available | open (waits for a route) | Opus 5.5 | |
