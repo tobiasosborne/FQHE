@@ -199,3 +199,26 @@ other sources cited in individual rows. Several were fetched by other agents wor
 checkout at the same time, and I cannot separate them reliably. The only addition I am certain of
 is `feiguin-2007-density-matrix-0706.4469/paper.pdf`. Round-1 fix: no new folders under `refs/`; Kumar, Balram 2018, Feiguin, Li and
 Simon–Rezayi were re-read from the local PDFs (vector drawings and rendered pages) and Morf, Jain–Kamilla from text.
+
+
+## Advisor restatement after round 2 (2026-12-07)
+
+Round 2 (GPT-6.2 Sol) rejected the node for two narrow issues; everything else was checked (all 48 CF pairs and 32
+more source rows). **Advisor ruling:** restated and accepted without further review, with these edits applied by the
+orchestrator:
+- CF044–CF045 (Jain–Kamilla 1997 Table II, ν=2/5, N=14, 2Q=31) are now UNVERIFIED: the printed increment
+  corrected − raw = 0.00490 E_C misses the source's own correction D⁻²/(2√Q) = 0.00508 E_C by 0.00018 E_C, beyond the
+  ≤ 1e−4 rounding allowance. The printed digits are kept. This is an open discrepancy recorded in `xv.md`; cl-cf-mc
+  is asked to settle it at ν=2/5, N=14 and the outcome will be recorded there.
+- GT014, GT016, GT019: the magnetic length is written ℓ = √(ħ/(eB)) (Balram 2018 p. 3; dictionary); GT019 now states its
+  shift S = −2, n_def = 0, ±6 and that it is the raw six-defect flux estimator with no isolated-defect, antipodal or
+  background correction specified in the source.
+- Replay note (review round 2): the checked-in CSVs are the current artifact; `build.py` is the round-0 generator
+  (commit 1c69a8d, 910 rows) and must not be re-run; `r1/patch_r1.py` on that baseline gives the 918 round-1 rows
+  (122 flagged); the ruling edits above were applied by hand (now 124 flagged). Stated next to the generator
+  reference in `ground-truth/README.md`.
+- Advisor addition: an UNVERIFIED row must never decide a test; `ground-truth/README.md` states the rule and lists the
+  known readers; the two readers that touched unverified rows (cl-ed-sphere tests: EX010, EX018; cl-cf-mc validate.jl)
+  were told to skip or separately report them.
+- Not done (review minors, left for a later wave): GT009/GT010 Morf size sequences, the Morf A_q ↔ th-gaps
+  identification note, the Feiguin DM030 ED remark.

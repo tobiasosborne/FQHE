@@ -56,5 +56,14 @@ Route notation: node · method · model · language. Draft routes count only onc
 
 ## Findings (disagreements between routes)
 
-None yet between our own routes. Literature disagreements recorded in their nodes: th-llmixing vs
-Peterson–Nayak 2013 Table I (cause unknown); gt-benchmarks Kumar activation-gap convention.
+None yet between our own routes.
+
+Open discrepancies inside a source or with the literature (checks, not routes):
+- **CF044–CF045 (Jain–Kamilla 1997, Table II, ν=2/5, N=14, 2Q=31):** printed raw gap 0.0652 and corrected gap 0.0701(13) differ by
+  0.00490 E_C, while the source's own stated correction D⁻²/(2√Q) gives 0.00508 E_C (residual 0.00018 E_C, beyond the 1e−4 rounding
+  allowance). Both rows are UNVERIFIED. To be settled by our own CF Monte Carlo (cl-cf-mc, asked 2026-12-07) at ν=2/5, N=14: outcome
+  — pending. It will be recorded as which printed value our raw gap supports, stated as such, not by adopting whichever value our
+  code reproduces.
+- th-llmixing vs Peterson–Nayak 2013 Table I: ten n=1 zero-width pair coefficients and two finite-width m=0 entries disagree; our two
+  internal routes agree; cause unknown.
+- gt-benchmarks: Kumar et al. activation-gap convention unresolved (text vs Fig. 3 fit slopes).

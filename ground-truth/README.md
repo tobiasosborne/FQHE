@@ -9,10 +9,15 @@ equation number with the `refs/` folder it was read from.
 ## Files
 
 All files are CSV with header `id,quantity,value,uncertainty,units,system,method,source,notes`
-(built by node `gt-benchmarks`; generator scripts in `scratch/gt-benchmarks/`). Energies are in
+(built by node `gt-benchmarks`). **The checked-in CSVs are the current artifact.** Provenance: `scratch/gt-benchmarks/build.py` is the round-0 generator (it reproduces the round-0 CSVs of commit `1c69a8d`: 910 rows) and must not be re-run over the current files; the one-time round-1 patch `scratch/gt-benchmarks/r1/patch_r1.py` applied to that baseline reproduces the 918 round-1 rows byte for byte (122 flagged); the advisor-ruling edits of 2026-12-07 (CF044–CF045 flagged, GT014/GT016/GT019 square roots and GT019 conventions) were then applied by hand (124 flagged). The scripts and the round-0 snapshots live in `scratch/`, which is not tracked: a replay needs a local copy of that directory. Energies are in
 `E_C = e²/(4πε ε0 ℓ_B)` unless a row says otherwise. **Filter:** a row is verified if and only if the
-string `UNVERIFIED` appears nowhere in it; the marker is always also present in `notes` (checked after the
-round-1 fix: no row has the marker outside `notes`), so `notes` alone is a sufficient filter. A row marked
+string `UNVERIFIED` appears nowhere in it. Tested invariant: every row that contains the marker anywhere also
+contains it in `notes` (some rows also carry it in other columns), so testing `notes` is sufficient.
+**Rule (advisor, 2026-12-07): an UNVERIFIED row must never decide a test.** Every reader of `ground-truth/` for tests or
+validation must skip unverified rows or report them separately without asserting on them. Known readers (2026-12-07):
+`test/cl-ed-sphere/runtests.jl` (used EX010, EX018 — owner told), `src/cl-cf-mc/validate.jl` (matched cf-mc.csv by quantity
+string with no marker check — owner told), `test/cl-cf-mc`, `test/cl-ed-torus`, `test/th-llmixing/comparison.jl`,
+`src/cl-ed-sphere-b/compare_groundtruth.py`, `src/cl-ed-sphere/gaps.jl` (these use no unverified rows). A row marked
 `UNVERIFIED` was not confirmed against a primary source or a rendered page, or has an unresolved
 convention, or is internally inconsistent, and must not be used as a test target; the notes say which.
 Sphere rows state the shift, the defect imbalance `n_def` (dictionary), which gap is meant and which
