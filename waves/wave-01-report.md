@@ -108,6 +108,37 @@ Format: status · evidence · author → reviewer(s).
 
 ## 2. Findings and failures
 
+### 2a. Nodes rejected at round 2 (advisor's request: the pattern in one place)
+
+| node (author → reviewer) | cause in a few words | what replaced it |
+|---|---|---|
+| gt-library (Luna → Sonnet) | index text wrong: duplicate-folder rows, "denied" copies listed as present, false arXiv provenance, wrong counts | advisor restated it as a finding aid; mechanical fix from the reviewer's row list; accepted |
+| gt-benchmarks (Sonnet → Sol) | a "verified" CF044–045 pair fails the source's own stated correction (0.00018 E_C beyond rounding); ℓ = ħ/eB without the square root in GT014/016/019 | advisor restated it: CF044–045 UNVERIFIED, listed fixes applied; accepted |
+| gt-experiment (Sonnet → Sol) | ED figure chip assignment, width cut-offs, calculated values in input fields, Pan wiring | split: gt-experiment-data accepted (data reproduce); sheets became gt-sheets |
+| th-screening (Astra → Sol) | only the spanning step (connectivity of the incompressible set) | step excised, node accepted; the step moved to th-spanning (diagnostic only) |
+| tr-local (Neon; fix by Muse → Sol) | dual readout guard scale-dependent; primal cut-off rejects a valid conducting bar; primal recommendation overreaches (4:1 chessboard 33.75% primal / 15.59% dual); sidecar failures; no van der Pauw square | Route A back end moved to xv-tr-local-b (Sol, accepted); tr-local-2 (Opus) is the second finite-volume route, draft, review deferred |
+| dis-donors (Muse → Sol) | the run writer fitted n_bg to the measured μ (circular); unguarded correlated-donor spectrum API; roughness dropped from the scan path | dis-donors-2 (Sol fix, Sonnet review): accepted |
+| gt-sheets (Sonnet → Sol) | the calibration guard was bypassed by a different spelling of the check target; the adapter silently accepted out-of-contract choices; Nakamura's typical current shown as a stated input; the test read an ignored CSV | gt-sheets-2 (Sonnet fix): closed normalised target set, choices raise, tests on tracked files only |
+| gt-sheets-2 (Sonnet → Sol) | the adapter did not bind a calibrated n_bg to the donor and mechanism choices it was fitted in (33e6 → 25.38e6 or 48.64e6 under other choices); the density unit was ignored | advisor: no third round of guard patching. The sheets were accepted as DATA, and sample-model was created to bind by construction |
+| cl-ed-sphere-b (Muse; fix by Muse → Sol) | energies and L were not assigned jointly inside degenerate clusters (L² pairing); the sparse cut-off can miss degenerate members (zero-mode counts) | cl-ed-sphere-b-2 (Sol fix, Sonnet review) specified; not launched (after the critical path). Its non-degenerate ground states stay usable as a cross-check |
+| dis-screening (Opus → Sol) | numerical-certificate edge cases (underflow at 2⁻⁶⁰⁰; KKT residual blind to prox rounding; T=0 mask wrapping for an empty set); strict loader accepted malformed input. The exact contraction proof held | dis-screening-2 (Sonnet) with a declared domain of validity; round 1 FIX NEEDED, round 2 pending at time of writing. A one-off rule-2 exception lets the first trace use the code with call-site asserts |
+| sample-model (Opus → Sol) | Julia reader only: a raw constructor bypasses the forward check; machine-Int overflow in the density-pair check; the independence flag is not re-derived. The Python side holds | sample-model-2 for wave 2: Python is the sole validator, Julia a thin hash-verifying reader |
+
+**Pattern.** Seven of the eleven rejections are about **interfaces, guards and bookkeeping**, not the physics:
+- gt-library, gt-sheets, gt-sheets-2, sample-model and gt-experiment: provenance, sheets, adapters and readers;
+- dis-screening and tr-local: numerical guards and certificates outside the physical domain.
+
+In three of them the physics or data were confirmed right in the same review: dis-screening (its proof), gt-experiment (its data) and sample-model (its Python side). The genuinely physics-level rejections are:
+- dis-donors: a circular fit;
+- gt-benchmarks: a source's own internal inconsistency;
+- cl-ed-sphere-b: degenerate-cluster bookkeeping, which does affect L labels and zero-mode counts.
+
+Every round-2 reject came from GPT-6.2 Sol, except gt-library (Sonnet). Two remedies were adopted late in the wave:
+- the advisor's domain-of-validity rule (`reviews/REVIEWER.md`, `nodes/WORKER.md`);
+- the "remove the freedom instead of adding checks" design rule.
+
+Both target exactly this pattern.
+
 FILL: the Born vs exact mobility finding; negative compressibility; the PP058–062 cancellation; the
 2/5 torus aliasing; the tr-kubo plateau 4–5 differences (trace noise); the 2/3 LL-mixing slope
 reversal (a curvature effect).
