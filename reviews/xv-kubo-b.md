@@ -124,3 +124,98 @@ node never measures. That is a mis-stated finding, and it is already recorded in
   for plateaus 1–5 and the 0.156/0.174 RMS from `tr_kubo_iqhe_matched.csv`. Same-disorder rerun:
   `scratch/review-xv-kubo-b/same_disorder_vs_routeb.csv`. Everything ran under `bin/light`
   (≤2.4 GB, one thread, about 5 min of runs).
+
+# Round 2
+Reviewer: Claude Opus 5.5
+Verdict: ACCEPT (minors below, to be fixed with the author; no further review)
+
+The round-1 major issue is fixed. The 256² comparison now runs on Route B's own maps, gives a
+measured stochastic-trace error and restates the finding correctly: there is no evidence of a
+code disagreement. I checked every number below against the run files, with scripts in
+`scratch/review-xv-kubo-b/r2_compare.py` and `r2_trans.py`.
+
+## Verification of the round-1 items
+
+1. **Spectral rescaling withdrawn.** The text now says "Both codes use zero twists and the same
+   Gershgorin bounds with 0.98…" (Route B comparison, first paragraph), and the "Changes" list
+   says the same. The claim "CSVs give neither rescaling nor seeds" is gone. Done.
+2. **Identical-disorder rerun, and why the author's means differ from mine.**
+   - The maps are identical. `route_b_disorder.jl` reproduces `white_box` (`W.*(rand(rng,L,L).-0.5)`,
+     `src/tr-kubo/lattice.jl:167`). The map SHA-256 values in `tr_kubo_iqhe_provenance.json`
+     (38e6af…, 5ff5e8…) equal those of my round-1 `V_s1.bin` and `V_s2.bin`, which were written
+     by tr-kubo's own `white_box`.
+   - Everything else matches too: the energy grid (the same 451 Route B energies), M=1024, and
+     the code path (`operators`/`bastin_fft`, complex64; the revision only adds directional
+     outputs; I diffed it against 9ad9436). KPM has no η.
+   - The only difference is the random-phase vectors. The author used 4 per map from PCG64 seed
+     21675. I used 2 per map from seeds 100 and 101.
+   - The author's plateau Hall values barely depend on the disorder map: going from the original
+     separate maps to Route B's maps with the vectors held fixed changes them by ≤0.0045 (checked
+     against the 9ad9436 CSV). The plateau offsets are therefore set by the vector draw.
+   - Author minus reviewer at −1.487 and −1.023 is −0.042 and −0.046. With my two-vector-per-map
+     SEs, that is z ≈ −2.0 and −1.5. At −2.029 it is −0.061 (z ≈ −3.6), but my SE there rests on
+     only 2 degrees of freedom. All 12 vectors pooled give −4.050 and −5.054, against Route B's
+     −4.038 and −5.031. This is trace noise with poorly determined per-run SEs, not a
+     discrepancy. Note that the pooled plateau-5 mean still sits 0.054 below −5, so both codes'
+     M=1024 plateau-5 values lie slightly outside the 0.05 band. The node's wording ("hard-threshold
+     classification is sensitive to trace noise") is right.
+   - The arithmetic of the claim checks out: −0.0262/0.0235 = 1.11 and −0.0385/0.0412 = 0.93
+     combined trace SE. The "within 1.7" figure for all five plateaus is the maximum
+     (0.0174/0.0106 = 1.64).
+3. **Trace noise and error bars.**
+   - I recomputed from `tr_kubo_iqhe_traces.csv`. The independent SE is
+     sqrt(mean over maps of the within-map variance (ddof=1, 4 vectors)/8). The Route B SE is
+     estimated the same way from the `sigma_xx` (v_x only) and `sigma_xy_full` columns on the
+     same vectors. Both reproduce the CSV columns exactly.
+   - Over the 265 transition energies (Route B σ_xx > 0.05): RMS difference 0.198 against RMS SE
+     0.208 (σ_xx), and 0.216 against 0.253 (σ_xy). Confirmed.
+   - Beyond the node: the mean z² is 1.43 and 1.38, |z|>2 occurs in 6.8% and 9.8% of points, and
+     |z|>3 in 7/265 (σ_xx). For SEs pooled over 6 degrees of freedom the Student-t expectation is
+     a mean z² of 1.5, P(|t|>2) ≈ 0.09 and P(|t|>3) ≈ 0.024, so the error model is consistent.
+   - The proxy for Route B's error is reasonable. Route B's Greenwood uses v_x only (`iqhe.jl:33`),
+     and its Bastin uses the full xy trace (`iqhe.jl:26–29`).
+4. **Born table.** The ratios to lattice Born are: independent 1.409, 1.269, 1.441 (+41/+27/+44%),
+   and Route B 1.182, 0.899, 1.037 (+18/−10/+3.7%). The node's numbers are right. The earlier
+   "18–44% excess" applied only to the independent code plus Route B at W=1. The node no longer
+   claims that both codes exceed the Born value at every W, and it states that the SEMs from two
+   maps cannot establish convergence. The k_F² 0.64 vs 0.607 note is in. Done.
+5. **Provenance.** The peak, iqhe and born provenance files all name `src/xv-kubo-b/match_route_b.py`
+   with sha 1e672f…, which equals the current file's sha256. The iqhe file also records the
+   disorder generator, the map hashes, the trace seed and the trace CSV. Done.
+6. **Chern twist-grid check.** `three_way_chern.csv` at N=9, seed 631, both disorder cases,
+   7×7 → 11×11:
+   - Plateau ranks 27 and 54 keep C = +1 and −1.
+   - The largest plateau phase drops from 0.1577 to 0.0631.
+   - The largest gap-edge shift is 0.00482 (rank 54, valence top 0.77671 → 0.78153).
+   - Among all 33 positive-indirect-gap rows, the largest phase below π/2 is 0.161. The one row
+     excluded by the cutoff (N=15, seed 224, rank 112, phase 3.08) is named in the text.
+   - Rank 29 changing from 0 to −1 under refinement is reported as unresolved.
+   Done. The integrality non-check is replaced.
+7. **Remaining round-1 minors.** The estimator mismatch (x+y average vs v_x) is stated, with the
+   right consequence (same mean, different variance). The additive-rate model is labelled a
+   heuristic. The η-dependence of the peak and the 16% weak-field shortfall are still stated as
+   not established. Done.
+
+**Tests:** `bin/light -- .venv/bin/python -m pytest test/xv-kubo-b` passed 10 of 10 in 5.8 s
+(`scratch/review-xv-kubo-b/pytest_r2.log`).
+
+## Remaining minor issues (for the author; no re-review)
+
+1. The ±0.0156/±0.0287 SEs on the plateau rows come from 3 degrees of freedom per map. Add one
+   sentence: the SEs are themselves uncertain by about ±30%, and a second independent vector set
+   on the same maps (the reviewer's) differs by about 0.04 at plateaus 4 and 5. That is the
+   practical size of the trace noise there.
+2. The transition comparison has a few large-z points at the low band edge (E=−3.937 and −3.796,
+   z≈−7.9, where both values are ≲0.06) and at −3.607 (z=+4.0). They fit heavy-tailed trace
+   noise in the Lifshitz tail plus a 6-degree-of-freedom SE. Mention them rather than leaving
+   only the RMS summary.
+3. The 11×11 refinement covers only N=9, seed 631. The N=15 and 21 intervals rest on 7×7 meshes
+   (phase ≤0.161, so admissible). Say this explicitly.
+
+## For the orchestrator (xv.md)
+
+The xv.md row says "both codes sit 18–44% above the lattice Born value at L=128". That is wrong
+for Route B at W/t=1.5, where it is 10% below. Use the node's per-W numbers. The row still pairs
+the old "plateaus 4–5 missing tolerance" with the round-2 resolution. The superseded sentence
+should go, leaving: plateaus 1–5 agree within the measured trace noise; transition RMS differences
+of 0.20/0.22 against trace SEs of 0.21/0.25 e²/h.
