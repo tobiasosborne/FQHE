@@ -1,0 +1,12 @@
+# cl-gaps ED (src/cl-gaps/run_ed.jl), commit a7811a3, 2026-12-07T12:21:09.862
+# code: cl-ed-sphere module (include), chord prescription, LLL, spin-polarised; state ν=4//7 S=-2//1 p=4 family=reverse
+# profile: infinite square well, width w=4.0 ℓ∞ (sector width w_F = w·c, c = √(Fν/N)); w=0 → zero thickness
+# LL mixing: first-order expectation d1 = <Σ D_m Π_m + Σ W_M P_M> (κE_C), plane-mapped (V_L := D_{2l-L}, V3 at L = 3l-M), zero-width coefficients runs/xv-llmix-ed/planar-coefficients.csv, M in [3, 5, 6, 7, 8] (degenerate M=[9] omitted)
+# columns: b = c·E (E_C(ℓ∞)), E sector energy (E_C(ℓ_F), background included)
+nu,w,role,N0,N,F,c,wF,L,E,b,d1,neutral_gap_sector,dim,seconds
+4/7,4,C,8,8,16,1.069044967650,4.276180,0.0,-2.651941397165,-2.835044605141,-0.199121307606,0.050758320908,910,1.0
+4/7,4,H,8,9,18,1.069044967650,4.276180,3.0,-2.949700974932,-3.153362983322,-0.237801184696,NaN,2934,0.4
+4/7,4,P,8,7,14,1.069044967650,4.276180,2.0,-2.308542843345,-2.467936109282,-0.163093665350,NaN,289,0.1
+4/7,4,C,12,12,23,1.046536236945,4.186145,0.0,-3.997566608600,-4.183598315499,-0.389009739870,0.039633265865,61108,20.2
+4/7,4,H,12,13,25,1.048284836722,4.193139,3.5,-4.297055751005,-4.504538386327,-0.428092018230,NaN,208960,54.3
+4/7,4,P,12,11,21,1.044465935734,4.177864,2.5,-3.656390348505,-3.818975166761,-0.349365526980,NaN,18084,4.5

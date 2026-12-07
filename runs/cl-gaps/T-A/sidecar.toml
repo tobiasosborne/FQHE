@@ -1,0 +1,3798 @@
+commit = "5171e27"
+note = "cl-ed-sphere raw files and code are UNTRACKED in git at this commit (worker running); identified by sha256 here"
+node = "cl-gaps"
+date = "2026-12-07T12:32:47.277"
+code = ["src/cl-gaps/build_tables.jl", "src/cl-gaps/analyse.jl", "src/cl-gaps/cl-gaps.jl", "src/cl-gaps/run_ed.jl"]
+n_per_cm2 = 1.01e11
+inputs = ["data/materials/gaas.toml sha256=722df41b7f3e77dae18dc2d25e2978937867bd49afdcb65744d90c77643c3a42", "data/samples/csathy-711/sheet.toml sha256=ccaf833158de31693d9348bf66087362a1b1f3a76877a506838e160c36d0a85c", "runs/cl-ed-sphere/raw/nu1_3_N3-10.csv sha256=af8b930214f937a451ef60d4b3e44ab189cc49a3fa554684f28965409bb2b4cf", "runs/cl-ed-sphere/raw/nu2_3_N4-18.csv sha256=004b05b1b7ad5e3482453a06087fc9d41ca2c3f197e90055180b2d915f34a926", "runs/cl-ed-sphere/raw/nu2_5_N4-12.csv sha256=648e2965d21e171694f9d50e44556c98a0d95b3a9d21cc12dd9edcc059409668", "runs/cl-ed-sphere/raw/nu3_7_N5-13.csv sha256=85830634f9318790ddcc5e7a312263cf9921881d051496562e7d58e6dbf34a9f", "runs/cl-gaps/ed/ed_nu1_3_w0.0.csv sha256=23411d15cfd90ab1051381352980472af49ab46e6aad7365e2ac775b0cbfc6ec", "runs/cl-gaps/ed/ed_nu1_3_w2.5.csv sha256=aaa77bed5b6fdf1ea5d8d083367ae91c9e5885acd009927c57d86c48d266544e", "runs/cl-gaps/ed/ed_nu1_3_w4.0.csv sha256=dad8ed0d68ec000d51618ae1d6ced34dd9667934dfc00a47bd0c2edcd5906b95", "runs/cl-gaps/ed/ed_nu1_3_w5.5.csv sha256=125ed10880a10faaf3f78eac9e4bb80c29bd38ac796a5b9234f81491d2c613f3", "runs/cl-gaps/ed/ed_nu2_3_w0.0.csv sha256=bd8ca64a34c137b08ce41c1e45a0b910a9cd33df2c855638e62cb7114a52b3f9", "runs/cl-gaps/ed/ed_nu2_3_w2.5.csv sha256=3a15ce4108d91200fc26eb7539e59ad39e3dad720f73fe3ab5782506d1228541", "runs/cl-gaps/ed/ed_nu2_3_w4.0.csv sha256=4b3158bc667016642d8e74d9a2951236df28c4de0ce39c7db731c176f7ea417e", "runs/cl-gaps/ed/ed_nu2_3_w5.5.csv sha256=65f56fc353d8546c10982ca1883f6a006a4e215edd108134958d1aab1a94c515", "runs/cl-gaps/ed/ed_nu2_5_w0.0.csv sha256=e57479347b070eae8e069aa70c81d330ca9c919e624e882a04b3ebb284d81755", "runs/cl-gaps/ed/ed_nu2_5_w2.5.csv sha256=5fe7c162d77187689e4f2f2bae8901c1b4150211e3c5d8c4a83955e57b927b21", "runs/cl-gaps/ed/ed_nu2_5_w4.0.csv sha256=b9c28b18093dbca28610455ed213d16a4b5fc8bd752fe78d428872601c8f474f", "runs/cl-gaps/ed/ed_nu2_5_w5.5.csv sha256=2deee60c621a3818808e5e30af41c770db39cf05ae0483d161a99cab88688425", "runs/cl-gaps/ed/ed_nu3_5_w0.0.csv sha256=e53d237f8e275c463e137451f80e12ca6a9b02d887de844065240b47ae4db932", "runs/cl-gaps/ed/ed_nu3_5_w2.5.csv sha256=e45ab65ee92b16344355af108e7204a029f254a6ae241ecc6bb498e625f8c2fd", "runs/cl-gaps/ed/ed_nu3_5_w4.0.csv sha256=0297c0da217c8ac9ecd36ac04e2676e08881ef09cb16bb09d4e1002d8c5160ee", "runs/cl-gaps/ed/ed_nu3_5_w5.5.csv sha256=7d9cc8062eabd2e8daeb3bd9ecf29f2a187c6bf221123441d199456b318b4850", "runs/cl-gaps/ed/ed_nu3_7_w0.0.csv sha256=7a3dabb42cced682462b1e04b1f6f26450a6dd856deee7cac06274c80e4283a3", "runs/cl-gaps/ed/ed_nu3_7_w2.5.csv sha256=519b612ffaeddba72f16e7094548bb91c65d6e4bb5ad8ee41da905856428f44a", "runs/cl-gaps/ed/ed_nu3_7_w4.0.csv sha256=0a0593245120836e5d3ec0b7cc07e318563b60068ba17868bac40007ddf375d8", "runs/cl-gaps/ed/ed_nu3_7_w5.5.csv sha256=dbc4404e0911119c070d1f4c8a4a7e327d5b7a17ea833118b312e6662b5e2a83", "runs/cl-gaps/ed/ed_nu4_7_w0.0.csv sha256=1509020dfa3062f60b1c32bc740487f3809d47609070eea6dd318dbb754e7cf1", "runs/cl-gaps/ed/ed_nu4_7_w2.5.csv sha256=fdab31d5a70ab64839c186df5fb7de8178615a5f7f10e3c56d0dfab220431b59", "runs/cl-gaps/ed/ed_nu4_7_w4.0.csv sha256=903a2460be107cf31ab4906b2ad04ef8c7f2a55405427ebc172d6b0c1c0ef394", "runs/cl-gaps/ed/ed_nu4_7_w5.5.csv sha256=64e4c8bc45984453571a3092d97275848dedebec9c53612f1a4d920def04ce2d", "runs/xv-llmix-ed/planar-coefficients.csv sha256=be39be3ab65c50471f512e9eeccee176b7f12d365544bf7edfda5c591c132059"]
+sample = "csathy-711"
+well_width_nm = 49.0
+
+[[tables]]
+w_over_lB = 2.7010224525507502
+file = "mu_B2.00T_central.csv"
+variant = "central"
+hwc_EC = 0.5376818808896472
+n_rows = 44
+B_T = 2.0
+nu_bar = 2.088512185666877
+kappa = 1.8598357793746039
+max_negative_slope = 8.487285669312534
+EZ_EC = 0.007925430929116342
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.263989887478
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.219843420839
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.19341176400799998
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.19341176400799998
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.21984342083999997
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.263989887479
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.894596253237
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.263989887479
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.219843420839
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.19341176400899995
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.19341176400799998
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.21984342083999997
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.263989887479
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.094734030251
+[[tables]]
+w_over_lB = 2.7010224525507502
+file = "mu_B2.00T_plus.csv"
+variant = "plus"
+hwc_EC = 0.5376818808896472
+n_rows = 44
+B_T = 2.0
+nu_bar = 2.088512185666877
+kappa = 1.8598357793746039
+max_negative_slope = 16.608442632669153
+EZ_EC = 0.007925430929116342
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.404074896764
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.36423800962299996
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.43149529053299995
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.43149529053299995
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.36423800962400005
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.404074896764
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.337931664391
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.404074896764
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.364238009623
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.431495290533
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.43149529053299995
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.364238009624
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.404074896764
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.659711610542
+[[tables]]
+w_over_lB = 2.7010224525507502
+file = "mu_B2.00T_minus.csv"
+variant = "minus"
+hwc_EC = 0.5376818808896472
+n_rows = 40
+B_T = 2.0
+nu_bar = 2.088512185666877
+kappa = 1.8598357793746039
+max_negative_slope = 4.2912756282912845
+EZ_EC = 0.007925430929116342
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.12390487819399998
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.07544883205500003
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.075448832056
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.12390487819399998
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.451260842083
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.12390487819399998
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.07544883205500008
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.07544883205600006
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.12390487819399998
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.529756449961
+[[tables]]
+variant = "steps"
+n_rows = 30
+B_T = 2.0
+w_over_lB = 2.7010224525507502
+file = "mu_B2.00T_steps.csv"
+kappa = 1.8598357793746039
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.263989887479
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.219843420839
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.19341176400799998
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.1934117640080001
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.21984342083999986
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.263989887478
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.8945962532370002
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.2639898874790001
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.21984342083999975
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.1934117640080002
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.19341176400799975
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.2198434208390001
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.2639898874790001
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.0947340302509998
+[[tables]]
+variant = "steps_plus"
+n_rows = 30
+B_T = 2.0
+w_over_lB = 2.7010224525507502
+file = "mu_B2.00T_steps_plus.csv"
+kappa = 1.8598357793746039
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.404074896764
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.364238009623
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.43149529053300006
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.43149529053299984
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.364238009623
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.4040748967640002
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.3379316643909998
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.40407489676300035
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.36423800962399966
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.4314952905330003
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.4314952905320002
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.36423800962399966
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.40407489676300035
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.6597116105419998
+[[tables]]
+variant = "steps_minus"
+n_rows = 30
+B_T = 2.0
+w_over_lB = 2.7010224525507502
+file = "mu_B2.00T_steps_minus.csv"
+kappa = 1.8598357793746039
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.123904878194
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.075448832055
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.075448832056
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.12390487819399998
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.451260842083
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.12390487819399998
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.07544883205499997
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.07544883205499997
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.1239048781940002
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.5297564499609999
+[[tables]]
+w_over_lB = 3.0198349063283385
+file = "mu_B2.50T_central.csv"
+variant = "central"
+hwc_EC = 0.6011466179695981
+n_rows = 44
+B_T = 2.5
+nu_bar = 1.6708097485335016
+kappa = 1.6634876918671664
+max_negative_slope = 8.297442124092482
+EZ_EC = 0.008860901154241728
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.258863764551
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.21401778308299996
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.18542475023300004
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.18542475023300004
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.21401778308300007
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.25886376455099996
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.8678839702009999
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.25886376455099996
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.21401778308200003
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.185424750234
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.18542475023399996
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.21401778308299996
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.25886376455000004
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.147880055206
+[[tables]]
+w_over_lB = 3.0198349063283385
+file = "mu_B2.50T_plus.csv"
+variant = "plus"
+hwc_EC = 0.6011466179695981
+n_rows = 44
+B_T = 2.5
+nu_bar = 1.6708097485335016
+kappa = 1.6634876918671664
+max_negative_slope = 16.198533166829176
+EZ_EC = 0.008860901154241728
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.384461039155
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.34444290161900004
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.41754421124100005
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.41754421124100005
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.344442901619
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.3844610391550001
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.2973955047249999
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.384461039154
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.344442901619
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.41754421124200003
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.41754421124200003
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.34444290162
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.38446103915499996
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.7034743935969998
+[[tables]]
+w_over_lB = 3.0198349063283385
+file = "mu_B2.50T_minus.csv"
+variant = "minus"
+hwc_EC = 0.6011466179695981
+n_rows = 40
+B_T = 2.5
+nu_bar = 1.6708097485335016
+kappa = 1.6634876918671664
+max_negative_slope = 4.695056530081406
+EZ_EC = 0.008860901154241728
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.13326648994700002
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.083592664546
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.083592664546
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.13326648994700002
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.438372435678
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.133266489946
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.08359266454699998
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.083592664546
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.13326648994699997
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.5922857168150001
+[[tables]]
+variant = "steps"
+n_rows = 30
+B_T = 2.5
+w_over_lB = 3.0198349063283385
+file = "mu_B2.50T_steps.csv"
+kappa = 1.6634876918671664
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.258863764551
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.21401778308199998
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.185424750234
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.18542475023399996
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.21401778308199992
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.25886376455100013
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.8678839702009999
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.25886376455100013
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.2140177830829999
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.18542475023299998
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.18542475023400007
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.2140177830829999
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.25886376455100013
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.147880055206
+[[tables]]
+variant = "steps_plus"
+n_rows = 30
+B_T = 2.5
+w_over_lB = 3.0198349063283385
+file = "mu_B2.50T_steps_plus.csv"
+kappa = 1.6634876918671664
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.384461039155
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.344442901619
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.4175442112419999
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.41754421124100016
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.3444429016199999
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.3844610391540002
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.2973955047249999
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.3844610391550001
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.34444290161900026
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.41754421124199936
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.41754421124200025
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.3444429016189998
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.3844610391550001
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.7034743935970003
+[[tables]]
+variant = "steps_minus"
+n_rows = 30
+B_T = 2.5
+w_over_lB = 3.0198349063283385
+file = "mu_B2.50T_steps_minus.csv"
+kappa = 1.6634876918671664
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.133266489947
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.083592664546
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.08359266454599998
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.13326648994700002
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.43837243567699996
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.13326648994699997
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.08359266454600012
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.08359266454699998
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.13326648994599988
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.5922857168160001
+[[tables]]
+w_over_lB = 3.308063396275063
+file = "mu_B3.00T_central.csv"
+variant = "central"
+hwc_EC = 0.6585231260597788
+n_rows = 44
+B_T = 3.0
+nu_bar = 1.3923414571112513
+kappa = 1.5185495549464165
+max_negative_slope = 8.110730016202425
+EZ_EC = 0.009706630884003515
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.25464377690499995
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.209287812746
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.179034950463
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.17903495046200002
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.20928781274600006
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.254643776904
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.8454395435850001
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.254643776905
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.209287812746
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.179034950463
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.17903495046200002
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.209287812746
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.254643776904
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.196025655086
+[[tables]]
+w_over_lB = 3.308063396275063
+file = "mu_B3.00T_plus.csv"
+variant = "plus"
+hwc_EC = 0.6585231260597788
+n_rows = 44
+B_T = 3.0
+nu_bar = 1.3923414571112513
+kappa = 1.5185495549464165
+max_negative_slope = 15.926874372563622
+EZ_EC = 0.009706630884003515
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.36959632014599997
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.32932048850499995
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.4069045473880001
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.40690454738799997
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.329320488505
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.36959632014599997
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.2633059999360001
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.369596320145
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.329320488504
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.40690454738799997
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.40690454738799997
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.329320488504
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.369596320145
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.743234814996
+[[tables]]
+w_over_lB = 3.308063396275063
+file = "mu_B3.00T_minus.csv"
+variant = "minus"
+hwc_EC = 0.6585231260597788
+n_rows = 40
+B_T = 3.0
+nu_bar = 1.3923414571112513
+kappa = 1.5185495549464165
+max_negative_slope = 4.942126171921478
+EZ_EC = 0.009706630884003515
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.139691233664
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.089255136987
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.089255136987
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.139691233664
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.427573087234
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.13969123366500003
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.08925513698700005
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.08925513698700005
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.13969123366500003
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.648816495176
+[[tables]]
+variant = "steps"
+n_rows = 30
+B_T = 3.0
+w_over_lB = 3.308063396275063
+file = "mu_B3.00T_steps.csv"
+kappa = 1.5185495549464165
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.254643776905
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.209287812746
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.17903495046200002
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.17903495046200002
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.20928781274599995
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.25464377690500006
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.845439543585
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.25464377690500006
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.20928781274499997
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.179034950463
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.1790349504619999
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.20928781274600006
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.25464377690500006
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.1960256550850001
+[[tables]]
+variant = "steps_plus"
+n_rows = 30
+B_T = 3.0
+w_over_lB = 3.308063396275063
+file = "mu_B3.00T_steps_plus.csv"
+kappa = 1.5185495549464165
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.369596320145
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.32932048850500006
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.40690454738799986
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.4069045473880002
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.32932048850499984
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.3695963201449999
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.2633059999360001
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.3695963201449999
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.329320488504
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.40690454738899984
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.40690454738800064
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.329320488504
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.36959632014599997
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.7432348149949997
+[[tables]]
+variant = "steps_minus"
+n_rows = 30
+B_T = 3.0
+w_over_lB = 3.308063396275063
+file = "mu_B3.00T_steps_minus.csv"
+kappa = 1.5185495549464165
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.139691233665
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.08925513698599999
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.089255136987
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.13969123366500003
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.42757308723399995
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.13969123366500014
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.08925513698699983
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.08925513698700005
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.13969123366399994
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.648816495176
+[[tables]]
+w_over_lB = 3.5731168475255215
+file = "mu_B3.50T_central.csv"
+variant = "central"
+hwc_EC = 0.7112862706497295
+n_rows = 44
+B_T = 3.5
+nu_bar = 1.1934355346667869
+kappa = 1.4059037004700552
+max_negative_slope = 7.940584827002377
+EZ_EC = 0.010484359635730706
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.250827853531
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.205065580367
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.17341411200400003
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.17341411200400003
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.20506558036699996
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.25082785353099996
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.826085233434
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.250827853531
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.20506558036599998
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.17341411200399998
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.17341411200399998
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.20506558036600003
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.250827853531
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.240413192508
+[[tables]]
+w_over_lB = 3.5731168475255215
+file = "mu_B3.50T_plus.csv"
+variant = "plus"
+hwc_EC = 0.7112862706497295
+n_rows = 44
+B_T = 3.5
+nu_bar = 1.1934355346667869
+kappa = 1.4059037004700552
+max_negative_slope = 15.699078438189206
+EZ_EC = 0.010484359635730706
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.35750470099099996
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.316781229117
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.39791340803
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.397913408029
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.316781229118
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.35750470099000003
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.233885670333
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.357504700991
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.316781229118
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.39791340802999997
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.397913408029
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.316781229118
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.35750470099
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.780024474001
+[[tables]]
+w_over_lB = 3.5731168475255215
+file = "mu_B3.50T_minus.csv"
+variant = "minus"
+hwc_EC = 0.7112862706497295
+n_rows = 40
+B_T = 3.5
+nu_bar = 1.1934355346667869
+kappa = 1.4059037004700552
+max_negative_slope = 5.110260227661532
+EZ_EC = 0.010484359635730706
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.144151006071
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.09334993161600003
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.09334993161599997
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.144151006072
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.41828479653499995
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.14415100607200004
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.09334993161600003
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.09334993161600003
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.14415100607099995
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.7008019110139999
+[[tables]]
+variant = "steps"
+n_rows = 30
+B_T = 3.5
+w_over_lB = 3.5731168475255215
+file = "mu_B3.50T_steps.csv"
+kappa = 1.4059037004700552
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.250827853531
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.205065580367
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.17341411200399998
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.17341411200400003
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.20506558036699996
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.2508278535299999
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.826085233435
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.25082785353100023
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.20506558036599998
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.17341411200400003
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.17341411200400003
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.20506558036700007
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.2508278535309998
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.2404131925080004
+[[tables]]
+variant = "steps_plus"
+n_rows = 30
+B_T = 3.5
+w_over_lB = 3.5731168475255215
+file = "mu_B3.50T_steps_plus.csv"
+kappa = 1.4059037004700552
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.35750470099
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.316781229118
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.3979134080290001
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.3979134080289999
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.3167812291180001
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.3575047009900001
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.2338856703339998
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.35750470098999987
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.3167812291169998
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.39791340802999997
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.39791340802900077
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.3167812291179999
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.35750470098999987
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.7800244740010003
+[[tables]]
+variant = "steps_minus"
+n_rows = 30
+B_T = 3.5
+w_over_lB = 3.5731168475255215
+file = "mu_B3.50T_steps_minus.csv"
+kappa = 1.4059037004700552
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.144151006072
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.09334993161600003
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.09334993161599997
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.144151006071
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.418284796535
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.14415100607200004
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.09334993161600003
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.09334993161600003
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.14415100607199993
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.7008019110139998
+[[tables]]
+w_over_lB = 3.8198225846715106
+file = "mu_B4.00T_central.csv"
+variant = "central"
+hwc_EC = 0.7603970081964141
+n_rows = 44
+B_T = 4.0
+nu_bar = 1.0442560928334386
+kappa = 1.3151024914891503
+max_negative_slope = 7.785008052782325
+EZ_EC = 0.01120825190760753
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.24733182846800003
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.20124532491700003
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.168402061411
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.168402061411
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.20124532491699998
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.247331828468
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.809078388605
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.247331828468
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.20124532491799996
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.168402061411
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.168402061411
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.20124532491699998
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.24733182846799995
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.281842907411
+[[tables]]
+w_over_lB = 3.8198225846715106
+file = "mu_B4.00T_plus.csv"
+variant = "plus"
+hwc_EC = 0.7603970081964141
+n_rows = 44
+B_T = 4.0
+nu_bar = 1.0442560928334386
+kappa = 1.3151024914891503
+max_negative_slope = 15.498834472379212
+EZ_EC = 0.01120825190760753
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.34733499358599995
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.306084348794
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.390065840282
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.390065840282
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.30608434879299995
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.34733499358500003
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.208013456953
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.347334993586
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.306084348793
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.390065840282
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.390065840282
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.306084348794
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.347334993586
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.8144970585309999
+[[tables]]
+w_over_lB = 3.8198225846715106
+file = "mu_B4.00T_minus.csv"
+variant = "minus"
+hwc_EC = 0.7603970081964141
+n_rows = 40
+B_T = 4.0
+nu_bar = 1.0442560928334386
+kappa = 1.3151024914891503
+max_negative_slope = 5.227995373931565
+EZ_EC = 0.01120825190760753
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.14732866335100003
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.09640630104099995
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.09640630104100001
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.14732866335099998
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.41014332025600003
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.14732866335100003
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.09640630104100001
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.09640630104100001
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.14732866335100003
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.749188756289
+[[tables]]
+variant = "steps"
+n_rows = 30
+B_T = 4.0
+w_over_lB = 3.8198225846715106
+file = "mu_B4.00T_steps.csv"
+kappa = 1.3151024914891503
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.247331828468
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.20124532491699998
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.16840206141100006
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.168402061411
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.20124532491799996
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.24733182846799995
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.8090783886039998
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.2473318284680004
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.20124532491799973
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.16840206141100023
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.1684020614099997
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.20124532491800018
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.24733182846799995
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.2818429074100002
+[[tables]]
+variant = "steps_plus"
+n_rows = 30
+B_T = 4.0
+w_over_lB = 3.8198225846715106
+file = "mu_B4.00T_steps_plus.csv"
+kappa = 1.3151024914891503
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.347334993586
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.306084348794
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.390065840282
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.3900658402820001
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.30608434879299984
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.34733499358599995
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.2080134569540002
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.3473349935850001
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.3060843487939997
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.3900658402820003
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.3900658402819994
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.30608434879400015
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.3473349935860002
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.8144970585309999
+[[tables]]
+variant = "steps_minus"
+n_rows = 30
+B_T = 4.0
+w_over_lB = 3.8198225846715106
+file = "mu_B4.00T_steps_minus.csv"
+kappa = 1.3151024914891503
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.14732866335
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.09640630104100001
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.09640630104100001
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.14732866335
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.41014332025699995
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.14732866335000006
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.0964063010409999
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.09640630104100012
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.14732866334999994
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.7491887562890001
+[[tables]]
+w_over_lB = 4.051533678826125
+file = "mu_B4.50T_central.csv"
+variant = "central"
+hwc_EC = 0.8065228213344708
+n_rows = 44
+B_T = 4.5
+nu_bar = 0.9282276380741676
+kappa = 1.2398905195830692
+max_negative_slope = 7.6423856901722855
+EZ_EC = 0.011888146393674512
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.24409723984
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.197753584536
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.16388754182499998
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.16388754182600002
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.197753584536
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.24409723984000004
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.793918553678
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.244097239841
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.197753584536
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.16388754182599996
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.16388754182600002
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.19775358453599995
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.24409723983999998
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.32086552562
+[[tables]]
+w_over_lB = 4.051533678826125
+file = "mu_B4.50T_plus.csv"
+variant = "plus"
+hwc_EC = 0.8065228213344708
+n_rows = 44
+B_T = 4.5
+nu_bar = 0.9282276380741676
+kappa = 1.2398905195830692
+max_negative_slope = 15.31678433865922
+EZ_EC = 0.011888146393674512
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.338569777719
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.29677270804799993
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.38306115606799995
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.38306115606799995
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.29677270804799993
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.33856977771899993
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.18493375732
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.338569777719
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.296772708048
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.383061156068
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.383061156068
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.296772708049
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.338569777719
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.847096376299
+[[tables]]
+w_over_lB = 4.051533678826125
+file = "mu_B4.50T_minus.csv"
+variant = "minus"
+hwc_EC = 0.8065228213344708
+n_rows = 40
+B_T = 4.5
+nu_bar = 0.9282276380741676
+kappa = 1.2398905195830692
+max_negative_slope = 5.311913687711592
+EZ_EC = 0.011888146393674512
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.149624701962
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.09873446102400002
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.09873446102399996
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.149624701962
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.402903350036
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.14962470196199995
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.09873446102399996
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.09873446102400008
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.14962470196200006
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.794634674941
+[[tables]]
+variant = "steps"
+n_rows = 30
+B_T = 4.5
+w_over_lB = 4.051533678826125
+file = "mu_B4.50T_steps.csv"
+kappa = 1.2398905195830692
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.24409723984
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.19775358453599998
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.16388754182599996
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.16388754182600007
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.197753584536
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.24409723983999987
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.793918553678
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.2440972398400003
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.19775358453599967
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.16388754182599996
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.16388754182599996
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.19775358453600012
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.24409723983999987
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.3208655256200004
+[[tables]]
+variant = "steps_plus"
+n_rows = 30
+B_T = 4.5
+w_over_lB = 4.051533678826125
+file = "mu_B4.50T_steps_plus.csv"
+kappa = 1.2398905195830692
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.338569777719
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.29677270804800004
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.38306115606799995
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.38306115606799995
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.29677270804900013
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.3385697777179999
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.18493375732
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.338569777719
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.29677270804800004
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.38306115606799995
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.38306115606799995
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.2967727080479996
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.3385697777190009
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.8470963762999997
+[[tables]]
+variant = "steps_minus"
+n_rows = 30
+B_T = 4.5
+w_over_lB = 4.051533678826125
+file = "mu_B4.50T_steps_minus.csv"
+kappa = 1.2398905195830692
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.149624701962
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.09873446102299999
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.09873446102400002
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.149624701962
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.40290335003499994
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.14962470196199995
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.09873446102400019
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.09873446102299988
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.14962470196200006
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.794634674941
+[[tables]]
+w_over_lB = 4.270691480657222
+file = "mu_B5.00T_central.csv"
+variant = "central"
+hwc_EC = 0.8501497001073232
+n_rows = 44
+B_T = 5.0
+nu_bar = 0.8354048742667508
+kappa = 1.1762634273396317
+max_negative_slope = 7.511393445082246
+EZ_EC = 0.012531206587176063
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.24108152191200002
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.19453687208800002
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.159789547809
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.15978954780799998
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.194536872089
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.24108152191099996
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.780251515221
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.241081521912
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.19453687208799997
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.15978954780800003
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.15978954780800003
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.194536872089
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.24108152191099996
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.3578790027249998
+[[tables]]
+w_over_lB = 4.270691480657222
+file = "mu_B5.00T_plus.csv"
+variant = "plus"
+hwc_EC = 0.8501497001073232
+n_rows = 44
+B_T = 5.0
+nu_bar = 0.8354048742667508
+kappa = 1.1762634273396317
+max_negative_slope = 15.14714786766923
+EZ_EC = 0.012531206587176063
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.33087277709099994
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.28854395388
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.376705892723
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.376705892724
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.288543953879
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.33087277709099994
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.164111669538
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.330872777091
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.288543953879
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.376705892724
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.37670589272300004
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.28854395388
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.330872777091
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.8781395119300002
+[[tables]]
+w_over_lB = 4.270691480657222
+file = "mu_B5.00T_minus.csv"
+variant = "minus"
+hwc_EC = 0.8501497001073232
+n_rows = 40
+B_T = 5.0
+nu_bar = 0.8354048742667508
+kappa = 1.1762634273396317
+max_negative_slope = 5.372338737641602
+EZ_EC = 0.012531206587176063
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.151290266733
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.10052979029799997
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.10052979029699999
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.15129026673299995
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.39639136090399996
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.15129026673299995
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.10052979029800002
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.10052979029700004
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.15129026673299995
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.83761849352
+[[tables]]
+variant = "steps"
+n_rows = 30
+B_T = 5.0
+w_over_lB = 4.270691480657222
+file = "mu_B5.00T_steps.csv"
+kappa = 1.1762634273396317
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.241081521912
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.19453687208800002
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.159789547809
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.15978954780799992
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.19453687208900006
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.24108152191200005
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.7802515152209999
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.24108152191199994
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.19453687208899995
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.15978954780800025
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.1597895478089999
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.19453687208799986
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.24108152191200016
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.3578790027249998
+[[tables]]
+variant = "steps_plus"
+n_rows = 30
+B_T = 5.0
+w_over_lB = 4.270691480657222
+file = "mu_B5.00T_steps_plus.csv"
+kappa = 1.1762634273396317
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.330872777091
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.28854395387900006
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.3767058927239999
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.37670589272300004
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.288543953879
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.33087277709100005
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.1641116695390001
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.3308727770909998
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.288543953879
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.3767058927239999
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.3767058927229998
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.28854395387900045
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.3308727770909998
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.8781395119299997
+[[tables]]
+variant = "steps_minus"
+n_rows = 30
+B_T = 5.0
+w_over_lB = 4.270691480657222
+file = "mu_B5.00T_steps_minus.csv"
+kappa = 1.1762634273396317
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.151290266733
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.10052979029699999
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.10052979029800002
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.15129026673299995
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.39639136090400007
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.15129026673300006
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.10052979029800002
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.10052979029699993
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.15129026673300006
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.83761849352
+[[tables]]
+w_over_lB = 4.47913901271818
+file = "mu_B5.50T_central.csv"
+variant = "central"
+hwc_EC = 0.8916445277417617
+n_rows = 44
+B_T = 5.5
+nu_bar = 0.7594589766061371
+kappa = 1.1215231730661395
+max_negative_slope = 7.390928556482209
+EZ_EC = 0.013142840346878345
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.23825254098999998
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.19155480910900002
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.15604692679499998
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.15604692679399995
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.19155480911
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.238252540989
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.7678168923609999
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.23825254099
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.191554809109
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.15604692679499998
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.15604692679499998
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.19155480910899997
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.23825254098999998
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.393181892763
+[[tables]]
+w_over_lB = 4.47913901271818
+file = "mu_B5.50T_plus.csv"
+variant = "plus"
+hwc_EC = 0.8916445277417617
+n_rows = 44
+B_T = 5.5
+nu_bar = 0.7594589766061371
+kappa = 1.1215231730661395
+max_negative_slope = 14.986123182519238
+EZ_EC = 0.013142840346878345
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.324013852691
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.281186831786
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.37086734033900004
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.37086734034
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.281186831786
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.32401385269099997
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.145153918368
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.32401385269099997
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.281186831786
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.37086734034
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.37086734033900004
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.281186831786
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.324013852691
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.9078620981299999
+[[tables]]
+w_over_lB = 4.47913901271818
+file = "mu_B5.50T_minus.csv"
+variant = "minus"
+hwc_EC = 0.8916445277417617
+n_rows = 40
+B_T = 5.5
+nu_bar = 0.7594589766061371
+kappa = 1.1215231730661395
+max_negative_slope = 5.416068584781622
+EZ_EC = 0.013142840346878345
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.15249122928900005
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.10192278643200003
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.10192278643199998
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.152491229289
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.39047986635399995
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.15249122928899994
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.10192278643200003
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.10192278643200003
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.15249122928900005
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.878501687395
+[[tables]]
+variant = "steps"
+n_rows = 30
+B_T = 5.5
+w_over_lB = 4.47913901271818
+file = "mu_B5.50T_steps.csv"
+kappa = 1.1215231730661395
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.23825254099
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.191554809109
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.15604692679500004
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.156046926794
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.1915548091099999
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.23825254098900006
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.767816892361
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.23825254099000004
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.1915548091089998
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.1560469267950002
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.15604692679499976
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.19155480910900025
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.23825254099000004
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.3931818927619997
+[[tables]]
+variant = "steps_plus"
+n_rows = 30
+B_T = 5.5
+w_over_lB = 4.47913901271818
+file = "mu_B5.50T_steps_plus.csv"
+kappa = 1.1215231730661395
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.324013852691
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.281186831786
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.3708673403399999
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.37086734033900015
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.281186831786
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.3240138526909999
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.1451539183680002
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.3240138526909999
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.281186831786
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.3708673403399998
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.37086734033900015
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.281186831786
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.32401385269099947
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.9078620981310008
+[[tables]]
+variant = "steps_minus"
+n_rows = 30
+B_T = 5.5
+w_over_lB = 4.47913901271818
+file = "mu_B5.50T_steps_minus.csv"
+kappa = 1.1215231730661395
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.152491229289
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.10192278643199998
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.10192278643200003
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.15249122928899994
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.390479866354
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.15249122928799996
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.10192278643200003
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.10192278643300012
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.15249122928799985
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.878501687395
+[[tables]]
+w_over_lB = 4.678308120202196
+file = "mu_B6.00T_central.csv"
+variant = "central"
+hwc_EC = 0.9312923360100666
+n_rows = 44
+B_T = 6.0
+nu_bar = 0.6961707285556257
+kappa = 1.0737766878704247
+max_negative_slope = 7.280060538592178
+EZ_EC = 0.013727249041107318
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.235585332392
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.18877602554600004
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.152612169325
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.152612169325
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.18877602554700001
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.23558533239199997
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.756417421467
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.23558533239200002
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.188776025547
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.152612169325
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.152612169325
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.18877602554700001
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.23558533239199997
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.427004944006
+[[tables]]
+w_over_lB = 4.678308120202196
+file = "mu_B6.00T_plus.csv"
+variant = "plus"
+hwc_EC = 0.9312923360100666
+n_rows = 44
+B_T = 6.0
+nu_bar = 0.6961707285556257
+kappa = 1.0737766878704247
+max_negative_slope = 14.831144017549246
+EZ_EC = 0.013727249041107318
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.317829150968
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.27454805256799997
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.36545122133400004
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.36545122133399993
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.274548052567
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.31782915096700004
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.12776250768
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.317829150967
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.274548052567
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.365451221334
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.365451221334
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.27454805256799997
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.317829150968
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.936444801044
+[[tables]]
+w_over_lB = 4.678308120202196
+file = "mu_B6.00T_minus.csv"
+variant = "minus"
+hwc_EC = 0.9312923360100666
+n_rows = 40
+B_T = 6.0
+nu_bar = 0.6961707285556257
+kappa = 1.0737766878704247
+max_negative_slope = 5.447742083141633
+EZ_EC = 0.013727249041107318
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.15334151381599997
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.10300399852599995
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.10300399852500003
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.15334151381699995
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.385072335254
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.15334151381600003
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.10300399852600006
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.10300399852600006
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.153341513817
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.9175650869690001
+[[tables]]
+variant = "steps"
+n_rows = 30
+B_T = 6.0
+w_over_lB = 4.678308120202196
+file = "mu_B6.00T_steps.csv"
+kappa = 1.0737766878704247
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.235585332392
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.188776025547
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.152612169325
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.152612169324
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.18877602554700001
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.23558533239200008
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.756417421468
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.23558533239199986
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.18877602554600026
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.15261216932499977
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.1526121693250002
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.1887760255469999
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.23558533239200008
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.4270049440060002
+[[tables]]
+variant = "steps_plus"
+n_rows = 30
+B_T = 6.0
+w_over_lB = 4.678308120202196
+file = "mu_B6.00T_steps_plus.csv"
+kappa = 1.0737766878704247
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.317829150967
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.274548052568
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.365451221334
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.3654512213340001
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.2745480525669999
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.317829150968
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.1277625076800002
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.317829150968
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.2745480525669999
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.36545122133399977
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.3654512213340002
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.27454805256799997
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.3178291509670004
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.9364448010439999
+[[tables]]
+variant = "steps_minus"
+n_rows = 30
+B_T = 6.0
+w_over_lB = 4.678308120202196
+file = "mu_B6.00T_steps_minus.csv"
+kappa = 1.0737766878704247
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.153341513817
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.10300399852499997
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.103003998526
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.15334151381700006
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.385072335254
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.153341513817
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.10300399852600006
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.10300399852499997
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.153341513817
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.917565086969
+[[tables]]
+w_over_lB = 4.869337474425614
+file = "mu_B6.50T_central.csv"
+variant = "central"
+hwc_EC = 0.9693197957177725
+n_rows = 44
+B_T = 6.5
+nu_bar = 0.6426191340513469
+kappa = 1.0316512717657944
+max_negative_slope = 7.177995072642147
+EZ_EC = 0.014287773797538593
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.23306004301699998
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.186175574446
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.14944749361999998
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.14944749361999998
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.18617557444600003
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.233060043017
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.7458999334669999
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.233060043017
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.186175574446
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.14944749361999998
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.14944749361999998
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.18617557444600003
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.23306004301600003
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.459530868707
+[[tables]]
+w_over_lB = 4.869337474425614
+file = "mu_B6.50T_plus.csv"
+variant = "plus"
+hwc_EC = 0.9693197957177725
+n_rows = 44
+B_T = 6.5
+nu_bar = 0.6426191340513469
+kappa = 1.0316512717657944
+max_negative_slope = 14.680429845129254
+EZ_EC = 0.014287773797538593
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.312198166578
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.268512775637
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.36038827736400003
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.3603882773639999
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.26851277563799997
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.31219816657800004
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.111706013301
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.312198166579
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.26851277563700005
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.36038827736400003
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.360388277364
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.26851277563700005
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.312198166578
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.9640297154939999
+[[tables]]
+w_over_lB = 4.869337474425614
+file = "mu_B6.50T_minus.csv"
+variant = "minus"
+hwc_EC = 0.9693197957177725
+n_rows = 40
+B_T = 6.5
+nu_bar = 0.6426191340513469
+kappa = 1.0316512717657944
+max_negative_slope = 5.470623148480103
+EZ_EC = 0.014287773797538593
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.153921919456
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.10383837325399997
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.10383837325399997
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.153921919455
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.38009385363199993
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.15392191945599998
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.10383837325400003
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.10383837325400003
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.15392191945599998
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.955032021921
+[[tables]]
+variant = "steps"
+n_rows = 30
+B_T = 6.5
+w_over_lB = 4.869337474425614
+file = "mu_B6.50T_steps.csv"
+kappa = 1.0316512717657944
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.233060043017
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.18617557444599997
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.14944749361999998
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.1494474936200001
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.186175574445
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.233060043017
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.745899933467
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.23306004301699978
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.18617557444600008
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.14944749361999987
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.14944749362000032
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.186175574445
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.23306004301699978
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.4595308687079998
+[[tables]]
+variant = "steps_plus"
+n_rows = 30
+B_T = 6.5
+w_over_lB = 4.869337474425614
+file = "mu_B6.50T_steps_plus.csv"
+kappa = 1.0316512717657944
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.312198166578
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.26851277563799997
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.36038827736400003
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.36038827736400003
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.26851277563700005
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.31219816657800004
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.1117060133019998
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.31219816657800026
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.2685127756379999
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.36038827736400014
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.36038827736400014
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.2685127756369994
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.3121981665789999
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.964029715494
+[[tables]]
+variant = "steps_minus"
+n_rows = 30
+B_T = 6.5
+w_over_lB = 4.869337474425614
+file = "mu_B6.50T_steps_minus.csv"
+kappa = 1.0316512717657944
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.153921919455
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.10383837325400003
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.10383837325399997
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.15392191945600003
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.380093853632
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.153921919455
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.10383837325400003
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.10383837325400003
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.15392191945599998
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.9550320219200001
+[[tables]]
+w_over_lB = 5.053150305714391
+file = "mu_B7.00T_central.csv"
+variant = "central"
+hwc_EC = 1.0059106906826274
+n_rows = 44
+B_T = 7.0
+nu_bar = 0.5967177673333934
+kappa = 0.9941240402976368
+max_negative_slope = 7.084047090470163
+EZ_EC = 0.014827123589647408
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.230660576046
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.18373322891200003
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.146522266359
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.146522266359
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.183733228912
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.23066057604600004
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.736143036373
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.230660576045
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.18373322891100002
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.146522266359
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.146522266359
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.18373322891099997
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.230660576045
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.4909072773849998
+[[tables]]
+w_over_lB = 5.053150305714391
+file = "mu_B7.00T_plus.csv"
+variant = "plus"
+hwc_EC = 1.0059106906826274
+n_rows = 44
+B_T = 7.0
+nu_bar = 0.5967177673333934
+kappa = 0.9941240402976368
+max_negative_slope = 14.532715507029259
+EZ_EC = 0.014827123589647408
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.307029854836
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.262992645896
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.35562613424399997
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.3556261342439999
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.262992645896
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.307029854836
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.096800992764
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.307029854836
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.262992645896
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.355626134244
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.355626134244
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.262992645896
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.307029854836
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.990730987678
+[[tables]]
+w_over_lB = 5.053150305714391
+file = "mu_B7.00T_minus.csv"
+variant = "minus"
+hwc_EC = 1.0059106906826274
+n_rows = 40
+B_T = 7.0
+nu_bar = 0.5967177673333934
+kappa = 0.9941240402976368
+max_negative_slope = 5.487067359971637
+EZ_EC = 0.014827123589647408
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.15429129725500002
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.10447381192600003
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.10447381192600003
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.15429129725500002
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.375485079981
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.15429129725500002
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.10447381192599992
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.10447381192599992
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.15429129725500002
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.9910835670929998
+[[tables]]
+variant = "steps"
+n_rows = 30
+B_T = 7.0
+w_over_lB = 5.053150305714391
+file = "mu_B7.00T_steps.csv"
+kappa = 0.9941240402976368
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.230660576046
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.18373322891100002
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.14652226635899995
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.146522266359
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.18373322891100008
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.23066057604599988
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.7361430363730002
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.2306605760449998
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.18373322891200017
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.1465222663589998
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.14652226635900023
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.18373322891100008
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.23066057604599965
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.4909072773850003
+[[tables]]
+variant = "steps_plus"
+n_rows = 30
+B_T = 7.0
+w_over_lB = 5.053150305714391
+file = "mu_B7.00T_steps_plus.csv"
+kappa = 0.9941240402976368
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.307029854836
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.262992645896
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.355626134244
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.3556261342439999
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.262992645897
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.307029854836
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.0968009927640001
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.30702985483599976
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.26299264589600035
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.3556261342439999
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.35562613424400036
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.26299264589699956
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.3070298548360002
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.990730987678
+[[tables]]
+variant = "steps_minus"
+n_rows = 30
+B_T = 7.0
+w_over_lB = 5.053150305714391
+file = "mu_B7.00T_steps_minus.csv"
+kappa = 0.9941240402976368
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.154291297255
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.104473811926
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.104473811927
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.15429129725499996
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.375485079981
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.15429129725500002
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.10447381192600003
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.10447381192700012
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.1542912972549999
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 0.991083567093
+[[tables]]
+w_over_lB = 5.230507488230685
+file = "mu_B7.50T_central.csv"
+variant = "central"
+hwc_EC = 1.041216485121542
+n_rows = 44
+B_T = 7.5
+nu_bar = 0.5569365828445005
+kappa = 0.9604150666931376
+max_negative_slope = 6.997620370442092
+EZ_EC = 0.015347530999992382
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.228373665392
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.18143231908100002
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.143811241293
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.143811241293
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.181432319081
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.228373665392
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.727048841293
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.22837366539200002
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.181432319081
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.143811241293
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.143811241293
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.181432319081
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.22837366539200005
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.5212554579650002
+[[tables]]
+w_over_lB = 5.230507488230685
+file = "mu_B7.50T_plus.csv"
+variant = "plus"
+hwc_EC = 1.041216485121542
+n_rows = 44
+B_T = 7.5
+nu_bar = 0.5569365828445005
+kappa = 0.9604150666931376
+max_negative_slope = 14.387084968899272
+EZ_EC = 0.015347530999992382
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.302253854576
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.257918170645
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.3511242196
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.35112421960000006
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.257918170645
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.30225385457599996
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.08289949644
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.302253854576
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.257918170645
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.351124219599
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.351124219599
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.257918170645
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.302253854576
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 2.0166419618080003
+[[tables]]
+w_over_lB = 5.230507488230685
+file = "mu_B7.50T_minus.csv"
+variant = "minus"
+hwc_EC = 1.041216485121542
+n_rows = 40
+B_T = 7.5
+nu_bar = 0.5569365828445005
+kappa = 0.9604150666931376
+max_negative_slope = 5.4988098860116414
+EZ_EC = 0.015347530999992382
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.154493476208
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.10494646751700004
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.10494646751799996
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.15449347620800002
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.371198186146
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.154493476209
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.10494646751799996
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.10494646751800008
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.15449347620800002
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.0258689541219999
+[[tables]]
+variant = "steps"
+n_rows = 30
+B_T = 7.5
+w_over_lB = 5.230507488230685
+file = "mu_B7.50T_steps.csv"
+kappa = 0.9604150666931376
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.228373665392
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.18143231908200003
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.143811241293
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.14381124129299994
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.1814323190810001
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.22837366539199988
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.7270488412940002
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.2283736653920001
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.18143231908099988
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.14381124129299971
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.14381124129400025
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.18143231908099988
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.2283736653920001
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.5212554579649997
+[[tables]]
+variant = "steps_plus"
+n_rows = 30
+B_T = 7.5
+w_over_lB = 5.230507488230685
+file = "mu_B7.50T_steps_plus.csv"
+kappa = 0.9604150666931376
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.302253854576
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.25791817064499994
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.35112421960000006
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.3511242195990001
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.257918170645
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.30225385457699994
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.082899496439
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.30225385457700016
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.257918170645
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.35112421959899986
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.3511242196000004
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.25791817064499956
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.3022538545759996
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 2.0166419618080003
+[[tables]]
+variant = "steps_minus"
+n_rows = 30
+B_T = 7.5
+w_over_lB = 5.230507488230685
+file = "mu_B7.50T_steps_minus.csv"
+kappa = 0.9604150666931376
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.154493476208
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.10494646751799999
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.10494646751800002
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.15449347620799997
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.371198186146
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.1544934762090001
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.10494646751699999
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.10494646751799985
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.15449347620800014
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.025868954122
+[[tables]]
+w_over_lB = 5.4020449051015005
+file = "mu_B8.00T_central.csv"
+variant = "central"
+hwc_EC = 1.0753637617792944
+n_rows = 44
+B_T = 8.0
+nu_bar = 0.5221280464167193
+kappa = 0.9299178896873019
+max_negative_slope = 6.918191827542068
+EZ_EC = 0.015850861858232684
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.22618822422899998
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.17925891350200002
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.14129331944900003
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.14129331944899998
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.17925891350099998
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.22618822423
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.718537230519
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.22618822422999998
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.17925891350099998
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.14129331944899998
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.14129331944900003
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.17925891350199996
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.22618822422899998
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.5506765213309999
+[[tables]]
+w_over_lB = 5.4020449051015005
+file = "mu_B8.00T_plus.csv"
+variant = "plus"
+hwc_EC = 1.0753637617792944
+n_rows = 44
+B_T = 8.0
+nu_bar = 0.5221280464167193
+kappa = 0.9299178896873019
+max_negative_slope = 14.242865144059277
+EZ_EC = 0.015850861858232684
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.297814730725
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.253233674446
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.346850459225
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.34685045922499996
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.253233674446
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.29781473072500003
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.06988041485
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.297814730725
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.253233674446
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.346850459225
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.346850459225
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.253233674446
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.297814730725
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 2.04184014274
+[[tables]]
+w_over_lB = 5.4020449051015005
+file = "mu_B8.00T_minus.csv"
+variant = "minus"
+hwc_EC = 1.0753637617792944
+n_rows = 40
+B_T = 8.0
+nu_bar = 0.5221280464167193
+kappa = 0.9299178896873019
+max_negative_slope = 5.507149968321648
+EZ_EC = 0.015850861858232684
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.154561717734
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.10528415255599999
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.10528415255700002
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.15456171773400001
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.367194046189
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.1545617177330001
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.10528415255699997
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.10528415255699997
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.15456171773299998
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.0595128999210002
+[[tables]]
+variant = "steps"
+n_rows = 30
+B_T = 8.0
+w_over_lB = 5.4020449051015005
+file = "mu_B8.00T_steps.csv"
+kappa = 0.9299178896873019
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.226188224229
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.179258913502
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.141293319448
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.14129331944900003
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.17925891350199996
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.2261882242290001
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.7185372305189999
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.22618822422999996
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.1792589135010001
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.1412933194489998
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.14129331944900025
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.1792589135010001
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.22618822422899987
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.5506765213309999
+[[tables]]
+variant = "steps_plus"
+n_rows = 30
+B_T = 8.0
+w_over_lB = 5.4020449051015005
+file = "mu_B8.00T_steps_plus.csv"
+kappa = 0.9299178896873019
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.297814730725
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.253233674446
+    [[tables.jumps]]
+    nu = 0.428571428571429
+    Delta_mu = 0.346850459225
+    [[tables.jumps]]
+    nu = 0.571428571428571
+    Delta_mu = 0.34685045922500013
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.253233674446
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.29781473072499987
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 1.06988041485
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.29781473072499987
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.2532336744460002
+    [[tables.jumps]]
+    nu = 1.42857142857143
+    Delta_mu = 0.34685045922500013
+    [[tables.jumps]]
+    nu = 1.57142857142857
+    Delta_mu = 0.34685045922500013
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.2532336744459993
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.2978147307250003
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 2.04184014274
+[[tables]]
+variant = "steps_minus"
+n_rows = 30
+B_T = 8.0
+w_over_lB = 5.4020449051015005
+file = "mu_B8.00T_steps_minus.csv"
+kappa = 0.9299178896873019
+max_negative_slope = 0.0
+
+    [[tables.jumps]]
+    nu = 0.333333333333333
+    Delta_mu = 0.154561717734
+    [[tables.jumps]]
+    nu = 0.4
+    Delta_mu = 0.10528415255600002
+    [[tables.jumps]]
+    nu = 0.6
+    Delta_mu = 0.10528415255700002
+    [[tables.jumps]]
+    nu = 0.666666666666667
+    Delta_mu = 0.15456171773399996
+    [[tables.jumps]]
+    nu = 1.0
+    Delta_mu = 0.367194046189
+    [[tables.jumps]]
+    nu = 1.33333333333333
+    Delta_mu = 0.1545617177330001
+    [[tables.jumps]]
+    nu = 1.4
+    Delta_mu = 0.10528415255699985
+    [[tables.jumps]]
+    nu = 1.6
+    Delta_mu = 0.10528415255700008
+    [[tables.jumps]]
+    nu = 1.66666666666667
+    Delta_mu = 0.1545617177330001
+    [[tables.jumps]]
+    nu = 2.0
+    Delta_mu = 1.0595128999209997
+
+[materials]
+g_star = -0.44
+epsilon_r = 12.35
+m_star = 0.067

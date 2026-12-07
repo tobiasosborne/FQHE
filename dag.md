@@ -33,7 +33,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | cl-ed-torus | Torus ED with full magnetic-translation symmetry | th-pseudopotentials (checks) | open (worker running) | Opus 5.5 | |
 | cl-dmrg | DMRG on the cylinder (infinite if possible), checked against ED | cl-ed-sphere, cl-ed-torus (checks) | open (worker running) | Opus 5.5 | |
 | cl-cf-mc | Composite-fermion wavefunctions with Monte Carlo, Jain sequences beyond ED sizes | cl-ed-sphere (checks) | open (worker running) | Opus 5.5 | |
-| cl-gaps | Thermodynamic-limit energy vs filling and gap of every fraction, error bars, spread between methods → `runs/` | cl-ed-*, cl-dmrg, cl-cf-mc, th-gaps | open (worker running; T-A energy function first, per advisor priority) | Opus 5.5 | |
+| cl-gaps | Thermodynamic-limit energy vs filling and gap of every fraction, error bars, spread between methods → `runs/` | cl-ed-*, cl-dmrg, cl-cf-mc, th-gaps | draft (T-A μ(ν) tables at 13 fields; finding: full tables have negative compressibility −7 to −8.5 E_C per unit ν between fractions, refused by dis-screening H4 on grids finer than ~30 ℓ_B → advisor; convex "steps" tables offered; review) | Opus 5.5 | GPT-6.2 Sol |
 | **Stage 3 — disorder and transport** | | | | | |
 | th-no-plateau | Linear-response ρ; translation invariance ⇒ ρ_xy = B/(ne), ρ_xx = 0; what is rigorous about quantisation given a mobility gap | th-model | accepted (r2) | GPT-6.2 Astra | GPT-6.2 Sol |
 | th-cf-transport | CF mapping, CF→electron resistivity rule, effective-field fluctuations from density fluctuations; approximations named | th-model; soft: th-screening, th-no-plateau, cl-gaps | accepted (r1; minor fixes by orchestrator) | GPT-6.2 Astra | Sonnet 5.5 |
