@@ -17,8 +17,8 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | dis-donors | Donor configurations → potential in the electron plane; zero-field mobility and τ_q from the same model vs the sample's | th-screening (checks), gt-experiment, gt-materials | draft (r1 FIX NEEDED; author fixing) | Muse Wonder Full | GPT-6.2 Sol |
 | dis-screening | Nonlinear screening solver: local filling map at T for a donor configuration and an energy function | dis-donors, cl-gaps (energy function) | open (worker running) | Opus 5.5 | |
 | **Stage 2 — clean many-body physics** | | | | | |
-| th-pseudopotentials | Haldane pseudopotentials and two-body matrix elements on plane, sphere, torus, cylinder, any LL and form factor; background and self-energy terms | th-model | draft (in review) | GPT-6.2 Astra | GPT-6.2 Sol |
-| th-llmixing | LL-mixing corrections: induced two- and three-body terms, checked against published tables | th-pseudopotentials | draft (in review) | GPT-6.2 Astra | GPT-6.2 Sol |
+| th-pseudopotentials | Haldane pseudopotentials and two-body matrix elements on plane, sphere, torus, cylinder, any LL and form factor; background and self-energy terms | th-model | draft (r1 FIX NEEDED; author fixing) | GPT-6.2 Astra | GPT-6.2 Sol |
+| th-llmixing | LL-mixing corrections: induced two- and three-body terms, checked against published tables | th-pseudopotentials | draft (r1 FIX NEEDED; author fixing) | GPT-6.2 Astra | GPT-6.2 Sol |
 | th-gaps | Exact definitions of charge, neutral, activation gaps per geometry; finite-size corrections; activation law | th-model | accepted (r1; minor fixes by orchestrator) | GPT-6.2 Astra | GPT-6.2 Sol |
 | cl-ed-sphere | Sphere ED, any filling with correct shift, L-resolved; ground-state energies, neutral and charge gaps | th-pseudopotentials, th-gaps (checks) | open (worker running) | Opus 5.5 | |
 | cl-ed-sphere-b | Independent second sphere ED (separate code, separate pseudopotentials) for cross-checks | — | open (worker running) | Muse Wonder Full | |
