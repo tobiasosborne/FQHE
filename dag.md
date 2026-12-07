@@ -27,7 +27,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | cl-cf-mc | Composite-fermion wavefunctions with Monte Carlo, Jain sequences beyond ED sizes | cl-ed-sphere (checks) | open (worker running) | Opus 5.5 | |
 | cl-gaps | Thermodynamic-limit energy vs filling and gap of every fraction, error bars, spread between methods → `runs/` | cl-ed-*, cl-dmrg, cl-cf-mc, th-gaps | open (waits for clean numerics) | Opus 5.5 | |
 | **Stage 3 — disorder and transport** | | | | | |
-| th-no-plateau | Linear-response ρ; translation invariance ⇒ ρ_xy = B/(ne), ρ_xx = 0; what is rigorous about quantisation given a mobility gap | th-model | draft (revised; round-2 review) | GPT-6.2 Astra | GPT-6.2 Sol |
+| th-no-plateau | Linear-response ρ; translation invariance ⇒ ρ_xy = B/(ne), ρ_xx = 0; what is rigorous about quantisation given a mobility gap | th-model | accepted (r2) | GPT-6.2 Astra | GPT-6.2 Sol |
 | th-cf-transport | CF mapping, CF→electron resistivity rule, effective-field fluctuations from density fluctuations; approximations named | th-model; soft: th-screening, th-no-plateau, cl-gaps | accepted (r1; minor fixes by orchestrator) | GPT-6.2 Astra | Sonnet 5.5 |
 | th-inhomogeneous-transport | Local-conductivity description and when it follows; Dykhne duality; Dykhne–Ruzin semicircle; Simon–Halperin resistivity law | th-no-plateau | accepted (r1; minor fixes applied) | GPT-6.2 Astra | Sonnet 5.5 |
 | tr-local | Route A back end: current flow through an inhomogeneous σ(r) on a Hall bar; checked against exact duality results | th-inhomogeneous-transport (checks), dis-screening | open (worker running) | Gemini 4 Neon | |
