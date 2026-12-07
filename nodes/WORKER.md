@@ -49,7 +49,10 @@ re-derive and re-check anything you take from it, and never copy its numbers.
 - Heavy work (over ~10 min, or ~3 GB, or more than 2 threads) goes through the queue, launched in the
   background, then poll its log:
   `nohup bin/heavy <id>-<what> <max-GB> <threads> -- julia --project=. scripts.jl > /dev/null 2>&1 &`
-  then `tail runs/logs/heavy-<id>-<what>.log`. One heavy job runs at a time machine-wide; keep each
+  then `tail runs/logs/heavy-<id>-<what>.log`. Launch with `setsid nohup …` so the job survives the end of your
+  session, and **do not end your session while your own heavy job is running**: poll its log every
+  few minutes and finish the node with its results (one worker stopped mid-run on 2026-12-07 and
+  the node had to be finished by another session). One heavy job runs at a time machine-wide; keep each
   under ~1 hour where you can (split long scans), max 26 GB, max 10 threads.
 - Julia 1.13, environment at the repo root (`julia --project=.`); preinstalled: KrylovKit, Arpack,
   ArnoldiMethod, LinearMaps, IterativeSolvers, Krylov, ITensors, ITensorMPS, Combinatorics,
