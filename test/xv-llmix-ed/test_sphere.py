@@ -3,7 +3,8 @@ from pathlib import Path
 
 import numpy as np
 from scipy import sparse
-from scipy.special import beta, eval_jacobi, roots_jacobi
+from scipy.linalg import expm
+from scipy.special import beta, eval_jacobi, roots_jacobi, roots_legendre, sph_harm_y
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src/xv-llmix-ed"))
 
@@ -73,6 +74,50 @@ def test_two_particle_exact_and_rotations():
     assert 0 < energy[0]-exact < 2e-4
     print("L+ residual, Jacobi spectrum, exact two-particle offset:",
           np.max(abs(commutator)), np.max(abs(energy-reference_energy)), energy[0]-exact)
+
+
+def test_coulomb_matrix_element_between_landau_levels():
+    orbitals = Orbitals(6, 2)
+    q = orbitals.flux // 2
+    pairs, values, _ = coulomb_pairs(orbitals)
+    bra = ((1, -2), (2, 2))
+    ket = ((0, -1), (1, 1))
+    indices = {(n, m // 2): i for i, (n, m) in
+               enumerate(zip(orbitals.levels, orbitals.momenta))}
+    pair_rows = {tuple(pair): i for i, pair in enumerate(pairs[0])}
+    row, col = (pair_rows[tuple(indices[orb] for orb in pair)] for pair in (bra, ket))
+
+    # Integrate the monopole harmonics obtained from exp(-i theta J_y).
+    # The azimuthal integral fixes h and contributes 2*pi in each density.
+    # At phi=0 the spherical harmonic and its conjugate have the same value.
+    x, weights = roots_legendre(24)
+    theta = np.arccos(x)
+    radial = {}
+    for n, m in (*bra, *ket):
+        ell = q+n
+        projections = np.arange(-ell, ell)
+        ladder = np.diag(np.sqrt((ell-projections)*(ell+projections+1)), k=-1)
+        rotation = (ladder.T-ladder)/2
+        radial[n, m] = np.sqrt((2*ell+1)/(4*np.pi)) * np.array([
+            expm(angle*rotation)[m+ell, q+ell] for angle in theta])
+
+    def product_element(c, d):
+        a, b = bra
+        h = a[1]-c[1]
+        k_max = 2*q+min(a[0]+c[0], b[0]+d[0])
+        result = 0.
+        for k in range(abs(h), k_max+1):
+            harmonic = sph_harm_y(k, h, theta, 0).real
+            left = np.dot(weights, radial[a]*harmonic*radial[c])
+            right = np.dot(weights, radial[b]*harmonic*radial[d])
+            result += 4*np.pi/(2*k+1) * (2*np.pi)**2 * left*right
+        return result/orbitals.radius
+
+    reference = product_element(*ket) - product_element(*reversed(ket))
+    assert abs(reference) > 1e-3
+    np.testing.assert_allclose(values[0][row, col], reference, rtol=0, atol=2e-13)
+    print("inter-LL matrix element and quadrature error:", reference,
+          abs(values[0][row, col]-reference))
 
 
 def test_lll_limit_and_one_particle():
