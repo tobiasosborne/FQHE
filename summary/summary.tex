@@ -5,7 +5,7 @@
 \usepackage{microtype,enumitem}
 \usepackage[hidelinks]{hyperref}
 \title{Computing the fractional quantum Hall plot: summary of the current state}
-\author{}\date{Version 0, 7 December 2026}
+\author{}\date{Version 1, 7 December 2026}
 \begin{document}\maketitle
 
 \section*{The goal}
@@ -31,17 +31,68 @@ from first principles exists; several approaches are being tried at once. (4) Dr
 the sample's geometry.
 
 \section*{What is established}
-Nothing yet. The project was restarted from scratch on 7 December 2026; an earlier attempt was
-abandoned because it presented numbers taken from papers, and a hand-tuned transport formula, as if
-they had been computed, and because its calculations for most fractions used the wrong relation
-between the number of electrons and the magnetic flux.
+A result counts as established only when its node in \texttt{dag.md} is \emph{accepted}: it was
+written by one model and checked by a different one. Nine nodes are accepted so far. None of them
+is yet a computed resistance curve.
+
+\paragraph{The model and its constants.} \texttt{gt-materials} fixes the gallium-arsenide constants
+with sources: band mass, $g$ factor and dielectric constant, with $\varepsilon=12.35$ as the default
+low-temperature value (12.6 is the main alternative; the choice moves the ratio
+$\kappa=E_C/\hbar\omega_c$ of Coulomb to cyclotron energy by a few per cent). \texttt{th-model} states
+the model of record. It shows that restricting the Coulomb interaction to one Landau level and one
+transverse subband gives the familiar ``form-factor'' interaction $V(q)F(q)^2$ exactly, as a set of
+matrix elements; whether that restricted problem is an accurate low-energy description depends on
+gaps and couplings that are not yet bounded. At $B=10$~T and $\varepsilon=12.35$ one has
+$\kappa\approx0.75$, so Landau-level mixing is not small.
+
+\paragraph{Interaction matrix elements.} \texttt{th-pseudopotentials} derives and codes the two-body
+matrix elements (Haldane pseudopotentials) in any Landau level, with layer thickness, on the plane,
+sphere, torus and cylinder, together with the background and self-energy terms that make total
+energies comparable between geometries. It reproduces the exact sphere energy of Fano, Ortolani and
+Colombo (1986) and an exact torus lattice sum, and converts the cylinder energies of the DMRG code to
+the same zero of energy. \texttt{th-llmixing} computes the leading correction from Landau-level
+mixing (effective two- and three-body terms, first order in $\kappa$). Its coefficients agree with
+one published table (Sodemann and MacDonald 2013) and disagree with another (Peterson and Nayak 2013)
+in several channels; an independent second calculation agrees with the node, and the cause of the
+disagreement is \emph{not} known. The expansion in $\kappa$ is formal at $\kappa\approx0.75$.
+
+\paragraph{Gaps.} \texttt{th-gaps} defines the neutral gap and the charge gap precisely, says how
+each is extracted from finite spheres (which flux sectors, how many quasiparticles), and shows the
+neutral gap cannot exceed the charge gap under a stated hypothesis. It also states when a measured
+activation energy may be compared with a computed gap; in general it may not.
+
+\paragraph{Why there are plateaus at all.} \texttt{th-no-plateau} proves that a clean,
+translation-invariant sample has no plateau: its Hall resistivity is exactly $B/(ne)$ at every field
+and its longitudinal resistivity is zero. Plateaus therefore need disorder (or boundaries), which is
+why stage 3 is the crux. The speculative node \texttt{sp-transport-theory} goes further: it relates
+the plateau to the spectrum of forces that disorder exerts on the electron fluid and gives
+conditions under which a plateau can persist. It proves these conditions only under stated
+hypotheses. Whether the measured plateau is the limit it describes is open.
+
+\paragraph{Two transport frameworks.} \texttt{th-cf-transport} states the composite-fermion relation
+used by Route~B: attaching two flux quanta to each electron turns a fractional plateau into an
+integer plateau of new particles in a reduced field, and the measured resistivity is the composite
+fermions' resistivity plus a fixed Hall term. Treating the composite fermions as independent
+particles in static disorder is a model, not a derivation. \texttt{th-inhomogeneous-transport}
+states the classical equations used by Route~A: if the conductivity varies slowly enough in space,
+current flows as in an ordinary conductor with a position-dependent conductivity tensor, and it
+names the conditions under which that is valid.
 
 \section*{What is being worked on}
-Work began on 7 December 2026 on every stage at once: collecting the literature and its benchmark
-numbers and finding a suitable measured sample; stating the model and deriving its exact
-consequences; numerical solution of the clean problem by several independent methods; models of the
-disorder; three separate approaches to transport; and open-ended research for new approaches.
+Exact diagonalisation on the sphere (two independent codes, one of which agrees with Fano et al.\
+to their printed precision and is in review) and on the torus; DMRG on the cylinder;
+composite-fermion Monte Carlo; the donor-disorder model and its screening; three transport routes
+(a local-conductivity Hall-bar solver, now in review; a composite-fermion Kubo calculation; and
+brute-force Chern-number calculations); and open-ended research nodes. The literature library and
+the benchmark tables are being corrected after review.
 
 \section*{What failed}
-Nothing in the current attempt yet.
+Two nodes were rejected after two rounds of review and go to the advisor.
+\texttt{th-screening} (the statistics of the potential of remote donors) was correct except for one
+step, which tried to decide whether high-density regions ``span'' the sample from a density defined
+only up to sets of zero area; that question is ill-posed as stated. \texttt{gt-experiment} (choosing
+the measured sample to compare with) found no sample with both resistances over the full field range
+and a complete growth record. Its best candidate (Nakamura et al.\ 2020) has both curves only between
+7.6 and 9.9~T and no stated density or donor data, and the node mislabelled the provenance of some
+of its data. Which sample to use is now the advisor's decision.
 \end{document}
