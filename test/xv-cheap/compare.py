@@ -88,7 +88,7 @@ def compare():
         flux = 3*(n-1)
         add("finite_energy",3,n,flux,"cl-cf-mc.md","exact Laughlin expectation",
             *mc[3,n,flux],reference)
-    add("energy_infinite",3,None,None,"GMP 1986 Sec. V","Sinai MC of Laughlin",
+    add("energy_infinite",3,None,None,"GMP 1986 Sec. V","quoted MC energy of Laughlin state",
         *energy_fits[3],-0.4100,0.0001)
 
     write_csv(OUT/"comparisons.csv","test/xv-cheap/compare.py",

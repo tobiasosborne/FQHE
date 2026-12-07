@@ -158,7 +158,10 @@ windows, fit orders and density rescalings. It describes fit sensitivity.
 The reference fit uses `N≥48`, a linear extrapolation in `1/N`,
 chords through `15.2 ℓ_B`, odd basis orders through 25 and ridge strength
 4. The second error is the largest absolute displacement across the
-positive-norm, positive-strength fits in `sma_minima.csv`. The weak
+positive-norm, positive-strength fits in `sma_minima.csv`. For the 1/5
+SMA magnetoroton minimum, the fit-model spread of about `±0.0002 E_C`
+sets the uncertainty. The statistical error of `±0.000016 E_C` is
+conditional on the reference fit. The weak
 ridge fit for 1/5 develops negative `s̄(k)` at
 `4.2125 ≤ kℓ_B ≤ 4.45`. At `kℓ_B=4.3` it gives
 `−4.11×10⁻⁵ ± 9.04×10⁻⁶`. Its scan minimum is omitted and its
@@ -199,14 +202,24 @@ validation script in `test/xv-cheap/compare.py`.
   `+0.000878`. Refitting our MC quadratically using only the Fano size
   windows gives `−0.411234 ± 0.000394` for `N=3–9` and
   `−0.328596 ± 0.000424` for `N=3–7`, both within one MC standard
-  error of their trial-state extrapolations. Our 1/3 large-sphere result
-  is `0.000259 E_C` per electron above Sinai's `−0.4100 ± 0.0001`
-  as reported by GMP Sec. V. This is 2.44 combined statistical standard
-  errors before allowing for our finite-size fit sensitivity.
+  error of their trial-state extrapolations. At 1/3, the small-size quadratic
+  fit to raw sphere energies accounts for the offset. Fano et al. (p. 2680,
+  note 43) report that the density-rescaled exact Coulomb energies rise from
+  `−0.410998` at `N=5` to `−0.410628` at `N=10` and extrapolate to `−0.410`.
+  Morf–Halperin (1986, Table I) integrate the bulk disk `g(r)` with cutoff
+  `C(R)=−1` and obtain `−0.4096` at `N=42,72` and `−0.4097` at `N=144`.
+  Their thermodynamic estimate is `−0.410 ± 0.001` (Eq. 3.5). Our 1/3
+  large-sphere result is `0.000259 E_C` per electron above the MC value
+  `−0.4100 ± 0.0001` quoted in GMP Sec. V (p. 2487). This is 2.44
+  combined statistical standard errors before allowing for our finite-size
+  fit sensitivity.
 - **Literature roton minima.** Fano Tables IV and VIII give extrapolated
   neutral minima `0.0766 ± 0.002` and `0.0160 ± 0.005 E_C`
-  (uncertainties from their discussion immediately before the Appendix). Our planar SMA
-  is above these central values by `0.000318` and `0.000577 E_C`.
+  (uncertainties from their discussion immediately before the Appendix).
+  Our planar SMA magnetoroton minima lie above these central values by
+  `0.000318` and `0.000577 E_C`, respectively. Fano's uncertainties are
+  too large to resolve either difference. A strict SMA bound for the
+  Coulomb Hamiltonian requires its exact ground state.
   The finite ED comparison at each ED roton momentum `k=L/R` in the
   CSV gives planar-minus-sphere differences of
   `−0.01617 … +0.00222 E_C` at 1/3 and
@@ -226,8 +239,9 @@ validation script in `test/xv-cheap/compare.py`.
   noisy extrapolated histograms are sensitive to the tail.
 - The legacy thermodynamic energy differences are reproduced when only
   the legacy sizes enter the quadratic extrapolation, within the
-  same-window MC error. The residual against Sinai at 1/3 and the
-  missing overlapping CF production comparison remain open.
+  same-window MC error. The residual against the MC value quoted in GMP
+  Sec. V at 1/3 and the missing overlapping CF production comparison
+  remain open.
 
 ## Proposed dictionary entries
 
@@ -243,9 +257,13 @@ validation script in `test/xv-cheap/compare.py`.
 ## References fetched
 
 Girvin, MacDonald and Platzman, Phys. Rev. B **33**, 2481 (1986),
-Eqs. (4.14)–(4.22), (4.29), (5.1)–(5.5) and Fig. 3, read from
+Eqs. (4.14)–(4.22), (4.29), (5.1)–(5.5), Sec. V (p. 2487) and Fig. 3, read from
 `refs/girvin-1986-magnetoroton/paper.pdf`. DOI 10.1103/PhysRevB.33.2481.
 
 Fano, Ortolani and Colombo, Phys. Rev. B **34**, 2670 (1986),
-Tables I, IV, V and VIII and the discussion immediately before the Appendix, read from
+Tables I, IV, V and VIII, the discussion immediately before the Appendix,
+and note 43 (p. 2680), read from
 `refs/fano-1986-configuration/paper.pdf`. DOI 10.1103/PhysRevB.34.2670.
+
+Morf and Halperin, Phys. Rev. B **33**, 2221 (1986), Table I and Eq. (3.5),
+read from `refs/morf-1986-disk-excitations/paper.pdf`. DOI 10.1103/PhysRevB.33.2221.
