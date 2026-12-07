@@ -138,3 +138,124 @@ claim is already in `xv.md`, so it is stronger than the data.
   2/5 0.01654 vs 0.0500; N=8 corrected 0.084488 vs 0.112708.
 - **Width convention.** w is the full well width with ρ_z = (2/w)sin²(πz/w), matching the
   dictionary F(q). The test integrates exactly this density.
+
+# Round 2
+Reviewer: Claude Opus 5.5
+Verdict: **ACCEPT** (final round; the minors below are fixed without another review)
+
+Both round-1 majors are resolved. The aliasing audit is implemented, applied consistently, and
+reproduces. The fixed-N estimator with divisor p is correct: I checked it against an independent
+construction. The 2/5 discrepancy claim is withdrawn, G2 is stated as unverified, and the 2/5 gap is
+stated as unresolved. One wording issue remains. The 1/3 fixed-N intercept 0.09917 is quoted more
+precisely than its three-size, one-shape support allows; see minor 1.
+
+## Checked
+
+- **Test suite.** `bin/light -- env PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 .venv/bin/python -B -m pytest
+  -p no:cacheprovider -q test/xv-ed-torus-b`: **21 passed in 11.5 s**
+  (`scratch/review-xv-ed-torus-b/pytest-r2.log`). `torus.py` is unchanged since `98162c0`. The new tests
+  cover:
+  - the N=2 full-zone fixed-N jump;
+  - the single-defect self-image;
+  - both neighbour screens;
+  - particle–hole aliasing;
+  - the degenerate-ground-level guard.
+- **Alias screen.**
+  - **Method.** A neighbour is flagged when (N′,M′) reduces exactly to a catalogue fraction. The
+    catalogue is the round-1 list plus Pan et al.'s weak states plus all particle–hole conjugates.
+  - **Recomputation** (`scratch/review-xv-ed-torus-b/refits_r2.py`). I recomputed every flag for both
+    estimators from (N,M) and the catalogue. Zero mismatches against `estimator_comparison.csv`.
+  - **Fixed flux, square point layer.** Flagged sizes by filling:
+    - 1/3: N=3 (2/9, 4/9), 4 (1/4), 5 (2/5), 7 (2/7) and 8 (3/8). Only N=6 is left.
+    - 2/5: N=4 (3/10, 1/2) and 6 (1/3). N=8 and 10 are left.
+    - 1/5: N=2 (3/10) and 4 (1/4). N=2 is also below the three-particle floor.
+    - 2/3: the conjugates of the 1/3 flags.
+  - **Fixed N.**
+    - 1/3: N=3, 4 and 6 are flagged.
+    - 2/5: N=4 (4/9), 6 (3/7, 3/8) and 10 are flagged. N=10 is flagged because 10/26 = 5/13 exactly.
+  - **The 5/13 flag at N=10 is a genuine commensurability.** Its weight is low: 5/13 is a weak
+    CF-of-CF state, and the N=10 fixed-N point is not anomalous. Its raw value is 0.01938 against 0.01578
+    at N=8; after the point subtraction they are 0.03699 and 0.03548. "Possible alias" is the right
+    wording. I did not test whether the 26-flux ground state is a 5/13 liquid.
+  - **Assessment.** The screen is systematic in the sense of a fixed, stated catalogue with an exact
+    test. It is conservative: weak states such as 2/7 and 3/8 count as much as 1/3, which is why the 1/3
+    fixed-flux fit disappears. It is not exhaustive. The unflagged neighbour 1/6 (1/5 N=6) and the
+    even-denominator 5/12 (1/3 N=4; 2/5 fixed-N N=10) are borderline. See minor 3.
+- **2/5 refit.** The point-subtracted N=8 and 10 values (0.031492 and 0.031876) give an intercept plus
+  1/N fit of **0.03341 E_C**, as reported. This matches my round-1 0.0334.
+- **Fixed-N estimator, independently.** `scratch/review-xv-ed-torus-b/fixedn_direct.py`
+  - **Construction.** I took 1/3 with N=3 at M=8, 9 and 10. Pair energies come from my
+    direct-quadrature orbitals and Fock Hamiltonian (round 1). Madelung constants come from my own
+    Ewald sum, which is α-independent to 2e−16, with E = E_pair + N ξ_M/2.
+  - **Results.** Pair energies agree to ≤4e−15 and Madelung constants to ≤2e−16. The jump is
+    J_F/p = 0.041923669399, identical to the CSV to all 12 digits.
+  - **Point subtraction.** With an independent Ewald and Nelder–Mead minimisation:
+    - p=2 defects of charge 1/5 per side at M=19 and 21 give −0.019700, as in the CSV;
+    - one defect of charge 1/3 at M=23 and 25 gives −0.035313, as in the CSV.
+
+    The formula S_p·⟨M±^(−1/2)⟩/(p·D²) is correct. `_point_image_sum` returns the energy of both
+    unit cells, so the factor of 2 is accounted for.
+  - **Rerun.** I reran `scan.flux_triplet` for 2/5, N=8 (8 s, residual 4e−11). It gives
+    J_F/p = 0.015780786566, identical to the CSV. After point subtraction this is **0.035481**. The
+    five-defect fixed-flux value at the same N is **0.031492**. The node's 0.03548 and 0.03149 are
+    correctly rounded (0.03549 in the brief is a rounding slip).
+- **Every derived number in §Fixed-N and §Independent comparisons checks:**
+  - the corrections +0.02783 and +0.01761, and the "almost seven times" ratio;
+  - the differences 0.00399 and 0.00512;
+  - 12 and 13 flux quanta per defect at N=10;
+  - Morf differences of 0.01659 and 0.00696;
+  - 0.04304 and 0.04985 for the review-catalogue fixed-N fit.
+- **Conclusions are honest.**
+  - The earlier "outside the envelope" 2/5 claim is withdrawn explicitly.
+  - G2 is called unverified. The two-defect comparison is described only as a sensitivity test, and
+    the node notes that changing the flux also changes density and geometry.
+  - The 2/5 gap is stated as unresolved.
+  - The statement that the full screen leaves one fixed-flux size at 1/3 is correct: only N=6
+    survives. It is handled correctly: no fit is reported, and the 0.06364 and 0.07227 rows are
+    labelled "round-one examples only".
+  - The Δ_c column is relabelled as a fit intercept under G1–G3 and the point model.
+- **Round-1 minors.**
+  - **1/3 wording.** Now "cannot discriminate".
+  - **COM columns.** Commented as exact by translation symmetry. com_multiplicity = D = M/gcd(N,M)
+    for parent cells, and the width is zero by symmetry.
+  - **Neutral-gap guard.** `triplet` now raises when the reduced ground level is not unique, so no
+    silent zero gap can enter a CSV.
+  - **Thickness.** The matched-RMS comparison is labelled "different form factors" and is not called
+    agreement.
+  - **Provenance.** Stated: old stamps predate `98162c0` and the solver is unchanged; new stamps are
+    checkout bases for working-tree code.
+
+## Minor issues (fix without another review)
+
+1. **The 1/3 fixed-N 0.09917 needs its real support stated** in the node and in the suggested `xv.md`
+   text. The orchestrator's `xv.md` row already carries the bare number next to "sphere fits
+   0.1014–0.1016".
+   - **Support.** The fit rests on three sizes (N=5, 7, 8), one shape (square), point layer only,
+     with one residual degree of freedom. Its sensitivity of 0.0029 is a model spread only: with three
+     sizes no shorter window is tried.
+   - **Window spread is larger** (`refits_r2.py`):
+     - 7, 8 gives 0.0888;
+     - 6, 7, 8 gives 0.0988;
+     - 4–8 gives 0.1051;
+     - all of 3–8 gives 0.0996.
+   - **What the data support.** The point-subtracted finite-N values are flat at 0.094–0.100 for
+     N=3–8, which is genuine support for a value near 0.10. They support "within about 0.01 of the
+     sphere fits" on one shape, not "within 0.0024".
+   - **Point correction.** It is +0.035 at N=8, about 36 % of the result, although the free 1/√N fit
+     (0.09904) shows the model dependence is small.
+   - **Fix.** State the size count, the shape and the window spread wherever 0.09917 appears.
+2. **The 2/5 fixed-flux sensitivity of 0.00171 is a two-point model spread with zero degrees of
+   freedom.**
+   - The node says so in prose, but the table column invites reading it as an error bar. Read that
+     way, Morf's 0.0500 would look about 10σ away.
+   - **Fix.** Add a footnote to the table: "not an uncertainty; two-size fits".
+   - The comparison text correctly falls back on the original ±0.021.
+3. **The catalogue is a stated judgment, not an exhaustive screen.**
+   - Add one sentence naming the unflagged borderline neighbours: 1/6 at 1/5 N=6, and 5/12 at 1/3
+     N=4 and at 2/5 fixed-N N=10.
+   - Say that commensurability flags a possible competitor rather than demonstrating one. Only the 2/5
+     N=6 → 1/3 case was demonstrated in round 1, by identical energies.
+4. **For the orchestrator, not the author: the `xv.md` charge-gap row still opens with the superseded
+   round-1 numbers.** These are "1/3: 0.0806 ± 0.356 … 2/5: 0.0165 ± 0.021 … 1.6 standard errors".
+   Mark them as superseded, or remove them, so the row does not carry two incompatible 2/5 headlines.
+   Add the support from minor 1 to the 0.09917 clause.
