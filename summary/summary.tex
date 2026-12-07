@@ -32,7 +32,7 @@ the sample's geometry.
 
 \section*{What is established}
 A result counts as established only when its node in \texttt{dag.md} is \emph{accepted}: it was
-written by one model and checked by a different one. Nine nodes are accepted so far. None of them
+written by one model and checked by a different one. Eleven nodes are accepted so far (including \texttt{th-screening} and \texttt{gt-experiment-data}, below). None of them
 is yet a computed resistance curve.
 
 \paragraph{The model and its constants.} \texttt{gt-materials} fixes the gallium-arsenide constants
@@ -86,13 +86,23 @@ composite-fermion Monte Carlo; the donor-disorder model and its screening; three
 brute-force Chern-number calculations); and open-ended research nodes. The literature library and
 the benchmark tables are being corrected after review.
 
+\section*{The target samples}
+No published sample has both resistance curves over the whole field range together with a complete
+growth record, so the advisor chose a small set, each compared only with a calculation from its own
+record and never combined with another: (A, primary) the Cs\'athy-group sample of Hussain et al.\
+(2025), both curves from 2 to 8~T at 7.6~mK; (B) the Chung et al.\ (2021) sample, $R_{xx}$ only
+from 0 to 12.6~T; (C, secondary) the Nakamura et al.\ (2020) device, both curves between 7.6 and
+9.9~T, through $\nu=1/3$. All three were measured with contacts on the edge of a roughly square piece
+(van der Pauw wiring), not on a Hall bar, so the calculation must model that configuration. The
+converted data files (\texttt{gt-experiment-data}) are accepted; their growth records are being
+redone so that only what each paper states counts as an input (\texttt{gt-sheets}), and missing
+inputs such as the donor density become named, modelled assumptions.
+
 \section*{What failed}
-Two nodes were rejected after two rounds of review and go to the advisor.
 \texttt{th-screening} (the statistics of the potential of remote donors) was correct except for one
 step, which tried to decide whether high-density regions ``span'' the sample from a density defined
-only up to sets of zero area; that question is ill-posed as stated. \texttt{gt-experiment} (choosing
-the measured sample to compare with) found no sample with both resistances over the full field range
-and a complete growth record. Its best candidate (Nakamura et al.\ 2020) has both curves only between
-7.6 and 9.9~T and no stated density or donor data, and the node mislabelled the provenance of some
-of its data. Which sample to use is now the advisor's decision.
+only up to sets of zero area; that question is ill-posed as stated. The advisor removed the step and
+accepted the rest; connectivity on a grid is now a separate diagnostic (\texttt{th-spanning}), and
+nothing depends on it. \texttt{gt-experiment} found no ideal sample and mislabelled the provenance of
+some of its data; it was split, its data accepted after relabelling, and the target chosen as above.
 \end{document}
