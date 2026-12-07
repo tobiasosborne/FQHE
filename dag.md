@@ -48,7 +48,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | xv-ed-torus-b | Independent torus ED (Python); charge gap from the torus μ-discontinuity vs sphere qp+qh; thickness | th-pseudopotentials, th-gaps; checks cl-ed-torus, cl-ed-sphere* | draft (in review) | GPT-6.2 Sol | Opus 5.5 |
 | xv-kubo-b | Independent non-interacting transport (Python): ED Kubo, Landauer/transfer matrix, Chern numbers; vs tr-kubo | th-cf-transport; checks tr-kubo | draft (in review) | GPT-6.2 Sol | Opus 5.5 |
 | xv-tr-local-b | Independent inhomogeneous-transport solver (Python FEM), Hall bar and van der Pauw square; vs tr-local. **Advisor: Route A back end once accepted (critical path)** | th-inhomogeneous-transport; checks tr-local | draft (revised; round-2 review) | GPT-6.2 Sol | Opus 5.5 |
-| xv-llmix-ed | LL mixing two ways in ED: th-llmixing perturbative terms vs multi-LL ED, same sizes and κ | th-llmixing | draft (in review) | GPT-6.2 Sol | Opus 5.5 |
+| xv-llmix-ed | LL mixing two ways in ED: th-llmixing perturbative terms vs multi-LL ED, same sizes and κ | th-llmixing | draft (r1 ACCEPT; author fixing minors) | GPT-6.2 Sol | Opus 5.5 |
 | xv-mobility | Zero-field μ and τ_q by direct numerical transport vs the Born formulas, same donor configuration | th-screening; checks dis-donors | open (worker running) | Opus 5.5 | |
 | xv-deriv-screening | Independent re-derivation of the screening functional (not a review) | th-model, th-gaps; compares th-screening, dis-screening | accepted (r1; minors fixed by author) | GPT-6.2 Sol | Opus 5.5 |
 | xv-deriv-cf | Independent re-derivation of the CF resistivity rule (not a review) | th-model; compares th-cf-transport | draft (revised; round-2 review) | Opus 5.5 | GPT-6.2 Sol |
