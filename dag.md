@@ -43,7 +43,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | sp-transport-theory | What can be derived or proved about stage 3 from the microscopic model | — | accepted (r2) | GPT-6.2 Astra | GPT-6.2 Sol |
 | sp-solver | A clean many-body solver beyond ED/DMRG reach on this laptop, with thickness and LL mixing | — | open (worker running) | Gemini 4 Neon | |
 | **Cross-validation (advisor addition; see `xv.md`)** | | | | | |
-| xv-cheap | Laughlin-wavefunction MC energy and SMA magnetoroton gap (ν=1/3, 1/5), independent of the ED/CF codes | th-gaps, th-pseudopotentials | open (worker running) | GPT-6.2 Sol | |
+| xv-cheap | Laughlin-wavefunction MC energy and SMA magnetoroton gap (ν=1/3, 1/5), independent of the ED/CF codes | th-gaps, th-pseudopotentials | draft (in review) | GPT-6.2 Sol | Opus 5.5 |
 | xv-ed-torus-b | Independent torus ED (Python); charge gap from the torus μ-discontinuity vs sphere qp+qh; thickness | th-pseudopotentials, th-gaps; checks cl-ed-torus, cl-ed-sphere* | open (worker running) | GPT-6.2 Sol | |
 | xv-kubo-b | Independent non-interacting transport (Python): ED Kubo, Landauer/transfer matrix, Chern numbers; vs tr-kubo | th-cf-transport; checks tr-kubo | open (worker running) | GPT-6.2 Sol | |
 | xv-tr-local-b | Independent inhomogeneous-transport solver (Python FEM), Hall bar and van der Pauw square; vs tr-local | th-inhomogeneous-transport; checks tr-local | open (worker running) | GPT-6.2 Sol | |
