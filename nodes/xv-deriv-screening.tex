@@ -1,4 +1,4 @@
-\nodehead{xv-deriv-screening}{Independent derivation of nonlinear screening}{draft}
+\nodehead{xv-deriv-screening}{Independent derivation of nonlinear screening}{accepted}
 {\texttt{th-model}, \texttt{th-gaps}, dictionary entries on SI, form factors and filling.
 Literature locators appear below.}
 
@@ -7,8 +7,8 @@ At fixed $B,N,A$ the coarse-grained electron number density $n(\vr)$ in one
 layer minimises a sum of the neutral Hartree energy, the bare disorder energy,
 and a local clean energy (Helmholtz free energy at $T>0$). For a convex local
 energy and a positive nonzero-mode Hartree kernel, the minimiser is unique
-under the existence hypotheses below. A zero-temperature plateau at
-$\nu_*=2\pi\ellB^2n_*$ supports a range of local electron electrochemical
+almost everywhere under the existence hypotheses below. A zero-temperature
+plateau at $\nu_*=2\pi\ellB^2n_*$ supports a range of local electron electrochemical
 offsets of width $\Delta_\mu$. Under the defect hypotheses in
 \texttt{th-gaps} this width is $D\Delta_c$ for $\nu_*=p/D$. The smooth
 Thomas--Fermi response and the locally straight, perfectly compressible-bank
@@ -37,7 +37,7 @@ is needed for minimisation.}
 \hyp{H3}{\emph{Hartree plus local clean energy.} Keep the classical field
 energy of the physical one-body density. Replace the remaining
 kinetic, spin, exchange and correlation energy, at fixed $B$ and frozen
-subband, by the energy density $e(n)$ of the homogeneous neutralised
+subband, by the energy density $u(n)$ of the homogeneous neutralised
 clean problem. Use the same interaction and phase/LL/spin space in this
 input. At $T>0$ make the corresponding local equilibrium approximation for
 the free energy. Let $a_{\rm mic}$ encompass the cyclotron orbit scale of
@@ -131,7 +131,7 @@ fixed $N$ is
  \boxed{\displaystyle
  \mathcal F_T[n]=\int_\Omega\dd^2r\,[ f_T(n(\vr))+U(\vr)n(\vr)]
      +\frac{1}{2A}\sum_{\vq\ne0}V(q)|\delta n(\vq)|^2,
- \quad f_0(n)=e(n),\quad \int_\Omega n\,\dd^2r=N .}
+ \quad f_0(n)=u(n),\quad \int_\Omega n\,\dd^2r=N .}
  \label{eq:xvsc-functional}
 \end{equation}
 An inverse periodised kernel uses $A^{-1}\sum_{\vq\ne0}$ with
@@ -284,10 +284,10 @@ with its quadratic contribution removed. On the fixed-mean hyperplane
 the residual Hartree-minus-shift quadratic is positive semidefinite,
 so this inclusion also certifies a global minimum there.
 \step{2}{2} For an interior zero-temperature cusp $n_*$ with
-$\mu_-=e'_-(n_*)$ and $\mu_+=e'_+(n_*)$,
+$\mu_-=u'_-(n_*)$ and $\mu_+=u'_+(n_*)$,
 \begin{equation}
  n=n_* \quad\Longrightarrow\quad
- \mu_-\le\lambda-W\le\mu_+,qquad
+ \mu_-\le\lambda-W\le\mu_+,\qquad
  \Delta_\mu=\mu_+-\mu_- .
  \label{eq:xvsc-pin}
 \end{equation}
@@ -302,32 +302,32 @@ convention on both sides. By \texttt{th-gaps} step $\langle2\rangle4$
 under $\langle1\rangle3$, adding or removing an electron creates $D$
 elementary defects of the corresponding sign for $\nu=p/D$ under its
 G1--G3. Their separated formation energies add. In a common electron
-energy reference let $\eta=e^*/e=1/D$ and let $\epsilon_{\rm p,h}$ be
+energy reference let $\zeta=e^*/e=1/D$ and let $\epsilon_{\rm p,h}$ be
 the defect formation energies relative to a reference slope $\mu_0$.
-Then $\mu_+=\mu_0+\epsilon_{\rm p}/\eta$ and
-$\mu_-=\mu_0-\epsilon_{\rm h}/\eta$. Therefore
-$\Delta_\mu=(\epsilon_{\rm p}+\epsilon_{\rm h})/\eta=D\Delta_c$.
+Then $\mu_+=\mu_0+\epsilon_{\rm p}/\zeta$ and
+$\mu_-=\mu_0-\epsilon_{\rm h}/\zeta$. Therefore
+$\Delta_\mu=(\epsilon_{\rm p}+\epsilon_{\rm h})/\zeta=D\Delta_c$.
 This relation assumes no cheaper charge sector per unit charge.
 A smooth background contribution may shift the two slopes by the same
 amount and cancels in the jump. The electrostatic voltage change when
 the whole interval is traversed has magnitude $\Delta_\mu/e$.
 \step{2}{3} Under \usehyp{H7}, an explicit rounding follows from the
 ideal defect-gas Helmholtz density. Set $x=\lambda-W$ and use
-$n-n_*=\eta(n_{\rm p}-n_{\rm h})$ with
+$n-n_*=\zeta(n_{\rm p}-n_{\rm h})$ with
 \begin{align}
- n_{\rm p}&=g_{\rm p}(T)\exp[-\eta(\mu_+-x)/(\kB T)],&
- n_{\rm h}&=g_{\rm h}(T)\exp[-\eta(x-\mu_-)/(\kB T)],\
+ n_{\rm p}&=g_{\rm p}(T)\exp[-\zeta(\mu_+-x)/(\kB T)],&
+ n_{\rm h}&=g_{\rm h}(T)\exp[-\zeta(x-\mu_-)/(\kB T)],\\
  \frac{\partial n}{\partial x}
- &=\frac{\eta^2}{\kB T}(n_{\rm p}+n_{\rm h}).\label{eq:xvsc-chi-T}
+ &=\frac{\zeta^2}{\kB T}(n_{\rm p}+n_{\rm h}).\label{eq:xvsc-chi-T}
 \end{align}
-\pf Add to $e(n_*)+\mu_0(n-n_*)$, for each species $s$, the terms
+\pf Add to $u(n_*)+\mu_0(n-n_*)$, for each species $s$, the terms
 $\epsilon_s n_s+\kB T n_s[\log(n_s/g_s)-1]$. The $g_s$ are effective
 one-defect state counts per area. Minimise over both defect densities at the
 specified imbalance, or use $x$ for its Legendre transform.
 Stationarity gives the two displayed densities. At $n=n_*$ both
 defect densities equal $\sqrt{g_{\rm p}g_{\rm h}}
 \exp[-\Delta_c/(2\kB T)]$, with an electron chemical-potential
-shift $(\kB T/2\eta)\log(g_{\rm h}/g_{\rm p})$ from the midpoint
+shift $(\kB T/2\zeta)\log(g_{\rm h}/g_{\rm p})$ from the midpoint
 if their state counts differ. This is the clean thermodynamic version
 of the species counting in \texttt{th-gaps} step $\langle1\rangle6$.
 Using mobility thresholds there describes transport. They need not
@@ -354,7 +354,8 @@ $1+V(q)\chi=1+q_{\rm TF}F(q)/q$. In a spin-degenerate zero-field
 parabolic gas the density of states is $m^*/(\pi\hbar^2)$, from counting
 two spin states per occupied momentum, so $q_{\rm TF}=2/a_B^*$ with
 $a_B^*=4\pi\epsilon_b\hbar^2/(m^*e^2)$. This is the zero-thickness
-Thomas--Fermi denominator of Gold, Appendix A before Eq.~(A3).
+Thomas--Fermi denominator attributed to Gold, Appendix A
+(locator not confirmed from the local scan).
 For negative $K$ on stable long waves the electron energy can be
 overscreened ($W/U<0$). Efros (1992), Eqs.~(1)--(2), relate the
 small-$q$ signed screening radius to this inverse compressibility.
@@ -474,7 +475,8 @@ Source copies in \texttt{refs/}:
 \item \texttt{pikus-1993-magnetocapacitance}, Eqs.~(2), (4) and Sec.~II A.
 \item \texttt{pikus-1994-erratum}, correction to Eq.~(2).
 \item \texttt{chklovskii-1992-edge}, Eqs.~(19), (19$'$), (20).
-\item \texttt{gold-1988-scattering}, Appendix A preceding Eq.~(A3).
+\item \texttt{gold-1988-scattering}, Appendix A
+  (locator not confirmed from the local scan).
 \end{itemize}
 No new reference copy was needed. No local full-text copy of Efros (1988)
 or Davies--Larkin--Sukhorukov (1995) was found in the index or reference
@@ -646,7 +648,7 @@ the wrong units if the derivative is taken with respect to filling.
 In the rigid electron DOS model the midgap occupation and susceptibility
 scale as $\exp[-\Delta_\mu/(2\kB T)]$ with DOS-dependent prefactors.
 In the independent dilute charged-defect
-model \eqref{eq:xvsc-chi-T} the barriers are multiplied by $e^*/e$
+model \eqref{eq:xvsc-chi-T} the barriers are multiplied by $\zeta$
 and the intrinsic factor is $\exp[-\Delta_c/(2\kB T)]$.
 The difference is in the exponent at fractional filling.
 The rigid DOS helper implements its assumed model correctly, which
@@ -657,23 +659,19 @@ model fixes the dissipative mobility or a transport gap. At $T>0$
 the code's mask, formed by shrinking the zero-temperature interval
 by an electron chemical-potential margin, is a convention.
 A thermal margin corresponding to a defect barrier $m\kB T$ uses
-$m\kB T/(e^*/e)$ in electron units under \usehyp{H7}.
+$m\kB T/\zeta$ in electron units under \usehyp{H7}.
 A tolerance on the solved filling or on the actual local
 susceptibility describes the chosen finite-$T$ model directly.
 
 \paragraph{Verification on the shared checkout.}
-The first full solver-suite run overlapped changes to the solver and
-its tests. It reported $50$ passes, $8$ convergence-flag failures and
-one stale \texttt{gap} field access during the rename to \texttt{jump}.
-The latter access is updated in the newer test file. The linear checks
-in that run still gave maximum errors $1.67\times10^{-15}$ and
-$4.94\times10^{-15}$ in filling for the thin and Fang--Howard kernels.
+The \texttt{dis-screening} suite passes all $99$ tests, and every
+convergence flag checked is true. The linear checks give maximum errors
+$6.2\times10^{-13}$ and $5.1\times10^{-15}$ in filling for the thin and
+Fang--Howard kernels.
 The numerical strip widths were $5.125\ellB$ and $8.125\ellB$, against
 $5.198\ellB$ and $8.219\ellB$ from \eqref{eq:xvsc-strip}. Both
-discrepancies are smaller than the $0.125\ellB$ grid spacing. These
-width comparisons are independent of whether the code marks the full
-iterative solution as converged. The focused check in
-\texttt{scratch/xv-deriv-screening/check\_comparison.jl} tests the
+discrepancies are smaller than the $0.125\ellB$ grid spacing.
+The focused check in \texttt{scratch/xv-deriv-screening/check\_comparison.jl} tests the
 closed-mask counterexample under both criteria, the equality case of
 the convexity guard, the rigid-DOS derivative, and linear screening.
 It passes all $20$ assertions on the updated code. Its analytic linear
