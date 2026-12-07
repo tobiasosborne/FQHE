@@ -28,7 +28,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | cl-gaps | Thermodynamic-limit energy vs filling and gap of every fraction, error bars, spread between methods → `runs/` | cl-ed-*, cl-dmrg, cl-cf-mc, th-gaps | open (waits for clean numerics) | Opus 5.5 | |
 | **Stage 3 — disorder and transport** | | | | | |
 | th-no-plateau | Linear-response ρ; translation invariance ⇒ ρ_xy = B/(ne), ρ_xx = 0; what is rigorous about quantisation given a mobility gap | th-model | draft (in review) | GPT-6.2 Astra | GPT-6.2 Sol |
-| th-cf-transport | CF mapping, CF→electron resistivity rule, effective-field fluctuations from density fluctuations; approximations named | th-model | open (worker running) | GPT-6.2 Astra | |
+| th-cf-transport | CF mapping, CF→electron resistivity rule, effective-field fluctuations from density fluctuations; approximations named | th-model | draft (in review) | GPT-6.2 Astra | Sonnet 5.5 |
 | th-inhomogeneous-transport | Local-conductivity description and when it follows; Dykhne duality; Dykhne–Ruzin semicircle; Simon–Halperin resistivity law | th-no-plateau | open (worker running) | GPT-6.2 Astra | |
 | tr-local | Route A back end: current flow through an inhomogeneous σ(r) on a Hall bar; checked against exact duality results | th-inhomogeneous-transport (checks), dis-screening | open (worker running) | Gemini 4 Neon | |
 | tr-kubo | Route B engine: Kubo conductivities of non-interacting fermions in B with disorder incl. random magnetic field; integer-effect checks | th-cf-transport (checks) | open (worker running) | Opus 5.5 | |

@@ -1,0 +1,486 @@
+\nodehead{th-cf-transport}{Composite fermions in the disorder potential}{draft}
+{\texttt{th-model}, dictionary field, Fourier and transport conventions.
+\texttt{th-screening} supplies the equilibrium density and disorder statistics.
+Sources include HLR (2.3)--(2.12), (5.1)--(5.11), (B7)--(B11) and Jain (8)--(10), identified below.}
+
+\begin{statement}
+For a single active, spin-polarised electron fluid in the plane, attach $2p$ flux
+quanta ($p$ a positive integer). The effective field and uniform sheet resistivity obey
+\[
+ B^*(\vr)=B-2p\Phi_0 n(\vr),\qquad
+ \rho=(\sigma_{\rm CF})^{-1}+2p R_K J,\qquad
+ J=\begin{pmatrix}0&1\\-1&0\end{pmatrix}.
+\]
+In the field equation the density may be an operator, its expectation, or a spatially
+smoothed expectation, provided the same operation is applied to the field. In the
+transport equation $\sigma_{\rm CF}$ is the response to the total field acting on the
+transformed fermions. Replacing that response by the conductivity of independent
+massive particles in static disorder is the modelling step of Route B. With an integer
+CF Hall plateau of signed index $C\ne0$, the electron plateau has
+$\rho_{xy}=(2p+1/C)R_K$ and $\rho_{xx}=0$. At half filling the weak-scattering estimate
+for a sheet of uncorrelated remote donors gives
+$\rho_{xx}/R_K\simeq 2(n_i/n)/(k_F d_s)$. Its control parameter is evaluated below.
+Throughout this node lengths, energies, magnetic fields and sheet resistivities are in
+metres, joules, tesla and ohms, respectively.
+\end{statement}
+
+\hyp{CF1}{Active Hilbert space and phase. Use a single spin-polarised lowest LL at
+$B>0$, with a Jain liquid at the fractions considered and a compressible CF Fermi
+sea near half filling. Projection to an electronic LL is controlled as
+$\kappa\to0$ and disorder mixing with other electronic LLs vanishes. The choice of
+phase, full polarisation, and accuracy of the projected Jain trial state at physical
+parameters require independent many-body checks. Spin transitions, pairing, thickness
+and LL mixing can change the spectrum. There is no uniform wavefunction error bound.}
+\hyp{CF2}{Static CF transport model. Replace the exact irreducible current response
+by that of charge $-e$ fermions with a parabolic dispersion, a positive scale-dependent
+mass $m_{\rm CF}$ frozen at the energy of interest, and quenched mean fields. This
+retains static disorder in the flux constraint. It drops residual interactions and
+dynamical gauge self-energy and vertex corrections, apart from effects included in
+the mass and screened scalar energy. Gaussian (RPA) response about the saddle uses
+the free-fermion kernel with the band mass. Substituting an interaction mass is an
+additional low-energy model. There is no small parameter for this substitution for
+two attached fluxes. HLR (4.13)--(4.15), (6.37)--(6.38) give explicit limitations.}
+\hyp{CF3}{Quenched disorder and screening. Use an equilibrium, locally averaged
+density for each disorder realisation. Supply its joint distribution with the
+residual CF scalar energy $U$ at the same $B,T$ and spatial resolution. For smooth
+disorder one can average on a scale $a$ with $\ellB\lesssim a\ll d_s$ and retain
+the corresponding modes of both fields. The replacement of the density operator
+by a static field has no general error bound. The compressible long-wavelength
+free-CF response used below for $U$ requires $q\ll k_F$ and weak density variation.
+It fails inside incompressible regions.}
+\hyp{CF4}{Remote-donor benchmark only. Use a zero-thickness plane, a single parallel
+plane of singly ionised, Poisson-distributed donors of density $n_i$ at
+distance $d_s$ from the electron plane, and linear,
+nearly perfect electrostatic screening on scale $d_s$. The small parameters for
+the smooth and strong-screening limits are $(k_Fd_s)^{-1}$ and
+$(q_{\rm scr}d_s)^{-1}$, with $q_{\rm scr}$ the static screening wave number in
+the compressible state. Require the electronic width to be small compared with
+$d_s$. Donor correlations, additional scatterers and nonlinear screening require
+their actual statistics. Setting $n_i=n$ is a separate ideal charge-balance case.}
+\hyp{CF5}{Semiclassical relaxation. Use $\kB T\ll E_F^{\rm CF}$,
+$k_Fd_s\gg1$, $k_F\ell_{\rm CF}\gg1$, and elastic, weak deflections per correlation
+length $\alpha\ll1$ for the leading straight-trajectory (transport Born) result.
+The magnetic contribution dominates the longitudinal rate for smooth remote donors.
+The Drude field dependence also assumes independent collisions with a
+field-independent relaxation time. Repeated visits to the same disorder violate
+this last assumption. Neither Drude nor a classical trajectory includes quantum
+localisation or inelastic dephasing.}
+\hyp{CF6}{CF Landau bands and dc limit. For the analytic width estimate, retain
+one CF LL to first order in weak disorder about nonzero mean field. Admixture
+from neighbouring levels must be small on the scale $\hbar e|\overline{B^*}|/m_{\rm CF}$.
+The additional local-orbit approximation requires smoothness on the orbit radius
+and small fractional variations of the field. The full single-particle Kubo problem
+can retain LL mixing. Mapping an integer plateau assumes a thermodynamic mobility
+gap and the dc, zero-temperature limit. Finite size, temperature and spectral
+resolution must be varied to check that limit. The electron-model error in
+\usehyp{CF2} is separate.}
+
+\begin{proof}
+\step{1}{1} Flux attachment fixes the signed filling relation.
+\step{2}{1} Let $\theta_{ij}=\arg[(x_i-x_j)+\ii(y_i-y_j)]$ increase
+counterclockwise and write $\Psi_e=\exp[-2p\ii\sum_{i<j}\theta_{ij}]\Psi_{\rm CF}$.
+\pf The phase accumulated on an exchange is an integer multiple of $2\pi$.
+Conjugating $\vp_i+e\vA$ adds $e\vA_{{\rm CS},i}
+=-2p\hbar\sum_{j\ne i}\nabla_i\theta_{ij}$. A counterclockwise loop encloses
+$-2p\Phi_0$ per other particle. The distributional curl gives
+$b_{\rm CS}=-2p\Phi_0\hat n$ with self-flux omitted at the particle.
+The unitary change of variables preserves density, interactions and the band mass.
+Taking expectations gives $B^*(\vr)=B+\langle b_{\rm CS}(\vr)\rangle$.
+This is HLR (2.3)--(2.11) in SI, or the L\'opez--Fradkin constraint (2.5)
+and uniform saddle (3.13)--(3.17). Treating a CF as a free particle in this
+expectation value invokes \usehyp{CF2}.
+\step{2}{2} Write $\bar B^*=B-2p\Phi_0 n$ for the spatial mean. At $\bar B^*\ne0$
+define $\nu^*_{\rm s}=n\Phi_0/\bar B^*$ and $s=\operatorname{sgn}\bar B^*$.
+\pf Direct division gives
+\[
+ \frac1\nu=2p+\frac1{\nu^*_{\rm s}},\qquad
+ \nu=\frac{\nu^*_{\rm s}}{2p\nu^*_{\rm s}+1}
+     =\frac{|\nu^*_{\rm s}|}{2p|\nu^*_{\rm s}|+s}.
+\]
+The common $\nu=\nu^*/(2p\nu^*\pm1)$ uses a \emph{positive} $\nu^*$.
+For $\nu=1/(2p)$ the mean field vanishes and the signed filling has no finite value.
+These formulas concern bulk density and flux. Finite sphere calculations use the
+dictionary shift.
+\step{2}{3} Jain's construction supplies a trial electronic state at the clean
+integer CF filling $C=sN_L$ ($N_L\ge1$).
+\pf In the dictionary field and symmetric gauge the electronic LLL coordinate is
+$w=x-\ii y$. Suppressing Gaussian factors, the trial state is
+\[
+ \Psi_{N_L/(2pN_L+s)}=
+ \mathcal P_{\rm LLL}\!\left[
+    \prod_{i<j}(w_i-w_j)^{2p}\,\Phi_{sN_L}\right].
+\]
+Here $\Phi_{+N_L}$ fills $N_L$ orbital LLs, and reversing the field conjugates
+the orbital determinant for $\Phi_{-N_L}$. Restore the electron Gaussian at $B$
+with projection. The Jastrow modulus suppresses close pairs and the projection
+acts on the entire product. Both operations matter for the variational energy.
+Jain (8)--(10) postulates this construction. The pure phase of
+$\langle2\rangle1$ alone preserves all position probabilities.
+
+\step{1}{2} The spatially uniform transport tensors add in resistivity.
+\step{2}{1} The induced electric field is
+$\mathbf E_{\rm CS}=-2pR_K J\mathbf j$ for the electrical sheet current
+$\mathbf j$ in $\mathrm{A\,m^{-1}}$.
+\pf The CS equations set the flux current
+$(b_{\rm CS}, E_{{\rm CS},y},-E_{{\rm CS},x})$ with
+$2pR_K(-e\hat n,j_x,j_y)$. Its time component gives the density constraint in
+$\langle1\rangle1$. Faraday's law gives its continuity equation.
+Equivalently, a uniformly moving density with velocity $\mathbf u$ carries its
+flux with electric field $-\mathbf u\times b_{\rm CS}\hat z$ and
+$\mathbf j=-en\mathbf u$. Both give the displayed sign. See L\'opez--Fradkin
+(3.10) and Wang et al. (8), with translated field and current conventions.
+\step{2}{2} Eliminate the total effective electric field.
+\pf At zero wave vector, write
+$\mathbf j=\sigma_{\rm CF}(\mathbf E+\mathbf E_{\rm CS})$. The conserved
+charge current is the same in both descriptions. Hence
+\begin{equation}
+ \mathbf E=\big[(\sigma_{\rm CF})^{-1}+2pR_KJ\big]\mathbf j .
+ \label{cftr:composition}
+\end{equation}
+Use the transport order $q\to0$ before $\omega\to0$ and exclude equilibrium
+magnetisation currents. As a relation between response kernels the composition
+uses the CF polarisation irreducible with respect to the CS and direct Coulomb
+lines (response to total fields). HLR (B3)--(B11) distinguishes this identity
+from replacing the irreducible kernel by a free bubble. Their (B11) prints the
+opposite off-diagonal signs. Here $J_{xy}=+1$, fixed independently by
+$\bar B^*/(ne)+2pR_K=B/(ne)$ in the clean Drude limit. Kalmeyer--Zhang (2)
+also gives the dc resistivity shift. Equation~\eqref{cftr:composition} acts on the effective bulk tensor.
+Current redistribution generally makes that tensor different from the spatial
+average of inverse local conductivities.
+\step{2}{3} On an isotropic integer CF plateau take
+$\sigma_{\rm CF,xx}=0$ and $\sigma_{\rm CF,xy}=-C/R_K$. Since $J^2=-I$,
+$\rho_{\rm CF}=R_KJ/C$. Thus $C=+1,+2,-2$ at $p=1$ gives, respectively,
+$\rho_{xy}/R_K=3,5/2,3/2$. Disorder can keep the plateau index $C$ fixed as
+the actual $n\Phi_0/B$ varies about the clean fraction.
+\pf Throughout a transition let $a_c=\sigma_{\rm CF,xx}$ and
+$b_c=\sigma_{\rm CF,xy}$ in siemens. Direct inversion gives
+\[
+ \rho_{xx}=\frac{a_c}{a_c^2+b_c^2}=\rho_{\rm CF,xx},\qquad
+ \rho_{xy}=2pR_K-\frac{b_c}{a_c^2+b_c^2}.
+\]
+A CF \emph{resistivity} peak passes through with its height and position at the
+same applied $B$ and $T$; the conversion alone gives neither. A CF conductivity
+peak need not be a resistivity maximum. The dictionary Hall-bar factor $L/W$
+applies to homogeneous $R_{xx}$. Simon--Halperin (1) discuss an empirical
+derivative law for a macroscopic inhomogeneous Hall bar, a separate mechanism.
+
+\step{1}{3} Screened density sets the random magnetic field and its correlation
+with the scalar disorder.
+\step{2}{1} Put $b(\vr)=B^*(\vr)-\bar B^*$ and $\delta n=n(\vr)-n$. The
+constraint gives $b=-2p\Phi_0\delta n$ for each configuration.
+\pf For stationary disorder define the connected spectra by $\langle X(\vq)Y(\vq')^*\rangle_c=(2\pi)^2
+\delta^{(2)}(\vq-\vq')S_{XY}(\vq)$. Then
+\begin{equation}
+ S_{bb}=(2p\Phi_0)^2 S_{nn},\qquad S_{bU}=-2p\Phi_0S_{nU},\qquad
+ b_{\rm rms}=2p\Phi_0\sqrt{\langle(\delta n)^2\rangle}.
+ \label{cftr:spectra}
+\end{equation}
+The same factors apply to the real-space covariances. The $k$th connected
+magnetic cumulant is $(-2p\Phi_0)^k$ times the density cumulant, so correlations
+and non-Gaussian statistics survive. $S_{nn}$ has units $\mathrm{m^{-2}}$,
+$S_{bb}$ has units $\mathrm{T^2\,m^2}$. The zero mode is fixed in a
+fixed-density realisation.
+\step{2}{2} A transverse vector potential with this curl is
+$\delta\vA(\vq)=-\ii(\hat z\times\vq)b(\vq)/q^2$ for $q\ne0$.
+Its mean flux is supplied separately. In the compressible parabolic model the
+long-wavelength scalar closure is
+\[
+ \delta n=-\frac{m_{\rm CF}}{2\pi\hbar^2}U,\qquad
+ b=\frac{2p\,m_{\rm CF}}{e\hbar}U .
+\]
+\pf The first equality is the spinless density of states at fixed
+electrochemical potential. Here $U$ is the energy of a CF, including the
+screened donor and induced scalar terms. If Landau interactions are incorporated,
+the potential in this relation must absorb their scalar response
+(Wang et al. (13), (20)--(24)). A positive donor attracts electrons and gives
+$U<0$, $\delta n>0$, $b<0$. More generally \usehyp{CF3} requires a joint
+$(\delta n,U)$ realisation or a scalar response model. Adding the bare donor
+energy again after screening double counts it. In \texttt{th-screening}
+the symbol $U$ labels the \emph{bare} disorder. Here $U\equiv U_{\rm CF}$.
+On a smooth branch that node gives $U_{\rm tot}=-K_B\delta n$ for its
+electrostatic energy and intrinsic inverse compressibility $K_B$. Using
+$U_{\rm tot}$ as the CF scalar energy in the displayed free-CF closure
+requires $K_B=2\pi\hbar^2/m_{\rm CF}$ or a consistent residual scalar
+term accounting for the difference. A density map alone fixes $b$
+exactly but does not fix a general $U$.
+\step{2}{3} In the ideal remote sheet limit $\delta n(\vq)\simeq
+e^{-qd_s}\delta n_i(\vq)$.
+\pf The potential at the electron plane of a donor fluctuation has the
+Coulomb kernel times $e^{-qd_s}$ with the opposite sign to the electron
+Hartree energy. Perfect metallic screening cancels the two at long wavelengths
+(HLR (5.1)--(5.4)). Poisson sheet noise has $S_{ii}=n_i$. Hence, for this limit,
+\[
+ S_{bb}(q)=(2p\Phi_0)^2 n_i e^{-2qd_s},\quad
+ b_{\rm rms}^2=\frac{(2p\Phi_0)^2 n_i}{8\pi d_s^2},\quad
+ \langle b(\vr)b(0)\rangle=b_{\rm rms}^2
+       [1+r^2/(4d_s^2)]^{-3/2}.
+\]
+These follow by the radial inverse transform, and agree for $p=1$ with
+Mirlin et al. (1999), (3), in SI. For a real wafer use
+\texttt{th-screening} and its donor structure factor, background impurities,
+form factors and nonlinear response under \usehyp{CF3}.
+
+\step{1}{4} At half filling, a smooth random magnetic field relaxes momentum
+even when the mean Lorentz force vanishes.
+\step{2}{1} Set $p=1$, $\bar B^*=0$. Fermi disk counting gives
+$k_F=\sqrt{4\pi n}=1/\ellB$, $v_F=\hbar k_F/m_{\rm CF}$ and
+$E_F^{\rm CF}=\hbar^2 k_F^2/(2m_{\rm CF})$ (HLR (2.12)).
+\pf To linear order, the plane-wave scattering vertex for $\vk\to\vk'$,
+$\vq=\vk'-\vk$, is proportional to
+\[
+ M(\vk',\vk)=U(\vq)+\frac{e\hbar}{2m_{\rm CF}}
+                         (\vk+\vk')\cdot\delta\vA(\vq).
+\]
+Plane waves normalised on area $A$ have matrix element $M/A$. This follows
+by expanding the covariant kinetic energy; it is HLR (5.5)--(5.6) up to
+the source's signs for potentials. At $q\ll k_F$ the vector amplitude dominates
+the scalar amplitude by order $k_F/q$ under the scalar closure. For isotropic,
+even, real density--potential cross spectra the scalar and vector amplitudes
+are in relative quadrature in the Born probability. Scalar scattering is then
+of relative order $(k_Fd_s)^{-2}$ in the longitudinal rate. Their correlation
+nevertheless matters for Hall response. For example, in a particle--hole
+symmetric disorder ensemble in a strictly projected, half-filled electronic
+LL, $\sigma_{xy}=-1/(2R_K)$. With finite CF conductivity, inversion in
+$\langle1\rangle2$ then requires $\sigma_{\rm CF,xy}=+1/(2R_K)$.
+A random-field-only ensemble invariant under $b\to-b$ gives zero CF Hall
+conductivity. Wang et al. (16)--(24) explain this subleading Hall response
+in the opposite Hall-sign convention. A Poisson donor sheet need not have
+particle--hole symmetric statistics.
+\step{2}{2} For small angular deflections, the magnetic rate is
+\[
+ \frac{1}{\tau_{\rm CF}}=
+ \frac{e^2}{m_{\rm CF}^2v_F}\int_0^\infty\dd x\,\langle b(x,0)b(0,0)\rangle
+ =\frac{e^2}{2\pi m_{\rm CF}^2v_F}\int_0^\infty\dd q\,S_{bb}(q)
+ =\frac{4\pi\hbar n_i}{m_{\rm CF}k_Fd_s}.
+\]
+\pf Along an unperturbed straight path the angular velocity fluctuation is
+$e b(v_Ft,0)/m_{\rm CF}$. At times long compared with $d_s/v_F$, its integrated
+variance is $2t$ times the time integral of the angular velocity covariance.
+Angular diffusion damps the first angular harmonic of the current at precisely
+that rate. Reflection symmetry gives
+$\int_0^\infty\dd x\,\exp(\ii q_xx)\to\pi\delta(q_x)$ under the even spectral
+integral. Inserting the spectrum of $\langle1\rangle3$ gives the last equality.
+This is the SI form of HLR (5.7), $\tilde\phi=2$. In the golden-rule derivation
+the factor $1-\cos\theta$ makes forward scattering integrable. Removing it
+leaves an infrared divergence for the vector potential of this model. A
+single-particle broadening cannot be inferred by deleting the transport factor.
+\step{2}{3} The mass cancels from the transport length, mobility and resistance.
+\pf With $\ell_{\rm CF}=v_F\tau_{\rm CF}$ and
+$\mu_{\rm CF}=e\tau_{\rm CF}/m_{\rm CF}$, the preceding rate gives
+\begin{equation}
+ \begin{aligned}
+ k_F\ell_{\rm CF}&=\frac{k_F^3d_s}{4\pi n_i}
+       =\frac{n}{n_i}k_Fd_s,&
+ \mu_{\rm CF}&=\frac{e k_Fd_s}{4\pi\hbar n_i},\\
+ \frac{\rho_{xx}(1/2)}{R_K}
+   &=\frac{m_{\rm CF}}{ne^2\tau_{\rm CF}R_K}
+    =\frac{2}{k_F\ell_{\rm CF}}
+    =\frac{8\pi n_i}{k_F^3d_s}
+    =\frac{2n_i}{n k_Fd_s}. &&
+ \end{aligned}
+ \label{cftr:half}
+\end{equation}
+Here $\tau_{\rm CF}$ is in seconds and $\mu_{\rm CF}$ in
+$\mathrm{m^2\,V^{-1}\,s^{-1}}$. This is a mobility referred to zero
+\emph{effective} field. HLR (5.10) gives the general density ratio, and
+(5.11) sets $n_i=n$. At their example $k_Fd_s=15$ this yields
+$0.1333 R_K\simeq3.44\,\mathrm{k}\Omega$ per square. HLR, p.~7322, compare
+an observed value of order $1\,\mathrm{k}\Omega$ for the example.
+\step{2}{4} Large $k_Fd_s$ does not by itself control this prefactor.
+\pf The rms bending angle over $d_s$ is
+$\alpha=e b_{\rm rms}d_s/(\hbar k_F)=\sqrt{n_i/(2n)}$. Thus for $n_i=n$
+one has $\alpha=1/\sqrt{2}$ even as $k_Fd_s\to\infty$.
+Evers et al. (2), (17), Fig.~7 find from semiclassical trajectories at this
+$\alpha$ that $\sigma_{\rm CF,xx}\simeq(k_Fd_s)e^2/h$, compared with
+$(k_Fd_s)e^2/(2h)$ in the Born approximation. Both values are for pure
+magnetic scattering at zero mean field. This factor of about two measures an
+error of \usehyp{CF5} for a specified ensemble. It is not a correction factor
+for a particular sample.
+
+\step{1}{5} Away from half filling, Drude motion and smooth-disorder
+magnetoresistance give different field dependence.
+\step{2}{1} Put $\omega_*=e\bar B^*/m_{\rm CF}$ (signed) and
+$R_c^*=v_F/|\omega_*|$. In the one-time Drude model,
+\[
+ \sigma_{\rm CF}^{\rm D}=
+ \frac{ne^2\tau_{\rm CF}}{m_{\rm CF}}
+ \frac{I-\omega_*\tau_{\rm CF}J}{1+(\omega_*\tau_{\rm CF})^2}.
+\]
+\pf Balance the electric, Lorentz and friction forces on a charge $-e$ with
+drift velocity $-\mathbf j/(ne)$. Inverting gives
+$\rho_{\rm CF,xx}=m_{\rm CF}/(ne^2\tau_{\rm CF})$ and
+$\rho_{\rm CF,xy}=\bar B^*/(ne)$. Thus Drude with constant relaxation time has
+zero longitudinal magnetoresistance and a linear electron Hall resistance.
+It supplies neither oscillations nor plateaus (Mirlin et al., 1999, (1)).
+\step{2}{2} With a smooth random field, correlated deflections change the
+longitudinal resistance. At $\alpha\ll1$ and
+$|\omega_*|\tau_{\rm CF}\ll1$, for the remote-sheet correlator,
+\[
+ \frac{\Delta\rho_{xx}}{\rho_0}\simeq
+ -\frac32\left(\frac{d_s}{R_c^*}\right)^2\!
+                \ln(\ell_{\rm CF}/d_s),\qquad \rho_0=\rho_{xx}(\bar B^*=0).
+\]
+For $\alpha b_{\rm rms}\ll |\bar B^*|\ll b_{\rm rms}$ the leading
+correction is positive, $\Delta\rho_{xx}/\rho_0\simeq(\bar B^*/b_{\rm rms})^2$.
+\pf The first limit uses the small-curvature expansion of the velocity
+autocorrelation, including the finite time to cross a correlated region
+(Mirlin--Polyakov--W\"olfle (2)--(4); Evers et al. (41)). In the second,
+repeated cyclotron returns sample the same field. Mirlin et al. (1999),
+(19)--(21), sum the return contribution and give the self-consistent crossover
+$\rho_{xx}/\rho_0\simeq\tfrac12+\sqrt{\tfrac14+(\bar B^*/b_{\rm rms})^2}$,
+valid in their many-return regime below the adiabatic scale
+$|\bar B^*|\sim\alpha^{-1/3} b_{\rm rms}$. For still larger mean fields, slow
+guiding-centre drift along closed contours suppresses diffusion; at large
+$\alpha$ and small mean field, extended trajectories can instead follow
+field-reversal contours. Evers et al. (16), (35)--(36), Figs.~8--9 show how
+the shape depends on disorder strength. These results concern a classical
+smooth-field ensemble at fixed parameters. Scalar disorder, changing screening
+in a field sweep, or quantum coherence can change the curve.
+\step{2}{3} A semiclassical calculation beyond one relaxation time can use the
+same realisations as the quantum calculation.
+\pf Evolve $m_{\rm CF}\dot{\mathbf v}=-\nabla U-e\mathbf v\times
+(\bar B^*+b)\hat z$ and $\dot{\vr}=\mathbf v$ on the energy shell. For
+independent spinless particles,
+$\sigma_{\rm CF,ij}=e^2 D(E_F)\int_0^\infty\dd t\,
+\langle v_i(t)v_j(0)\rangle_{E_F}$,
+where $D(E_F)$ is the density of states per area per joule. This linear-response
+formula follows by propagating the velocity imparted by an electric impulse
+and integrating its current (Evers et al. (17), with index order fixed by the
+dictionary Drude check). Apply $\langle1\rangle2$ to the response.
+
+\step{1}{6} The quantum problem for \texttt{tr-kubo} is an integer-QHE
+Hamiltonian with \emph{both} magnetic and scalar disorder.
+\step{2}{1} For a fixed $B,T,n$ supply the joint fields $(b,U)$,
+$m_{\rm CF}$, the area, boundary conditions and particle count. Use
+\begin{equation}
+ H_{\rm CF}=\frac{[-\ii\hbar\nabla+
+             e\bar{\vA}^{*}+e\delta\vA(\vr)]^2}{2m_{\rm CF}}+U(\vr),
+ \qquad \nabla\times\bar{\vA}^{*}=\bar B^*\hat z.
+ \label{cftr:kubo}
+\end{equation}
+\pf This is the saddle Hamiltonian under \usehyp{CF2}--\usehyp{CF3}.
+The square includes the diamagnetic term. Magnetic translation boundary
+conditions on a torus require the total effective flux in units of $\Phi_0$
+to be an integer. For the square-lattice Kubo engine with mesh $a_{\rm lat}$,
+match $t=\hbar^2/(2m_{\rm CF}a_{\rm lat}^2)$ in joules and use the flux
+integral of the same field on each plaquette in the Peierls phases.
+Continuum dispersion errors are $O((k_Fa_{\rm lat})^2)$ near the band bottom;
+resolve magnetic and disorder lengths and check mesh convergence under
+\usehyp{CF6}. Occupy the spectrum at the prescribed mean density.
+If the resulting CF density is also used to determine the fields, the density
+and fields must solve the same screening closure self-consistently. Prescribing
+them once is a frozen-field model.
+\step{2}{2} An interaction-scale mass can be inferred independently of the
+disorder calculation, conditional on identifying the excitation.
+\pf For ideal LLL Coulomb interactions at fixed filling, the available mass
+unit is $\hbar^2/(\ellB^2\EC)\propto\sqrt B$. The dimensionless prefactor
+can depend on filling and on the energy at which the mass is probed.
+An effective \emph{gap mass} at a spin-conserving Jain state can be defined
+by $m_{\rm gap}=\hbar e|\bar B^*|/\Delta_c$ from an independently computed
+clean charge gap (\texttt{cl-gaps}). This models the separated CF particle--hole
+energy as one CF cyclotron spacing; equality of gap and transport masses is
+part of \usehyp{CF2}. A neutral roton or a spin-flip excitation measures a
+different energy. HLR (4.1), (4.9) give the scaling argument; their clean
+Coulomb gauge calculation (6.37)--(6.38) predicts a logarithmic mass divergence
+towards the Fermi surface. A constant $m_{\rm CF}$ also fails to restore the
+band-mass Kohn pole at finite frequency without the corresponding current vertex
+(Simon--Halperin 1993, (76)).
+Du et al. (1), Fig.~2 infer an oscillation mass from temperature damping and
+report a rise of about $40\%$ approaching half filling in their sample.
+Use measured masses as independent comparisons. A trace prediction requires a
+mass computed for the relevant spin, width, LL mixing and energy scale, or an
+explicitly labelled modelling uncertainty.
+\step{2}{3} The clean CF levels have degeneracy $|\bar B^*|/\Phi_0$ per area
+and spacing $\Delta_*=\hbar e|\bar B^*|/m_{\rm CF}$. Their disorder width is
+an observable of $H_{\rm CF}$. For example, define $\Gamma_N$ as the spectral
+standard deviation of the $N$th projected band around its disorder mean.
+\pf In the smooth-orbit limit of \usehyp{CF6}, write
+$\gamma_N=s(N+\tfrac12)\hbar e/m_{\rm CF}$ ($\mathrm{J/T}$).
+First-order expansion of $(N+\tfrac12)\hbar e|\bar B^*+b|/m_{\rm CF}+U$
+about the guiding centre gives the shift $U+\gamma_N b$. Thus
+\[
+ \Gamma_N^2\simeq\int\frac{\dd^2q}{(2\pi)^2}
+   [ S_{UU}+\gamma_N^2 S_{bb}+2\gamma_N\operatorname{Re} S_{bU} ].
+\]
+This estimate requires $\sqrt{2N+1}\sqrt{\hbar/(e|\bar B^*|)}\ll d_s$
+(or the shortest appreciable disorder length), weak local $|b|/|\bar B^*|$
+and negligible interlevel mixing. Orbit averaging and mixing otherwise require
+the spectrum of the full Hamiltonian. Spectral width, a mobility gap, a
+transport rate and the Kubo regulator have distinct definitions. In particular
+$\Gamma_N$ is not set by $\hbar/(2\tau_{\rm CF})$.
+\step{2}{4} Obtain the uniform transport $\sigma_{\rm CF}$ from the Kubo
+current response with $\mathbf v=(\vp+e\bar{\vA}^*+e\delta\vA)/m_{\rm CF}$
+and current $-e\mathbf v$. Include the diamagnetic term if using the
+current--current form, and the occupied-state Hall contribution if using
+Kubo--St\v reda. Compute both tensor components before inverting.
+\pf At zero temperature, an interval of localised states can accommodate
+changes in density while preserving the occupied-state Chern index; this
+gives $\sigma_{\rm CF,xx}\to0$ and $\sigma_{\rm CF,xy}\to-C/R_K$ as in
+$\langle1\rangle2$ (see \texttt{th-no-plateau} for mobility-gap hypotheses).
+A density-of-states minimum or separated spectral peaks
+alone do not establish localisation. Check uniform-field LLs and integer Hall
+sign, reverse the mean field for the clean Hall check, and check stability of
+the plateau and localisation against disorder realisations and increasing
+area. Take the thermodynamic limit before removing frequency/energy resolution
+for dc conductivity. A finite temperature Fermi window averages elastic
+conductivities; the static Hamiltonian supplies no inelastic length or hopping
+rate. Once the CF tensor converges, invert and add $2pR_KJ$, then apply the
+specified Hall-bar geometry. For a singular CF tensor, take an appropriate
+conducting limit before inversion; the formula $1/C$ assumes $C\ne0$.
+\qedstep{1} \pf Flux counting and the CS electric constraint fix the
+fractional plateau values conditional on CF integer plateaus. The quenched
+fields, mass and localisation problem determine whether those plateaus occur
+and what resistance separates them.
+\end{proof}
+
+\begin{remark}
+This node supplies an analytic benchmark and the inputs to Route B. It gives
+no sample-specific peak widths, activation gaps or error bound for replacing
+the interacting system by $H_{\rm CF}$. Those require the screened sample
+ensemble, independent low-energy parameters, and a converged transport calculation.
+\end{remark}
+
+\subsection*{References fetched}
+Each folder under \texttt{refs/} contains \texttt{paper.pdf}. The arXiv
+sources are \texttt{source.tar.gz}, except \texttt{source.tex.gz} for both
+Simon papers and Mirlin (1998). Equation numbers refer to the local PDF.
+\begin{itemize}
+\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\item \texttt{lopez-1991-chern-simons}. L\'opez--Fradkin, Phys. Rev. B 44, 5246, (2.5), (3.10)--(3.17).
+\item \texttt{kalmeyer-1992-metallic-phase}. Kalmeyer--Zhang, Phys. Rev. B 46, 9889, (1)--(2).
+\item \texttt{halperin-1993-half-filled}. Halperin, Lee and Read (HLR), Phys. Rev. B 47, 7312,
+especially (5.7)--(5.11) and (B3)--(B13).
+\item \texttt{simon-1993-response-cond-mat-9307048}. Simon--Halperin, Phys. Rev. B 48, 17368, (76).
+\item \texttt{simon-1994-resistivity-cond-mat-9406031}. Simon--Halperin, Phys. Rev. Lett. 73, 3278, (1).
+Shared library copy.
+\item \texttt{du-1994-cf-mass}. Du et al., Phys. Rev. Lett. 73, 3274, (1), Figs.~2--3.
+\item \texttt{mirlin-1998-cf-random-field-cond-mat-9710135}. Mirlin, Polyakov and W\"olfle,
+Phys. Rev. Lett. 80, 2429, (1)--(5).
+\item \texttt{evers-1999-random-field-cond-mat-9901070}. Evers, Mirlin, Polyakov and W\"olfle,
+Phys. Rev. B 60, 8951, (2), (16)--(17), (35)--(36), (41), Figs.~7--9.
+\item \texttt{mirlin-1999-magnetoresistance-cond-mat-9905364}. Mirlin et al.,
+Phys. Rev. Lett. 83, 2801, (1), (3), (5), (19)--(21).
+\item \texttt{wang-2017-particle-hole-1701.00007}. Wang, Cooper, Halperin and Stern,
+Phys. Rev. X 7, 031029, (8), (12)--(13), (16)--(26).
+\item \texttt{jain-2020-thirty-years-2011.13488}. Jain, arXiv:2011.13488, (8)--(10), Appendix A.1.
+\end{itemize}
+
+\subsection*{Proposed dictionary entries}
+\begin{itemize}
+\item $2p$ is the number of attached flux quanta, $\bar B^*=B-2p\Phi_0 n$
+is the signed mean CF field and $b=-2p\Phi_0\delta n$ its zero-mean fluctuation,
+all fields in tesla. $\nu^*_{\rm s}=n\Phi_0/\bar B^*$ is signed, $N_L$ counts
+filled CF levels at a clean Jain fraction, and $C=sN_L$ labels the plateau with
+$\sigma_{\rm CF,xy}=-C e^2/h$. The dictionary shift formulas use $p$ there to
+count levels; that index is $N_L$ here.
+\item $U_{\rm CF}$ is residual CF scalar potential energy (J);
+$m_{\rm CF}$ is the CF dispersion mass (kg), specified with energy scale and
+spin; $m_{\rm gap}=\hbar e|\bar B^*|/\Delta_c$ is a gap mass.
+$\tau_{\rm CF},\ell_{\rm CF},\mu_{\rm CF}$ refer to CF momentum relaxation,
+length and mobility at zero mean CF field.
+\item $n_i$ is the areal density of singly ionised, uncorrelated donors in the
+benchmark (the charged $n_d$ of \texttt{th-screening} for this geometry). $\alpha=e b_{\rm rms}d_s/(\hbar k_F)$
+measures bending by smooth magnetic disorder over one spacer length.
+$\Gamma_N$ is an rms spectral width in joules with CF LL index $N$ and the
+projection and averaging prescription stated in $\langle1\rangle6$.
+\end{itemize}
