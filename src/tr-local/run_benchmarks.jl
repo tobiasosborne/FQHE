@@ -60,32 +60,28 @@ for beta in (0.0, 1.0, 10.0, 100.0, 1e4, 1e8, Inf)
         du = solve_hallbar(cf; x1=x1, x2=x2, formulation=:dual, scheme=:sg, contact_bc=:uniform_current)
         de = solve_hallbar(cf; x1=x1, x2=x2, formulation=:dual, scheme=:sg, contact_bc=:equipotential)
         pe = solve_hallbar(cf; x1=x1, x2=x2, formulation=:primal, scheme=:sg, contact_bc=:equipotential)
-        # Finite-contact continuum reference (Rendell-Girvin) for the equipotential
-        # solve; the bulk formulas above are its interior limit. Quadrature is
-        # trustworthy only at moderate beta, hence NaN beyond beta = 10.
-        fc_rxy, fc_dev, fc_err = if beta <= 10.0
-            fc = rendell_girvin_equipotential_exact(Lx, Ly, rxx, rxy, x1, x2, 0.5 * (x1 + x2))
-            (fc.Rxy, fc.Rxy - ex_rxy, abs(de.Rxy - fc.Rxy))
-        else
-            (NaN, NaN, NaN)
-        end
-        push!(rows, @sprintf("%.6e,%.12e,%.12e,%.3e,%.3e,%.3e,%.3e,%.3e,%.3e,%.3e,%.12e,%.3e,%.3e",
+        # Finite-contact continuum reference (Rendell-Girvin, closed-form summation of
+        # Eqs. (3.1)-(3.2), corner-avoiding contour integration) for the equipotential
+        # solve; the bulk formulas above are its interior limit.
+        fc = rendell_girvin_equipotential_exact(Lx, Ly, rxx, rxy, x1, x2, 0.5 * (x1 + x2))
+        fc_rxy, fc_dev, fc_err = (fc.Rxy, fc.Rxy - ex_rxy, abs(de.Rxy - fc.Rxy))
+        push!(rows, @sprintf("%.6e,%.12e,%.12e,%.3e,%.3e,%.3e,%.3e,%.3e,%.3e,%.3e,%.12e,%.3e,%.3e,%.12e,%.3e",
             beta, ex_rxx, ex_rxy,
             abs(du.Rxx_bot - ex_rxx) / ex_rxx, abs(du.Rxy - ex_rxy),
             abs(de.Rxx_bot - ex_rxx) / ex_rxx, abs(de.Rxy - ex_rxy),
             de.kvl_residual,
             abs(pe.Rxx_bot - ex_rxx) / ex_rxx, abs(pe.Rxy - ex_rxy),
-            fc_rxy, fc_dev, fc_err))
+            fc_rxy, fc_dev, fc_err, fc.R2t, abs(de.R2t - fc.R2t)))
     else
         # Strictly dissipationless nu = 1/3 plateau
         cf = homogeneous_field(Nx, Ny, 0.0, -1.0 / 3.0; Lx=Lx, Ly=Ly)
         de = solve_hallbar(cf; x1=x1, x2=x2, formulation=:dual, scheme=:sg, contact_bc=:equipotential)
-        push!(rows, @sprintf("Inf,0.000000000000e+00,3.000000000000e+00,NaN,NaN,%.3e,%.3e,%.3e,NaN,NaN,NaN,NaN,NaN",
+        push!(rows, @sprintf("Inf,0.000000000000e+00,3.000000000000e+00,NaN,NaN,%.3e,%.3e,%.3e,NaN,NaN,NaN,NaN,NaN,NaN,NaN",
             abs(de.Rxx_bot), abs(de.Rxy - 3.0), de.kvl_residual))
     end
 end
 write_csv(joinpath(BENCH_DIR, "homogeneous_hallbar.csv"),
-    "beta,exact_Rxx_RK,exact_Rxy_RK,dual_uni_relerr_Rxx,dual_uni_abserr_Rxy,dual_eq_relerr_Rxx,dual_eq_abserr_Rxy,dual_eq_kvl,primal_eq_relerr_Rxx,primal_eq_abserr_Rxy,finitecontact_Rxy_RK,finitecontact_minus_bulk_Rxy,dual_eq_abserr_Rxy_vs_finitecontact",
+    "beta,exact_Rxx_RK,exact_Rxy_RK,dual_uni_relerr_Rxx,dual_uni_abserr_Rxy,dual_eq_relerr_Rxx,dual_eq_abserr_Rxy,dual_eq_kvl,primal_eq_relerr_Rxx,primal_eq_abserr_Rxy,finitecontact_Rxy_RK,finitecontact_minus_bulk_Rxy,dual_eq_abserr_Rxy_vs_finitecontact,finitecontact_R2t_RK,dual_eq_abserr_R2t_vs_finitecontact",
     rows)
 println("  1/8 homogeneous_hallbar.csv done ($(round(time()-t0; digits=1))s)")
 
@@ -169,6 +165,8 @@ println("  3/8 dykhne_1971_zero_field.csv done ($(round(time()-t0; digits=1))s)"
 # ---------------------------------------------------------------------------
 # 4. Dykhne (1971b) magnetotransport + asymmetric DR + smooth self-dual log-normal
 # ---------------------------------------------------------------------------
+# full-tensor relative error ||sigma_eff - sigma_exact||_F / ||sigma_exact||_F (isotropic exact)
+tensor_relerr(r, ex) = (exm = [ex.sxx ex.sxy; -ex.sxy ex.sxx]; norm(r.sigma_eff - exm) / norm(exm))
 rows = String[]
 m = 32
 mask32 = [isodd(fld(i - 1, m) + fld(j - 1, m)) for i in 1:2m, j in 1:2m]
@@ -180,10 +178,11 @@ for beta in (0.0, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0)
     chk = solve_periodic_dual_check(isotropic_field(ifelse.(mask32, s2, s1), ifelse.(mask32, h2b, h1b)))
     sc_p = beta > 0 ? semicircle_rel_error(chk.primal.sigma_xx, chk.primal.sigma_xy, s1, h1b, s2, h2b) : 0.0
     sc_d = beta > 0 ? semicircle_rel_error(chk.dual.sigma_xx,   chk.dual.sigma_xy,   s1, h1b, s2, h2b) : 0.0
-    push!(rows, @sprintf("const_beta,%.1f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.3e,%.3e",
+    push!(rows, @sprintf("const_beta,%.1f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.3e,%.3e,%.4e,%.4e",
         beta, ex.sxx, ex.sxy,
         chk.primal.sigma_xx, chk.primal.sigma_xy,
-        chk.dual.sigma_xx, chk.dual.sigma_xy, sc_p, sc_d))
+        chk.dual.sigma_xx, chk.dual.sigma_xy, sc_p, sc_d,
+        tensor_relerr(chk.primal, ex), tensor_relerr(chk.dual, ex)))
 end
 for (b1, b2) in ((1.0, 3.0), (1.0, 5.0), (2.0, 10.0))
     sig0 = 1.0
@@ -193,10 +192,11 @@ for (b1, b2) in ((1.0, 3.0), (1.0, 5.0), (2.0, 10.0))
     chk = solve_periodic_dual_check(isotropic_field(ifelse.(mask32, s2, s1), ifelse.(mask32, h2b, h1b)))
     sc_p = semicircle_rel_error(chk.primal.sigma_xx, chk.primal.sigma_xy, s1, h1b, s2, h2b)
     sc_d = semicircle_rel_error(chk.dual.sigma_xx,   chk.dual.sigma_xy,   s1, h1b, s2, h2b)
-    push!(rows, @sprintf("const_sigma_b%.0f_%.0f,%.1f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.3e,%.3e",
+    push!(rows, @sprintf("const_sigma_b%.0f_%.0f,%.1f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.3e,%.3e,%.4e,%.4e",
         b1, b2, 0.5*(b1+b2), ex.sxx, ex.sxy,
         chk.primal.sigma_xx, chk.primal.sigma_xy,
-        chk.dual.sigma_xx, chk.dual.sigma_xy, sc_p, sc_d))
+        chk.dual.sigma_xx, chk.dual.sigma_xy, sc_p, sc_d,
+        tensor_relerr(chk.primal, ex), tensor_relerr(chk.dual, ex)))
 end
 for s in (0.1, 0.02, 0.005)
     s1, h1b, s2, h2b = 4s, -1.0, s, -1.0 / 3.0
@@ -204,10 +204,11 @@ for s in (0.1, 0.02, 0.005)
     chk = solve_periodic_dual_check(isotropic_field(ifelse.(mask32, s2, s1), ifelse.(mask32, h2b, h1b)))
     sc_p = semicircle_rel_error(chk.primal.sigma_xx, chk.primal.sigma_xy, s1, h1b, s2, h2b)
     sc_d = semicircle_rel_error(chk.dual.sigma_xx,   chk.dual.sigma_xy,   s1, h1b, s2, h2b)
-    push!(rows, @sprintf("asym_DR_4to1_s%.3f,%.3f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.3e,%.3e",
+    push!(rows, @sprintf("asym_DR_4to1_s%.3f,%.3f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.3e,%.3e,%.4e,%.4e",
         s, s, ex.sxx, ex.sxy,
         chk.primal.sigma_xx, chk.primal.sigma_xy,
-        chk.dual.sigma_xx, chk.dual.sigma_xy, sc_p, sc_d))
+        chk.dual.sigma_xx, chk.dual.sigma_xy, sc_p, sc_d,
+        tensor_relerr(chk.primal, ex), tensor_relerr(chk.dual, ex)))
 end
 # Self-dual smooth log-normal (r0=5, rt=0.05 => |rho_eff| = sqrt(25.0025))
 r0_sd, rt_sd = 5.0, 0.05
@@ -218,11 +219,11 @@ ep_sd = abs(hypot(chk_sd.primal.rho_xx, chk_sd.primal.rho_xy) - targ_sd) / targ_
 ed_sd = abs(hypot(chk_sd.dual.rho_xx,   chk_sd.dual.rho_xy)   - targ_sd) / targ_sd
 # exact_sxy is inapplicable on this row: only |rho_eff| is exact, the individual
 # components are numerical results. Write NaN (missing), not a computed-looking 0.
-push!(rows, @sprintf("smooth_selfdual_beta100,100.0,%.6f,NaN,%.6f,%.6f,%.6f,%.6f,%.3e,%.3e",
+push!(rows, @sprintf("smooth_selfdual_beta100,100.0,%.6f,NaN,%.6f,%.6f,%.6f,%.6f,%.3e,%.3e,NaN,NaN",
     targ_sd, chk_sd.primal.rho_xx, chk_sd.primal.rho_xy,
     chk_sd.dual.rho_xx, chk_sd.dual.rho_xy, ep_sd, ed_sd))
 write_csv(joinpath(BENCH_DIR, "dykhne_1971_magneto.csv"),
-    "case,param,exact_sxx_or_rmod,exact_sxy,primal_sxx_or_rxx,primal_sxy_or_rxy,dual_sxx_or_rxx,dual_sxy_or_rxy,primal_sc_or_relerr,dual_sc_or_relerr",
+    "case,param,exact_sxx_or_rmod,exact_sxy,primal_sxx_or_rxx,primal_sxy_or_rxy,dual_sxx_or_rxx,dual_sxy_or_rxy,primal_sc_or_relerr,dual_sc_or_relerr,primal_tensor_relerr,dual_tensor_relerr",
     rows)
 println("  4/8 dykhne_1971_magneto.csv done ($(round(time()-t0; digits=1))s)")
 
@@ -282,20 +283,22 @@ println("  5/8 semicircle_sweep.csv done ($(round(time()-t0; digits=1))s)")
 rows = String[]
 Nx_g, Ny_g = 120, 20; Lx_g, Ly_g = 12.0, 1.0; hx_g = Lx_g / Nx_g; g_slope = 0.05
 rxy_g = [2.0 + g_slope * (i - 0.5) * hx_g for i in 1:Nx_g, j in 1:Ny_g]
-for r_loc in (0.5, 0.1, 0.05, 0.025, 0.01, 0.005, 0.002, 5e-4, 1e-4, 1e-6)
+for r_loc in (0.5, 0.1, 0.05, 0.025, 0.01, 0.005, 0.002, g_slope / 30, g_slope / 35, g_slope / 50,
+              5e-4, 1e-4, 1e-6)
     cf = from_resistivity(fill(r_loc, Nx_g, Ny_g), rxy_g; Lx=Lx_g, Ly=Ly_g)
     rd = solve_hallbar(cf; x1=5.0, x2=7.0, formulation=:dual,   scheme=:sg)
     rp = solve_hallbar(cf; x1=5.0, x2=7.0, formulation=:primal, scheme=:sg)
     ex = linear_gradient_hallbar_exact(g_slope, r_loc, Ly_g, 2.0)
     # Scientific format so the exponentially small low edge (exact_Rxx_top,
     # = high*exp(-gW/r)) is visible instead of printing as 0.00000000.
-    push!(rows, @sprintf("%.6e,%.6e,%.8e,%.8e,%.8e,%.8e,%.3e,%.8e,%.8e,%.3e",
+    push!(rows, @sprintf("%.6e,%.6e,%.8e,%.8e,%.8e,%.8e,%.3e,%.8e,%.8e,%.3e,%.3e",
         r_loc, g_slope * Ly_g / r_loc, ex.Rxx_bot, ex.Rxx_top,
         rd.Rxx_bot, rd.Rxx_top, abs(rd.Rxx_bot - ex.Rxx_bot) / ex.Rxx_bot,
-        rp.Rxx_bot, rp.Rxx_top, abs(rp.Rxx_bot - ex.Rxx_bot) / ex.Rxx_bot))
+        rp.Rxx_bot, rp.Rxx_top, abs(rp.Rxx_bot - ex.Rxx_bot) / ex.Rxx_bot,
+        abs(rd.Rxx_top - ex.Rxx_top)))
 end
 write_csv(joinpath(BENCH_DIR, "linear_gradient_hallbar.csv"),
-    "rho_xx_loc,gW_over_r,exact_Rxx_bot,exact_Rxx_top,dual_Rxx_bot,dual_Rxx_top,dual_relerr_bot,primal_Rxx_bot,primal_Rxx_top,primal_relerr_bot",
+    "rho_xx_loc,gW_over_r,exact_Rxx_bot,exact_Rxx_top,dual_Rxx_bot,dual_Rxx_top,dual_relerr_bot,primal_Rxx_bot,primal_Rxx_top,primal_relerr_bot,dual_abserr_top_RK",
     rows)
 println("  6/8 linear_gradient_hallbar.csv done ($(round(time()-t0; digits=1))s)")
 
@@ -412,12 +415,55 @@ write_csv(joinpath(BENCH_DIR, "mesh_convergence.csv"),
     rows)
 println("  8/8 mesh_convergence.csv done ($(round(time()-t0; digits=1))s)")
 
+# ---------------------------------------------------------------------------
+# 8b. Finite-contact Hall bar: solvers vs Rendell-Girvin continuum (closed form)
+# ---------------------------------------------------------------------------
+rows = String[]
+for beta in (0.5, 1.0, 3.0, 10.0), M in (10, 20, 40)
+    rxx = 1.0 / hypot(1.0, beta); rxy = beta * rxx
+    fcb = rendell_girvin_equipotential_exact(10.0, 1.0, rxx, rxy, 4.0, 6.0, 5.0)
+    cfb = from_resistivity(fill(rxx, 10M, M), fill(rxy, 10M, M); Lx=10.0, Ly=1.0)
+    db = solve_hallbar(cfb; x1=4.0, x2=6.0, formulation=:dual, contact_bc=:equipotential)
+    pb = solve_hallbar(cfb; x1=4.0, x2=6.0, formulation=:primal, contact_bc=:equipotential)
+    push!(rows, @sprintf("%.1f,%d,%.15e,%.15e,%.15e,%.3e,%.3e,%.3e,%.3e,%.3e,%.3e",
+        beta, M, fcb.Rxx_bot, fcb.Rxy, fcb.R2t,
+        db.Rxx_bot - fcb.Rxx_bot, db.Rxy - fcb.Rxy, db.R2t - fcb.R2t,
+        pb.Rxx_bot - fcb.Rxx_bot, pb.Rxy - fcb.Rxy, pb.R2t - fcb.R2t))
+end
+write_csv(joinpath(BENCH_DIR, "rendell_girvin_finite_contact.csv"),
+    "beta,Ny,rg_Rxx_x4_6_RK,rg_Rxy_mid_RK,rg_R2t_RK,dual_err_Rxx,dual_err_Rxy,dual_err_R2t,primal_err_Rxx,primal_err_Rxy,primal_err_R2t",
+    rows)
+println("  8b rendell_girvin_finite_contact.csv done ($(round(time()-t0; digits=1))s)")
+
+# ---------------------------------------------------------------------------
+# 8c. van der Pauw square: homogeneous four-terminal reference, contact-size dependence
+# ---------------------------------------------------------------------------
+rows = String[]
+for placement in (:corner, :edge_mid), a in (0.0, 1/64, 1/32, 1/16, 1/8, 1/4),
+    beta in (0.0, 1.0, 10.0), N in (32, 64, 128)
+    rxx = 1.0 / hypot(1.0, beta); rxy = beta * rxx
+    v = vdp_square(from_resistivity(fill(rxx, N, N), fill(rxy, N, N); Lx=1.0, Ly=1.0);
+                   a=a, placement=placement)
+    push!(rows, @sprintf("%s,%.6f,%.1f,%d,%d,%.12e,%.12e,%.12e,%.4e,%.12e,%.4e,%.3e,%.3e,%.3e",
+        placement, a, beta, N, v.plus.nodes_per_contact[1], v.RA, v.RB, v.Rs, v.Rs / rxx - 1,
+        v.RH_field_reversed, beta > 0 ? v.RH_field_reversed / rxy - 1 : v.RH_field_reversed,
+        abs(v.RH_reciprocal - v.RH_field_reversed), v.reciprocity_residual,
+        max(v.plus.current_residual, v.minus.current_residual)))
+end
+write_csv(joinpath(BENCH_DIR, "vdp_square.csv"),
+    "placement,contact_size_over_L,beta,N,nodes_per_contact,RA_RK,RB_RK,Rs_RK,Rs_over_rhoxx_minus_1,RH_fr_RK,RH_over_rhoxy_minus_1_or_abs_at_B0,abs_RHrec_minus_RHfr,reciprocity_residual,current_residual",
+    rows)
+println("  8c vdp_square.csv done ($(round(time()-t0; digits=1))s)")
+
 open(joinpath(BENCH_DIR, "sidecar.toml"), "w") do io
     TOML.print(io, Dict(
-        "node" => "tr-local",
+        "node" => "tr-local (restated tr-local-2)",
         "code" => "src/tr-local/run_benchmarks.jl",
         "commit" => COMMIT,
+        "commit_note" => "HEAD at run time; tr-local-2 changes were uncommitted in the working tree",
         "utc" => STAMP,
+        "vdp_note" => "vdp_square.csv: homogeneous square [0,1]^2, rho_xx=1/hypot(1,beta), rho_xy=beta*rho_xx; contacts numbered counter-clockwise from bottom-left; RA,RB averaged over +-B and reciprocal; exact for point contacts: RA=RB=rho_xx ln2/pi, Rs=rho_xx, RH=rho_xy",
+        "rendell_girvin_note" => "rendell_girvin_finite_contact.csv: Lx/W=10, probes x=4,6, Hall at x=5; reference = closed-form summation of Rendell-Girvin Eqs.(3.1)-(3.2) with corner-avoiding contour integration",
         "units_conductivity" => "e^2/h (dimensionless)",
         "units_resistivity" => "R_K = h/e^2 (dimensionless)",
         "sign_convention" => "dictionary.tex: rho_xy = +B/(n e) > 0, sigma_xy = -n e / B < 0 for B > 0",

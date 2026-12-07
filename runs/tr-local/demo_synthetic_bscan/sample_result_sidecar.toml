@@ -1,7 +1,7 @@
 [provenance]
 T_K = 0.12
 code = "src/tr-local/route_a.jl"
-commit = "9ed38b0"
+commit = "6ca7ed9"
 node = "tr-local"
 output_units = "ohm"
 repeat = [1, 1]
@@ -16,7 +16,7 @@ sxx_reg_units = "e^2/h (converted to cf units internally; output-unit invariant)
     mean_nu = 0.33468909893567717
     sidecar_box = [4.0, 1.0]
     sidecar_code = "src/tr-local/route_a.jl"
-    sidecar_commit = "9ed38b0"
+    sidecar_commit = "6ca7ed9"
     sidecar_grid = [96, 24]
     sidecar_layout = "row i <-> x=(i-1)*Lx/Nx, column j <-> y=(j-1)*Ly/Ny"
     sidecar_seed = 2026

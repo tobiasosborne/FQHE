@@ -1,4 +1,4 @@
-# node=tr-local code=src/tr-local/run_benchmarks.jl commit=9ed38b0 utc=2026-12-07T09:44:08Z
+# node=tr-local code=src/tr-local/run_benchmarks.jl commit=2a5dd2a utc=2026-12-07T10:38:25Z
 series,frac_phase1,primal_sxx,primal_sxy,primal_rxx,primal_rxy,primal_sc_relerr,dual_sxx_or_mean_aniso,dual_sxy,dual_sc_or_mean_det_sc_relerr
 1_to_1o3_s0.02,0.8965,0.024852,-0.999674,0.024853,0.999708,1.658e-06,0.024864,-0.999673,9.383e-07
 1_to_1o3_s0.02,0.7920,0.030945,-0.999163,0.030968,0.999878,2.452e-06,0.030966,-0.999161,1.472e-06

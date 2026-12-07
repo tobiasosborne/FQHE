@@ -197,14 +197,18 @@ end
     validate_passive(cf::ConductivityField; tol=1e-15)
 
 Verify that the symmetric part `0.5 * (sigma + sigma^T)` is positive semidefinite in every
-cell (dissipation `E^T sigma E >= 0`).
+cell (dissipation `E^T sigma E >= 0`). `tol` is *relative* to the largest tensor entry of
+the field, so the check is independent of the conductivity units (`e^2/h` or S).
 """
 function validate_passive(cf::ConductivityField; tol::Float64 = 1e-15)
     Nx, Ny = size(cf)
+    scale = max(maximum(abs, cf.sxx), maximum(abs, cf.syy), maximum(abs, cf.sxy), maximum(abs, cf.syx))
+    scale > 0.0 || return true
+    t1 = tol * scale; t2 = tol * scale^2
     @inbounds for j in 1:Ny, i in 1:Nx
         a = cf.sxx[i, j]; d = cf.syy[i, j]
         s = 0.5 * (cf.sxy[i, j] + cf.syx[i, j])
-        (a >= -tol && d >= -tol && a * d - s * s >= -tol * max(1.0, (a + d)^2)) ||
+        (a >= -t1 && d >= -t1 && a * d - s * s >= -t2) ||
             throw(ArgumentError("Non-passive conductivity symmetric part at cell ($i, $j): " *
                                 "sxx=$a, syy=$d, sym_offdiag=$s"))
     end

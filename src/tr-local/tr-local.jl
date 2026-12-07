@@ -25,10 +25,12 @@ using SparseArrays
 using Random
 using FFTW
 using TOML
+using QuadGK
 
 include("tensors.jl")
 include("fvm.jl")
 include("solvers.jl")
+include("multiterminal.jl")
 include("exact.jl")
 include("route_a.jl")
 
@@ -41,15 +43,17 @@ export E_CHARGE, H_PLANCK, K_BOLTZMANN, R_K, G_K,
        FloatingProbe, HallBarResult, PeriodicResult,
        solve_hallbar, solve_hallbar_dual_check,
        solve_periodic, solve_periodic_dual_check,
+       Contact, edge_contact, corner_contact, contact_nodes, MultiTerminalResult,
+       solve_multiterminal, four_terminal, vdp_contacts, vdp_sheet_resistance, vdp_analysis, vdp_square,
        dykhne_zero_field, dykhne_magneto_const_beta, dykhne_magneto_const_sigma,
        dykhne_ruzin_fixed_point, dykhne_ruzin_semicircle, semicircle_rel_error,
        semicircle_det_rel_error,
        resistivity_semicircle, mobius_two_phase_scalar, linear_gradient_hallbar_exact,
-       rendell_girvin_equipotential_exact,
+       rendell_girvin_equipotential_exact, rendell_girvin_field, rendell_girvin_edge_path,
        FillingMap, load_filling_map, write_filling_map, tile_to_hallbar,
        PlateauSpec, ModelledConstitutiveLaw,
        make_plateau_constitutive_law, make_drude_constitutive_law,
-       build_conductivity_field, route_a_hallbar, route_a_periodic, write_route_a_sidecar,
+       build_conductivity_field, route_a_hallbar, route_a_periodic, route_a_vdp, write_route_a_sidecar,
        synthetic_gaussian_field, synthetic_filling_map
 
 end # module TrLocal

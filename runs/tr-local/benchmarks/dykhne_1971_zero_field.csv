@@ -1,4 +1,4 @@
-# node=tr-local code=src/tr-local/run_benchmarks.jl commit=9ed38b0 utc=2026-12-07T09:44:08Z
+# node=tr-local code=src/tr-local/run_benchmarks.jl commit=2a5dd2a utc=2026-12-07T10:38:25Z
 case,s1,s2,N,frac,exact_seff,primal_sxx,dual_sxx,geom_mean,rel_err_gm
 chessboard,1.0,4.0,8,0.50,2.00000000,2.12760350,1.88004955,2.00000000,1.110e-16
 chessboard,1.0,4.0,16,0.50,2.00000000,2.05650784,1.94504486,2.00000000,0.000e+00

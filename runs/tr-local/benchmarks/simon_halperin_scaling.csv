@@ -1,4 +1,4 @@
-# node=tr-local code=src/tr-local/run_benchmarks.jl commit=9ed38b0 utc=2026-12-07T09:44:08Z
+# node=tr-local code=src/tr-local/run_benchmarks.jl commit=2a5dd2a utc=2026-12-07T10:38:25Z
 model,N,rt_over_lam,dual_rxx_mean,dual_rxx_sem,primal_rxx,max_pe_mean,dual_rxy_mean,rho0_imposed
 periodic_saddle,96,1.00000,1.40330017,NaN,1.40329560,0.13,10.00000000,10.0
 periodic_saddle,96,0.30000,0.83103347,NaN,0.83103444,0.44,10.00000000,10.0

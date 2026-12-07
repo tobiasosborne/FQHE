@@ -661,3 +661,62 @@ function solve_periodic_q1(
     end
     return Teff
 end
+
+"""
+    coupling_components(A, groups) -> comp::Vector{Int}
+
+Connected components of the *structural* coupling graph of the nodal transport matrix
+`A` (an edge `u–v` whenever `A[u,v] != 0` or `A[v,u] != 0`, `u != v`), after merging
+every node set in `groups` (ideal equipotential electrodes: a metal contact or a
+floating probe connects all its nodes). Returns a component label per node.
+
+This decides *connectivity* exactly and independently of the conductance magnitudes:
+a series bar with a `1e-14 e^2/h` layer is connected (small but nonzero conductance),
+whereas a spanning vacuum strip disconnects the two contacts (open circuit). Nothing
+here compares a computed current with a threshold.
+"""
+function coupling_components(A::SparseMatrixCSC{Float64,Int}, groups::AbstractVector)
+    N = size(A, 1)
+    parent = collect(1:N)
+    @inline function root(x)
+        while parent[x] != x
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        end
+        return x
+    end
+    @inline function unite(a, b)
+        ra = root(a); rb = root(b)
+        ra != rb && (parent[ra] = rb)
+        return nothing
+    end
+    rows = rowvals(A); vals = nonzeros(A)
+    @inbounds for col in 1:N
+        for p in nzrange(A, col)
+            r = rows[p]
+            (r != col && vals[p] != 0.0) && unite(r, col)
+        end
+    end
+    for g in groups
+        for k in 2:length(g)
+            unite(g[1], g[k])
+        end
+    end
+    return [root(u) for u in 1:N]
+end
+
+"Nodes whose row and column of `A` are identically zero (decoupled vacuum / constant-Hall interior)."
+function zero_coupling_nodes(A::SparseMatrixCSC{Float64,Int})
+    N = size(A, 1)
+    active = falses(N)
+    rows = rowvals(A); vals = nonzeros(A)
+    @inbounds for col in 1:N
+        for p in nzrange(A, col)
+            if vals[p] != 0.0
+                active[rows[p]] = true
+                active[col] = true
+            end
+        end
+    end
+    return .!active
+end

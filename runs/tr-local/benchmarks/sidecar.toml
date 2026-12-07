@@ -1,14 +1,16 @@
 code = "src/tr-local/run_benchmarks.jl"
-commit = "9ed38b0"
+commit = "2a5dd2a"
+commit_note = "HEAD at run time; tr-local-2 changes were uncommitted in the working tree"
 hallbar_ref_Ny = 48
 hallbar_ref_Rxx_sym = 0.14946430385328113
 hallbar_ref_Rxy = 1.4995244958935376
 input_runs = "none (all benchmark fields generated in-driver; synthetic demo generated below)"
-node = "tr-local"
+node = "tr-local (restated tr-local-2)"
 parameters = "see section headers in src/tr-local/run_benchmarks.jl; grids/probes per CSV row"
 periodic_ref_N = 128
 periodic_ref_sxx = 0.1712644368207858
 periodic_ref_sxy = -1.000004177730026
+rendell_girvin_note = "rendell_girvin_finite_contact.csv: Lx/W=10, probes x=4,6, Hall at x=5; reference = closed-form summation of Rendell-Girvin Eqs.(3.1)-(3.2) with corner-avoiding contour integration"
 sign_convention = "dictionary.tex: rho_xy = +B/(n e) > 0, sigma_xy = -n e / B < 0 for B > 0"
 simon_halperin_fit_window_headline = "rt_over_lam in [0.04, 0.30], same window for sg and central"
 simon_halperin_omega_1scale_central_fit_0p04_0p30 = 0.2458
@@ -20,4 +22,5 @@ simon_halperin_omega_2scale_sg_fit_full_0p01_0p30 = 0.0735
 simon_halperin_saddle_note = "periodic saddle sqrt(rt) law is an asymptotic scaling check (Simon-Halperin pp.5-8), small-loss interval rt in [0.003, 0.1] at N=96; mesh-sensitive below that"
 units_conductivity = "e^2/h (dimensionless)"
 units_resistivity = "R_K = h/e^2 (dimensionless)"
-utc = "2026-12-07T09:44:08Z"
+utc = "2026-12-07T10:38:25Z"
+vdp_note = "vdp_square.csv: homogeneous square [0,1]^2, rho_xx=1/hypot(1,beta), rho_xy=beta*rho_xx; contacts numbered counter-clockwise from bottom-left; RA,RB averaged over +-B and reciprocal; exact for point contacts: RA=RB=rho_xx ln2/pi, Rs=rho_xx, RH=rho_xy"

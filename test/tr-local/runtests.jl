@@ -661,7 +661,7 @@ using .TrLocal
         # discretisation error against the finite-contact value is ~1.5e-8.
         r1 = 1 / sqrt(2)
         fc = rendell_girvin_equipotential_exact(10.0, 1.0, r1, r1, 4.0, 6.0, 5.0)
-        @test isapprox(fc.Rxy, 0.707106645507; atol=2e-9)
+        @test isapprox(fc.Rxy, 0.707106645507323; atol=1e-14)   # reviewer's independent Eqs. (3.3)-(3.9)
         @test fc.Rxy < r1 && abs(fc.Rxy - r1) > 1e-7
         cf_fc = from_resistivity(fill(r1, 100, 10), fill(r1, 100, 10); Lx=10.0, Ly=1.0)
         rd_fc = solve_hallbar(cf_fc; x1=4.0, x2=6.0, formulation=:dual, contact_bc=:equipotential)
@@ -670,7 +670,8 @@ using .TrLocal
 
         # (b) Impossible drives fail loudly (primal vacuum / spanning barrier).
         vac = homogeneous_field(8, 4, 0.0, 0.0; Lx=2.0, Ly=1.0)
-        @test_throws ArgumentError solve_hallbar(vac; contact_bc=:uniform_current, formulation=:primal)
+        # (now decided structurally: the injection has no path to the drain)
+        @test_throws ErrorException solve_hallbar(vac; contact_bc=:uniform_current, formulation=:primal)
         @test_throws ErrorException solve_hallbar(vac; contact_bc=:equipotential, formulation=:primal)
         sxx_v = fill(0.1, 20, 6); sxy_v = fill(-1.0, 20, 6)
         sxx_v[10:11, :] .= 0.0; sxy_v[10:11, :] .= 0.0
@@ -791,6 +792,243 @@ using .TrLocal
             @test sc_p["result"]["units"] == "R_K"
             @test isapprox(sc_p["result"]["Rxy"], rh_p.Rxy; rtol=1e-15)
         end
+    end
+
+    @testset "11. Round-2 review regressions (tr-local-2)" begin
+        # (a) Scale-free guards: decisions are made in grid units x/hx, so a bar of
+        # length 6, 6e-11 or 6e11 on the same 60x10 grid behaves identically.
+        ref_int = nothing
+        for Lsc in (6.0, 6e-11, 6e11)
+            cfs = from_resistivity(fill(0.02, 60, 10), fill(2.0, 60, 10); Lx=Lsc, Ly=Lsc / 6)
+            @test_throws ArgumentError solve_hallbar(cfs; x1=0.0, x2=Lsc, x_hall=Lsc,
+                                                     formulation=:dual, contact_bc=:uniform_current)
+            @test_throws ArgumentError solve_hallbar(cfs; x1=0.0, x2=Lsc / 2, formulation=:dual,
+                                                     contact_bc=:custom_stream, psi_profile=(y, W) -> y / W)
+            # last supported cell centre is accepted at every scale
+            hxs = Lsc / 60
+            rr = solve_hallbar(cfs; x1=0.5hxs, x2=Lsc - 0.5hxs, x_hall=Lsc / 2,
+                               formulation=:dual, contact_bc=:uniform_current)
+            @test isapprox(rr.Rxx_bot, 0.02 * 59 * hxs / (Lsc / 6); rtol=1e-12)
+            ri = solve_hallbar(cfs; x1=Lsc / 3, x2=2Lsc / 3, x_hall=Lsc / 2,
+                               formulation=:dual, contact_bc=:uniform_current)
+            if ref_int === nothing
+                ref_int = (ri.Rxx_bot, ri.Rxx_top, ri.Rxy)
+            else
+                @test all(isapprox.((ri.Rxx_bot, ri.Rxx_top, ri.Rxy), ref_int; rtol=1e-13))
+            end
+            # floating-probe node selection is scale-free too
+            rf = solve_hallbar(cfs; x1=Lsc / 3, x2=2Lsc / 3, formulation=:primal,
+                               floating_probes=[FloatingProbe(0.4Lsc, 0.45Lsc, :top)])
+            @test length(rf.floating_voltages) == 1 && isfinite(rf.floating_voltages[1])
+        end
+        # passivity check is relative (units-independent): same field in S passes,
+        # a genuinely negative sxx fails at any scale
+        cf_si = convert_units(homogeneous_field(4, 4, 1e-3, -1.0), :siemens)
+        @test validate_passive(cf_si)
+        bad_si = isotropic_field(fill(-1e-9, 4, 4), fill(-1e-5, 4, 4); units=:siemens)
+        @test_throws ArgumentError validate_passive(bad_si)
+
+        # (a') Rendell-Girvin closed form: exact contact identities + independent
+        # corner-traversing path (path independence) + continuity at the contact.
+        r1 = 1 / sqrt(2)
+        e0 = rendell_girvin_equipotential_exact(10.0, 1.0, r1, r1, 0.0, 10.0, 0.0)
+        fc = rendell_girvin_equipotential_exact(10.0, 1.0, r1, r1, 4.0, 6.0, 5.0)
+        @test e0.Rxy == 0.0                                   # Rxy(0) on the contact
+        @test isapprox(e0.Rxx_bot, e0.R2t; rtol=1e-14)        # full-edge Rxx = R2t
+        @test isapprox(e0.Rxx_top, e0.R2t; rtol=1e-14)
+        ep = rendell_girvin_edge_path(10.0, 1.0, r1, r1; top=false)   # corner-traversing integrals
+        @test isapprox(ep.R2t_edge_bot, e0.R2t; rtol=1e-10)
+        @test abs(ep.Rxy_contact) < 1e-12
+        enear = rendell_girvin_equipotential_exact(10.0, 1.0, r1, r1, 1e-6, 10.0 - 1e-6, 1e-6)
+        @test 0.0 < enear.Rxy < 2e-3                          # -> 0 continuously (~x^{1/2})
+        @test abs(enear.Rxx_bot - e0.R2t) < 2e-3
+        # point symmetry: Rxx_top over [x1,x2] == Rxx_bot over the mirrored interval
+        e1 = rendell_girvin_equipotential_exact(10.0, 1.0, r1, r1, 1.0, 3.0, 2.0)
+        e2 = rendell_girvin_equipotential_exact(10.0, 1.0, r1, r1, 7.0, 9.0, 8.0)
+        @test isapprox(e1.Rxx_top, e2.Rxx_bot; rtol=1e-12)
+        @test isapprox(e1.Rxy, e2.Rxy; rtol=1e-12)
+        # dual equipotential solve against the finite-contact continuum: interior
+        # Rxy/Rxx converge fast; R2t converges slowly (corner hot spots).
+        errs2t = Float64[]; errsxy = Float64[]
+        for M in (10, 20)
+            cfr = from_resistivity(fill(r1, 10M, M), fill(r1, 10M, M); Lx=10.0, Ly=1.0)
+            dr = solve_hallbar(cfr; x1=4.0, x2=6.0, formulation=:dual, contact_bc=:equipotential)
+            push!(errs2t, abs(dr.R2t - e0.R2t)); push!(errsxy, abs(dr.Rxy - fc.Rxy))
+        end
+        @test errsxy[2] < errsxy[1] / 4 && errsxy[1] < 2e-8
+        @test errs2t[2] < errs2t[1] < 6e-3
+
+        # (b) Open circuit vs small conductance: the reviewer's series bar.
+        rowfield = s -> isotropic_field([i <= 4 ? s : 1.0 for i in 1:8, j in 1:4], zeros(8, 4);
+                                        Lx=1.0, Ly=1.0)
+        for s_ in (1e-14, 1e-300)
+            G_ex = 1 / (0.5 / s_ + 0.5)
+            rp_s = solve_hallbar(rowfield(s_); formulation=:primal, contact_bc=:equipotential)
+            @test isapprox(rp_s.I_total, G_ex; rtol=1e-12)
+            ru_s = solve_hallbar(rowfield(s_); formulation=:primal, contact_bc=:uniform_current)
+            @test isapprox(ru_s.R2t, 1 / G_ex; rtol=1e-12)
+        end
+        @test isapprox(solve_hallbar(rowfield(1e-14); formulation=:dual).R2t, 0.5 / 1e-14 + 0.5; rtol=1e-12)
+        @test isapprox(solve_hallbar(rowfield(1e-14); formulation=:primal).I_total, 1.99999999999998e-14; rtol=1e-13)
+        @test_throws ErrorException solve_hallbar(rowfield(0.0); formulation=:primal)
+        @test_throws ErrorException solve_hallbar(rowfield(0.0); formulation=:primal, contact_bc=:uniform_current)
+        # a conducting island inside a vacuum ring carries no current and no longer
+        # makes the system singular; the through-current is unchanged.
+        sx_i = fill(1.0, 24, 12); sy_i = fill(-0.5, 24, 12)
+        ring = [(i in 9:16 && j in 3:10) && !(i in 11:14 && j in 5:8) for i in 1:24, j in 1:12]
+        hole = [(i in 9:16 && j in 3:10) for i in 1:24, j in 1:12]
+        cf_isl = isotropic_field(ifelse.(ring, 0.0, sx_i), ifelse.(ring, 0.0, sy_i); Lx=2.0, Ly=1.0)
+        cf_hol = isotropic_field(ifelse.(hole, 0.0, sx_i), ifelse.(hole, 0.0, sy_i); Lx=2.0, Ly=1.0)
+        r_isl = solve_hallbar(cf_isl; formulation=:primal, x1=0.25, x2=1.75, x_hall=0.25)
+        r_hol = solve_hallbar(cf_hol; formulation=:primal, x1=0.25, x2=1.75, x_hall=0.25)
+        @test isapprox(r_isl.I_total, r_hol.I_total; rtol=1e-12)
+        @test isapprox(r_isl.Rxx_bot, r_hol.Rxx_bot; rtol=1e-10)
+
+        # (c) No general primal recommendation: asymmetric 4:1 Dykhne-Ruzin
+        # chessboard at s=0.005 (64x64): radial errors are small but the full
+        # tensor errors are 33.75% (primal) and 15.59% (dual).
+        let s_ = 0.005, m = 32
+            mk = [isodd(fld(i - 1, m) + fld(j - 1, m)) for i in 1:2m, j in 1:2m]
+            s1, h1, s2, h2 = 4s_, -1.0, s_, -1 / 3
+            cfa = isotropic_field(ifelse.(mk, s2, s1), ifelse.(mk, h2, h1))
+            ex = dykhne_ruzin_fixed_point(s1, h1, s2, h2)
+            exm = [ex.sxx ex.sxy; -ex.sxy ex.sxx]
+            tp = norm(solve_periodic(cfa; formulation=:primal).sigma_eff - exm) / norm(exm)
+            td = norm(solve_periodic(cfa; formulation=:dual).sigma_eff - exm) / norm(exm)
+            @test isapprox(tp, 0.3375; atol=5e-4)
+            @test isapprox(td, 0.1559; atol=5e-4)
+            @test tp > td > 0.1          # neither formulation is accurate here
+        end
+
+        # (d) Route A sidecars serialise every supported option; geometry wins.
+        plateau1 = (nu, T) -> (0.0, -1.0)
+        mktempdir() do tmp
+            for (label, opts) in (("cs", (; contact_bc=:custom_stream, psi_profile=(y, W) -> y / W)),
+                                  ("fp", (; floating_probes=[FloatingProbe(1.0, 1.3, :top)])),
+                                  ("nothing", (; psi_profile=nothing)))
+                res = route_a_hallbar(ones(40, 8), plateau1, 0.2; Lx=4.0, Ly=1.0, sxx_reg=1e-3, opts...)
+                d = TOML.parsefile(write_route_a_sidecar(joinpath(tmp, label * ".toml"), res))
+                kw = d["provenance"]["solver_kwargs"]
+                if label == "cs"
+                    @test kw["psi_profile"]["type"] == "callable"
+                    @test kw["psi_profile"]["sampled_values"] ≈ (0:8) ./ 8
+                    @test kw["contact_bc"] == "custom_stream"
+                elseif label == "fp"
+                    @test kw["floating_probes"][1] == Dict("type" => "FloatingProbe", "x_start" => 1.0,
+                                                           "x_end" => 1.3, "edge" => "top")
+                else
+                    @test kw["psi_profile"] == "nothing"
+                end
+            end
+            v = route_a_vdp(ones(16, 16), plateau1, 0.2; Lx=1.0, Ly=1.0, a=0.1, sxx_reg=1e-3)
+            d = TOML.parsefile(write_route_a_sidecar(joinpath(tmp, "vdp.toml"), v))
+            @test d["provenance"]["solver_kwargs"]["contacts"][1]["type"] == "Contact"
+            @test isapprox(d["result"]["RH_field_reversed"], 1.0; rtol=1e-3)
+            # authoritative geometry beats extra_meta; raw screening box preserved
+            fm0 = FillingMap(fill(0.5, 8, 4), 80.0, 40.0, "nm",
+                             Dict{String,Any}("box" => [11.0, 11.0], "box_nm" => 80.0, "lB_nm" => 7.2,
+                                              "box_units" => "box in l_B", "grid" => [8, 8]))
+            ft = tile_to_hallbar(fm0; repeat_x=2)
+            write_filling_map(joinpath(tmp, "t"), ft; extra_meta=Dict("grid" => [8, 8], "box" => [1.0, 1.0]))
+            fb = load_filling_map(joinpath(tmp, "t"))
+            @test size(fb.nu) == (16, 4) && fb.Lx == 160.0 && fb.Ly == 40.0
+            @test fb.meta["rejected_extra_grid"] == [8, 8]
+            @test fb.meta["source_raw_box"] == [11.0, 11.0]
+            @test fb.meta["source_raw_box_units"] == "box in l_B"
+            ft2 = tile_to_hallbar(fb; repeat_y=3)
+            @test ft2.meta["source_raw_box"] == [11.0, 11.0] && ft2.meta["tiled"] == [2, 3]
+        end
+    end
+
+    @testset "12. van der Pauw square & multi-terminal contacts" begin
+        # vdP relation solver: exact inverse
+        @test isapprox(vdp_sheet_resistance(log(2) / π, log(2) / π), 1.0; rtol=1e-14)
+        let Rs = 2.0, RA = 0.3
+            RB = -Rs / π * log(1 - exp(-π * RA / Rs))
+            @test isapprox(vdp_sheet_resistance(RA, RB), Rs; rtol=1e-13)
+        end
+        # Homogeneous square, point corner contacts (single nodes). Exact (continuum):
+        # RA = RB = rho_xx ln2/pi for any rho_xy; Rs = rho_xx; RH = +rho_xy.
+        errs = Dict{Float64,Vector{Float64}}(); herr = Dict{Float64,Vector{Float64}}()
+        for beta in (0.0, 1.0, 10.0)
+            r = 1 / hypot(1, beta); P = beta * r
+            errs[beta] = Float64[]; herr[beta] = Float64[]
+            for N in (32, 64)
+                v = vdp_square(from_resistivity(fill(r, N, N), fill(P, N, N); Lx=1.0, Ly=1.0))
+                push!(errs[beta], abs(v.Rs / r - 1))
+                @test isapprox(v.RA_raw, r * log(2) / π; rtol=4e-3)
+                @test isapprox(v.RA, v.RB; rtol=1e-12)
+                @test isapprox(v.RH_field_reversed, v.RH_reciprocal; rtol=1e-12, atol=1e-14)
+                @test v.reciprocity_residual < 1e-12
+                @test v.plus.current_residual < 1e-10
+                if beta == 0.0
+                    @test abs(v.RH_field_reversed) < 1e-13
+                else
+                    push!(herr[beta], abs(v.RH_field_reversed / P - 1))
+                end
+            end
+            @test errs[beta][2] < 5e-4
+            @test 3.5 < errs[beta][1] / errs[beta][2] < 4.5        # O(h^2)
+            beta > 0 && @test herr[beta][2] < herr[beta][1] / 3 && herr[beta][2] < 2e-3
+        end
+        # adjacent configuration independent of rho_xy at fixed rho_xx (point contacts)
+        let N = 64, rxx = 0.4
+            ra0 = vdp_square(from_resistivity(fill(rxx, N, N), zeros(N, N))).RA_raw
+            ra5 = vdp_square(from_resistivity(fill(rxx, N, N), fill(5.0, N, N))).RA_raw
+            @test isapprox(ra0, ra5; rtol=2e-4)
+        end
+        # vdP holds for arbitrary boundary point positions (edge midpoints, B=0)
+        let N = 64
+            v = vdp_square(from_resistivity(ones(N, N), zeros(N, N)); placement=:edge_mid)
+            @test abs(v.Rs - 1) < 5e-4
+        end
+        # Dissipationless plateau (sigma_xx = 0): RA = RB = 0 and RH = 1/nu exactly,
+        # for point and finite contacts.
+        for nu in (1 / 3, 1.0), a in (0.0, 0.1)
+            v = vdp_square(isotropic_field(zeros(24, 24), fill(-nu, 24, 24); Lx=1.0, Ly=1.0); a=a)
+            @test v.RA == 0.0 && v.RB == 0.0 && v.Rs == 0.0
+            @test isapprox(v.RH_field_reversed, 1 / nu; rtol=1e-12)
+            @test isapprox(v.R13_42_plus, 1 / nu; rtol=1e-12)
+        end
+        # Reciprocity R(a,b,c,d)(B) = R(c,d,a,b)(-B) on a random inhomogeneous map,
+        # while the single-field reciprocal configurations genuinely differ.
+        let rng = MersenneTwister(3), N = 40
+            cfr = isotropic_field(0.05 .+ rand(rng, N, N), -(0.5 .+ 2rand(rng, N, N)); Lx=1.0, Ly=1.0)
+            v = vdp_square(cfr; a=0.05)
+            @test v.reciprocity_residual < 1e-12
+            @test isapprox(v.RH_field_reversed, v.RH_reciprocal; rtol=1e-12)
+            @test abs(four_terminal(v.plus, 1, 3, 4, 2) - four_terminal(v.plus, 4, 2, 1, 3)) > 0.5
+        end
+        # Scale invariance of contact selection and results
+        let a1 = vdp_square(from_resistivity(fill(0.3, 32, 32), fill(0.7, 32, 32); Lx=1e-11, Ly=1e-11); a=1e-12),
+            a2 = vdp_square(from_resistivity(fill(0.3, 32, 32), fill(0.7, 32, 32); Lx=1.0, Ly=1.0); a=0.1)
+            @test a1.plus.nodes_per_contact == a2.plus.nodes_per_contact
+            @test isapprox(a1.RA, a2.RA; rtol=1e-13) && isapprox(a1.RH_field_reversed, a2.RH_field_reversed; rtol=1e-13)
+        end
+        # Contact-size effect dominates discretisation for large contacts (N=64)
+        let N = 64
+            cfh = from_resistivity(ones(N, N), zeros(N, N); Lx=1.0, Ly=1.0)
+            e_pt = abs(vdp_square(cfh; a=0.0).Rs - 1)
+            e_big = abs(vdp_square(cfh; a=0.25).Rs - 1)
+            @test e_big > 10e_pt && 0.01 < e_big < 0.03
+        end
+        # Hall bar built from independent contacts == solve_hallbar(:primal)
+        let cfh = from_resistivity(fill(0.3, 60, 10), fill(0.9, 60, 10); Lx=6.0, Ly=1.0)
+            cts = [edge_contact("S", :left, 0, 1), edge_contact("D", :right, 0, 1),
+                   edge_contact("b1", :bottom, 2, 2), edge_contact("b2", :bottom, 4, 4),
+                   edge_contact("t1", :top, 2, 2)]
+            m = solve_multiterminal(cfh, cts)
+            h = solve_hallbar(cfh; x1=2.0, x2=4.0, x_hall=2.0, formulation=:primal)
+            @test isapprox(four_terminal(m, 1, 2, 3, 4), h.Rxx_bot; rtol=1e-12)
+            @test isapprox(four_terminal(m, 1, 2, 5, 3), h.Rxy; rtol=1e-12)
+        end
+        # Misuse fails loudly
+        cfu = from_resistivity(ones(8, 8), zeros(8, 8))
+        @test_throws ArgumentError solve_multiterminal(cfu, [corner_contact("a", :bl, 2.0, 8, 8),
+                                                             edge_contact("b", :bottom, 1.0, 3.0)])
+        sxv = ones(8, 8); sxv[4:5, :] .= 0.0
+        cfv = isotropic_field(sxv, zeros(8, 8))
+        @test_throws ErrorException solve_multiterminal(cfv, vdp_contacts(8.0, 8.0))
     end
 
 end

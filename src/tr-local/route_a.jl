@@ -164,6 +164,12 @@ function write_filling_map(dir::AbstractString, fm::FillingMap;
         startswith(String(k), "_") && continue   # loader bookkeeping (_source_dir etc.)
         sc[String(k)] = v
     end
+    # extra_meta is merged BEFORE the authoritative geometry below, so it can never
+    # override grid/box/length_unit/box_nm/box_units; a conflicting extra value is kept
+    # under `rejected_extra_<key>` for the record.
+    for (k, v) in extra_meta
+        sc[String(k)] = _toml_safe(v)
+    end
     stored = Dict{String,Any}(
         "grid" => [size(fm.nu, 1), size(fm.nu, 2)],
         "box" => [fm.Lx, fm.Ly],
@@ -175,7 +181,15 @@ function write_filling_map(dir::AbstractString, fm::FillingMap;
     )
     for (k, v) in stored
         if haskey(sc, k) && sc[k] != v
-            sc["original_" * k] = sc[k]
+            from_extra = any(String(kk) == k for kk in keys(extra_meta))
+            if from_extra
+                sc["rejected_extra_" * k] = sc[k]
+                if haskey(fm.meta, k) && fm.meta[k] != v
+                    sc["original_" * k] = fm.meta[k]
+                end
+            else
+                sc["original_" * k] = sc[k]
+            end
         end
         sc[k] = v
     end
@@ -193,18 +207,18 @@ function write_filling_map(dir::AbstractString, fm::FillingMap;
         end
     end
     if haskey(sc, "box_units")
-        sc["original_box_units"] = sc["box_units"]
-        sc["box_units"] = "box in $(fm.length_unit)"
+        bu = "box in $(fm.length_unit)"
+        if sc["box_units"] != bu
+            sc["original_box_units"] = get(fm.meta, "box_units", sc["box_units"])
+            haskey(extra_meta, "box_units") && (sc["rejected_extra_box_units"] = sc["box_units"])
+        end
+        sc["box_units"] = bu
     end
     if haskey(fm.meta, "_source_dir")
         sc["source_dir"] = fm.meta["_source_dir"]
     end
-    for (k, v) in extra_meta
-        sc[String(k)] = v
-    end
-    open(joinpath(dir, "sidecar.toml"), "w") do io
-        TOML.print(io, sc; sorted=true)
-    end
+    txt = sprint(io -> TOML.print(io, _toml_safe(sc); sorted=true))
+    write(joinpath(dir, "sidecar.toml"), txt)
     return dir
 end
 
@@ -218,9 +232,24 @@ function tile_to_hallbar(fm::FillingMap; repeat_x::Integer = 1, repeat_y::Intege
     repeat_x >= 1 && repeat_y >= 1 || throw(ArgumentError("repeat_x, repeat_y must be >= 1"))
     nu_t = repeat(fm.nu, Int(repeat_x), Int(repeat_y))
     meta = copy(fm.meta)
-    meta["tiled"] = [Int(repeat_x), Int(repeat_y)]
+    # Preserve the RAW source geometry separately (dis-screening stores `box` in l_B,
+    # with `box_nm`/`lB_nm`/`box_units`); only the first tiling records it, so chained
+    # tilings keep the true source.
+    if !haskey(meta, "source_raw_box")
+        if haskey(fm.meta, "box")
+            meta["source_raw_box"] = fm.meta["box"]
+            meta["source_raw_box_units"] = String(get(fm.meta, "box_units",
+                get(fm.meta, "length_unit", "unspecified")))
+        end
+        haskey(fm.meta, "box_nm") && (meta["source_box_nm"] = fm.meta["box_nm"])
+        haskey(fm.meta, "grid") && (meta["source_raw_grid"] = fm.meta["grid"])
+    end
+    meta["tiled"] = haskey(fm.meta, "tiled") ?
+        [Int(fm.meta["tiled"][1]) * Int(repeat_x), Int(fm.meta["tiled"][2]) * Int(repeat_y)] :
+        [Int(repeat_x), Int(repeat_y)]
     meta["original_grid"] = [size(fm.nu, 1), size(fm.nu, 2)]
     meta["original_box"] = [fm.Lx, fm.Ly]
+    meta["original_box_length_unit"] = fm.length_unit
     meta["grid"] = [size(nu_t, 1), size(nu_t, 2)]
     meta["box"] = [fm.Lx * repeat_x, fm.Ly * repeat_y]
     return FillingMap(nu_t, fm.Lx * repeat_x, fm.Ly * repeat_y, fm.length_unit, meta)
@@ -285,7 +314,9 @@ end
 function _fillingmap_provenance(fm::FillingMap)
     keep = ("status", "source", "commit", "code", "grid", "box", "box_nm", "box_units",
             "lB_nm", "B_T", "T_K", "nu_bar", "mean_nu_achieved", "seed", "tiled",
-            "energy_function", "donor_source", "layout")
+            "energy_function", "donor_source", "layout", "source_raw_box",
+            "source_raw_box_units", "source_box_nm", "source_raw_grid", "original_box",
+            "original_box_length_unit", "original_grid")
     d = Dict{String,Any}(
         "grid" => [size(fm.nu, 1), size(fm.nu, 2)],
         "box" => [fm.Lx, fm.Ly],
@@ -470,11 +501,64 @@ end
 build_conductivity_field(fm::FillingMap, law, T::Real; units::Symbol = :e2_h) =
     build_conductivity_field(fm.nu, law, T; Lx=fm.Lx, Ly=fm.Ly, units=units)
 
+"""
+    _toml_safe(v; sample=nothing) -> TOML-serialisable value
+
+Defined provenance representation of every supported option value:
+`nothing` -> the string `"nothing"`; `Symbol` -> `String`; numbers, `Bool`, `String`
+unchanged (`NaN`/`Inf` are valid TOML); vectors and dicts recursively;
+`FloatingProbe` -> table `{type, x_start, x_end, edge}`; `Contact` -> table
+`{type, name, segments=[{edge, s_start, s_end}]}`; any callable (e.g. a custom
+`psi_profile`) -> table `{type="callable", julia_type, repr}` plus, when `sample`
+`= (ys, W)` is given, the values `f(y, W)` at exactly the nodes the solver uses
+(`sampled_y`, `sampled_values`) — the complete information that enters the solve;
+anything else -> `{type="unserialisable", julia_type, repr}`. Never throws.
+"""
+function _toml_safe(v; sample = nothing)
+    if v === nothing
+        return "nothing"
+    elseif v isa Symbol
+        return String(v)
+    elseif v isa Union{Bool,Integer,AbstractFloat,AbstractString}
+        return v isa AbstractString ? String(v) : v
+    elseif v isa FloatingProbe
+        return Dict{String,Any}("type" => "FloatingProbe", "x_start" => v.x_start,
+                                "x_end" => v.x_end, "edge" => String(v.edge))
+    elseif v isa Contact
+        return Dict{String,Any}("type" => "Contact", "name" => v.name,
+            "segments" => [Dict{String,Any}("edge" => String(e), "s_start" => a, "s_end" => b)
+                           for (e, a, b) in v.segments])
+    elseif v isa AbstractDict
+        return Dict{String,Any}(string(k) => _toml_safe(x) for (k, x) in v)
+    elseif v isa Union{AbstractVector,Tuple}
+        return Any[_toml_safe(x) for x in v]
+    elseif v isa Function || !isempty(methods(v))
+        d = Dict{String,Any}("type" => "callable", "julia_type" => string(typeof(v)),
+                             "repr" => repr(v))
+        if sample !== nothing
+            ys, W = sample
+            try
+                d["sampled_y"] = collect(Float64, ys)
+                d["sampled_values"] = [Float64(v(y, W)) for y in ys]
+                d["sampled_note"] = "f(y, W) at the contact nodes y = (j-1)*hy used by the solver"
+            catch err
+                d["sampling_error"] = sprint(showerror, err)
+            end
+        end
+        return d
+    else
+        return Dict{String,Any}("type" => "unserialisable", "julia_type" => string(typeof(v)),
+                                "repr" => repr(v))
+    end
+end
+
 function _route_a_provenance(fm::FillingMap, law, T::Real, sxx_reg_e2h::Float64,
                              out_units::Symbol, solver_kwargs)
     kw = Dict{String,Any}()
+    Ny = size(fm.nu, 2)
+    ys = [(j - 1) * fm.Ly / Ny for j in 1:Ny+1]
     for (k, v) in pairs(solver_kwargs)
-        kw[String(k)] = v isa Symbol ? String(v) : v
+        kw[String(k)] = k === :psi_profile ? _toml_safe(v; sample=(ys, fm.Ly)) : _toml_safe(v)
     end
     return Dict{String,Any}(
         "node" => "tr-local",
@@ -564,6 +648,14 @@ function route_a_periodic(
     return _with_provenance(res, prov)
 end
 
+"Serialise to a string first (never leaves a partial file), then write."
+function _write_toml_atomic(path::String, d::AbstractDict)
+    txt = sprint(io -> TOML.print(io, _toml_safe(d); sorted=true))
+    isempty(dirname(path)) || mkpath(dirname(path))
+    write(path, txt)
+    return path
+end
+
 """
     write_route_a_sidecar(path, result) -> path
 
@@ -586,10 +678,7 @@ function write_route_a_sidecar(path::AbstractString, res::HallBarResult)
             "max_peclet_boundary" => res.max_peclet_boundary,
             "current_discrepancy" => res.current_discrepancy),
         "provenance" => res.provenance)
-    mkpath(dirname(String(path)))
-    open(String(path), "w") do io
-        TOML.print(io, d; sorted=true)
-    end
+    _write_toml_atomic(String(path), d)
     return String(path)
 end
 
@@ -604,10 +693,7 @@ function write_route_a_sidecar(path::AbstractString, res::PeriodicResult)
             "formulation" => String(res.formulation), "scheme" => String(res.scheme),
             "max_peclet" => res.max_peclet),
         "provenance" => res.provenance)
-    mkpath(dirname(String(path)))
-    open(String(path), "w") do io
-        TOML.print(io, d; sorted=true)
-    end
+    _write_toml_atomic(String(path), d)
     return String(path)
 end
 
@@ -702,4 +788,54 @@ function synthetic_filling_map(
         "seed" => Int(seed),
     )
     return FillingMap(nu, Lxf, Lyf, String(length_unit), meta)
+end
+
+"""
+    route_a_vdp(input, law, T; units=:R_K, a=0.0, placement=:corner, scheme=:sg,
+                sxx_reg=0.0) -> NamedTuple
+
+Route A van der Pauw entry point: builds `sigma(r)` from the filling map and the
+(modelled) law, solves the four-contact sample at `+B` and `-B` (`vdp_square`), and
+returns `RA, RB, Rs, RH_field_reversed, RH_reciprocal, reciprocity_residual` (in `units`,
+`:R_K` or `:ohm`) together with `provenance` (same content as `route_a_hallbar`, with
+the contact set serialised). `sxx_reg` is in `e^2/h`, output-unit invariant.
+`input` may be a `FillingMap`, a `dis-screening` directory, or a matrix.
+"""
+function route_a_vdp(fm::FillingMap, law, T::Real;
+                     units::Symbol = :R_K, a::Real = 0.0, placement::Symbol = :corner,
+                     scheme::Symbol = :sg, sxx_reg::Real = 0.0)
+    units in (:R_K, :ohm) || throw(ArgumentError("units must be :R_K or :ohm, got :$units"))
+    cond_unit = units === :ohm ? :siemens : :e2_h
+    cf = build_conductivity_field(fm, law, T; units=cond_unit)
+    reg_cf = cond_unit === :siemens ? Float64(sxx_reg) * G_K : Float64(sxx_reg)
+    v = vdp_square(cf; a=a, placement=placement, scheme=scheme, sxx_reg=reg_cf)
+    prov = _route_a_provenance(fm, law, T, Float64(sxx_reg), units,
+        (; a=Float64(a), placement=placement, scheme=scheme,
+           contacts=vdp_contacts(cf.Lx, cf.Ly; a=a, placement=placement)))
+    prov["measurement"] = "van der Pauw: R(a,b,c,d) = (V_c - V_d)/I_{a->b}; RA = R(1,2,4,3), " *
+        "RB = R(2,3,1,4) (averaged over +-B and reciprocal), RH from R(1,3,4,2), R(2,4,1,3)"
+    return (; RA=v.RA, RB=v.RB, Rs=v.Rs, RH_field_reversed=v.RH_field_reversed,
+            RH_reciprocal=v.RH_reciprocal, reciprocity_residual=v.reciprocity_residual,
+            current_residual=max(v.plus.current_residual, v.minus.current_residual),
+            units=units, provenance=prov)
+end
+
+route_a_vdp(dir::AbstractString, law, T::Real; kwargs...) =
+    route_a_vdp(load_filling_map(dir), law, T; kwargs...)
+
+function route_a_vdp(nu::AbstractMatrix{<:Real}, law, T::Real;
+                     Lx::Real = Float64(size(nu, 1)), Ly::Real = Float64(size(nu, 2)), kwargs...)
+    fm = FillingMap(Matrix{Float64}(nu), Float64(Lx), Float64(Ly), "grid", Dict{String,Any}())
+    return route_a_vdp(fm, law, T; kwargs...)
+end
+
+"Write the TOML sidecar of a `route_a_vdp` result (headline numbers + provenance)."
+function write_route_a_sidecar(path::AbstractString, res::NamedTuple)
+    haskey(res, :provenance) || throw(ArgumentError("result carries no provenance"))
+    d = Dict{String,Any}(
+        "result" => Dict{String,Any}(string(k) => getfield(res, k)
+                                     for k in keys(res) if k !== :provenance),
+        "provenance" => res.provenance)
+    _write_toml_atomic(String(path), d)
+    return String(path)
 end

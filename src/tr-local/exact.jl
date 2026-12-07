@@ -209,62 +209,154 @@ function linear_gradient_hallbar_exact(g::Real, r::Real, W::Real, L::Real)
 end
 
 # --- Rendell–Girvin finite-contact homogeneous Hall bar (verification only) ----------------
-# Conformal-series electric field of a homogeneous Hall bar with equipotential end
-# contacts, Rendell & Girvin, "Hall voltage dependence on inversion layer geometry in
-# the quantum Hall effect regime" (NIST), Eqs. (2.5), (3.1)–(3.9), rotated so that
-# +x is longitudinal. Unlike the bulk formulas `Rxx = rho_xx L/W`, `Rxy = rho_xy`
-# (exact for uniform current injection, and the interior limit far from contacts),
-# this gives the finite-contact continuum values at the stated probe positions.
+# Rendell & Girvin, Phys. Rev. B 23, 6610 (1981), Eqs. (3.1)–(3.2): for a homogeneous
+# Hall bar with equipotential end contacts the complex log-field is
+#     f(Z) = i*delta + k(Z),   k(Z) = -sum_{n odd} (4 delta/(n pi)) sinh(n pi Z/2S)/cosh(n pi T/4S),
+# delta = atan(rho_xy/rho_xx) the Hall angle. Rotated so that +x is longitudinal
+# (bar [0, Lx] × [0, W], xc = x - Lx/2), with u = pi (xc + i y)/W and A = pi Lx/(2W),
+#     sinh(n u)/cosh(n A) = sum_{m>=0} (-1)^m [exp(-n(A_m - u)) - exp(-n(A_m + u))],
+#     A_m = (2m+1) A,
+# and sum_{n odd} exp(-n w)/n = atanh(exp(-w)) (Re w >= 0), so the odd-mode series is
+# summed IN CLOSED FORM:
+#     z(x, y) = i delta - (4 delta/pi) sum_m (-1)^m [atanh(e^{-(A_m-u)}) - atanh(e^{-(A_m+u)})],
+# with |e^{-2A}| <= e^{-pi} per extra m term (13 terms reach 1e-17 even for a square).
+# The field is E_x - i E_y = exp(z) (up to an irrelevant overall scale), analytic in
+# x + i y. Unlike the truncated 100-mode series used previously, this is exact up to
+# roundoff everywhere except at the four corners, where it has the integrable power-law
+# singularities |Z - corner|^{±2 delta/pi} of RG Eq. (2.15).
+#
+# Potentials are obtained by contour integration of -E·dl along paths that AVOID the
+# corners: along the midline y = W/2 (smooth, including at the contacts where E is
+# normal to the contact) and then vertically to the edge. The equipotential contact
+# conditions phi(0, y) = const and phi(Lx, y) = const are used for probes on the
+# contact lines, so Rxy(0) = Rxy(Lx) = 0 and the full-edge Rxx equals R2t exactly.
+# An independent corner-traversing path (`rendell_girvin_edge_path`) is provided only
+# as a check of path independence / of the closed form.
 
-function _rg_electric_field(xc::Float64, y::Float64, Lx::Float64, W::Float64, delta::Float64)
-    a = Lx / 2
-    z = im * delta
-    for n in 1:2:199
-        k = n * π / W
-        normalized_sinh =
-            (exp(k * (xc - a) + im * k * y) - exp(k * (-xc - a) - im * k * y)) / (1 + exp(-2 * k * a))
-        z -= (4 * delta / (n * π)) * normalized_sinh
+# atanh(exp(-w)) = (1/2)[log(1 + e^{-w}) - log(1 - e^{-w})], with 1 - e^{-w} formed
+# without cancellation for small |w| (points next to a corner).
+function _atanh_exp(w::ComplexF64)
+    om = if abs(w) < 0.1
+        t = one(ComplexF64)
+        for k in 12:-1:2
+            t = 1 - (w / k) * t
+        end
+        w * t                       # = 1 - exp(-w) by Horner on the Taylor series
+    else
+        1 - exp(-w)
     end
-    f = exp(z)
+    return 0.5 * (log(1 + exp(-w)) - log(om))
+end
+
+# `xl = x` and `xr = Lx - x` are passed separately so that points within a rounding
+# distance of a corner are represented exactly (no cancellation in A_0 ± u).
+function _rg_logfield(xl::Float64, xr::Float64, y::Float64, W::Float64, delta::Float64)
+    A = π * (xl + xr) / (2W)
+    wp = complex(π * xl / W, π * y / W)     # A_0 + u
+    wm = complex(π * xr / W, -π * y / W)    # A_0 - u
+    s = zero(ComplexF64)
+    for m in 0:60
+        sh = 2A * m
+        term = _atanh_exp(sh + wm) - _atanh_exp(sh + wp)
+        s += isodd(m) ? -term : term
+        (m >= 1 && exp(-2A * m) < 1e-18) && break
+    end
+    return complex(0.0, delta) - (4delta / π) * s
+end
+
+"Rendell–Girvin electric field `(E_x, E_y)` (arbitrary overall scale) at `(x, y)`."
+function rendell_girvin_field(x::Real, y::Real, Lx::Real, W::Real, delta::Real)
+    f = exp(_rg_logfield(Float64(x), Float64(Lx) - Float64(x), Float64(y), Float64(W), Float64(delta)))
     return (real(f), -imag(f))
 end
 
-function _simpson(f, a::Float64, b::Float64; n::Int = 2000)
-    h = (b - a) / n
-    s = f(a) + f(b)
-    for i in 1:n-1
-        s += (isodd(i) ? 4.0 : 2.0) * f(a + i * h)
-    end
-    return s * h / 3
+function _rg_field_lr(xl::Float64, xr::Float64, y::Float64, W::Float64, delta::Float64)
+    f = exp(_rg_logfield(xl, xr, y, W, delta))
+    return (real(f), -imag(f))
 end
+
+const _RG_RTOL = 1e-13
+
+_rg_quad(f, a, b) = first(QuadGK.quadgk(f, a, b; rtol=_RG_RTOL, atol=0.0, maxevals=10^6))
 
 """
     rendell_girvin_equipotential_exact(Lx, W, rxx, rxy, x1, x2, x_hall)
-        -> (; Rxx_bot, Rxy, R2t)
+        -> (; Rxx_bot, Rxx_top, Rxx_sym, Rxy, Rxy_x1, Rxy_x2, R2t, I)
 
 Finite-contact continuum four-terminal resistances of a *homogeneous* Hall bar
-`[0, Lx] × [0, W]` with local resistivity `(rxx, rxy)` (dictionary signs) and
-equipotential current contacts at `x = 0, Lx`, from the Rendell–Girvin conformal
-series (Eqs. (2.5), (3.1)–(3.9); 100 odd modes, Simpson quadrature). `Rxx_bot` is
-the bottom-edge longitudinal resistance between `x1, x2`; by the `x -> Lx - x`,
-`y -> W - y` symmetry of the homogeneous bar the top-edge value over the mirrored
-interval is the same. Accuracy is ~1e-9 at moderate Hall angle (`|rxy/rxx| <= ~10`);
-at very large Hall angle the corner singularities degrade the quadrature, so treat
-large-`beta` values as indicative only. Used strictly for verification.
+`[0, Lx] × [0, W]` with local resistivity `(rxx, rxy)` (dictionary signs, any finite
+`rxx > 0`) and equipotential current contacts at `x = 0, Lx` (current `I > 0` along
+`+x`), from the closed-form summation of Rendell–Girvin Eqs. (3.1)–(3.2) (see the
+comment block above). Probes may lie anywhere in `[0, Lx]`, including on the contact
+lines, where the equipotential condition gives `Rxy = 0` and the full-edge `Rxx = R2t`
+exactly. Integration paths avoid the corner singularities (midline, then vertical);
+adaptive Gauss–Kronrod with `rtol = 1e-13`. Used strictly for verification.
 """
 function rendell_girvin_equipotential_exact(
     Lx::Real, W::Real, rxx::Real, rxy::Real, x1::Real, x2::Real, x_hall::Real,
 )
     Lxf, Wf, r, P = Float64(Lx), Float64(W), Float64(rxx), Float64(rxy)
+    r > 0 || throw(ArgumentError("rendell_girvin_equipotential_exact needs rxx > 0"))
+    for xv in (x1, x2, x_hall)
+        0.0 <= xv <= Lxf || throw(ArgumentError("probe x=$xv outside [0, Lx]"))
+    end
     delta = atan(P, r)
     D = r^2 + P^2
-    E(x, y) = _rg_electric_field(x - Lxf / 2, y, Lxf, Wf, delta)
-    I = _simpson(0.0, Wf) do y
-        ex, ey = E(Lxf / 2, y)
-        (r * ex - P * ey) / D
+    E(x, y) = rendell_girvin_field(x, y, Lxf, Wf, delta)
+    # total current through the mid cross-section (any cross-section: div j = 0)
+    I = _rg_quad(y -> begin ex, ey = E(Lxf / 2, y); (r * ex - P * ey) / D end, 0.0, Wf)
+    # potential on the midline, phi(0, y) = 0 on the left contact
+    phi_mid(x) = x == 0.0 ? 0.0 : -_rg_quad(t -> first(E(t, Wf / 2)), 0.0, Float64(x))
+    phiR = phi_mid(Lxf)
+    function phi_edge(x::Float64, top::Bool)
+        x == 0.0 && return 0.0            # equipotential contact
+        x == Lxf && return phiR           # equipotential contact
+        pm = phi_mid(x)
+        return top ? pm - _rg_quad(y -> last(E(x, y)), Wf / 2, Wf) :
+                     pm + _rg_quad(y -> last(E(x, y)), 0.0, Wf / 2)
     end
-    Rxy = -_simpson(y -> last(E(Float64(x_hall), y)), 0.0, Wf) / I
-    Rxx_bot = _simpson(x -> first(E(x, 0.0)), Float64(x1), Float64(x2)) / I
-    R2t = _simpson(x -> first(E(x, Wf / 2)), 0.0, Lxf) / I
-    return (; Rxx_bot, Rxy, R2t)
+    pb1 = phi_edge(Float64(x1), false); pb2 = phi_edge(Float64(x2), false)
+    pt1 = phi_edge(Float64(x1), true);  pt2 = phi_edge(Float64(x2), true)
+    Rxx_bot = (pb1 - pb2) / I
+    Rxx_top = (pt1 - pt2) / I
+    Rxy_x1 = (pt1 - pb1) / I
+    Rxy_x2 = (pt2 - pb2) / I
+    Rxy = (phi_edge(Float64(x_hall), true) - phi_edge(Float64(x_hall), false)) / I
+    R2t = -phiR / I
+    return (; Rxx_bot, Rxx_top, Rxx_sym = 0.5 * (Rxx_bot + Rxx_top), Rxy, Rxy_x1, Rxy_x2, R2t, I)
+end
+
+"""
+    rendell_girvin_edge_path(Lx, W, rxx, rxy) -> (; R2t_edge_bot, R2t_edge_top, Rxy_contact)
+
+Independent *corner-traversing* evaluation, for checking the closed form and the
+quadrature only: the two-terminal resistance from integrating `E_x` along the bottom
+(and top) edge from corner to corner, and the Hall voltage across the left contact
+from integrating `E_y` along `x = 0` from corner to corner. Exact values: both edge
+integrals equal `R2t`, and `Rxy_contact = 0`. The integrands have the integrable
+corner singularities `|Z - corner|^{-2 delta/pi}`; adaptive quadrature resolves them
+well for moderate Hall angle (tested for `beta <= 3`).
+"""
+function rendell_girvin_edge_path(Lx::Real, W::Real, rxx::Real, rxy::Real; top::Bool = true)
+    Lxf, Wf, r, P = Float64(Lx), Float64(W), Float64(rxx), Float64(rxy)
+    delta = atan(P, r); D = r^2 + P^2
+    E(x, y) = rendell_girvin_field(x, y, Lxf, Wf, delta)
+    I = _rg_quad(y -> begin ex, ey = E(Lxf / 2, y); (r * ex - P * ey) / D end, 0.0, Wf)
+    # Remove the endpoint singularities |s|^{±alpha}, alpha = 2 delta/pi < 1, by the
+    # substitution s = c t^p (p = 2/(1 - alpha)) on each half of the segment.
+    alpha = 2abs(delta) / π
+    p = 2.0 / (1.0 - alpha)
+    # g(sl, sr): integrand at distance sl from the start and sr from the end (sl + sr = len)
+    function corner_int(g, len)
+        h = len / 2
+        q(gg) = first(QuadGK.quadgk(t -> begin
+                sv = h * t^p; dsv = h * p * t^(p - 1)
+                (sv == 0.0 || dsv == 0.0) ? 0.0 : gg(sv) * dsv
+            end, 0.0, 1.0; rtol=1e-10, atol=0.0, maxevals=10^5))
+        return q(sv -> g(sv, len - sv)) + q(sv -> g(len - sv, sv))
+    end
+    bot = corner_int((a, b) -> first(_rg_field_lr(a, b, 0.0, Wf, delta)), Lxf) / I
+    topv = top ? corner_int((a, b) -> first(_rg_field_lr(a, b, Wf, Wf, delta)), Lxf) / I : NaN
+    cont = -corner_int((a, b) -> last(_rg_field_lr(0.0, Lxf, a, Wf, delta)), Wf) / I
+    return (; R2t_edge_bot = bot, R2t_edge_top = topv, Rxy_contact = cont)
 end

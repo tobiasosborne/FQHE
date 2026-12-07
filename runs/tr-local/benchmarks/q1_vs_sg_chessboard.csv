@@ -1,4 +1,4 @@
-# node=tr-local code=src/tr-local/run_benchmarks.jl commit=9ed38b0 utc=2026-12-07T09:44:08Z
+# node=tr-local code=src/tr-local/run_benchmarks.jl commit=2a5dd2a utc=2026-12-07T10:38:25Z
 sxx_loc,m_per_square,exact_sxx,exact_sxy,sg_primal_sxx,sg_primal_sxy,sg_primal_sc_err,sg_dual_sxx,sg_dual_sxy,sg_dual_sc_err,q1_primal_sxx,q1_primal_sxy,sg_primal_tensor_relerr,sg_dual_tensor_relerr
 1.0e-01,8,0.34801022,-0.66666667,0.34961019,-0.66666667,4.597e-03,0.31702354,-0.52522027,2.481e-03,3.517970e-01,-0.66666667,2.128e-03,1.925e-01
 1.0e-01,16,0.34801022,-0.66666667,0.34911424,-0.66666667,3.172e-03,0.32947494,-0.55418878,3.876e-04,3.477724e-01,-0.66666667,1.468e-03,1.516e-01

@@ -130,10 +130,20 @@ function _with_provenance(res::PeriodicResult, prov::Dict{String,Any})
         res.anisotropy, res.max_peclet, res.formulation, res.scheme, res.units, prov)
 end
 
-"Piecewise-linear interpolation on strictly increasing grid `xs`."
+"""
+Relative position tolerance, in units of the local grid spacing. All position
+comparisons are made in dimensionless grid coordinates `x / hx`, so no guard
+depends on the physical length scale (a bar of length 6 and one of length 6e-11
+on the same grid give identical decisions).
+"""
+const GRID_TOL = 1.0e-9
+
+"Piecewise-linear interpolation on strictly increasing grid `xs` (scale-free bounds check)."
 function _interp1(xs::AbstractVector{Float64}, ys::AbstractVector{Float64}, x::Float64)::Float64
     n = length(xs)
-    (x >= xs[1] - 1e-12 && x <= xs[end] + 1e-12) ||
+    hmin = minimum(xs[k + 1] - xs[k] for k in 1:n-1)
+    tol = GRID_TOL * hmin
+    (x >= xs[1] - tol && x <= xs[end] + tol) ||
         throw(ArgumentError("Probe position x=$x outside [$(xs[1]), $(xs[end])]"))
     x <= xs[1] && return ys[1]
     x >= xs[end] && return ys[end]
@@ -257,7 +267,10 @@ function _solve_hallbar_dual(
         lo = 0.5 * hx
         hi = cf.Lx - 0.5 * hx
         for (nm, xv) in (("x1", x1), ("x2", x2), ("x_hall", x_hall))
-            (lo - 1e-12 <= xv <= hi + 1e-12) || throw(ArgumentError(
+            # Decide in dimensionless grid units xi = x/hx (scale-free): the
+            # supported interval is xi in [1/2, Nx - 1/2].
+            xi = xv / hx
+            (0.5 - GRID_TOL <= xi <= Nx - 0.5 + GRID_TOL) || throw(ArgumentError(
                 "Dual current-driven readout ($contact_bc) does not support probe $nm=$xv outside " *
                 "the cell-centre range [$lo, $hi]: corner reactions mix longitudinal and contact " *
                 "segments and cannot be split from dual reactions alone. Move the probe inside " *
@@ -468,6 +481,67 @@ function _solve_hallbar_primal(
     n_filled = 0
     probe_voltages = nothing
 
+    # ---- Structural connectivity (decided on the coupling graph, never on a current
+    # threshold, so a valid bar with tiny conductance is returned, not thrown) ----
+    groups = Vector{Vector{Int}}()
+    left_nodes = [idx(1, j) for j in 1:ny]; right_nodes = [idx(nx, j) for j in 1:ny]
+    if contact_bc === :equipotential
+        push!(groups, left_nodes); push!(groups, right_nodes)
+    end
+    if floating_probes !== nothing
+        for pr in floating_probes
+            j_edge = pr.edge === :bottom ? 1 : ny
+            xi0 = pr.x_start / hx; xi1 = pr.x_end / hx
+            push!(groups, [idx(i, j_edge) for i in 1:nx
+                           if (i - 1) >= xi0 - GRID_TOL && (i - 1) <= xi1 + GRID_TOL])
+        end
+    end
+    comp = coupling_components(A0, groups)
+    zero_node = zero_coupling_nodes(A0)
+    if contact_bc === :equipotential
+        if comp[left_nodes[1]] != comp[right_nodes[1]]
+            throw(ErrorException(
+                "Open circuit in solve_hallbar(:primal, :equipotential): the coupling graph has " *
+                "no path between the two current contacts (vacuum or a spanning insulating " *
+                "barrier), so the through-conductance is exactly zero and four-terminal " *
+                "resistances are undefined. Add a conducting path or a positive `sxx_reg` if a " *
+                "regularised limit is intended."))
+        end
+    else
+        # Solvability: every connected component must have zero net injected current,
+        # except the one holding the pin.
+        net = Dict{Int,Float64}(); absn = Dict{Int,Float64}()
+        for u in 1:N
+            rhs_all[u] == 0.0 && continue
+            net[comp[u]] = get(net, comp[u], 0.0) + rhs_all[u]
+            absn[comp[u]] = get(absn, comp[u], 0.0) + abs(rhs_all[u])
+        end
+        pinned = Set(comp[u] for u in 1:N if is_dir[u])
+        for (c, v) in net
+            c in pinned && continue
+            if abs(v) > 1e-12 * absn[c]
+                throw(ErrorException(
+                    "Impossible current drive in solve_hallbar(:primal, :uniform_current): a " *
+                    "connected component receives net current $v with no path to the drain " *
+                    "(vacuum / spanning insulating barrier). Add a conducting path or a positive " *
+                    "`sxx_reg` if a regularised limit is intended."))
+            end
+        end
+    end
+    # Floating conducting islands (no Dirichlet node, no net source) carry no current;
+    # their potential offset is undetermined. Pin one node per island to 0 so the
+    # system is nonsingular (currents unaffected). Zero-coupling nodes are left to
+    # the harmonic fill.
+    let pinned = Set(comp[u] for u in 1:N if is_dir[u]), seen = Set{Int}()
+        for u in 1:N
+            (is_dir[u] || zero_node[u]) && continue
+            c = comp[u]
+            (c in pinned || c in seen) && continue
+            push!(seen, c)
+            is_dir[u] = true; dir_val[u] = 0.0
+        end
+    end
+
     if floating_probes === nothing || isempty(floating_probes)
         free_idx = findall(!, is_dir)
         rhs_free = rhs_all[free_idx] - A0[free_idx, is_dir] * dir_val[is_dir]
@@ -482,9 +556,10 @@ function _solve_hallbar_primal(
         for (p, pr) in enumerate(floating_probes)
             j_edge = pr.edge === :bottom ? 1 : ny
             nodes = Int[]
+            xi0 = pr.x_start / hx; xi1 = pr.x_end / hx    # grid units (scale-free)
             for i in 1:nx
-                x = (i - 1) * hx
-                if x >= pr.x_start - 1e-12 && x <= pr.x_end + 1e-12
+                xi = Float64(i - 1)
+                if xi >= xi0 - GRID_TOL && xi <= xi1 + GRID_TOL
                     u = idx(i, j_edge)
                     is_dir[u] && throw(ArgumentError("FloatingProbe $p overlaps Dirichlet contact node"))
                     dof_map[u] != 0 && throw(ArgumentError("FloatingProbe $p overlaps another floating probe"))
@@ -528,20 +603,13 @@ function _solve_hallbar_primal(
         I_left = sum(res[idx(1, j)] for j in 1:ny)
         I_right = -sum(res[idx(nx, j)] for j in 1:ny)
         I_tot = 0.5 * (I_left + I_right)
-        I_cons = abs(I_left - I_right) / max(abs(I_tot), 1e-30)
-        # Open-circuit diagnostic: a voltage-biased bar that carries no current
-        # (all-vacuum, or a spanning vacuum barrier) has undefined (infinite)
-        # resistances; fail loudly instead of returning Inf/garbage quotients.
-        sig_scale = maximum(abs.(sxx) .+ abs.(syy) .+ abs.(cf.sxy) .+ abs.(cf.syx))
-        I_scale = abs(V_bias) * sig_scale * (cf.Ly / cf.Lx)
-        if !(abs(I_tot) > 0.0) || (I_scale > 0.0 && abs(I_tot) <= 1e-13 * I_scale)
-            throw(ErrorException(
-                "Open circuit in solve_hallbar(:primal, :equipotential): total current " *
-                "I_total=$I_tot for V_bias=$V_bias (conductivity scale $sig_scale). The bar has " *
-                "zero through-conductance (vacuum or a spanning insulating barrier), so " *
-                "four-terminal resistances are undefined/infinite. Add a conducting path or " *
-                "a positive `sxx_reg` if a regularised limit is intended."))
-        end
+        I_cons = abs(I_left - I_right) / max(abs(I_tot), floatmin(Float64))
+        # Connectivity was established structurally above; a connected bar can still
+        # return exactly zero current only in pathological cancellations, where no
+        # resistance can be formed — fail loudly then (no magnitude threshold).
+        abs(I_tot) > 0.0 || throw(ErrorException(
+            "solve_hallbar(:primal, :equipotential): contacts are connected but the computed " *
+            "current is exactly zero; four-terminal resistances are undefined."))
     else
         I_tot = I_bias
         I_cons = abs(res[idx(nx, 1)] + I_bias * 0.5 * hy / cf.Ly) / max(abs(I_tot), 1e-30)
@@ -552,19 +620,11 @@ function _solve_hallbar_primal(
     # differs from I_bias by the net current into the partial electrode.)
     if contact_bc === :uniform_current && flux_x !== nothing && I_bias != 0.0 &&
        (floating_probes === nothing || isempty(floating_probes))
-        # The imposed current must cross every transverse cut. A cut carrying ~zero
-        # (e.g. through a spanning vacuum strip) means the drive is impossible,
-        # however the (filled) linear system was made solvable.
+        # Diagnostic (not a decision): the imposed current must cross every transverse
+        # cut of the conservative flux; report the worst relative deviation.
         for c in 1:Nx
             cut = sum(view(flux_x, c, :))
-            if abs(cut - I_bias) > 1e-6 * max(abs(I_bias), 1e-30)
-                throw(ErrorException(
-                    "Impossible current drive in solve_hallbar(:primal, :uniform_current): " *
-                    "conservative flux across transverse cut in column $c is $cut, but " *
-                    "I_bias=$I_bias was imposed. The current cannot traverse the bar " *
-                    "(vacuum / spanning insulating barrier). Add a conducting path or a " *
-                    "positive `sxx_reg` if a regularised limit is intended."))
-            end
+            I_cons = max(I_cons, abs(cut - I_bias) / abs(I_bias))
         end
     end
 
