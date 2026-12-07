@@ -85,6 +85,7 @@ end
 
 const NOT_COMPUTED = "4/9, 5/9, 6/11, 5/11, 7/11, 4/5, 5/7, 2/7, 1/5 and every other fraction not listed in jump_convention: NO jump here because NOT COMPUTED (no clean numerics in cl-gaps), NOT because the plateau is absent"
 const MU_ERR_MEANING = "SYSTEMATIC SENSITIVITY, not a 1-sigma error (the v1 loader docstring says 1 sigma; that does not apply here): at a jump row half the jump sensitivity S_total (quadrature of model spreads, see fractions.csv); at an inserted midpoint only the endpoint energy spreads sigma(De)/h. Informational; the solver ignores it"
+const CONDITIONAL = "3/7 and its conjugate/copies 4/7, 10/7, 11/7: CONDITIONAL estimates. Every 3/7 parent sector used is aliased ((6,9) = 2/3 sector with 2Q* = -1, (9,16) = 3/5, (12,23) = 4/7); branch assignment not separable from the aliases; jumps D*Delta_c at these nu carry the aliased-parent spread in S_total (nodes/cl-gaps.md, fractions.csv)"
 
 function main()
     P = provenance()
@@ -188,7 +189,7 @@ function main()
             open(path, "w") do io
                 hdr = Dict{String,Any}("format" => "dis-screening energy-function v1", "quantity" => "mu", "mu_unit" => "E_C",
                     "kT_EC" => 0.0, "label" => label, "source" => "cl-gaps revision 2 ($(P.gen); repo HEAD $(P.head) + uncommitted cl-gaps working copy)", "B_T" => B,
-                    "cl_ed_sphere_revision" => P.clrev, "mu_err_meaning" => MU_ERR_MEANING, "fractions_not_computed" => NOT_COMPUTED,
+                    "cl_ed_sphere_revision" => P.clrev, "mu_err_meaning" => MU_ERR_MEANING, "fractions_not_computed" => NOT_COMPUTED, "conditional_fractions" => CONDITIONAL,
                     "variant_meaning" => tag == "central" ? "kappa=0 central; NEGATIVE slopes between fractions (H4-refused on fine grids; at kT>0 H5 needs a monotone T=0 mu, so refused for any grid)" :
                         "central with every fractional jump moved by $(tag == "plus" ? "+" : "-")S_total (systematic sensitivity, not 1 sigma; floored at 0) and integer jumps by their modelled bands",
                     "form_factor" => "infinite square well, width $(w_nm) nm = $(round(wl, digits=4)) l_B (sheet csathy-711 inputs.structure.well_width_nm; envelope H_envelope)",
@@ -231,7 +232,7 @@ function main()
             open(path, "w") do io
                 hdr = Dict{String,Any}("format" => "dis-screening energy-function v1", "quantity" => "mu", "mu_unit" => "E_C",
                     "kT_EC" => 0.0, "source" => "cl-gaps revision 2 ($(P.gen); repo HEAD $(P.head) + uncommitted cl-gaps working copy)", "B_T" => B, "variant" => tag,
-                    "cl_ed_sphere_revision" => P.clrev, "fractions_not_computed" => NOT_COMPUTED,
+                    "cl_ed_sphere_revision" => P.clrev, "fractions_not_computed" => NOT_COMPUTED, "conditional_fractions" => CONDITIONAL,
                     "hypothesis" => "H-steps: compressible regions screen perfectly (mu flat between the jumps; CSG/Efros picture); the jumps are the computed D*Delta_c. Error: energies between fractions not reproduced (e.g. integrated e(1/3) = 0 vs the clean e(1/3) < 0), negative compressibility dropped; strip widths depend on this model. See compressibility.csv",
                     "variant_meaning" => sgn == 0 ? "steps on the central jumps" : "steps on the central jumps moved by $(sgn > 0 ? "+" : "-")S_total (systematic sensitivity, not 1 sigma; floored at 0)",
                     "label" => "cl-gaps T-A csathy-711 B=$(B) T, $(tag) (MODEL H-steps, CSG-type): same jumps as the $(sgn == 0 ? "central" : sgn > 0 ? "plus" : "minus") table, mu flat between them; clean energies between fractions NOT reproduced (negative compressibility dropped)",

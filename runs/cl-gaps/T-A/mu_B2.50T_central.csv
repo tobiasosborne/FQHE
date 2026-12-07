@@ -2,6 +2,7 @@
 # EZ_EC = 0.008860901154241728
 # box = "[0, 2.5]; check that no cell is pinned at a box end"
 # cl_ed_sphere_revision = "29019e1"
+# conditional_fractions = "3/7 and its conjugate/copies 4/7, 10/7, 11/7: CONDITIONAL estimates. Every 3/7 parent sector used is aliased ((6,9) = 2/3 sector with 2Q* = -1, (9,16) = 3/5, (12,23) = 4/7); branch assignment not separable from the aliases; jumps D*Delta_c at these nu carry the aliased-parent spread in S_total (nodes/cl-gaps.md, fractions.csv)"
 # form_factor = "infinite square well, width 49.0 nm = 3.0198 l_B (sheet csathy-711 inputs.structure.well_width_nm; envelope H_envelope)"
 # format = "dis-screening energy-function v1"
 # fractions_not_computed = "4/9, 5/9, 6/11, 5/11, 7/11, 4/5, 5/7, 2/7, 1/5 and every other fraction not listed in jump_convention: NO jump here because NOT COMPUTED (no clean numerics in cl-gaps), NOT because the plateau is absent"
@@ -14,7 +15,7 @@
 # mu_unit = "E_C"
 # nu_bar = 1.6708097485335016
 # quantity = "mu"
-# source = "cl-gaps revision 2 (src/cl-gaps/build_tables.jl sha256=285325dc6558bb10; repo HEAD b33a066 + uncommitted cl-gaps working copy)"
+# source = "cl-gaps revision 2 (src/cl-gaps/build_tables.jl sha256=ca2e677d8b49019f; repo HEAD 0a65599 + uncommitted cl-gaps working copy)"
 # spin = "polarised within each LLL spin level (H-spin); nu<1 fully polarised"
 # variant = "central"
 # variant_meaning = "kappa=0 central; NEGATIVE slopes between fractions (H4-refused on fine grids; at kT>0 H5 needs a monotone T=0 mu, so refused for any grid)"

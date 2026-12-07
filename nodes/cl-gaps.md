@@ -324,9 +324,12 @@ negative slope, the input bound and the H4 thresholds.
 
 **Values changed in revision 2 (int-first-trace reads these files):** central and steps tables: μ
 values **unchanged** (only headers and `mu_err` at jump rows). plus/minus and steps_plus/steps_minus:
-every fractional jump moves by D·(S_total,new − S_total,old): for 1/3 and 2/5 by 0.0015–0.005 E_C, for
-3/7 and its conjugate/copies by 0.011–0.012 E_C (the alias term). Example 6 T, 1/3: plus jump
-0.3178 → 0.3205, 3/7: 0.3655 → 0.3771 E_C. Integer jumps unchanged.
+every fractional jump moves by D·(S_total,new − S_total,old), subject to the zero floor
+(jump = max(D·Δ_c ± D·S_total, 0)): for 1/3 and 2/5 by 0.0015–0.005 E_C; for 3/7 and its
+conjugate/copies by 0.01127–0.01222 E_C in the plus variants (the alias term), while in the minus
+variants the 3/7-family jumps stay at zero (D·S_total > D·Δ_c at every field, before and after, so
+the floor applies). Example 6 T, 1/3: plus jump 0.3178 → 0.3205, 3/7: 0.3655 → 0.3771 E_C. Integer
+jumps unchanged.
 
 ## Interface finding: negative compressibility (for dis-screening and the advisor)
 
@@ -367,15 +370,20 @@ H-split and the single-midpoint construction; it is interpolation-dependent.
 q_max = π√2/h on an even square grid of spacing h (ℓ_B units) and F the square-well form factor of the
 table's B. The thresholds above solve F(q_max)/q_max = C; test 10 checks the 6 T central threshold
 against the solver's own guard (accept at 1.01 h_min, refuse at 0.99 h_min). Any table consistent with
-our inputs therefore needs h ≳ 22–24 ℓ_B (≈ 200–440 nm), and the delivered central tables 35–40 ℓ_B,
-far coarser than the donor-disorder scale. **At positive temperature H5 additionally requires a
+our inputs and the **central jumps** therefore needs h ≳ 22–24 ℓ_B (≈ 200–440 nm), and the delivered
+central tables 35–40 ℓ_B, far coarser than the donor-disorder scale. With the **minus jumps** the
+input-based thresholds are lower, 10.32, 13.80 and 14.35 ℓ_B at 2, 6 and 8 T (the plus jumps:
+38.08, 30.55, 28.91 ℓ_B; all in `compressibility.csv`), so the threshold is sensitive to the jump band. **At positive temperature H5 additionally requires a
 monotone T = 0 μ**, so every full (central/plus/minus) table is refused there on any grid. The steps
 tables are convex (C = 0) and pass both.
 
 **Convex envelope.** The lower convex envelope of the LLL primitive removes every *fractional* jump:
-on each segment the primitive lies above its endpoint chord and above the 0–1 chord (checked on every
-segment, all fields, all three full variants, by the round-1 reviewer), so the envelope is the chord
-from 0 to 1. This is a statement about the fractional jumps only; e(ν) is not globally concave (its
+the primitive lies on or above the global 0–1 chord on [0, 1] in all 39 full tables (all fields, all
+three full variants; round-1 and round-2 reviewer checks), so the envelope is that chord. The stronger
+per-segment statement (the primitive above each segment's own endpoint chord) is **false**: it fails
+on 26 segments in the minus variants (e.g. at 6 T the minus primitive lies 3.38 × 10⁻⁵ E_C per flux
+below its own chord at the midpoint between ν = 0.41429 and 3/7; `scratch/review-cl-gaps/round2-envelope.log`).
+The global chord alone suffices for the conclusion about fractional jumps. This is a statement about the fractional jumps only; e(ν) is not globally concave (its
 upward μ jumps are convex kinks). That variant was built, inspected and deleted in revision 1.
 
 **Physics (unchanged, modelled).** e(ν) has downward cusps between fractions; the
@@ -472,3 +480,13 @@ Round 1 (GPT-6.2 Sol, `reviews/cl-gaps.md`): FIX NEEDED, four majors and three m
 | m3 | Headline 2/5 pointer, width grid, 4/7 sizes, torus numbers | Headline 2/5 odd-N fit now in `thermo_alt.csv`; the `thermo.csv` row (all-four centred, 0.0338 ± 0.0229) and the three-size centred fit (0.0470 ± 0.0285) labelled; width grid corrected to 0, 2.5, 4.0, 5.5; "direct 4/7 uses two sizes" stated; torus comparison corrected to 2/5 0.04304 with 0.00681 fit sensitivity and 1/3 0.09917 (three sizes, one residual dof). κ range corrected to 0.93–1.86. |
 | — | Advisor ruling, missing fractions | "Read first" box: steps tables are the wave-1 input under H-steps; missing fractions mean not computed (7/11 named; T-A is the 7/11 sample), also in every table header. |
 | — | Values delivered to int-first-trace | Central and steps μ unchanged; ± tables' fractional jumps moved by 0.002–0.012 E_C (section "Tables"). File names and format v1 unchanged. |
+
+## Minors after round 2
+
+Round 2 (GPT-6.2 Sol, `reviews/cl-gaps.md`): ACCEPT with three minor items, fixed without re-review.
+
+| # | Review item | Change |
+|---|---|---|
+| 1 | 22–24 ℓ_B H4 bound: name the jumps; zero floor | The bound is stated for the central jumps; minus-jump thresholds 10.32 / 13.80 / 14.35 ℓ_B at 2 / 6 / 8 T added (plus 38.08 / 30.55 / 28.91). The revision-2 ± shifts qualified by the zero floor: 3/7 family +0.01127–0.01222 E_C in the plus variants, unchanged at zero in the minus variants. |
+| 2 | 3/7 caveat in the per-table headers | New header key `conditional_fractions` (3/7, 4/7, 10/7, 11/7 conditional; aliased parents) in all 78 `mu_B*T_*.csv`, written by `build_tables.jl` (constant `CONDITIONAL`) and regenerated. Data rows of all 78 tables, `fractions.csv`, `compressibility.csv` and `steps_energy_error.csv` are byte-identical to the round-2 versions (diff of non-comment lines); file names unchanged. Only headers changed: the new key and the generator hash / repo HEAD in `source`; `sidecar.toml` code hashes updated. |
+| 3 | Convex-envelope wording | Corrected: the global 0–1 chord is the lower convex envelope in all 39 full tables; the per-segment endpoint-chord claim is withdrawn (fails on 26 minus-variant segments). |

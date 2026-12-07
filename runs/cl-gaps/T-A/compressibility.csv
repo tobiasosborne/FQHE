@@ -1,4 +1,4 @@
-# cl-gaps negative compressibility vs dis-screening H4, revision 2 (src/cl-gaps/build_tables.jl sha256=285325dc6558bb10; repo HEAD b33a066 + working copy). Units: slopes E_C per unit nu; h in l_B(B) and nm
+# cl-gaps negative compressibility vs dis-screening H4, revision 2 (src/cl-gaps/build_tables.jl sha256=ca2e677d8b49019f; repo HEAD 0a65599 + working copy). Units: slopes E_C per unit nu; h in l_B(B) and nm
 # C_inputs: input-based lower bound max_k 2(J_k + m_L - m_R)/(h_L + h_R) on -dmu/dnu for ANY table with these energies e(nu_k) and jumps J_k (src/cl-gaps/cl-gaps.jl slope_bound); nu_at = knot attaining it
 # C_table: max(-dmu/dnu) of the delivered table (depends on H-split and the midpoint construction); h_min_*: smallest even-square-grid spacing with F(q_max)/q_max > C, q_max = pi*sqrt(2)/h, square-well F (H4)
 # at kT > 0 dis-screening H5 additionally needs a monotone T=0 mu: every table with C > 0 is refused there on ANY grid

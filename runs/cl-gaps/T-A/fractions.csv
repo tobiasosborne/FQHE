@@ -1,4 +1,4 @@
-# cl-gaps per-field fraction inputs, revision 2 (src/cl-gaps/build_tables.jl sha256=285325dc6558bb10; repo HEAD b33a066 + uncommitted cl-gaps working copy; cl-ed-sphere code and raw at 29019e1). Delta_c in E_C(l_B at B)
+# cl-gaps per-field fraction inputs, revision 2 (src/cl-gaps/build_tables.jl sha256=ca2e677d8b49019f; repo HEAD 0a65599 + uncommitted cl-gaps working copy; cl-ed-sphere code and raw at 29019e1). Delta_c in E_C(l_B at B)
 # sigma_* columns are SYSTEMATIC SENSITIVITIES (model spreads), NOT 1-sigma errors. sigma_total = quadrature of extrapolation spread, w-interpolation, estimator spread, PH-direct spread, LL-mixing sensitivity and (3/7 only) aliased-parent spread
 # sigma_LLmix = kappa*(|LLmix_rel_slope_1_3| + LLmix_rel_slope_spread_1_3)*Delta_c (prescription H-LL, nodes/cl-gaps.md); spread_alias_dropN0_6 = |Delta_c(3/7 without N0=6) - Delta_c|
 # 3/7 (and its conjugate/copies 4/7, 10/7, 11/7) is a CONDITIONAL estimate: every 3/7 parent sector used is aliased (nodes/cl-gaps.md)
