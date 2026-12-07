@@ -1,0 +1,51 @@
+{
+ "format": "fqhe-sample-model",
+ "version": 1,
+ "note": "Closed registry of the frozen sample-model format (node sample-model). Read by src/sample-model/sample_model.py and src/sample-model/SampleModel.jl. Every quantity key ends in the suffix of its SI unit.",
+ "unit_suffixes": {
+  "m": "m",
+  "per_m2": "m^-2",
+  "per_m3": "m^-3",
+  "K": "K",
+  "m2_per_Vs": "m^2 V^-1 s^-1",
+  "J_per_m": "J m^-1",
+  "dimensionless": "1"
+ },
+ "quantities": {
+  "n_e_per_m2": "electron sheet density",
+  "well_width_m": "quantum-well width",
+  "temperature_K": "measurement temperature (carried; the Born/RPA forward model is T = 0)",
+  "mu_B0_m2_per_Vs": "stated zero-field mobility (comparison value, or the calibration target)",
+  "m_star_over_m_e_dimensionless": "band-edge effective mass over the bare electron mass",
+  "epsilon_r_dimensionless": "static relative permittivity",
+  "n_d_total_per_m2": "total ionised remote-donor sheet density (single effective sheet)",
+  "d_s_well_edge_to_donor_sheet_m": "distance from the well edge to the effective donor sheet",
+  "barrier_depth_each_side_m": "depth of the AlGaAs background slab on each side of the well",
+  "bg_AlGaAs_over_GaAs_dimensionless": "background density in the barrier slabs over that in the well",
+  "n_bg_GaAs_per_m3": "background ionised-impurity density in the GaAs well slab",
+  "n_bg_AlGaAs_per_m3": "background ionised-impurity density in the AlGaAs barrier slabs",
+  "roughness_rms_height_m": "interface-roughness rms height Delta",
+  "roughness_correlation_length_m": "interface-roughness correlation length Lambda",
+  "roughness_coupling_J_per_m": "interface-roughness coupling dE/dh"
+ },
+ "always_required": [
+  "n_e_per_m2", "well_width_m", "temperature_K", "m_star_over_m_e_dimensionless", "epsilon_r_dimensionless",
+  "n_d_total_per_m2", "d_s_well_edge_to_donor_sheet_m", "barrier_depth_each_side_m", "bg_AlGaAs_over_GaAs_dimensionless"
+ ],
+ "background_keys": ["n_bg_GaAs_per_m3", "n_bg_AlGaAs_per_m3"],
+ "roughness_keys": ["roughness_rms_height_m", "roughness_correlation_length_m", "roughness_coupling_J_per_m"],
+ "optional": ["mu_B0_m2_per_Vs"],
+ "statuses": ["stated", "modelled", "calibrated"],
+ "background_states": ["pending_calibration", "modelled", "calibrated"],
+ "choices": {
+  "envelope": ["infinite_square_well"],
+  "donor_statistics": ["uncorrelated"],
+  "donor_reduction": ["single_effective_sheet"],
+  "background_geometry": ["well_slab_plus_barrier_slabs_both_sides"],
+  "approximation": ["born_rpa_T0_no_local_field"],
+  "roughness": ["omitted", "included"]
+ },
+ "mechanisms": ["remote", "background", "roughness"],
+ "calibration_fitted_to": ["mu_B0_m2_per_Vs"],
+ "operations": ["build", "calibrate", "scale_background"]
+}

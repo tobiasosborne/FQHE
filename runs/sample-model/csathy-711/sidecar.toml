@@ -1,0 +1,51 @@
+# runs/sample-model/csathy-711: frozen sample models (node sample-model). Each .json is self-describing and hash-checked;
+# this sidecar is an index only. Forward = dis-donors-2 Born/RPA T = 0 through sample_model.forward().
+git_head = "b33a066"
+code = "src/sample-model/build_csathy711.py"
+forward_code_sha256 = "1acb8276963ac5dd844d54ccb286fb464a299ea775e0a9ceb9137a8bd16d0595"
+
+[models.central-pending]
+file = "central-pending.json"
+sha256 = "20e1a00a876e24756c1ace6376960db103c08d2fb0f1a74bb86c72beeabd83c6"
+background_state = "pending_calibration"
+parent_sha256 = ""
+
+[models.central-born-calibrated]
+file = "central-born-calibrated.json"
+sha256 = "a758fe0d5654175c6bd72aa24825cf42f047ba13fa50479455df97456dabaaed"
+background_state = "calibrated"
+parent_sha256 = "20e1a00a876e24756c1ace6376960db103c08d2fb0f1a74bb86c72beeabd83c6"
+n_bg_GaAs_per_m3 = 7.229666142830962e+18
+n_bg_AlGaAs_per_m3 = 1.4459332285661923e+19
+mu_m2_per_Vs = 3500.000000000001
+tau_q_ps = 7.7761769428545335
+
+[models.nbg-x0p5]
+file = "nbg-x0.5.json"
+sha256 = "cf7d1c7f1783decde72cfa027628a53911d74fbbf1d00b36661c311a22dcef5f"
+background_state = "modelled"
+parent_sha256 = "a758fe0d5654175c6bd72aa24825cf42f047ba13fa50479455df97456dabaaed"
+n_bg_GaAs_per_m3 = 3.614833071415481e+18
+n_bg_AlGaAs_per_m3 = 7.229666142830962e+18
+mu_m2_per_Vs = 6445.5758408448855
+tau_q_ps = 7.895062994896942
+
+[models.nbg-x1p25]
+file = "nbg-x1.25.json"
+sha256 = "752dab0d0940afe9919bc59fa632fb4195d82b2813579109212b02529c43f4cc"
+background_state = "modelled"
+parent_sha256 = "a758fe0d5654175c6bd72aa24825cf42f047ba13fa50479455df97456dabaaed"
+n_bg_GaAs_per_m3 = 9.037082678538702e+18
+n_bg_AlGaAs_per_m3 = 1.8074165357077404e+19
+mu_m2_per_Vs = 2849.012261006114
+tau_q_ps = 7.718066547671724
+
+[models.nbg-x2]
+file = "nbg-x2.json"
+sha256 = "ab39f40441e6da69bb6743c72d19b4c26b8e3a08832d030c98ae7b132ad0cdb7"
+background_state = "modelled"
+parent_sha256 = "a758fe0d5654175c6bd72aa24825cf42f047ba13fa50479455df97456dabaaed"
+n_bg_GaAs_per_m3 = 1.4459332285661923e+19
+n_bg_AlGaAs_per_m3 = 2.8918664571323847e+19
+mu_m2_per_Vs = 1828.6466489390466
+tau_q_ps = 7.5488321201776465
