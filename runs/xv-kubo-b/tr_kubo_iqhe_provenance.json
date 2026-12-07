@@ -1,0 +1,35 @@
+{
+  "reference_csv": "runs/tr-kubo/iqhe_short_L256_M1024.csv",
+  "reference_sha256": "d987e0a966bd6d7d920331187a5d0baa724b6c1e39bda9c25677ce20690cc03b",
+  "comparator": "scratch/xv-kubo-b/match_route_b.py",
+  "comparator_sha256": "4097a83813eb626f67061cafac265e1ed86a5a5101094a918bdf1776f7a135f9",
+  "hopping_t": 1.0,
+  "units": {
+    "energy": "t",
+    "conductivity": "e\u00b2/h"
+  },
+  "size": 256,
+  "flux_h_over_e": 0.0625,
+  "box_width_t": 1.2,
+  "temperature_t": 0,
+  "trace_vectors": 4,
+  "disorder_realizations": 2,
+  "orders": [
+    1024
+  ],
+  "scale": "onsite Gershgorin center and 0.98 maximum scaled modulus",
+  "centers_and_halfwidths": [
+    [
+      7.450031680567015e-06,
+      4.693866245759023
+    ],
+    [
+      -1.6068933470725355e-05,
+      4.6938453167205605
+    ]
+  ],
+  "trace_sampling": "independent PCG64 random phases and disorder, periodic torus, zero twist",
+  "independent_engine_head": "9ed38b0",
+  "comparison_recorded_head": "98162c0",
+  "reproduction_source": "src/xv-kubo-b/match_route_b.py"
+}

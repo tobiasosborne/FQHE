@@ -1,0 +1,12 @@
+code = "src/xv-llmix-ed/run.py"
+coefficient_export = "src/xv-llmix-ed/coefficients.jl"
+pair_check = "src/xv-llmix-ed/planar_pair.py"
+curvature_sequence = "src/xv-llmix-ed/curvature.py"
+finite_kappa_bounds = "src/xv-llmix-ed/bounds.py"
+comparison = "src/xv-llmix-ed/compare.py"
+parent_commit = "ef5e24c"
+energy_unit = "dictionary Coulomb energy E_C, neutralized by -N^2 E_C/(2 sqrt(Q))"
+energy_columns_per_particle = "ground energy and ground slope"
+gap = "first excited minus ground at L_z=0 (neutral)"
+kinetic = "n + n(n+1)/(2Q), in units of hbar omega_c, LLL offset removed"
+gaas_kappa_at_10T = 0.83174384516914479

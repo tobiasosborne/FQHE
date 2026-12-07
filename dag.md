@@ -44,11 +44,11 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | sp-transport-theory | What can be derived or proved about stage 3 from the microscopic model | — | accepted (r2) | GPT-6.2 Astra | GPT-6.2 Sol |
 | sp-solver | A clean many-body solver beyond ED/DMRG reach on this laptop, with thickness and LL mixing | — | open (worker running) | Gemini 4 Neon | |
 | **Cross-validation (advisor addition; see `xv.md`)** | | | | | |
-| xv-cheap | Laughlin-wavefunction MC energy and SMA magnetoroton gap (ν=1/3, 1/5), independent of the ED/CF codes | th-gaps, th-pseudopotentials | draft (in review) | GPT-6.2 Sol | Opus 5.5 |
+| xv-cheap | Laughlin-wavefunction MC energy and SMA magnetoroton minimum (ν=1/3, 1/5), independent of the ED/CF codes | th-gaps, th-pseudopotentials | draft (r1 ACCEPT; author fixing minors) | GPT-6.2 Sol | Opus 5.5 |
 | xv-ed-torus-b | Independent torus ED (Python); charge gap from the torus μ-discontinuity vs sphere qp+qh; thickness | th-pseudopotentials, th-gaps; checks cl-ed-torus, cl-ed-sphere* | draft (in review) | GPT-6.2 Sol | Opus 5.5 |
-| xv-kubo-b | Independent non-interacting transport (Python): ED Kubo, Landauer/transfer matrix, Chern numbers; vs tr-kubo | th-cf-transport; checks tr-kubo | open (worker running) | GPT-6.2 Sol | |
+| xv-kubo-b | Independent non-interacting transport (Python): ED Kubo, Landauer/transfer matrix, Chern numbers; vs tr-kubo | th-cf-transport; checks tr-kubo | draft (in review) | GPT-6.2 Sol | Opus 5.5 |
 | xv-tr-local-b | Independent inhomogeneous-transport solver (Python FEM), Hall bar and van der Pauw square; vs tr-local. **Advisor: Route A back end once accepted (critical path)** | th-inhomogeneous-transport; checks tr-local | draft (in review) | GPT-6.2 Sol | Opus 5.5 |
-| xv-llmix-ed | LL mixing two ways in ED: th-llmixing perturbative terms vs multi-LL ED, same sizes and κ | th-llmixing | open (worker running) | GPT-6.2 Sol | |
+| xv-llmix-ed | LL mixing two ways in ED: th-llmixing perturbative terms vs multi-LL ED, same sizes and κ | th-llmixing | draft (in review) | GPT-6.2 Sol | Opus 5.5 |
 | xv-mobility | Zero-field μ and τ_q by direct numerical transport vs the Born formulas, same donor configuration | th-screening; checks dis-donors | open (worker running) | Opus 5.5 | |
 | xv-deriv-screening | Independent re-derivation of the screening functional (not a review) | th-model, th-gaps; compares th-screening, dis-screening | draft (r1 ACCEPT; author fixing minors) | GPT-6.2 Sol | Opus 5.5 |
 | xv-deriv-cf | Independent re-derivation of the CF resistivity rule (not a review) | th-model; compares th-cf-transport | draft (r1 FIX; Opus fixing) | Opus 5.5 | GPT-6.2 Sol |

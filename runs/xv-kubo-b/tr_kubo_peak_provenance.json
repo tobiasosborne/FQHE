@@ -1,0 +1,92 @@
+{
+  "reference_csv": "runs/tr-kubo/sxxpeak_short_L64.csv",
+  "reference_sha256": "18d26bc6b5ffdf33b401e75fc64e3950f31bbc88ac581b720a4c8fdc60f28103",
+  "comparator": "scratch/xv-kubo-b/match_route_b.py",
+  "comparator_sha256": "4097a83813eb626f67061cafac265e1ed86a5a5101094a918bdf1776f7a135f9",
+  "hopping_t": 1.0,
+  "units": {
+    "energy": "t",
+    "conductivity": "e\u00b2/h"
+  },
+  "size": 64,
+  "flux_h_over_e": 0.0625,
+  "box_width_t": 1.2,
+  "temperature_t": 0,
+  "trace_vectors": 1,
+  "disorder_realizations": 16,
+  "orders": [
+    512,
+    1024
+  ],
+  "scale": "onsite Gershgorin center and 0.98 maximum scaled modulus",
+  "centers_and_halfwidths": [
+    [
+      2.6605447932148696e-05,
+      4.693830721128445
+    ],
+    [
+      -7.805485505352205e-05,
+      4.693336095830817
+    ],
+    [
+      -9.281326921872779e-05,
+      4.693756714457351
+    ],
+    [
+      -0.00014431755719535033,
+      4.693652063107914
+    ],
+    [
+      -2.5959060062308303e-05,
+      4.693561796079744
+    ],
+    [
+      0.000553134444330694,
+      4.693259376873964
+    ],
+    [
+      -6.73952037157366e-05,
+      4.693642820210484
+    ],
+    [
+      -0.00013722863755122328,
+      4.693465125265661
+    ],
+    [
+      0.00019525756955468543,
+      4.693628206935163
+    ],
+    [
+      -0.00010181858971913815,
+      4.693703565771263
+    ],
+    [
+      -9.534399028549023e-05,
+      4.693769108567259
+    ],
+    [
+      -1.019902169402398e-05,
+      4.693858582824982
+    ],
+    [
+      -2.9034139066963505e-05,
+      4.69342250948246
+    ],
+    [
+      -0.00015321609837021244,
+      4.693617823933309
+    ],
+    [
+      -0.00032190242949153847,
+      4.693429406349079
+    ],
+    [
+      0.00011160214457689444,
+      4.693616636653615
+    ]
+  ],
+  "trace_sampling": "independent PCG64 random phases and disorder, periodic torus, zero twist",
+  "independent_engine_head": "9ed38b0",
+  "comparison_recorded_head": "98162c0",
+  "reproduction_source": "src/xv-kubo-b/match_route_b.py"
+}

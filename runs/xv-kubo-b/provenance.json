@@ -1,0 +1,27 @@
+{
+  "repository_head": "9ed38b0",
+  "command": "bin/light -- .venv/bin/python -B src/xv-kubo-b/benchmarks.py",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "sha256": {
+    "src/xv-kubo-b/benchmarks.py": "87459ece97341e185af75f1755e1431a5b80ec18029490282eb503deb3d11aa4",
+    "src/xv-kubo-b/landauer.py": "678978b39ba3fd2708ab7b689bd470c2f67bf937e0c15e68667c92c8983c73d4",
+    "src/xv-kubo-b/transport.py": "4a553c268f5b3d8f76d3f9a1a96b60177ecda30f8e7e7ef500255128d268191d"
+  },
+  "units": {
+    "energy": "t",
+    "length": "a",
+    "flux": "h/e per plaquette",
+    "sigma": "e\u00b2/h",
+    "resistance": "h/e\u00b2",
+    "temperature": "zero"
+  },
+  "disorder": "PCG64 independent box draws on sites and plaquettes; flux noise recentered for each geometry",
+  "csv": {
+    "clean": "gap checks against the Diophantine equation",
+    "three_way_kubo": "Bastin, uniform-twist average, Lorentzian HWHM eta_t",
+    "three_way_bar": "matched clean magnetic end leads, field-free 3-site side leads, eta is numerical",
+    "three_way_chern": "FHS seam twist meshes at fixed occupied rank",
+    "born_drude": "Born\u2013Drude against Bastin with scalar disorder only"
+  }
+}
