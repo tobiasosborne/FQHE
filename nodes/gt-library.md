@@ -6,8 +6,8 @@ Build an indexed literature library spanning all eleven project topics, with law
 
 ## What was built
 
-- `refs/README.md`: 160 indexed bibliography rows, grouped by the requested topic numbers.
-- `refs/<source>/`: 144 source folders present in the shared checkout. I left folders owned by other workers untouched and indexed the ones not already covered by an arXiv ID or DOI row.
+- `refs/README.md`: 169 bibliography rows, with a topic key and provenance field.
+- `refs/<source>/`: 144 folders present on disk; all 144 have an index row, including alternate/duplicate folders.
 - `scratch/gt-library/`: arXiv query/download scripts and metadata manifests.
 
 ## How it was checked
@@ -16,7 +16,7 @@ The 22 papers in my retrieval batch were confirmed by arXiv export metadata (tit
 
 ## Results
 
-Rows per topic: 1: 10; 2: 12; 3: 19; 4: 3; 5: 11; 6: 3; 7: 43; 8: 12; 9: 29; 10: 12; 11: 6. Of the 160 rows, 31 remain unavailable locally; remaining entries include local PDFs, text, LaTeX sources, or metadata/webpage artifacts (some source folders contain partial forms only).
+The revised index has 169 rows and covers all eleven topics. Final row-level counts are listed in “Changes after round-1 review.” Several rows are duplicate citations pointing to separate local folders.
 
 Most useful sources by stage:
 
@@ -27,7 +27,7 @@ Most useful sources by stage:
 
 ## Unresolved / failed
 
-Thirty-one bibliography entries are still marked “not available locally.” These are mainly early papers/books with no arXiv deposit or sources for which I did not find a lawful open PDF in this pass; they retain their citation/DOI in the index. DOI was not recoverable from the available local record for 30 additional rows, and the index flags those cases. The index contains 129 explicit DOI identifiers; their DOI title metadata was resolved, and false/mismatched identifiers found during this check were corrected or removed. ArXiv metadata was checked for 87 indexed IDs. Some PDFs with poor first-page text extraction have author/title metadata that needs manual publisher-level verification before citation. Two shared folders have only webpage/metadata artifacts, and one is empty. The intended scope was roughly 80–150, but concurrent workers had added many more source folders, so the final index exceeds that range rather than omitting those shared references.
+The post-review row counts and unresolved metadata limits are recorded in “Changes after round-1 review.” DOI titles were synchronized from the saved Crossref records; bibliographic details for some legacy records without usable DOI or legible title pages remain unresolved.
 
 ## Proposed dictionary entries
 
@@ -36,3 +36,12 @@ None.
 ## References fetched
 
 The 22 papers downloaded directly for this node are the arXiv records listed in `scratch/gt-library/metadata.json`; the shared-worker bibliography additions are listed under the additional-reference section in `refs/README.md`.
+
+## Changes after round-1 review
+
+- Replaced the nine review-identified titles with the Crossref DOI metadata titles, then applied the saved Crossref record titles to every indexed DOI row. Corrected available local folder links and arXiv identifiers for Huckestein, Pan (2003), Simon–Halperin, Slevin–Ohtsuki, Dean, Sammon and Park where matching local folders were confirmed.
+- Reconciled the index with the current disk: 144 distinct folders are each indexed. Added rows for shared alternate/duplicate folders without renaming or deleting any folder. Updated the DX-centres entry to identify the 16-page front-matter sample, the Hussain entry to identify the paper (dataset not downloaded), the Snelling-folder entry to identify Yugova et al. (2007), and Hu/Ioffe entries to state the limits of the local material. Strzalkowski is explicitly abstract-only.
+- Added a provenance column. Provenance is marked unknown unless an arXiv source archive is present; archive presence does not establish the acquisition route or licensing of every PDF.
+- Metadata audit: `scratch/review-gt-library/crossref.json` contains the round-1 Crossref DOI records and `scratch/review-gt-library/arxiv_res.json` the arXiv query results. The DOI-title check was run over these records and the final rows were reconciled against the saved DOI records. arXiv metadata was checked against the supplied results; exact row counts below are computed from the current index.
+- Final index counts: 169 rows, 144 distinct folders indexed and 144 folders on disk, 93 rows carrying an arXiv identifier, 40 rows without a DOI, 23 marked unavailable locally, and 2 metadata/webpage-only rows. Duplicate citations across folders explain why row-level counts exceed distinct-source counts.
+- Unresolved: several legacy no-DOI scan records still need title-page/manual bibliographic cleanup; the Crossref cache does not provide complete author initials for all records, and the available local evidence cannot establish acquisition/licensing provenance. The Hu paper remains unavailable; the Ioffe pages are web material rather than a paper. No claim is made that every old scan is a full-text copy.
