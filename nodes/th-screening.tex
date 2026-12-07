@@ -1,0 +1,727 @@
+\nodehead{th-screening}{Growth-sheet disorder and self-consistent screening}{draft}
+{\texttt{th-model}, dictionary (Fourier convention, subband, gaps and lifetimes);
+\texttt{th-gaps} and \texttt{cl-gaps} for a clean equation of state.
+Source equations appear at the steps that use them.}
+
+\begin{statement}
+For a specified growth profile and charge covariance, Eq.~\eqref{sc:sheet}
+gives the bare disorder spectrum and Eq.~\eqref{sc:rates} gives both zero-field
+lifetimes. At high field the same bare potential enters Eq.~\eqref{sc:functional}.
+Under S8 its minimiser exists and is unique. The interval condition
+\eqref{sc:kkt} locates regions pinned at a fractional filling.
+Eqs.~\eqref{sc:strongper} and \eqref{sc:frac} give, in separate limits of the
+Efros model, a geometric percolation benchmark and an incompressible area
+fraction. All lengths, densities and electron potential energies below are in
+SI (m, $\mathrm m^{-2}$ and J).
+\end{statement}
+
+\subsection*{Hypotheses and their accuracy}
+\hyp{S1}{Static electrostatics and one occupied subband with fixed transverse
+density $\rho_z$ from \texttt{th-model}. Specify the dielectric profile and
+metal boundaries. Closed forms for a sheet use uniform $\epsilon_b=\varepsilon_0
+\varepsilon$ (F/m) and unbounded dielectric. For a single dielectric step the
+relative image amplitude is $|(\epsilon_1-\epsilon_2)/(\epsilon_1+\epsilon_2)|$;
+a nearby metal can produce order-one corrections. Subband admixture is small
+when the off-diagonal disorder energy is small compared with the subband
+splitting. A growth-sheet spacer measured from the well edge must be converted
+to the donor coordinate using the actual well profile.}
+\hyp{S2}{Frozen, stationary charge disorder. The base case has uncorrelated
+singly ionised Poisson donors, with $n_d$ the \emph{charged} areal density.
+Independent Poisson background species have specified valences and depth
+profiles. Independence between layers and sources is used only when their
+spectra are added. Substitutional donor count alone need not give $n_d$.
+A Poisson law fixes all cumulants. For correlated disorder a spectrum suffices
+for Born rates, while nonlinear screening requires configurations or a full law.
+The error from choosing a charge law is sample-dependent.}
+\hyp{S3}{Alternative frozen-charge models require independent information about
+ionisation, cooling, compensation or excess electrons. A pair correlation or
+a signed layer covariance must be specified. Approximate Gaussian statistics
+for a smoothed Poisson sheet require $n_d d^2\gg1$; the normalised third
+cumulant of the smoothed density scales as $(n_d d^2)^{-1/2}$.
+A covariance match alone gives no accuracy guarantee for connectivity.}
+\hyp{S4}{Small smooth interface displacements, first-order subband response,
+and independent random cation occupation for the alloy model below. Errors
+in the interface energy start at second order in displacement for a smooth
+shape response. Step bunching, interface correlations and alloy clustering
+change the spectra. The alloy white-noise limit requires $qa_{\rm lat}\ll1$.
+Use measured or growth-derived roughness/alloy inputs where available;
+unreported amplitudes remain unknown.}
+\hyp{S5}{Zero-field degenerate, isotropic, parabolic 2DEG; static RPA and
+linear response, $T\ll T_F$, $|U_{\rm scr}|\ll E_F$. The polarisation used
+below is exact for noninteracting electrons at $T=0$; using it for the
+irreducible interacting response neglects local-field corrections. RPA has a
+high-density limit ($r_s=1/(a_B^*\sqrt{\pi n})\ll1$); a general GaAs growth
+sheet supplies no uniform error bound. Elastic, scalar, intraband first Born
+scattering, with weak single-impurity scattering and sharp Fermi states
+($k_F v_F\tau_t\gg1$, $\hbar/\tau_q\ll E_F$). Multiple scattering,
+localisation, phonons and inelastic Dingle damping lie outside these lifetimes.}
+\hyp{S6}{For the remote-donor asymptotes use one Poisson sheet, spin degeneracy
+two, one valley, $k_Fd\gg1$, $q_{\rm TF}d\gg1$, and transverse widths
+small compared with $d$. Relative corrections for ideal planes are
+$O((q_{\rm TF}d)^{-1}+(k_Fd)^{-2})$; thickness gives additional
+form-factor corrections at $q\sim d^{-1}$.}
+\hyp{S7}{At fixed $B$ use a clean, neutral-background, local internal energy
+per area $u(n;B)$ (or free energy $f$). Coarse grain the physical density on
+a scale $a$ with $\xi_{\rm mic}\lesssim a\ll L_{\rm var}$, where
+$\xi_{\rm mic}$ includes the LL orbit scale, correlation length and relevant
+quasiparticle/core or composite-fermion orbit size; they can exceed $\ellB$.
+For example, the mean-field orbit estimate for a high-index Jain state
+is $R_c^*\sim\sqrt{2j+1}\sqrt{\hbar/(e|B^*|)}$ for composite-fermion
+level index $j$ and $B^*=B-2s\Phi_0 n$ for $2s$ attached flux quanta.
+It is a scale estimate; a stage-2 defect profile gives a direct size check.
+$L_{\rm var}$ includes the narrowest strip to be resolved. A parabolic
+band and smooth disorder do not ensure this hierarchy. In an isotropic
+analytic gradient expansion the first omitted finite-range term is of order
+$(q\xi_{\rm mic})^2$ in its kernel; its coefficient and the nonlocal
+exchange-correlation energy at strip edges are unknown. Local equilibrium,
+including equilibration of charged defects, is assumed. The gap conversion
+below assumes dilute, unbound, lowest-cost carriers of the specified charge
+on both sides.}
+\hyp{S8}{For the uniqueness theorem, take a finite in-plane periodic area
+$A$, fixed mean $0<\bar n<n_{\max}$, uniform neutraliser $n_0=\bar n$,
+admissible $0\le n\le n_{\max}$, $V_{\rm dis}\in L^2(A)$, and a finite
+continuous convex $u$ on this interval, extended by $+\infty$ outside.
+Use a bounded positive Hartree Fourier multiplier $v(q)>0$ for every
+nonzero mode on this torus. The upper bound specifies the density range
+represented by the input energy function, e.g.\ a fixed set of LLs.
+These are sufficient mathematical conditions; convexity of the local
+neutral-background energy must be checked.}
+\hyp{S9}{Efros benchmarks assume a macroscopic ungated homogeneous medium, a
+single smooth uncorrelated remote sheet, $n_dd^2\gg1$, $T=0$, a single
+isolated chemical-potential jump and effectively metallic response on the
+two adjacent compressible branches. At large gap one uses a single
+carrier sign near each percolation boundary. At small gap one uses the
+Gaussian ideal-screening density, locally straight narrow strips and the
+classical critical-contour picture. Require strip widths greater than
+$\xi_{\rm mic}$ and the metallic screening length. Saddles, finite size,
+tunnelling, other nearby cusps and nonlocal response can change the
+percolation and the relation to measured transport; errors are discussed
+at the corresponding benchmarks.}
+
+\begin{proof}
+\step{1}{1} Projection of Poisson's equation fixes the source and Hartree
+kernels, including their different thickness factors.
+\pf Put $q=|\vq|>0$, $b=e^2/(4\pi\epsilon_b)$ (J\,m), $K=2\pi b$.
+For uniform dielectric the solution to
+$(-\partial_z^2+q^2)G_q=\delta(z-z')/\epsilon_b$ decaying at both ends is
+$G_q=e^{-q|z-z'|}/(2\epsilon_bq)$. The jump of $-\epsilon_b\partial_zG_q$
+is one. A positive donor of valence $Z$ gives an attractive energy for an electron.
+Writing $u_Z(q,z_i)$ for its Fourier amplitude before the in-plane translation,
+\begin{equation}
+ D(q,z_i)=\int\dd z\,\rho_z(z)e^{-q|z-z_i|},\qquad
+ u_Z(q,z_i)=-Z\,\frac{K}{q}D(q,z_i),\qquad
+ v(q)=\frac{K}{q}F(q).
+ \label{sc:proj}
+\end{equation}
+Both Fourier kernels have units J\,m$^2$. The electron samples the potential
+once in $D$ and both electrons are averaged in the dictionary's $F$.
+Ando--Fowler--Stern (AFS), Eqs.~(4.17)--(4.20), (4.25)--(4.27),
+use Gaussian electrostatic units. Their $e^2/\kappa$ corresponds to $b$.
+
+\step{2}{1} For a dielectric stack use the one-dimensional Green function of
+$-\partial_z[\epsilon(z)\partial_z]+\epsilon(z)q^2$, absolute permittivity
+$\epsilon(z)$, RHS $\delta(z-z')$, with specified grounded or decaying
+boundary conditions, continuous potential and the required displacement jump.
+Substitute $-Ze^2\int\rho_zG_q$ and
+$e^2\iint\rho_z(z)G_q(z,z')\rho_z(z')\,\dd z\,\dd z'$ in
+\eqref{sc:proj}, with the first integral over $z$.
+\pf This is the lateral Fourier transform of Gauss's law (S1).
+For zero-thickness planes at $0,d$ and a grounded plane $z=h>d$ in the
+same dielectric, images replace $e^{-qd}$ by $e^{-qd}-e^{-q(2h-d)}$ in
+$u_Z$, and $1$ by $1-e^{-2qh}$ in $F$. Thus the gate affects the bare
+source \emph{and} the Hartree kernel.
+
+\step{1}{2} The connected spectrum specifies the variance per Fourier mode.
+\pf With the dictionary transform, for stationary, centred electron energy
+$U=V_{\rm dis}$,
+\begin{align}
+ \langle U(\vq)U(\vq')^*\rangle&=(2\pi)^2\delta^{(2)}(\vq-\vq')P_U(\vq),
+ & C_U(\vr)&=\int\frac{\dd^2q}{(2\pi)^2}P_U(\vq)e^{\ii\vq\cdot\vr}.
+ \label{sc:spec}
+\end{align}
+On a periodic area $A$, $\langle |U(\vq)|^2\rangle=A P_U(\vq)$ for
+nonzero reciprocal modes. $P_U$ is J$^2$\,m$^2$; $C_U(0)$ is J$^2$.
+The mean electrostatics belongs to confinement; set $U(\mathbf0)=0$ in a
+fixed-number finite sample.
+
+\step{2}{1} For a sheet with pair distribution $g_d(\vr)$ the charge-number
+covariance is $n_d\delta^{(2)}(\vr)+n_d^2[g_d(\vr)-1]$. Consequently,
+\begin{align}
+ S_d(\vq)&=1+n_d\int\dd^2r\,[g_d(\vr)-1]e^{-\ii\vq\cdot\vr},\nonumber\\
+ P_d(\vq)&=n_d S_d(\vq)\frac{K^2}{q^2}|D(q,z_d)|^2
+ \ \xrightarrow[\text{ideal planes}]{\text{Poisson}}\
+ n_d\frac{K^2}{q^2}e^{-2qd}.
+ \label{sc:sheet}
+\end{align}
+\pf The equal-point term counts self-pairs; the other term counts distinct
+pairs with their disconnected part subtracted. Multiply the transformed
+number fluctuation by \eqref{sc:proj}. Here $d=|z_d-z_{\rm e}|$, equal to
+$d_s$ only when the quoted setback refers to the electron plane. A symmetric
+well of width $w$ with a donor sheet $d_s$ from its edge has
+$d=d_s+w/2$; use the full $D$ for a thick layer.
+
+\step{2}{2} For independent depth slices of number density $N_j(z)$
+(m$^{-3}$, species $j$), including a donor slab or backgrounds in well and
+barriers, the contribution is
+\begin{equation}
+ P_{\rm vol}(q)=\sum_j\int \dd z\,N_j(z)|u_{Z_j}(q,z)|^2 .
+ \label{sc:vol}
+\end{equation}
+\pf Poisson variances add (S2). For an ideal electron plane and a uniform
+one-sided donor slab $[d,d+t]$ of areal density $n_d$, the factor
+$n_de^{-2qd}$ in \eqref{sc:sheet} becomes
+$n_de^{-2qd}(1-e^{-2qt})/(2qt)$. For correlated signed charges use instead
+$\iint u_1(q,z)\mathcal C(\vq;z,z')u_1(q,z')^*\dd z\dd z'$, with
+$\mathcal C$ the connected cross-spectrum of signed number densities in
+units of the elementary charge. Discrete layers give the corresponding
+matrix quadratic form. This includes donor--donor, donor--excess-electron
+and interlayer terms. At $q$ resolving the separation within a doping
+well, retain the separate layer form factors.
+
+\step{2}{3} Correlations may appreciably suppress scattering at $q\sim1/d$.
+\pf Pikus--Efros (1989), Secs.~2--3 and Eq.~(3), distinguish frozen and
+equilibrated charge occupations. Efros--Pikus--Samsonidze (1990),
+Eqs.~(2)--(6), (14), give a Poisson reference and alternative charge
+correlators for freeze-out/equilibrium; Buks--Heiblum--Shtrikman (1994),
+Eqs.~(1)--(2) and Fig.~3, investigate tuning DX charge correlations by
+cooling under bias. A distinct S3 example for a compact excess electron
+bound near a doping-well donor is the fitted charge-number spectrum in
+Sammon--Chen--Shklovskii (2018), Eq.~(16),
+\begin{equation}
+ n_d S_d(q)\simeq
+ \frac{(1-f_{\rm occ})N_{\rm site}(q r_{\rm s,d})^2}
+ {(1+qr_{\rm s,d})^2(1-e^{-2qd})^2}.
+ \label{sc:sammon}
+\end{equation}
+Here $N_{\rm site}$ is sheet site density, $f_{\rm occ}$ the occupied
+fraction and $r_{\rm s,d}$ their effective screening radius. The denominator
+includes the electron-plane image in the \emph{preparation} model. Use only
+in its stated regime with independently supplied occupation and radius
+(the authors compare $d\sqrt{N_{\rm site}}=7,9,10$). For $f_{\rm occ}=0$
+use the Poisson law directly. Sammon--Zudov--Shklovskii (2018),
+Eqs.~(13)--(18), distinguish the frozen donor covariance from screening
+of its potential by mobile electrons during measurement. If the donor
+system itself equilibrates during measurement a coupled-layer response
+is needed.
+
+\step{2}{4} The ungated bare sheet has a microscopic smoothing scale $d$ and
+no size-independent potential rms or conventional correlation length.
+\pf In the ideal Poisson limit of \eqref{sc:sheet}, use a sharp infrared
+wave number $q_0$ (e.g.\ $2\pi/L$ as a continuum estimate on a box of
+linear size $L$). Angular integration gives
+\begin{align}
+ \sigma_{U,\rm bare}^2&=\frac{n_dK^2}{2\pi}E_1(2dq_0),
+ & E_1(x)&=\int_x^\infty \frac{e^{-t}}t\,\dd t, \label{sc:rms}\\
+ C_U(0)-C_U(r)&=\frac{n_dK^2}{2\pi}
+ \log\!\frac{2d+\sqrt{4d^2+r^2}}{4d} \qquad(q_0\to0). \label{sc:inc}
+\end{align}
+The rms is the square root; $E_1(x)=-\gamma_{\rm E}-\log x+O(x)$.
+For \eqref{sc:inc} integrate $e^{-2qd}[1-J_0(qr)]/q$ using the Laplace
+transform of $J_0$. Thus the variance of a difference is twice the RHS,
+finite at fixed $r$, growing logarithmically for $d\ll r\ll L$.
+Removing the single zero mode alone does not cure the thermodynamic
+divergence. Gates, finite lateral dimensions, mobile screening or
+$S_d(q)=O(q^\alpha)$ with $\alpha>0$ cut off the infrared contribution in
+different ways. A finite dipole separation can suppress the low-$q$ field
+of a neutral complex. After specifying the stack and charge law the
+general rms and correlation are given by \eqref{sc:spec}.
+For coincident planes a delta-function sheet needs a physical short-distance
+description (subband, lattice/core or spatial averaging).
+
+\step{2}{5} Interface and alloy disorder enter through their own subband
+energy spectra.
+\pf Let $\delta h_j(\vr)$ be a signed displacement of interface $j$ and
+$H_j=\partial E_0/\partial h_j$ (J/m) at fixed external sources, using
+the same confinement model. To first order $U_{\rm ir}=\sum_jH_j\delta h_j$;
+hence $P_{\rm ir}=\sum_{ij}H_iH_jP_{h_i h_j}$. For a single width fluctuation
+with $\langle\delta w(0)\delta w(r)\rangle=\Delta_w^2 e^{-r^2/\Lambda^2}$,
+\begin{align}
+ P_{\rm ir}(q)&=(\partial_w E_0)^2\pi\Delta_w^2\Lambda^2e^{-q^2\Lambda^2/4},
+ & P_{\rm al}(q)&=\int\dd z\,\rho_z(z)^2\,\Omega_0 x(z)[1-x(z)]\,U_a(z)^2 .
+ \label{sc:short}
+\end{align}
+For ideal hard walls $\partial_w E_0=-\pi^2\hbar^2/(m_z w^3)$ with
+transverse mass $m_z$. Rigid common translation then causes no width
+fluctuation. In the alloy formula, $\Omega_0=a_{\rm lat}^3/4$ is the
+volume per cation in zinc blende, $x$ the Al fraction and $U_a$ the
+effective substitution energy contrast (J). Bernoulli occupation gives
+variance $x(1-x)$ per site, hence the 3D delta-correlator with weight
+$\Omega_0 x(1-x)U_a^2$ on envelope scales (S4). Projection gives
+\eqref{sc:short}; barrier alloy scattering depends on wavefunction
+penetration. Gold (1988), Sec.~II A, Eqs.~(1)--(8), gives benchmark
+ideal-well cases. $\Delta_w,\Lambda$ and $U_a$ are inputs, independent of
+the transport trace. A spectrum already including a self-consistent 2DEG
+response must be converted to the external perturbation, or that response
+would be counted twice.
+
+\step{1}{3} Linear screening at $B=0$ fixes both the variance seen by an
+electron and the scattering kernel.
+\pf Let $\Pi=-\delta n/\delta U_{\rm tot}$ be the positive free-gas
+static polarisability, $g$ the total spin/valley degeneracy,
+$k_F=\sqrt{4\pi n/g}$, $D_F=g m^*/(2\pi\hbar^2)$
+in J$^{-1}$m$^{-2}$, and $a_B^*=4\pi\epsilon_b\hbar^2/(m^*e^2)$.
+Counting the occupied Fermi disk gives this $D_F=\partial n/\partial E_F$.
+The $T=0$ 2D static particle--hole integral (AFS, Eq.~(4.30)) gives
+\[
+ \Pi_0(q)=D_F
+ \begin{cases}
+ 1,&q\le 2k_F,\\
+ 1-\sqrt{1-(2k_F/q)^2},&q>2k_F .
+ \end{cases}
+\]
+Solving $\delta n=-\Pi_0(U+v\,\delta n)$ yields, at nonzero $q$,
+\begin{equation}
+ \epsilon_{\rm el}(q)=1+v(q)\Pi_0(q),\qquad
+ U_{\rm scr}(\vq)=U(\vq)/\epsilon_{\rm el}(q),\qquad
+ P_{\rm scr}(\vq)=P_U(\vq)/|\epsilon_{\rm el}(q)|^2,\qquad
+ q_{\rm TF}=K D_F=g/a_B^* .
+ \label{sc:rpa}
+\end{equation}
+In a uniform dielectric and for $q\le2k_F$ this denominator is
+$1+q_{\rm TF}F(q)/q$, as in AFS Eq.~(4.31). It applies to each external
+scalar subband energy perturbation within S5. Stack boundaries enter through
+$v$ and $U$, not through an additional dielectric prefactor.
+
+\step{2}{1} Linear screening produces a finite rms and a measurable lateral
+scale even on an infinite plane.
+\pf For an ideal Poisson sheet in the all-$q$ Thomas--Fermi model, set
+$x=2q_{\rm TF}d$. Direct integration of
+$q e^{-2qd}/(q+q_{\rm TF})^2$ gives
+\begin{equation}
+ \sigma_{U,\rm TF}^2=\frac{n_d K^2}{2\pi}
+ \big[(1+x)e^x E_1(x)-1\big].
+ \label{sc:rmstf}
+\end{equation}
+For exact static RPA integrate \eqref{sc:rpa} using the full $\Pi_0$;
+the two prescriptions agree on all Fermi-circle scattering modes.
+Under S6, $P_{\rm scr}\simeq n_d e^{-2qd}/D_F^2$ and
+\begin{equation}
+ \sigma_{U,\rm scr}^2\simeq \frac{n_d}{8\pi d^2D_F^2},\qquad
+ \frac{C_{\rm scr}(r)}{C_{\rm scr}(0)}
+ \simeq\left[1+\frac{r^2}{4d^2}\right]^{-3/2},\qquad
+ r_{1/2}=2d\sqrt{2^{2/3}-1}.
+ \label{sc:corr}
+\end{equation}
+Differentiate the Laplace transform of $J_0$ to evaluate the transform of
+$e^{-2qd}$. Here $r_{1/2}$ denotes the half-height radius of the limiting
+covariance. The shape and radius refer to the smooth long-wavelength
+approximation, at distances of order $d$. For a different geometry or
+spectrum use \eqref{sc:spec} with a stated definition of correlation length.
+
+\step{2}{2} For isotropic disorder the exact first-Born rate at $E_F$ is
+\begin{align}
+ \frac1{\tau_a}&=\frac{m^*}{2\pi\hbar^3}\int_0^{2\pi}\dd\theta\,
+ P_{\rm scr}\big(2k_F|\sin(\theta/2)|\big)\,w_a(\theta)
+ \nonumber\\
+ &=\frac{m^*}{\pi\hbar^3k_F}\int_0^{2k_F}
+ \frac{P_{\rm scr}(q)\,\widetilde w_a(q)\,\dd q}
+ {\sqrt{1-(q/2k_F)^2}},\qquad
+ \begin{array}{ll}
+ w_q=1,&\widetilde w_q=1,\\
+ w_t=1-\cos\theta,&\widetilde w_t=q^2/(2k_F^2).
+ \end{array}
+ \label{sc:rates}
+\end{align}
+\pf Normalised plane waves give
+$\langle|\langle\vk'|U_{\rm scr}|\vk\rangle|^2\rangle
+=P_{\rm scr}(\vk'-\vk)/A$. In the golden rule multiply by
+$(2\pi/\hbar)A\,\dd^2k'/(2\pi)^2\,\delta(E_{k'}-E_F)$.
+The radial integral is $m^*/\hbar^2$. No final spin sum multiplies
+a spin-conserving rate for a given initial spin. The first angular harmonic
+of the linearised collision operator relaxes current with weight
+$1-\cos\theta$; loss of a momentum eigenstate has weight one. Folding the
+two halves of the circle gives the second line. Units are s$^{-1}$.
+Das Sarma--Stern (1985), Eq.~(3) and its 2D specialisation at Fig.~2;
+Gold (1988), Eqs.~(11),(16); Hwang--Das Sarma (2008), Eq.~(1).
+For independent sources insert their summed spectra; anisotropic spectra
+require the directional collision operator for transport.
+
+\step{2}{3} Remote-donor and background contributions follow without a new
+disorder normalisation.
+\pf For \eqref{sc:rates} use, separately,
+\begin{equation}
+ P_{d,{\rm scr}}=\frac{n_d S_d K^2|D(q,z_d)|^2}{[q+q_{\rm TF}F(q)]^2},
+ \qquad
+ P_{{\rm bg},{\rm scr}}=
+ \frac{K^2\sum_jZ_j^2\int N_j(z)|D(q,z)|^2\dd z}
+ {[q+q_{\rm TF}F(q)]^2}
+ \label{sc:rates-input}
+\end{equation}
+in the uniform dielectric. Under S6, use $\int_0^\infty e^{-2qd}\dd q=1/(2d)$
+and $\int_0^\infty q^2 e^{-2qd}\dd q=1/(4d^3)$ in \eqref{sc:rates}.
+Then
+\begin{align}
+ \frac1{\tau_q}&\simeq\frac{m^* n_d}{2\pi\hbar^3D_F^2 k_Fd},&
+ \frac1{\tau_t}&\simeq\frac{m^* n_d}{8\pi\hbar^3D_F^2 (k_Fd)^3},\nonumber\\
+ \mu&\simeq\frac{8e}{\pi\hbar}\frac{(k_Fd)^3}{n_d},&
+ \frac{\tau_t}{\tau_q}&\simeq4(k_Fd)^2,\qquad
+ \frac{\sigma_{xx}(0)}{e^2/h}\simeq16\frac{n}{n_d}(k_Fd)^3 .
+ \label{sc:mob}
+\end{align}
+The measured mobility is in m$^2$/(V\,s). The additional $n$ in the last
+expression comes from $\sigma_{xx}=ne\mu$. The coefficients agree with
+Sammon--Zudov--Shklovskii, Eqs.~(5)--(6), where their $n$ denotes the
+single donor-layer density, and $d_w$ is the centre setback. Two equivalent
+independent sheets double the rates for the same density \emph{per sheet}.
+As another check, a constant $P_{\rm scr}=P_0$ yields
+$\tau_t^{-1}=\tau_q^{-1}=m^*P_0/\hbar^3$.
+
+\step{2}{4} A uniform background extending infinitely far above and below an
+ideal electron plane gives a singular Born quantum rate even with 2DEG
+screening.
+\pf For a finite uniform background on $[-H,H]$ the numerator depth
+integral in \eqref{sc:rates-input} is $N_{\rm bg}(1-e^{-2qH})/q$
+for $Z=1$. At finite $H$ it tends to $2HN_{\rm bg}$; at infinite $H$ the
+quantum-rate integrand scales as $1/q$ at small $q$. The transport weight
+makes the transport integral finite. The same issue arises for one infinite
+half-space with half the coefficient. Use physical layer depths, electrostatic
+boundaries, independent compensating-charge information or a finite-size
+spectrum; a self-consistent lifetime treatment would be an extra model.
+Sammon--Zudov--Shklovskii, Eqs.~(24)--(29), display the divergence and
+a doping-well image cutoff. A numerical lower quadrature limit has no
+physical meaning by itself.
+
+\step{1}{4} At high field the clean thermodynamic variable for the local
+screening problem is the electron chemical potential.
+\pf At fixed $B$ set $n_\star=\nu_\star/(2\pi\ellB^2)$, e.g.\
+$\nu_\star=p/q_\star$ in lowest terms ($q_\star$ is a denominator).
+Convert an energy per electron to an energy per area by multiplication by
+$n$, at the same $B$, thickness, spin and neutralisation prescription.
+Uniform kinetic/Zeeman terms may be included consistently;
+a term affine in $n$ at fixed mean only shifts the multiplier.
+For an isolated incompressible phase define
+\begin{equation}
+ \mu_\pm=u'_\pm(n_\star;B),\qquad
+ \Delta_\mu=\mu_+-\mu_->0,\qquad
+ \Delta_\mu=\frac{e}{|e^*|}\Delta_c
+ \quad\text{for one elementary pair species as in S7.}
+ \label{sc:jump}
+\end{equation}
+One added electron creates $e/|e^*|$ dilute quasielectrons in charge
+balance, one removed electron the same number of quasiholes.
+The sum of their one-sided energy costs cancels a reference chemical
+potential and gives the last identity. For Laughlin $1/m$ the multiplier
+is $m$; for unequal carrier charges or bound complexes minimise energy
+per added/removed charge separately. Use the actual slopes when available.
+A downward point on the energy graph means the cusp lies below the chord
+joining nearby points on opposite sides in the convex example. Its leading
+singular term after an affine term is $+\Delta_\mu|n-n_\star|/2$. A literal negative
+absolute-value cusp has the opposite derivative jump. See Pikus--Efros
+(1993), Eqs.~(2)--(3), with Eq.~(2) corrected by their 1994 erratum.
+
+\step{2}{1} On a smooth branch write $K_B=\partial_n^2 u(\bar n;B)$
+(J\,m$^2$); the intrinsic $\partial n/\partial\mu=1/K_B$ where invertible.
+Then, on stable modes,
+\begin{equation}
+ \delta n(\vq)=-\frac{U(\vq)}{K_B+v(q)},\qquad
+ U_{\rm tot}(\vq)=\frac{K_B}{K_B+v(q)}U(\vq).
+ \label{sc:blin}
+\end{equation}
+\pf Differentiate the stationarity condition below around the clean
+homogeneous density. Linear stability requires $K_B+v(q)>0$ on retained
+modes. For $|K_B|\ll v(q)$ the required charge is
+$\delta n\simeq-U/v$ (well-screened limit). This requires room on that
+branch for the resulting density change. When $\bar n$ lies in a cusp,
+the zero-temperature electron compressibility at chemical potentials
+strictly inside its gap vanishes. This thermodynamic statement concerns
+$q\to0$; finite-wavevector virtual polarisation is outside the local
+model. At $\bar n=n_\star$, the uniform solution minimises the functional
+under S8 exactly when
+\begin{equation}
+ {\rm ess\,sup}\,U-{\rm ess\,inf}\,U\ \le\ \Delta_\mu .
+ \label{sc:osc}
+\end{equation}
+Indeed, the intersection over position of the intervals
+$[\mu_-+U,\mu_++U]$ must contain a constant. Once the bare energy span
+exceeds the jump, the homogeneous pinned solution fails and the
+redistribution is nonlinear. On a compressible branch the relevant
+threshold is encountering a branch boundary, which depends on detuning
+and screened density response. A comparison of a single bare rms with
+a pair-creation gap cannot implement either criterion.
+
+\step{1}{5} The nonlinear screening problem has a variational form. With
+$v(\vr)$ the inverse transform of the repulsive kernel, the energy in J is
+\begin{align}
+ {\cal E}[n]={}&\int_A \big[u(n(\vr);B)+n(\vr)V_{\rm dis}(\vr)\big]\dd^2r
+ \nonumber\\
+ &+\frac12\int_A\!\!\int_A
+ [n(\vr)-n_0]v(\vr-\vr')[n(\vr')-n_0]\,\dd^2r\,\dd^2r',
+ \qquad A^{-1}\int_A n=\bar n .
+ \label{sc:functional}
+\end{align}
+\pf The external charge contributes a one-particle energy, and Poisson's
+equation gives a positive electrostatic self-energy with pair factor $1/2$.
+The neutral, clean $u$ contains exchange and correlation and excludes this
+macroscopic direct term. Use the same electrostatic convention in both
+terms. The $V_{\rm dis}$ in \eqref{sc:functional} is \emph{bare with
+respect to the mobile 2DEG}; inserting its $B=0$ screened version would
+screen twice. $n$ denotes physical coarse-grained sheet density. A calculation
+in LL guiding-centre density instead has to insert the dictionary's LL
+form factor on each physical density leg (one for a source, two for
+Hartree), with compatible local energy and variables. In the smooth limit
+it tends to one with corrections of order $(2n_{\rm LL}+1)q^2\ellB^2$.
+Pikus--Efros (1993), Eqs.~(36),(B1), give the isolated symmetric cusp as
+a special case in a chemical-potential ensemble.
+
+\step{2}{1} Under S8 there exists exactly one minimiser, up to sets of
+measure zero.
+\pf The admissible set is nonempty (constant $\bar n$), convex, bounded
+in $L^2(A)$ and weakly closed. The pointwise interval gives a norm-closed
+convex set, and total mass is a continuous linear functional. Reflexivity
+gives a weakly convergent subsequence of any minimising sequence. The
+integral of the extended $u$ is weakly lower semicontinuous by convexity
+and norm lower semicontinuity. For the latter, take an almost-everywhere
+convergent subsequence and apply Fatou after a constant lower bound.
+The external term is weakly continuous. The Hartree term equals
+$(2A)^{-1}\sum_{\vq\ne0}v(q)|\delta n(\vq)|^2$ with $\delta n=n-n_0$;
+it is a nonnegative weakly lower semicontinuous quadratic form (supremum
+of finite partial sums). Thus the weak limit attains the infimum.
+Two distinct equal-mean densities differ on a nonzero Fourier mode,
+giving strict convexity of the Hartree term on the constraint. Two
+different minimisers would have a midpoint of lower total energy.
+
+\step{2}{2} Let $\Phi=V_{\rm dis}+v*(n-n_0)$ be the total local electron
+potential energy. The necessary and sufficient pointwise condition is
+\begin{equation}
+ \lambda-\Phi(\vr)\in\partial\widetilde u(n(\vr);B)\quad\text{a.e.},
+ \qquad \widetilde u=u+I_{[0,n_{\max}]},\qquad \int_A n=A\bar n .
+ \label{sc:kkt}
+\end{equation}
+Here $I$ is zero on its interval and $+\infty$ outside.
+\pf The minimum energy as a function of mean density is convex and finite
+on $(0,n_{\max})$, so it has a supporting slope $A\lambda$ there.
+The constrained solution minimises $\mathcal E-\lambda\int n$ over the whole
+box (the zero-mode convention is fixed throughout). The differentiable
+part has derivative $\Phi-\lambda$ in $L^2$. The remaining subgradient
+inequality is pointwise. Test a replacement by a constant density on
+arbitrary measurable subsets, first for a countable dense set of densities
+and then by continuity. Conversely, integrate the pointwise supporting-line
+inequalities and add the nonnegative Hartree energy of a trial density
+difference. Its term proportional to $\lambda$ vanishes at fixed mass.
+This proves sufficiency as well as necessity. The density is unique even
+if the allowed $\lambda$ is an interval.
+
+\step{2}{3} For $0<n<n_{\max}$ on a differentiable branch,
+$u'(n)+\Phi=\lambda$. At $n_\star$ pinning requires
+$\mu_-\le\lambda-\Phi\le\mu_+$. Strict interior values force $n=n_\star$
+by monotonicity of convex slopes. At $n=0$, $\lambda-\Phi\le u'_+(0)$,
+and at $n_{\max}$ it is $\ge u'_-(n_{\max})$.
+\pf These are the subdifferentials in \eqref{sc:kkt}. At an endpoint
+of the chemical-potential interval, an affine adjacent branch can share
+the same supporting slope. Use the solved density to measure pinned area.
+If $\Phi$ is continuous, a strict interior value gives a neighbourhood
+of pinned filling. A cusp permits regions of positive area; the existence
+of a cusp alone prescribes neither their area nor their connectivity.
+
+\step{2}{4} Stability of a charged heterostructure is a condition on its
+\emph{full} energy. S8 needs a separate check on the supplied clean energy.
+\pf Holding background fixed while changing a local density costs the
+Hartree term. A sequence of independently neutralised, homogeneous clean
+states used by stage 2 changes that background with $n$. Its internal
+inverse compressibility can be negative, e.g.\ the corrected
+$-|n-n_\star|^{3/2}$ correlation term of Pikus--Efros (1993/1994),
+Eq.~(2), or Efros--Pikus--Burnett (1993), Eqs.~(15)--(16).
+General equilibrium convexity under macroscopic mixing of neutral additive
+phases does not imply convexity of this subtracted function for a gate
+at fixed charge environment. On a given finite density grid a sufficient
+extension is that $u(n)+M n^2/2$ be convex and the smallest eigenvalue of
+the Hartree operator on mean-zero variations (with area-weighted inner
+product) exceed $M$. Subtract the quadratic and apply the same strict
+convexity argument. A continuous energy on the finite grid always attains
+a minimum on the compact mass-constrained box; uniqueness is then
+conditional. In the continuum $v(q)\to0$ at large $q$: negative local
+curvature can favour structure below the averaging scale. A microscopic
+nonlocal energy, specified coarse graining or a justified relaxed
+functional is then required. Replacing $u$ by its convex envelope is a
+new physical model; it can change the gaps and local map.
+
+\step{2}{5} At specified $T$ substitute the clean Helmholtz free-energy
+density $f(n,T;B)$ for $u$ everywhere, once for each physical contribution.
+\pf Fixed $A,\bar n,T,B$ selects the Helmholtz ensemble; the Hartree and
+external configurational energies have the same form. Under the same
+convexity hypotheses existence and uniqueness still follow. A smooth
+$f$ gives $\partial_n f+\Phi=\lambda$ in the interior, and thermal
+quasiparticles generally round the $T=0$ steps. Report a susceptibility
+or a declared filling tolerance at finite $T$ if a low-compressibility area
+is required. Using the zero-temperature pair gap alone does not determine
+$f$ or the thermal area fraction.
+
+\step{1}{6} The Efros criteria compare two independent quantities, the
+charge available to screen a local fluctuation and the chemical-potential
+jump relative to the disorder energy on the setback scale.
+\pf In S9 the density $N$ for perfect screening (metal everywhere) obeys
+$N(\vq)=e^{-qd}\delta n_d(\vq)$ for $\vq\ne0$, with mean $\bar n$.
+By \eqref{sc:sheet} its continuum variance and the energy scale per
+logarithmic band of bare wavelengths are
+\begin{equation}
+ \sigma_N^2=\frac{n_d}{8\pi d^2},\qquad
+ W_d=b\sqrt{n_d},\qquad
+ \eta=\frac{(\bar n-n_\star)d}{\sqrt{n_d}},\qquad
+ \gamma=\frac{\Delta_\mu}{W_d}.
+ \label{sc:scales}
+\end{equation}
+$W_d$ is in J; \eqref{sc:rms} has coefficient $2\pi W_d^2$.
+Thus $W_d$ is independent of $d$ for this sheet while the required
+density modulation decreases as $1/d$. If the density distance to the
+nearest branch edge greatly exceeds $\sigma_N$ and $|K_B|\ll v(1/d)$,
+typical fluctuations are well screened. Near the edge this approximation
+would require the wrong sign of excess carrier in part of the plane.
+On a patch of linear size $R\gtrsim d$ the uncompensated Poisson number
+is of order $\sqrt{n_d}R$. A density $n_{\rm avail}$ of one carrier sign
+expressed in \emph{electron-density units} can compensate it on lengths
+$R\gtrsim R_{\rm nl}\sim\sqrt{n_d}/n_{\rm avail}$. This scaling applies
+while that sign dominates; both signs occur close to midgap.
+Efros (1992), Eqs.~(8)--(12); Pikus--Efros (1993), Eqs.~(5)--(9),(38).
+
+\step{2}{1} In the \emph{large-gap} classical smooth-sheet model,
+$\gamma\gg1$, the numerical one-sign percolation criterion at a branch
+edge is
+\begin{equation}
+ n_{\rm avail,p}\simeq 0.11\,\sqrt{n_d}/d,\qquad
+ n_{\rm avail,c}\simeq 0.42\,\sqrt{n_d}/d .
+ \label{sc:strongper}
+\end{equation}
+\pf Efros--Pikus--Burnett (1993), Eq.~(12) and Sec.~III C, locate the
+metallic percolation loss at the first number; Efros (1999), Sec.~II A,
+Eqs.~(1)--(4) and adjoining text, distinguishes the second, a crossover
+marking breakdown of near-perfect linear screening. Coming from a
+compressible branch, metallic regions cease spanning below the first
+density and the incompressible background spans on the dilute side.
+Near midgap almost all the area is pinned in this limit, apart from puddles.
+For an isolated symmetric jump with metallic flanks the corresponding
+geometric interval is approximately $|\bar n-n_\star|\lesssim
+0.11\sqrt{n_d}/d$ (full width $0.22\sqrt{n_d}/d$). This transfers the
+one-level calculation to a fractional cusp only under S9, neglecting
+minority carriers at its edges. The values are numerical model benchmarks,
+not universal critical constants or measured Hall plateau widths.
+
+\step{2}{2} In the \emph{narrow-gap} regime $\gamma\ll1$, two signs of
+compressible puddle coexist, separated by strips around $N(\vr)=n_\star$.
+In a uniform embedded dielectric the full strip width $l$ and ensemble
+incompressible area fraction near the critical density are
+\begin{align}
+ l^2(\vr)&\simeq \frac{4\Delta_\mu}{\pi^2 b\,|\nabla N(\vr)|},
+ \qquad l_{\rm typ}\sim d\sqrt{\gamma}, \label{sc:strip}\\
+ Q_\star(\bar n)&\simeq
+ 2(3/\pi^5)^{1/4}\Gamma(5/4)\,\sqrt{\gamma}\,
+  \exp[-4\pi\eta^2].
+ \label{sc:frac}
+\end{align}
+\pf Pikus--Efros (1993), Eqs.~(4),(13),(19), give the embedded
+straight-strip result and its disorder average. Chklovskii--Shklovskii--Glazman
+(1992), Eq.~(20), solve the half-space edge problem, whose width squared
+has half the embedded coefficient for the boundary conditions used there.
+To verify the averaging, the coarea formula gives
+$Q_\star\simeq\langle \delta(N-n_\star)|\nabla N|l\rangle$.
+For the stationary isotropic Gaussian field in S9, $N$ and its gradient
+are independent (their covariance is the derivative at zero of an even
+function), and each Cartesian component of $\nabla N$ has variance
+$s_g^2=3n_d/(32\pi d^4)$ by the spectrum used in \eqref{sc:scales}.
+The Rayleigh gradient satisfies
+$\langle|\nabla N|^{1/2}\rangle=(2s_g^2)^{1/4}\Gamma(5/4)$.
+Multiplying by the Gaussian density with variance $\sigma_N^2$ yields
+\eqref{sc:frac}, equivalent to Efros (1999), Eq.~(6). At zero detuning
+the coefficient is $0.57$ to two significant digits; e.g.\
+$Q_\star\simeq0.36$ at $\gamma=0.4$.
+Pikus--Efros (1993), Fig.~2 and Sec.~III B, compare near-centre
+area fractions at this gap with simulation (reported numerical accuracy
+about $10\%$); agreement deteriorates in the tails and agreement for
+area does not imply agreement for thermodynamic density of states.
+
+\step{2}{3} In this narrow-gap model, the critical level of the
+sign-symmetric ideal-screening field is the mean in the classical
+percolation picture. Tuning $\bar n$ through $n_\star$ then places the
+pinned strips on the critical network even if $Q_\star\ll1$. To
+resolve these strips requires, in order of magnitude,
+$\gamma\gg (\xi_{\rm eff}/d)^2$ with
+$\xi_{\rm eff}$ the larger of the microscopic resolution and metallic
+screening length. Combined with \eqref{sc:strip} this shows where the
+classical narrow-strip argument loses its length-scale hierarchy.
+\pf A strip follows a level line of the ideal screening density in S9.
+The critical-contour identification is the geometric assumption in
+Pikus--Efros (1993), introduction and Eq.~(4), and Efros (1992), Fig.~4
+and discussion after Eq.~(12). A one-point fraction counts strip area
+but does not decide which strips join at saddles. No universal finite
+narrow-gap interval or critical area fraction follows from
+\eqref{sc:frac}. For arbitrary $\gamma$, samples, correlated dopants
+or several cusps, compute $Q_\star=A^{-1}\int\mathbf{1}_{n(\vr)=n_\star}\dd^2r$
+and test connected spanning (wrapping on a torus) for the minimiser of
+\eqref{sc:functional}. For a random ensemble specify the geometry,
+crossing probability, ensemble and size extrapolation. This is a
+geometric observable; deriving $R_{xx},R_{xy}$ also requires transport
+and localisation physics.
+
+\qedstep{1} \pf Equations \eqref{sc:proj}--\eqref{sc:short} construct the
+growth-sheet perturbation, \eqref{sc:rates} determines its metallic
+scattering rates, and \eqref{sc:functional}--\eqref{sc:kkt} give the
+fixed-density screened state. The area and connectivity results use the
+additional limits in S9.
+\end{proof}
+
+\begin{remark}
+A numerical normalisation check uses one ideal Poisson sheet with $k_Fd=20$,
+$q_{\rm TF}d=100$. Direct angular quadrature of \eqref{sc:rates}, after
+dividing out the common rate factor $m^*n_d/(2\pi\hbar^3 D_F^2)$,
+gives $0.04951495$ (quantum) and $0.00003036771$ (transport).
+The resulting $\tau_t/\tau_q=1630.51$ is $1.91\%$ above the large-setback
+limit $1600$. At $k_Fd=50$, $q_{\rm TF}d=1000$ the difference is
+$0.187\%$. These are dimensionless model checks. A sample mobility and
+a filling map require a specified sample charge law and, for the latter,
+the clean energy as a function of density.
+\end{remark}
+
+\subsection*{References fetched}
+The following are local full-text copies used for equation checks. Names below
+are directories under \texttt{refs/}; each has \texttt{paper.pdf}.
+The four arXiv directories also contain the source download.
+\begin{itemize}
+\item Ando--Fowler--Stern, Rev.\ Mod.\ Phys.\ 54, 437 (1982),
+\texttt{ando-1982-electronic-properties} (existing).
+Chklovskii--Shklovskii--Glazman, Phys.\ Rev.\ B 46, 4026 (1992),
+\texttt{chklovskii-1992-edge} (existing).
+\item Das Sarma--Stern, Phys.\ Rev.\ B 32, 8442 (1985),
+\texttt{dassarma-1985-lifetimes}. Gold, Phys.\ Rev.\ B 38, 10798 (1988),
+\texttt{gold-1988-scattering}.
+\item Pikus--Efros, Sov.\ Phys.\ JETP 69, 558 (1989),
+\texttt{pikus-1989-impurities}. Efros--Pikus--Samsonidze, Phys.\ Rev.\ B 41,
+8295 (1990), \texttt{efros-1990-donor-correlations}.
+\item Efros, Phys.\ Rev.\ B 45, 11354 (1992),
+\texttt{efros-1992-fractional-screening}. Efros--Pikus--Burnett, Phys.\
+Rev.\ B 47, 2233 (1993), \texttt{efros-1993-density-states}.
+\item Pikus--Efros, Phys.\ Rev.\ B 47, 16395 (1993),
+\texttt{pikus-1993-magnetocapacitance}. Erratum, Phys.\ Rev.\ B 50, 5020
+(1994), \texttt{pikus-1994-erratum}.
+\item Buks--Heiblum--Shtrikman, Phys.\ Rev.\ B 49, 14790 (1994),
+\texttt{buks-1994-correlated}. Efros, arXiv:cond-mat/9905368,
+\texttt{efros-1999-electrostatics-cond-mat-9905368}.
+\item Hwang--Das Sarma, Phys.\ Rev.\ B 77, 235437 (2008),
+\texttt{hwang-2008-mobility-0804.4684}.
+Sammon--Zudov--Shklovskii, Phys.\ Rev.\ Materials 2, 064604 (2018),
+\texttt{sammon-2018-mobility-1804.06936}.
+\item Sammon--Chen--Shklovskii, Phys.\ Rev.\ Materials 2, 104001 (2018),
+\texttt{sammon-2018-excess-1807.04827}.
+\end{itemize}
+Full text of Efros, Solid State Commun.\ 65, 1281 (1988), 67, 1019 (1988)
+and 70, 253 (1989), was unavailable from the publisher and open-copy search.
+The equation-level checks above use the local 1989--1999 primary papers.
+Davies's textbook was available only as a publisher preview and supplies
+no equation here.
+
+\subsection*{Proposed dictionary entries}
+\begin{description}
+\item[Disorder spectrum $P_U(\vq)$.] Connected electron potential-energy
+spectral density normalised by \eqref{sc:spec} (J$^2$\,m$^2$);
+$S_d$ is the dimensionless structure factor of the ionised donor point process.
+\item[Donor form factor $D(q,z_i)$ and setback $d$.] Single-subband average
+in \eqref{sc:proj}; $d$ measures donor-to-electron-plane separation (m).
+Record the physical origin of the growth-sheet $d_s$.
+\item[Electron chemical-potential jump $\Delta_\mu$.] Right minus left
+derivative of clean energy per area with respect to electron density at
+fixed $B$ (J), related to the elementary pair gap by \eqref{sc:jump}
+under its charge-counting hypothesis.
+\item[Ideal screening fluctuations and pinned area.] $\sigma_N$ (m$^{-2}$)
+is the rms sheet charge in electron-number units required for perfect
+screening, $W_d$ (J) is the Efros disorder energy scale, and $Q_\star$ is
+the area fraction pinned at $n_\star$ at $T=0$. Specify the full charge
+ensemble and the connectivity criterion for any percolation claim.
+\end{description}
