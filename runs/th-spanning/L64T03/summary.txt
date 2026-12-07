@@ -1,0 +1,53 @@
+
+==== L64T03: 4 seeds, h⁻¹ ∈ [0.5, 1.0, 2.0, 4.0] ====
+Outermost wrapping window edges (any-direction wrap), mean ± s.e. over seeds with a window;
+Δ = edge(h) − edge(finest h) for the same seed (finest h⁻¹ = 4.0)
+ adj    h⁻¹  nwin       ν_on          ±       Q_on          ±      ν_off          ±      Q_off          ±  #mult
+   4    0.5     4    0.31422    0.00254     0.3412     0.0250    0.35138    0.00188     0.3588     0.0205      0
+   4      1     4    0.31421    0.00256     0.3412     0.0246    0.35146    0.00192     0.3565     0.0222      0
+   4      2     4    0.31422    0.00255     0.3424     0.0245    0.35145    0.00191     0.3575     0.0216      0
+   4      4     4    0.31422    0.00255     0.3423     0.0246    0.35145    0.00192     0.3575     0.0217      0
+   8    0.5     4    0.31415    0.00259     0.3405     0.0254    0.35152    0.00186     0.3555     0.0211      0
+   8      1     4    0.31421    0.00256     0.3412     0.0246    0.35146    0.00192     0.3564     0.0221      0
+   8      2     4    0.31422    0.00255     0.3424     0.0245    0.35145    0.00191     0.3574     0.0216      0
+   8      4     4    0.31422    0.00255     0.3423     0.0246    0.35145    0.00192     0.3574     0.0216      0
+Paired (same seed) shifts relative to h⁻¹ = 4.0: mean, max|·| of Δν_on, Δν_off, ΔQ_on, ΔQ_off
+  adj 4 h⁻¹ 0.5  n= 4  Δν_on -0.00001 (max 0.00008)  Δν_off -0.00006 (max 0.00019)  ΔQ_on -0.0011 (max 0.0028)  ΔQ_off +0.0013 (max 0.0048)
+  adj 4 h⁻¹ 1    n= 4  Δν_on -0.00001 (max 0.00004)  Δν_off +0.00001 (max 0.00005)  ΔQ_on -0.0010 (max 0.0022)  ΔQ_off -0.0010 (max 0.0022)
+  adj 4 h⁻¹ 2    n= 4  Δν_on +0.00000 (max 0.00001)  Δν_off +0.00000 (max 0.00001)  ΔQ_on +0.0001 (max 0.0007)  ΔQ_off -0.0001 (max 0.0003)
+  adj 8 h⁻¹ 0.5  n= 4  Δν_on -0.00008 (max 0.00026)  Δν_off +0.00008 (max 0.00021)  ΔQ_on -0.0018 (max 0.0043)  ΔQ_off -0.0020 (max 0.0073)
+  adj 8 h⁻¹ 1    n= 4  Δν_on -0.00001 (max 0.00004)  Δν_off +0.00001 (max 0.00005)  ΔQ_on -0.0010 (max 0.0022)  ΔQ_off -0.0010 (max 0.0021)
+  adj 8 h⁻¹ 2    n= 4  Δν_on +0.00000 (max 0.00001)  Δν_off +0.00000 (max 0.00001)  ΔQ_on +0.0001 (max 0.0007)  ΔQ_off -0.0000 (max 0.0003)
+4- vs 8-adjacency bracket: mean and max over seeds of ν_on(4) − ν_on(8), ν_off(8) − ν_off(4)
+  h⁻¹ 0.5  n= 4  on: mean 0.00007 max 0.00029 | off: mean 0.00014 max 0.00029 | seeds with any difference 3
+  h⁻¹ 1    n= 4  on: mean 0.00000 max 0.00000 | off: mean 0.00000 max 0.00001 | seeds with any difference 1
+  h⁻¹ 2    n= 4  on: mean 0.00000 max 0.00000 | off: mean 0.00000 max 0.00000 | seeds with any difference 1
+  h⁻¹ 4    n= 4  on: mean 0.00000 max 0.00000 | off: mean 0.00000 max 0.00000 | seeds with any difference 2
+Crossing probability P_any (4 / 8) and Q⋆ on the scan grid:
+  h⁻¹=0.5: 0.306:0.00/0.00 Q0.193  0.310:0.25/0.25 Q0.254  0.314:0.50/0.50 Q0.321  0.318:0.75/0.75 Q0.371  0.320:0.75/0.75 Q0.394  0.322:1.00/1.00 Q0.414  0.326:1.00/1.00 Q0.454  0.330:1.00/1.00 Q0.485  0.333:1.00/1.00 Q0.498  0.334:1.00/1.00 Q0.495  0.338:1.00/1.00 Q0.495  0.342:1.00/1.00 Q0.485  0.346:1.00/1.00 Q0.452  0.350:0.50/0.50 Q0.382  0.354:0.25/0.25 Q0.308  0.358:0.00/0.00 Q0.246
+  h⁻¹=1.0: 0.320:0.75/0.75 Q0.394  0.333:1.00/1.00 Q0.497
+  h⁻¹=2.0: 0.320:0.75/0.75 Q0.394  0.333:1.00/1.00 Q0.497
+  h⁻¹=4.0: 0.320:0.75/0.75 Q0.394  0.333:1.00/1.00 Q0.497
+Ensemble wrapping window: median ν_on, ν_off (P_wrap = 1/2 crossings); P_wrap at ν̄ = 1/3
+  adj 4 h⁻¹ 0.5  seeds  4 (with window  4): median ν_on 0.31363, median ν_off 0.35101, P_wrap(1/3) 1.000
+  adj 4 h⁻¹ 1    seeds  4 (with window  4): median ν_on 0.31360, median ν_off 0.35113, P_wrap(1/3) 1.000
+  adj 4 h⁻¹ 2    seeds  4 (with window  4): median ν_on 0.31362, median ν_off 0.35114, P_wrap(1/3) 1.000
+  adj 4 h⁻¹ 4    seeds  4 (with window  4): median ν_on 0.31362, median ν_off 0.35114, P_wrap(1/3) 1.000
+  adj 8 h⁻¹ 0.5  seeds  4 (with window  4): median ν_on 0.31363, median ν_off 0.35124, P_wrap(1/3) 1.000
+  adj 8 h⁻¹ 1    seeds  4 (with window  4): median ν_on 0.31360, median ν_off 0.35114, P_wrap(1/3) 1.000
+  adj 8 h⁻¹ 2    seeds  4 (with window  4): median ν_on 0.31362, median ν_off 0.35114, P_wrap(1/3) 1.000
+  adj 8 h⁻¹ 4    seeds  4 (with window  4): median ν_on 0.31362, median ν_off 0.35114, P_wrap(1/3) 1.000
+Q⋆ at fixed ν̄ (mean ± s.e. over seeds) and paired shift vs finest h:
+  ν̄=0.3000 h⁻¹=0.5  n= 4 Q=0.11768 ± 0.03224   ΔQ(paired) mean +0.00067 max|·| 0.00282
+  ν̄=0.3000 h⁻¹=1    n= 4 Q=0.11749 ± 0.03258   ΔQ(paired) mean +0.00049 max|·| 0.00185
+  ν̄=0.3000 h⁻¹=2    n= 4 Q=0.11699 ± 0.03227   ΔQ(paired) mean -0.00002 max|·| 0.00009
+  ν̄=0.3000 h⁻¹=4    n= 4 Q=0.11700 ± 0.03224   ΔQ(paired) mean +0.00000 max|·| 0.00000
+  ν̄=0.3200 h⁻¹=0.5  n= 4 Q=0.39355 ± 0.01606   ΔQ(paired) mean -0.00053 max|·| 0.00507
+  ν̄=0.3200 h⁻¹=1    n= 4 Q=0.39435 ± 0.01612   ΔQ(paired) mean +0.00026 max|·| 0.00116
+  ν̄=0.3200 h⁻¹=2    n= 4 Q=0.39442 ± 0.01597   ΔQ(paired) mean +0.00034 max|·| 0.00067
+  ν̄=0.3200 h⁻¹=4    n= 4 Q=0.39409 ± 0.01606   ΔQ(paired) mean +0.00000 max|·| 0.00000
+  ν̄=0.3333 h⁻¹=0.5  n= 4 Q=0.49805 ± 0.03631   ΔQ(paired) mean +0.00057 max|·| 0.00267
+  ν̄=0.3333 h⁻¹=1    n= 4 Q=0.49738 ± 0.03682   ΔQ(paired) mean -0.00010 max|·| 0.00276
+  ν̄=0.3333 h⁻¹=2    n= 4 Q=0.49728 ± 0.03721   ΔQ(paired) mean -0.00019 max|·| 0.00069
+  ν̄=0.3333 h⁻¹=4    n= 4 Q=0.49747 ± 0.03725   ΔQ(paired) mean +0.00000 max|·| 0.00000
+solver: 656 solves, max residual 9.99e-08 E_C, cold restarts 16

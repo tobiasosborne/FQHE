@@ -68,7 +68,6 @@ additive. "Wraps" below means wraps in x or y (`wraps_any`); x and y are recorde
   mean of the bracket ends;
 - crossing probability P_wrap(ν̄) = ensemble mean of W over realisations.
 
-(Results, checks and unresolved items below; filled as runs finish.)
 
 ## What was built
 
@@ -91,6 +90,8 @@ additive. "Wraps" below means wraps in x or y (`wraps_any`); x and y are recorde
   all runs and tests include a read-only snapshot of its committed draft **d9849c0**
   (`scratch/th-spanning/dis-screening@d9849c0/`, recreated by this script). Nothing in
   dis-screening's directory was edited.
+- `src/th-spanning/figure.jl` — `runs/th-spanning/th-spanning.png` (four panels: Q⋆ vs h; paired
+  shifts vs h; ensemble wrapping probability vs ν̄ for L = 32, 64, 128; Q⋆ at the edges vs h).
 - `test/th-spanning/runtests.jl` — 1330 tests, 46 s on 2 threads.
 
 **Model used for the runs (synthetic/demo; stated so no one mistakes it for a sample).**
@@ -140,13 +141,20 @@ Checks of the numerics in the runs:
   0.004 would be missed on the coarsest grid; the fixed-ν̄ consistency check found no
   inconsistency (any warnings are listed under Results).
 
-## Results (T = 0, SYNTHETIC gap Δ = 0.05 E_C at ν_f = 1/3; 16 donor realisations per cell)
+## Results
+
+Sections 1–4 and 6: T = 0, SYNTHETIC gap Δ = 0.05 E_C at ν_f = 1/3, 16 donor realisations per
+cell (4 at the finest grids of section 6). Section 5: Δ = 0.02 E_C. Section 7: T = 0.3 K.
 
 Runs: `runs/th-spanning/<tag>/` with `scan_s<seed>_h<1/h>.csv` (every solve: ν̄, Q⋆, clusters and
 wrap flags under 4/8, residual, iterations), `edges_*.csv` (bisection brackets), `summary_*.csv`
 (from `analyse.jl`), `sidecar_*.toml` (parameters, code path, commit). Cells: L = 32, 64, 128 ℓ_B
-(233, 466, 932 nm = 2.9, 5.8, 11.7 d). All solves converged (residual ≤ 1.0e-7 E_C; L32 2969,
-L64 2952, L128 2397 solves; a failed warm start fell back to a cold start 114 / 74 / 53 times).
+(233, 466, 932 nm = 2.9, 5.8, 11.7 d). All solves converged (residual ≤ 1.0e-7 E_C; L32 3101,
+L64 3132, L128 2397, L64g02 1460, L64T03 656 solves; a failed warm start fell back to a cold start
+134 / 83 / 53 / 35 / 16 times). Tables in sections 1–3 for L = 64 use h = ℓ/4 (16 realisations) as
+the reference; the `summary_paired.csv` / `summary_Qfixed.csv` files of `L64` and `L32` now pair
+against the finest grid (h = ℓ/8 resp. ℓ/16, 4 realisations), and `summary.txt` in each run
+directory is the full printed analysis.
 No fixed-ν̄/edge-list inconsistency was reported. Every realisation, at every h, had exactly one
 wrapping window in ν̄ ∈ [0.29, 0.378] (no realisation with several windows). Errors: "± s.e." is
 the standard error over the 16 realisations; the discretisation error is estimated separately by
@@ -248,3 +256,121 @@ Same picture: paired edge shifts vs h = ℓ/4 (4-adj) max 1.5e-4, 3e-5, 2e-5 at 
 | 0.02 | 0.32517 ± 0.0020 | 0.34117 ± 0.0012 | 0.0160 | 0.290 ± 0.021 | 0.298 ± 0.022 |
 
 Q⋆ at wrapping depends on the gap: it is not a universal percolation number for this model.
+
+### 6. Finest grids: L = 64 at h = ℓ/8 and L = 32 at h = ℓ/16 (seeds 1–4, N = 512)
+
+- L = 64, seeds 1–4, mean Q⋆ at h = 2ℓ … ℓ/8: ν̄ = 1/3: 0.3396, 0.3563, 0.3643, 0.3675,
+  **0.3685** (successive-difference ratios 2.1, 2.5, 3.3); ν̄ = 0.32: 0.3088 … 0.3302 (ratios 1.6,
+  2.9, 3.3); ν̄ = 0.30: 0.0674 … 0.0728 (1.6, 2.9, 3.4). Paired edge shifts vs h = ℓ/8 (4-adj):
+  max 1e-4 (2ℓ), 9e-5 (ℓ), 2e-5 (ℓ/2), 1e-5 (ℓ/4); 4/8 bracket at ℓ/8: max ≤ 1e-5.
+- L = 32, seeds 1–4, mean Q⋆(1/3) at h = 2ℓ … ℓ/16: 0.7227, 0.7466, 0.7555, 0.7595, 0.7603,
+  **0.7605** (last change 2.7e-4); ν̄ = 0.32: last change 8.6e-5. Paired edge shifts between ℓ/8
+  and ℓ/16: < 4e-6 (at the bisection resolution); 4/8 bracket at ℓ/16: < 4e-6 in all 4.
+
+The approach to the limit is consistent with order ≈ 2 at the finest spacings for Q⋆ and with
+the edges having converged to the bisection resolution.
+
+### 7. T = 0.3 K with the margin convention (L = 64, seeds 1–4, m = 3; tag `L64T03`)
+
+kT = 0.0259 meV = 1.62e-3 E_C (Δ/kT = 31); dis-screening's H5 thermal smoothing; pinned set by the
+margin convention of the Definition. Edges converge as at T = 0 (paired max shifts vs h = ℓ/4:
+≤ 2e-4 at 2ℓ, ≤ 5e-5 at ℓ, ≤ 1e-5 at ℓ/2; 4/8 bracket ≤ 1e-5 from h = ℓ on). **Q⋆ converges much
+faster than at T = 0**: paired |ΔQ⋆| ≤ 3e-3 already at h = 2ℓ and ≤ 7e-4 at ℓ/2 (vs 2e-2 and 3e-3
+at T = 0), presumably because the T > 0 density has no exact-pinning kinks, so w is smooth and the
+set is a sublevel set of a smooth function (not tested further). But the convention changes the
+answer substantially: for the same four realisations at h = ℓ/4,
+
+| | ν_on | ν_off | Q⋆(1/3) | Q⋆ at onset / offset |
+|---|---|---|---|---|
+| T = 0, exact pinning | 0.31983 | 0.34350 | 0.368 | 0.326 / 0.378 |
+| T = 0.3 K, margin 3kT | 0.31422 ± 0.0026 | 0.35145 ± 0.0019 | 0.497 ± 0.037 | 0.342 / 0.358 |
+
+The T > 0 "incompressible" set is larger and wraps over a wider ν̄ window. Its dependence on the
+margin m was not scanned (only m = 3); dis-screening already showed that m = 0 is meaningless at
+T > 0. Any T > 0 connectivity statement is therefore a statement about the convention.
+
+## What this does and does not mean
+
+1. **Well posed on the grid, and stable under refinement.** With exact pinning (T = 0) and a
+   declared adjacency, whether the pinned set wraps at a given ν̄ is a well-defined property of
+   the unique discrete minimiser. For this (synthetic) model it is **insensitive to h**: the ν̄ at
+   which wrapping switches on/off moves by ≤ 2e-4 between h = 2ℓ_B and the finest grid, and by
+   ≲ 1e-5 between the two finest grids (window width ≈ 0.014–0.021). The 4- vs 8-adjacency
+   choice matters only inside ν̄-intervals that shrink with h (max 1.1e-3 at 2ℓ → < 5e-6 at ℓ/8).
+   **Verdict: the wrapping transition points converge as h → 0 in every case run (3 cell sizes,
+   2 gaps, T = 0 and the T > 0 convention), and the 4/8 bracket closes. Q⋆ at wrapping also
+   converges, but slowly at T = 0 (order ≈ 1 → 2; ~1e-3 accuracy needs h ≲ ℓ/4 at L = 32).**
+2. **Why plausibly (a proposal, not proved).** The local electrochemical potential
+   w(r) = λ − ψ(r) − V_dis(r) is unchanged by altering n on a null set (ψ is an integral of n),
+   and is continuous for bounded n and smooth V_dis. P_w = {r : μ⁻ ≤ w(r) ≤ μ⁺} is then a
+   canonical closed representative of the pinned set, equal to {n = n⋆} up to the level sets
+   {w = μ±}. Its wrapping can change only when a saddle value of w crosses μ⁻ or μ⁺, which for
+   generic disorder happens at isolated ν̄ — the edges found here, where (and only where) the
+   diagonal-contact convention matters. This would answer th-screening's round-2 objection by
+   defining continuum connectivity through w rather than n, for all ν̄ except isolated edge
+   values. **Not shown here:** continuity of w under th-screening's S8 hypotheses, genericity
+   of the saddles, and convergence of the discrete w to the continuum one. It is offered to the
+   advisor as a candidate, nothing more.
+3. **Not physics below ℓ_B.** dis-screening's H1 (local density) fails for structure on scales
+   ≲ ℓ_B. The h → 0 limit is a property of the discretised Thomas–Fermi model, not of electrons.
+   At the physically sensible resolution h ≈ ℓ_B the edges are already within ~1e-4 of the limit
+   and Q⋆ within ~0.01–0.02 (depending on L).
+4. **Connectivity is not transport.** That the pinned set winds around the torus does not give
+   ρ_xx or ρ_xy. The transport observable is what tr-local computes from the conductivity field
+   built from ν(r) (or w(r)); at T > 0 the incompressible regions conduct by activation, strips of
+   width ~ℓ_B are outside the local-density model, and on a Hall bar the relevant event is a
+   connection between specific contacts, not winding on a torus. No plateau width, R_xx minimum
+   or "percolation threshold of the QHE" is implied by anything here.
+5. **Synthetic and finite.** The gap (0.05 or 0.02 E_C), the energy function and the donor model
+   are placeholders; the window positions, Q⋆ values and Q⋆-at-wrapping numbers do not transfer
+   to any GaAs sample. Q⋆ at wrapping is not universal (depends on the gap, the cell and the
+   realisation, s.d. ≈ 0.06–0.09), so it cannot replace a transport calculation.
+
+## Unresolved / failed
+
+- **No thermodynamic limit.** Q⋆(1/3) = 0.70, 0.43, 0.33 and the wrapping window move with
+  L = 32, 64, 128 ℓ_B without saturating; the realisation spread of the edges grows with L. No
+  infinite-system threshold or Q⋆_c is claimed. A larger cell (L ≥ 256 ℓ_B at h ≤ ℓ/2, N ≥ 512,
+  several dozen realisations) would be a heavy job; not run.
+- **Compute rule.** The heavy queue held ~18 jobs when this started, so the campaign
+  (`src/th-spanning/campaign.sh`) ran as seven consecutive `bin/light` runs (2 threads, < 1 GB
+  each) from 11:19 to 13:07 on 2026-12-07; the longest single run (L128) took 35 min. This
+  exceeds the "~10 min" heavy threshold of CLAUDE.md per run; stated here plainly. No heavy job
+  was submitted.
+- **Coverage of the edge search.** Only the coarsest grid is scanned (step 0.004 in ν̄); finer
+  grids re-bracket the coarser grid's edges and check three fixed ν̄. A new window narrower than
+  0.004, or one appearing only at fine h away from the fixed points, would be missed. None was
+  indicated by the consistency check.
+- **Scope.** One fraction (1/3), one synthetic jump shape (two sizes), one donor model,
+  T > 0 only at 0.3 K with margin 3kT and 4 realisations; L = 64 at h = ℓ/8 and L = 32 at
+  h = ℓ/16 only for 4 realisations.
+- **Pinned code version.** All results use dis-screening at commit d9849c0. Its working tree is
+  being revised (e.g. `pinned_mask` default tolerance, a `criterion` argument to
+  `incompressible_mask`, new certification code). Not re-run with the revised version.
+- **Observation for dis-screening (d9849c0):** `prox_mean!` threw "no convergence" for a
+  warm start ν0 = (previous solution) + 5e-3 (scratch probe). `scan.jl` catches this and restarts
+  cold; cold restarts: L32 134, L64 83, L128 53, L64g02 35, L64T03 16 (out of 656–3132 solves per
+  tag); all solves converged.
+- **dis-donors not used** (under round-1 fix); dis-screening's own exact point-donor generator was
+  used with the same physical parameters as its demo.
+- The continuum proposal in "What this means", item 2, is unproven.
+
+## Proposed dictionary entries
+
+- **Pinned set on a grid, P_h(ν̄).** For an incompressible filling ν_f of the energy function and
+  the unique minimiser ν^(h) of dis-screening's discretised functional on the N × N periodic grid
+  (h = L/N): P_h = {i : ν_i^(h) = ν_f} at T = 0. At T > 0: the margin convention
+  {i : w_i ∈ [μ⁻ + m kT, μ⁺ − m kT]}, m stated (default 3). Q⋆_h = |P_h|/N².
+- **Adjacency (declared).** 4-adjacency (edge neighbours) or 8-adjacency (edge and corner
+  neighbours) on the periodic grid; every connectivity statement names one.
+- **Wrapping.** A set on the periodic grid wraps in x (y) if one of its clusters contains a
+  closed lattice path with non-zero winding number in x (y). "Wraps" = in x or y.
+- **Wrapping window, ν_on, ν_off.** For one realisation and cell: the interval of mean filling ν̄
+  over which P_h(ν̄) wraps; ν_on and ν_off are its lower and upper edges.
+
+## References fetched
+
+None. No literature result is used as input. The square-lattice site-percolation threshold 0.5927
+is the value given in the task brief (used only in a test); 1 − 0.5927 for 8-adjacency rests on
+matching-lattice duality, checked here exhaustively on small rectangles but not cited to a source
+in `refs/`.

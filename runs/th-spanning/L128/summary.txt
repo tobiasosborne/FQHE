@@ -1,0 +1,42 @@
+
+==== L128: 16 seeds, h⁻¹ ∈ [0.5, 1.0, 2.0] ====
+Outermost wrapping window edges (any-direction wrap), mean ± s.e. over seeds with a window;
+Δ = edge(h) − edge(finest h) for the same seed (finest h⁻¹ = 2.0)
+ adj    h⁻¹  nwin       ν_on          ±       Q_on          ±      ν_off          ±      Q_off          ±  #mult
+   4    0.5    16    0.32043    0.00183     0.2756     0.0170    0.34339    0.00169     0.2891     0.0129      0
+   4      1    16    0.32043    0.00182     0.2876     0.0177    0.34338    0.00169     0.3024     0.0133      0
+   4      2    16    0.32043    0.00182     0.2936     0.0179    0.34336    0.00169     0.3088     0.0136      0
+   8    0.5    16    0.32023    0.00181     0.2741     0.0168    0.34361    0.00169     0.2866     0.0127      0
+   8      1    16    0.32035    0.00181     0.2872     0.0176    0.34351    0.00169     0.3011     0.0132      0
+   8      2    16    0.32040    0.00182     0.2933     0.0179    0.34341    0.00169     0.3084     0.0135      0
+Paired (same seed) shifts relative to h⁻¹ = 2.0: mean, max|·| of Δν_on, Δν_off, ΔQ_on, ΔQ_off
+  adj 4 h⁻¹ 0.5  n=16  Δν_on +0.00000 (max 0.00021)  Δν_off +0.00002 (max 0.00015)  ΔQ_on -0.0179 (max 0.0251)  ΔQ_off -0.0197 (max 0.0249)
+  adj 4 h⁻¹ 1    n=16  Δν_on -0.00000 (max 0.00006)  Δν_off +0.00001 (max 0.00007)  ΔQ_on -0.0060 (max 0.0076)  ΔQ_off -0.0064 (max 0.0089)
+  adj 8 h⁻¹ 0.5  n=16  Δν_on -0.00017 (max 0.00087)  Δν_off +0.00020 (max 0.00072)  ΔQ_on -0.0192 (max 0.0268)  ΔQ_off -0.0218 (max 0.0307)
+  adj 8 h⁻¹ 1    n=16  Δν_on -0.00004 (max 0.00017)  Δν_off +0.00010 (max 0.00025)  ΔQ_on -0.0061 (max 0.0081)  ΔQ_off -0.0073 (max 0.0110)
+4- vs 8-adjacency bracket: mean and max over seeds of ν_on(4) − ν_on(8), ν_off(8) − ν_off(4)
+  h⁻¹ 0.5  n=16  on: mean 0.00021 max 0.00075 | off: mean 0.00023 max 0.00088 | seeds with any difference 14
+  h⁻¹ 1    n=16  on: mean 0.00007 max 0.00027 | off: mean 0.00014 max 0.00040 | seeds with any difference 16
+  h⁻¹ 2    n=16  on: mean 0.00003 max 0.00009 | off: mean 0.00005 max 0.00016 | seeds with any difference 16
+Crossing probability P_any (4 / 8) and Q⋆ on the scan grid:
+  h⁻¹=0.5: 0.306:0.06/0.06 Q0.137  0.310:0.06/0.06 Q0.165  0.314:0.19/0.19 Q0.198  0.318:0.31/0.31 Q0.232  0.320:0.38/0.44 Q0.249  0.322:0.56/0.56 Q0.266  0.326:0.75/0.75 Q0.291  0.330:0.94/0.94 Q0.302  0.333:0.94/0.94 Q0.301  0.334:0.94/0.94 Q0.301  0.338:0.81/0.81 Q0.295  0.342:0.50/0.56 Q0.282  0.346:0.38/0.38 Q0.262  0.350:0.19/0.19 Q0.234  0.354:0.00/0.06 Q0.204  0.358:0.00/0.00 Q0.171
+  h⁻¹=1.0: 0.320:0.44/0.44 Q0.261  0.333:0.94/0.94 Q0.315
+  h⁻¹=2.0: 0.320:0.44/0.44 Q0.266  0.333:0.94/0.94 Q0.321
+Ensemble wrapping window: median ν_on, ν_off (P_wrap = 1/2 crossings); P_wrap at ν̄ = 1/3
+  adj 4 h⁻¹ 0.5  seeds 16 (with window 16): median ν_on 0.32051, median ν_off 0.34190, P_wrap(1/3) 0.938
+  adj 4 h⁻¹ 1    seeds 16 (with window 16): median ν_on 0.32056, median ν_off 0.34190, P_wrap(1/3) 0.938
+  adj 4 h⁻¹ 2    seeds 16 (with window 16): median ν_on 0.32056, median ν_off 0.34190, P_wrap(1/3) 0.938
+  adj 8 h⁻¹ 0.5  seeds 16 (with window 16): median ν_on 0.32037, median ν_off 0.34226, P_wrap(1/3) 0.938
+  adj 8 h⁻¹ 1    seeds 16 (with window 16): median ν_on 0.32052, median ν_off 0.34201, P_wrap(1/3) 0.938
+  adj 8 h⁻¹ 2    seeds 16 (with window 16): median ν_on 0.32053, median ν_off 0.34194, P_wrap(1/3) 0.938
+Q⋆ at fixed ν̄ (mean ± s.e. over seeds) and paired shift vs finest h:
+  ν̄=0.3000 h⁻¹=0.5  n=16 Q=0.09692 ± 0.00925   ΔQ(paired) mean -0.00696 max|·| 0.01248
+  ν̄=0.3000 h⁻¹=1    n=16 Q=0.10164 ± 0.00960   ΔQ(paired) mean -0.00225 max|·| 0.00398
+  ν̄=0.3000 h⁻¹=2    n=16 Q=0.10389 ± 0.00978   ΔQ(paired) mean +0.00000 max|·| 0.00000
+  ν̄=0.3200 h⁻¹=0.5  n=16 Q=0.24924 ± 0.01147   ΔQ(paired) mean -0.01699 max|·| 0.02066
+  ν̄=0.3200 h⁻¹=1    n=16 Q=0.26062 ± 0.01170   ΔQ(paired) mean -0.00560 max|·| 0.00670
+  ν̄=0.3200 h⁻¹=2    n=16 Q=0.26623 ± 0.01187   ΔQ(paired) mean +0.00000 max|·| 0.00000
+  ν̄=0.3333 h⁻¹=0.5  n=16 Q=0.30064 ± 0.01655   ΔQ(paired) mean -0.02079 max|·| 0.02682
+  ν̄=0.3333 h⁻¹=1    n=16 Q=0.31456 ± 0.01713   ΔQ(paired) mean -0.00688 max|·| 0.00926
+  ν̄=0.3333 h⁻¹=2    n=16 Q=0.32144 ± 0.01743   ΔQ(paired) mean +0.00000 max|·| 0.00000
+solver: 2397 solves, max residual 1.00e-07 E_C, cold restarts 53
