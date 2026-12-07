@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Serialised queue for heavy jobs on the shared laptop.
+# usage: bin/heavy <label> <max-GB> <threads> -- <command ...>
+# Runs one heavy job at a time (flock on .heavy.lock), under a memory cap (systemd scope),
+# with JULIA_NUM_THREADS / OPENBLAS_NUM_THREADS / OMP_NUM_THREADS set to <threads> (max 10).
+# Log: runs/logs/heavy-<label>.log ; queue history: runs/logs/heavy-queue.log
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ $# -lt 5 || "$4" != "--" ]]; then
+  echo "usage: bin/heavy <label> <max-GB> <threads> -- <command ...>" >&2; exit 2; fi
+label="$1"; gb="$2"; th="$3"; shift 4
+(( gb <= 26 )) || { echo "max-GB must be <= 26" >&2; exit 2; }
+(( th >= 1 && th <= 10 )) || { echo "threads must be 1..10" >&2; exit 2; }
+mkdir -p "$ROOT/runs/logs"
+log="$ROOT/runs/logs/heavy-$label.log"
+q="$ROOT/runs/logs/heavy-queue.log"
+echo "$(date -Is) QUEUED  $label ${gb}G ${th}t pid=$$ :: $*" >> "$q"
+exec 9>"$ROOT/.heavy.lock"
+flock 9
+echo "$(date -Is) START   $label" >> "$q"
+start=$(date +%s)
+set +e
+{
+  echo "# heavy job $label started $(date -Is) in $(pwd), commit $(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null)"
+  echo "# cmd: $*"
+  JULIA_NUM_THREADS="$th" OPENBLAS_NUM_THREADS="$th" OMP_NUM_THREADS="$th" MKL_NUM_THREADS="$th" \
+    systemd-run --user --scope -q -p MemoryMax="${gb}G" -p MemorySwapMax=0 -- "$@"
+} >> "$log" 2>&1
+rc=$?
+set -e
+echo "# exit $rc after $(( $(date +%s) - start )) s" >> "$log"
+echo "$(date -Is) END     $label rc=$rc $(( $(date +%s) - start ))s" >> "$q"
+exit $rc

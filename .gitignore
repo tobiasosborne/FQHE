@@ -1,13 +1,28 @@
-Manifest.toml
-*.pdf
-*.png
-*.jpg
-.playwright-cli/
-.claude/
+# literature payloads (copyright, size); refs/README.md is the tracked index
+refs/*
+!refs/README.md
+
+# environments, locks, scratch
+.venv/
+.heavy.lock
+.pkg.lock
+/scratch/
 __pycache__/
 *.pyc
 
-# Session cookies (sensitive, machine-specific)
-sources/.aps-cookies.json
-node_modules/
-package*.json
+# LaTeX build products (PDFs of dictionary, nodes/main, summary are tracked)
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+# heavy-job logs stay local; runs/ data files are tracked unless large
+runs/logs/
+runs/**/*.jld2
+runs/**/*.h5
+runs/**/large/

@@ -1,0 +1,133 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{microtype,enumitem}
+\usepackage[hidelinks]{hyperref}
+\input{nodes/macros}
+\title{Dictionary, version 1}
+\author{}\date{2026-12-07}
+\begin{document}\maketitle
+Every symbol, definition, unit and sign convention used by the nodes, the code and the summary is
+stated here once. Nodes use these entries and do not redefine them; a node that needs a new or
+changed entry proposes it at the end of its file and the orchestrator merges it. Changing an entry
+means checking everything that uses it. Numerical material constants appear only in
+\texttt{data/materials/} with their sources; this file names them.
+
+\section{Units, charges, fields}
+\begin{description}[leftmargin=1.2em]
+\item[SI throughout.] Formulas are in SI units. $e>0$ is the elementary charge; the electron charge
+is $-e$. $h=2\pi\hbar$. $\varepsilon_0$ is the vacuum permittivity, $\mu_B=e\hbar/(2m_e)$ the Bohr
+magneton, $m_e$ the bare electron mass.
+\item[Coordinates and field.] The electron layer is the plane $z=\text{const}$ with growth
+direction $z$ pointing from the substrate towards the surface (so donors in a single
+heterojunction lie at larger $z$ than the electrons). The field is $\mathbf B=B\hat z$; $B>0$
+unless stated, and $B$ means this signed component. $\mathbf B=\nabla\times\vA$.
+\item[Kinetic momentum.] For charge $-e$: $\bm\pi=\vp+e\vA(\vr)$, with
+$[\pi_x,\pi_y]=-\ii\hbar eB$.
+\item[Gauges.] Symmetric gauge $\vA=\tfrac B2(-y,x,0)$; Landau gauge $\vA=(0,Bx,0)$ (momentum
+$\hbar k_y$ conserved). A node that uses another gauge says so.
+\item[Magnetic length, cyclotron energy.] $\ellB=\sqrt{\hbar/(eB)}$; $\omega_c=eB/m^*$; Landau
+levels $E_n=\hw(n+\tfrac12)$, $n=0,1,\dots$ (LL index $n$; LLL $=$ lowest Landau level, $n=0$).
+\item[Material constants (symbols only).] $m^*$ band mass, $\varepsilon$ relative static dielectric
+constant (of GaAs unless stated), $g^*$ effective $g$-factor (negative in bulk GaAs; its sign and
+value with source in \texttt{data/materials/}). Zeeman term $\tfrac12 g^*\mu_B B\sigma_z$ per
+electron, $\sigma_z=\pm1$; Zeeman energy $E_Z=\abs{g^*}\mu_B B$.
+\item[Coulomb energy scale.] $\EC=e^2/(4\pi\varepsilon\varepsilon_0\ellB)$. \textbf{Energies in
+nodes and code are in units of $\EC$ unless stated}; lengths in units of $\ellB$.
+\item[LL-mixing parameter.] $\kappa=\EC/(\hw)$ (dimensionless; $\propto B^{-1/2}$).
+\item[Filling factor.] $\nu=2\pi\ellB^2 n=n h/(eB)$ for areal density $n$ (all spins counted).
+Flux quantum $\Phi_0=h/e$; $\Nphi$ is the number of flux quanta through the sample.
+\end{description}
+
+\section{Single-particle structure and form factors}
+\begin{description}[leftmargin=1.2em]
+\item[Subband envelope.] $\xi(z)$, normalised $\int\abs{\xi}^2\dd z=1$, the lowest-subband envelope
+of $V_{\rm conf}$; $\rho_z(z)=\abs{\xi(z)}^2$.
+\item[2D Fourier convention.] $f(\vq)=\int\dd^2r\,e^{-\ii\vq\cdot\vr}f(\vr)$,
+$f(\vr)=\int\frac{\dd^2q}{(2\pi)^2}e^{\ii\vq\cdot\vr}f(\vq)$.
+\item[Thickness form factor.] $F(q)=\iint\dd z\,\dd z'\,\rho_z(z)\rho_z(z')e^{-q\abs{z-z'}}$;
+$F(0)=1$; $F\equiv1$ for zero thickness.
+\item[Effective 2D interaction.] $V(q)=\dfrac{e^2}{2\varepsilon\varepsilon_0 q}F(q)$; in units of
+$\EC\ellB^2$: $V(q)=2\pi F(q)/(q\ellB)$.
+\item[LL form factor.] $F_n(q)=L_n\!\left(q^2\ellB^2/2\right)e^{-q^2\ellB^2/4}$ ($L_n$ Laguerre).
+The interaction projected to LL $n$ is $V(q)F_n(q)^2$.
+\item[Haldane pseudopotentials (plane).] $V_m^{(n)}$: energy of a pair with relative angular
+momentum $m$ in LL $n$,
+$V_m^{(n)}=\int\frac{\dd^2q}{(2\pi)^2}V(q)F_n(q)^2L_m(q^2\ellB^2)e^{-q^2\ellB^2/2}$.
+Only odd $m$ matter for spin-polarised fermions.
+\end{description}
+
+\section{Geometries}
+\begin{description}[leftmargin=1.2em]
+\item[Sphere.] Radius $R$, monopole of total flux $\Nphi=2Q$ ($2Q\in\Z$), $R=\sqrt{Q}\,\ellB$.
+LL $n$ has single-particle angular momentum $l=Q+n$ and $2l+1$ orbitals. A pair in a shell of
+angular momentum $l$ with total angular momentum $L$ has relative angular momentum $m=2l-L$;
+sphere pseudopotentials $V_L$ (or $V_m$ in that labelling) depend on $Q$.
+\item[Shift.] A state at filling $\nu$ on the sphere has $\Nphi=\nu^{-1}N-\mathcal S$. Values used:
+Laughlin $\nu=1/m$: $\mathcal S=m$. Jain $\nu=p/(2p+1)$: $\mathcal S=p+2$. Reverse-flux
+$\nu=p/(2p-1)$: $\mathcal S=2-p$. Particle--hole conjugates and other states: stated in the node
+that uses them, with source. \emph{Using the wrong shift is the error that sank the first attempt.}
+\item[Torus.] Periods $L_1,L_2$ (rectangular unless stated, aspect ratio $L_1/L_2$) with
+$L_1L_2=2\pi\ellB^2\Nphi$, $\Nphi\in\Z$. Many-body states are labelled by the conserved
+magnetic-translation momenta (Haldane 1985).
+\item[Cylinder.] Circumference $L_y$ (in $\ellB$), Landau gauge, orbitals centred at
+$x_k=2\pi k\ellB^2/L_y$. ``Infinite cylinder'' means iDMRG or an extrapolation in length, stated.
+\item[Thermodynamic limit.] $N\to\infty$ at fixed $\nu$; a quoted ``thermodynamic'' number states the
+sizes and the extrapolation form used.
+\end{description}
+
+\section{Gaps}
+All gaps are at fixed $\nu$ and in units of $\EC$ unless stated; a quoted gap always states which
+of these it is, in which geometry, at which size or after which extrapolation.
+\begin{description}[leftmargin=1.2em]
+\item[Neutral gap $\Delta_n$.] Lowest excitation energy at fixed $N$ and $\Nphi$ (on the sphere, the
+lowest state above the $L=0$ ground state; on the torus, above the (quasi-)degenerate ground-state
+manifold).
+\item[Charge gap $\Delta_c$.] Energy to create a far-separated quasiparticle--quasihole pair. On the
+sphere, for $\nu=1/m$: $\Delta_c=\varepsilon_{qp}+\varepsilon_{qh}$ with
+$\varepsilon_{qh}=E(N,\Nphi+1)-E(N,\Nphi)$-type differences corrected for the background and
+self-energy terms and for the change of $\ellB$ with $\Nphi$; the exact recipe is fixed by node
+\texttt{th-gaps}.
+\item[Activation gap $\Delta_{\rm act}$.] Defined by the measured law
+$\rho_{xx}\propto\exp(-\Delta_{\rm act}/(2\kB T))$. Theory compares $\Delta_{\rm act}$ with $\Delta_c$,
+reduced by disorder, thickness and LL mixing; that identification is a hypothesis, not a definition.
+\end{description}
+
+\section{Transport}
+\begin{description}[leftmargin=1.2em]
+\item[Resistivity and conductivity tensors.] Local Ohm's law $\mathbf E=\rho\,\mathbf j$ in the
+plane, $\sigma=\rho^{-1}$. Isotropic: $\rho_{xx}=\rho_{yy}$, $\rho_{yx}=-\rho_{xy}$;
+$\sigma_{xx}=\rho_{xx}/(\rho_{xx}^2+\rho_{xy}^2)$, $\sigma_{xy}=-\rho_{xy}/(\rho_{xx}^2+\rho_{xy}^2)$.
+\item[Sign convention.] With the conventions above (charge $-e$, $B>0$), the Drude/clean result is
+$\rho_{xy}=+B/(ne)$, $\sigma_{xy}=-ne/B$. On a quantised plateau $\rho_{xy}=h/(\nu e^2)$ with
+$\nu>0$. Plots show $R_{xy}$ with this sign.
+\item[Hall bar.] Channel width $W$, voltage-probe separation $L$ (along the current). Four-terminal
+resistances: $R_{xx}=V_{xx}/I$, $R_{xy}=V_{xy}/I$. For a homogeneous sample $R_{xx}=\rho_{xx}L/W$,
+$R_{xy}=\rho_{xy}$.
+\item[Mobility, transport and quantum lifetimes.] $\mu=e\tau_t/m^*$ with $\tau_t$ the transport
+(momentum-relaxation) time at $B=0$; the quantum lifetime $\tau_q$ is the single-particle lifetime
+(Dingle). Zero-field $\rho_{xx}=1/(ne\mu)$.
+\item[von Klitzing constant.] $R_K=h/e^2$.
+\end{description}
+
+\section{Disorder}
+\begin{description}[leftmargin=1.2em]
+\item[Growth sheet.] The sample inputs: electron density $n$, spacer thickness $d_s$, donor-layer
+(sheet) density $n_d$ and its doping profile, well or interface profile, background impurity
+density $n_{\rm bg}$ (where known), temperature $T$, Hall-bar $W$ and $L$.
+\item[$V_{\rm dis}$.] The disorder potential in the electron plane, from ionised remote donors,
+background impurities, and interface and alloy roughness; its statistics are fixed by node
+\texttt{th-screening} and \texttt{dis-donors}.
+\item[Local filling.] $\nu(\vr)=2\pi\ellB^2 n(\vr)$ for a locally averaged density $n(\vr)$; the
+averaging length is stated by the node that uses it.
+\end{description}
+
+\section{Status words}
+\begin{description}[leftmargin=1.2em]
+\item[derived] follows from the model of record by an accepted node, without numerics;
+\item[computed] produced by accepted code, with an error bar;
+\item[taken from the literature] used only to check, with source (equation, table);
+\item[modelled] an assumption beyond the model of record, stated as a hypothesis.
+\end{description}
+\end{document}

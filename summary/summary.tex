@@ -1,0 +1,47 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,enumitem}
+\usepackage[hidelinks]{hyperref}
+\title{Computing the fractional quantum Hall plot: summary of the current state}
+\author{}\date{Version 0, 7 December 2026}
+\begin{document}\maketitle
+
+\section*{The goal}
+When a thin sheet of electrons in a gallium-arsenide crystal is cooled to a fraction of a kelvin and
+placed in a strong perpendicular magnetic field $B$, its Hall resistance $R_{xy}$ (the voltage across
+the current divided by the current) does not rise smoothly with $B$. It forms flat steps, at values
+$h/(\nu e^2)$ where $\nu$ is an integer or a simple fraction such as $1/3$ or $2/5$, and on each step
+the ordinary resistance $R_{xx}$ along the current drops to nearly zero. The steps at fractions,
+the \emph{fractional quantum Hall effect}, come from the repulsion between the electrons; their
+width comes from the disorder in the crystal.
+
+This project aims to compute both curves, $R_{xy}(B)$ and $R_{xx}(B)$, for one real sample, starting
+from a realistic microscopic description: electrons with the band mass, dielectric constant and
+magnetic moment of gallium arsenide, confined to a layer of the sample's measured thickness,
+repelling each other by the Coulomb force, and scattered by the potential of the charged donor atoms
+and other impurities placed in the crystal when it was grown. The only inputs are material constants
+and the sample's growth record. The computed curves are then laid over the sample's measured ones.
+
+The hardest part is the third of four stages. (1) Build the model of the sample. (2) Solve the clean
+problem of interacting electrons: energies and energy gaps of each fractional state. (3) Add the
+disorder and compute the resistivity at finite temperature. No controlled calculation of this step
+from first principles exists; several approaches are being tried at once. (4) Draw the curves for
+the sample's geometry.
+
+\section*{What is established}
+Nothing yet. The project was restarted from scratch on 7 December 2026; an earlier attempt was
+abandoned because it presented numbers taken from papers, and a hand-tuned transport formula, as if
+they had been computed, and because its calculations for most fractions used the wrong relation
+between the number of electrons and the magnetic flux.
+
+\section*{What is being worked on}
+Work began on 7 December 2026 on every stage at once: collecting the literature and its benchmark
+numbers and finding a suitable measured sample; stating the model and deriving its exact
+consequences; numerical solution of the clean problem by several independent methods; models of the
+disorder; three separate approaches to transport; and open-ended research for new approaches.
+
+\section*{What failed}
+Nothing in the current attempt yet.
+\end{document}

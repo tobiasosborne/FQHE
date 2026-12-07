@@ -50,7 +50,8 @@ Also in step 0:
 - Only you edit `dag.md`, `dictionary.tex`, `summary/`, `CLAUDE.md` and the project files, and
   only you commit. Workers write in their own node's paths and put proposed dictionary entries at
   the end of their node file for you to merge.
-- Commit small and often on `main`. **Do not push.**
+- Commit small and often on `main`, and **push to `origin` frequently** (changed by the user,
+  2026-12-07).
 
 ## Rules (put these in `CLAUDE.md`)
 
