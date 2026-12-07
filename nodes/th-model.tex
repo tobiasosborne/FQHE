@@ -515,21 +515,22 @@ $U_{\rm scr}$ gives a separate spectrum $S_{U_{\rm scr}}$ and rms energy
 $W_{j,\rm scr}$. No numerical $W_j(B,n)$ or $\Delta_z(B,n)$ follows from density alone.
 
 \step{2}{3} The GaAs defaults give a concrete size for the LL-mixing and Zeeman ratios.
-\pf With $m^*/m_e=0.067$, $\varepsilon=12.6$ (8 K static input) and $g^*=-0.44$
+\pf With $m^*/m_e=0.067$, $\varepsilon=12.35$ (the current default, 0 K extrapolation; the 8 K value $12.6$ is the listed alternative) and $g^*=-0.44$
 from \texttt{data/materials/gaas.toml}, put $B_T=B/(1\,\mathrm T)$,
 $T_K=T/(1\,\mathrm K)$ and $w_{\rm nm}=w/(1\,\mathrm{nm})$.
 The resulting scales, in meV, are
 \[
- \hw=1.728 B_T,\quad \EC=4.454\sqrt{B_T},\quad
+ \hw=1.728 B_T,\quad \EC=4.545\sqrt{B_T},\quad
  E_Z=0.02547 B_T,\quad \kB T=0.08617T_K,\quad
  \Delta_z^{\rm SQ}=1.684\times10^4/w_{\rm nm}^2 .
 \]
 For $n=10^{11}\,\mathrm{cm^{-2}}=10^{15}\,\mathrm{m^{-2}}$ at $\nu=1/3$,
 $B=12.407\,\mathrm T$, $\ellB=7.284\,\mathrm{nm}$, and
 \[
- (\hw,\EC,E_Z)=(21.44,15.69,0.3160)\,\mathrm{meV},\qquad
- \boxed{\kappa=0.732,\quad E_Z/\EC=0.0201}.
+ (\hw,\EC,E_Z)=(21.44,16.01,0.3160)\,\mathrm{meV},\qquad
+ \boxed{\kappa=0.747,\quad E_Z/\EC=0.0197}
 \]
+(with $\varepsilon=12.6$: $\EC=15.69$ meV, $\kappa=0.732$, $E_Z/\EC=0.0201$; numbers from the round-2 review, orchestrator edit).
 \texttt{scratch/th-model/check\_scales.py} reads the material and fundamental constants
 from that file, checks their units, and verifies both ratios by independent algebraic
 expressions. These are nominal inputs. The dielectric entry alone carries an
