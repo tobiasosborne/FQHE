@@ -164,3 +164,114 @@ Verdict: FIX NEEDED
   fitted background-density diagnostic in the sidecar. The forward
   calculation uses material constants and model inputs from the sheet.
   The fitted diagnostic has no reader in the pipeline.
+
+# Round 2
+
+**Final verdict — REJECT.** The stored Poisson runs and their Born rates reproduce.
+The standard writer still fits a parameter to the measured mobility, and the
+public spectrum API still admits unlabelled correlated rates. The scan path
+also drops an explicitly configured roughness term from some of its outputs.
+
+## Blocking findings
+
+1. **The standard writer fits to measured mobility.** I added synthetic
+   measurements of 200000 cm²/(V s) and 1 ps to the test sheet. The potential,
+   donor positions, lifetimes and scan CSVs were byte-identical to the original.
+   The sidecar added the expected mobility and quantum-lifetime ratios, plus
+   `fitted_n_bg_cm3 = 5.75204e14`. Feeding that rounded density back into the
+   forward solver reproduced 200000.004 cm²/(V s). This is an inverse fit
+   performed by the ordinary writer before the advisor's calibration gate.
+   Quantum lifetime only enters the comparison ratio. The fit is also still
+   documented in the node's build summary. [Writer](/home/tobias/Projects/FQHE/src/dis-donors/make_run.py:107)
+   [Synthetic sidecar](/home/tobias/Projects/FQHE/scratch/review-dis-donors/with_mu/sidecar.toml)
+   [Advisor's ruling](/home/tobias/Projects/FQHE/NORTHSTAR.md:38)
+2. **The correlated-donor guards cover the combined run and the high-level
+   lifetime call.** The CLI, `realise`, donor-inclusive `analytic_variance_J2`,
+   `remote_rate_per_density` and unflagged `all_lifetimes` all refused the
+   amplitude-0.9 test. `all_lifetimes(..., rate_sensitivity=True)` labelled the
+   result. The public call `lifetimes(lambda q: S_remote(q, s, mat), s, mat)`
+   nevertheless returned the same correlated remote lifetime of 23.9584 ps
+   with no flag or label. `S_remote` is an externally used spectrum entry
+   point. [Spectrum](/home/tobias/Projects/FQHE/src/dis-donors/dis_donors.py:223)
+   [Integrator](/home/tobias/Projects/FQHE/src/dis-donors/dis_donors.py:282)
+3. **Roughness defaults are gone from the numerical model, with two gaps in
+   enforcement.** The test run records all three explicit values and their
+   provenance. Chung omits roughness and labels the total incomplete. A
+   partial table fails. A full table without `provenance` still yields a
+   `complete=True` total. I passed the fixture's explicit
+   roughness to the Chung scan path. `lifetimes.csv` gave 310260 cm²/(V s)
+   at its reference point, while the same point in `scan_grid.csv` gave
+   4.18657e8 and the potential omitted roughness. The shipped Chung run is
+   unaffected since its sheet has no roughness table. [Loader](/home/tobias/Projects/FQHE/src/dis-donors/dis_donors.py:54)
+   [Scan writer](/home/tobias/Projects/FQHE/src/dis-donors/make_run.py:155)
+   [Roughness replay](/home/tobias/Projects/FQHE/scratch/review-dis-donors/chung_roughness/scan_grid.csv)
+
+## Numerical and input checks
+
+- **Tests and angular integration.** `bin/light -- .venv/bin/python -m pytest test/dis-donors`
+  passed all 17 tests in 9.66 s. Verified the independent TOML-based Coulomb,
+  Thomas–Fermi and dielectric checks at `rtol=1e-12` ($E_C$ uses `1e-9`),
+  exact-mode spectrum averages with ensemble SEM, separate Gaussian variances, exact
+  constant-spectrum rates and the retyped Hwang–Das Sarma `scipy.quad`
+  comparison. Replaying the tests with remote power scaled by 0.70 or either
+  Gaussian power halved triggered the corresponding assertion. Independent
+  angular integration in rate units agreed with segmented Gauss–Legendre
+  to within $2\times10^{-14}$ relative for both rates at 80, 320 and 640 nm.
+  [Test suite](/home/tobias/Projects/FQHE/test/dis-donors/test_dis_donors.py:30)
+  [Review log](/home/tobias/Projects/FQHE/scratch/review-dis-donors/check.log)
+- **Background scan.** `bg_rate_per_density` computes the slab spectrum at
+  a fixed unit density. All six background-density rows were identical from
+  $n_{bg}=0$ and $10^{14}$ cm⁻³, with 155007 cm²/(V s) and 1.26821 ps at
+  $10^{15}$ cm⁻³. The spacer scan correctly retains each sheet's fixed
+  background rate and consequently changes. [Background rate](/home/tobias/Projects/FQHE/src/dis-donors/dis_donors.py:293)
+  [Zero-density replay](/home/tobias/Projects/FQHE/scratch/review-dis-donors/zero/scans.csv)
+- **Schema v1.** All five current sample sheets loaded. Unstated values
+  remained `None`, with a clear exception at the point of use. This includes
+  missing donor density for explicit Chung realisations, missing setback
+  for Pan and missing electron density for Nakamura. Injected values into
+  Chung's `[context]` and `[modelled]` left the loaded `Sheet` unchanged.
+  The local reader takes the calculated donor distance directly and runs
+  its own labelled scan. The parallel gt-sheets adapter requires validated
+  hypotheses and explicit caller selections, carries separate well and
+  barrier densities, and can consume an explicitly calibrated entry. Its
+  Chung grid uses different density points with the same nominal 200 nm
+  barrier depth. These are integration differences and do not enter the
+  verdict. [Local reader](/home/tobias/Projects/FQHE/src/dis-donors/dis_donors.py:65)
+  [gt-sheets adapter](/home/tobias/Projects/FQHE/src/gt-sheets/disorder.py:186)
+- **Chung.** At $n_d=n$, the remote-only mobility is $4.18657\times10^8$
+  cm²/(V s), or 11.6294 times the stated $36\times10^6$. At $10^{13}$ cm⁻³
+  the ratio is 0.653975–0.714221 across the donor grid. Halving the stated
+  mobility in a scratch copy doubled the reported ratios and left all
+  forward outputs and scan points identical. This run is an unfitted
+  consistency scan with roughness omitted and no measured quantum lifetime.
+  My independent square-well quadrature with the same slab geometry agreed
+  across the full grid to 0.024% in mobility and 0.005% in quantum lifetime.
+  [Stored scan](/home/tobias/Projects/FQHE/runs/dis-donors/chung-2021-n1.0/scan_grid.csv)
+  [Square-well quadrature log](/home/tobias/Projects/FQHE/scratch/review-dis-donors/chung_rates.log)
+
+## Calibration readiness and minors
+
+- **Calibration.** The rate calculation supports an explicit later solve.
+  At fixed donor density, envelope, screening, roughness and depth profile,
+  $r_t=r_{t,\rm fixed}+A_t n_{bg}$, so
+  $n_{bg}=(e/(m^*\mu_0)-r_{t,\rm fixed})/A_t$ with $\mu_0$ in SI units.
+  $A_t$ is the sum of the per-density slab rates weighted by the fixed
+  density ratios. A positive slope and a nonnegative solution are needed.
+  The synthetic round trip verifies the one-slab inversion. For Chung,
+  the downstream potential needs the same well and barrier spectra used
+  for the calibration rates. Simply setting a nonzero density on the
+  current reference `Sheet` would use a uniform slab in `realise` and
+  change the depth profile. Any eventual calibration must follow agreement
+  with `xv-mobility` using matched geometry and be recorded as calibrated
+  provenance. No real-sample calibration was performed in this review.
+  [Rate scan](/home/tobias/Projects/FQHE/src/dis-donors/make_run.py:145)
+  [Field synthesis](/home/tobias/Projects/FQHE/src/dis-donors/dis_donors.py:381)
+- **Sidecar and grid.** Both runs replayed byte-for-byte, with only the
+  generation HEAD changing in the sidecars. The recorded source hash
+  prefixes match both code files at `187afdf`. The cell-centre and per-axis
+  half-cell displacement convention is correct. The quoted 0.201 nm⁻¹ is
+  the per-axis Nyquist frequency. The square Fourier grid retains corner
+  modes up to 0.284 nm⁻¹, including 0.113 meV² of the total 0.615 meV²
+  roughness variance, so the radial-cutoff comments are incorrect.
+  [FFT grid](/home/tobias/Projects/FQHE/src/dis-donors/dis_donors.py:358)
+  [Test sidecar](/home/tobias/Projects/FQHE/runs/dis-donors/test-sheet/sidecar.toml)
