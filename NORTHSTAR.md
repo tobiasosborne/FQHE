@@ -30,10 +30,19 @@ extension, named as such when it is used.
 
 | Stage | What it produces | Independent check |
 |---|---|---|
-| 1. Sample model | The 2D effective Hamiltonian and the statistics of `V_dis` for the given growth sheet | Zero-field mobility and quantum lifetime computed from the same disorder model match the sample's |
+| 1. Sample model | The 2D effective Hamiltonian and the statistics of `V_dis` for the given growth sheet | Zero-field mobility and quantum lifetime computed from the same disorder model match the sample's (see the note on background impurities below) |
 | 2. Clean many-body physics | Energy against filling; charge and neutral gaps; quasiparticle charge and size, for every fraction that shows in the trace | Exact results (few-body solutions, Laughlin as an exact zero mode), published tables, and agreement between methods |
 | 3. Disorder and transport | The resistivity tensor ρ(B, T) | Exact results for 2D transport; the integer effect; measured activation gaps, plateau widths and their temperature dependence |
 | 4. The plot | R_xy(B), R_xx(B) on the sample's Hall bar | The measured trace |
+
+**Background impurities (advisor, 2026-12-07).** No published growth sheet states the density of
+unintentional background impurities, and in the cleanest samples it is what limits the zero-field
+mobility. Where the sheet is silent, that one number per sample is *calibrated* on the sample's
+stated zero-field mobility, and is listed in the provenance table as a calibrated input, not a
+prediction. The mobility is then no longer a check for that sample. The checks that remain
+independent are the quantum lifetime (the low-field Shubnikov–de Haas envelope of the measured
+trace) and the sensitivity test: the high-field trace recomputed with the background density
+halved and doubled. The high-field trace itself is never used to tune anything.
 
 Stage 3 is the open scientific problem: no controlled first-principles transport calculation
 exists for the disordered, interacting system. It is attacked by several routes at once, and by
