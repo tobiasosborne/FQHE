@@ -35,7 +35,14 @@ defects need their mutual energies as well.}
 \hyp{P4}{A finite reciprocal cutoff, transverse quadrature, or a truncated
 pseudopotential expansion is a numerical approximation. Increase the cutoff,
 tighten tolerances, or increase the number of channels at fixed neutralization.
+For a torus Coulomb kernel with $|F|\le1$, torus step 3 gives an absolute
+truncation bound per ordered element in $\EC$. For other kernels an explicit
+cutoff and a separate tail estimate are needed.
 An unscreened Coulomb tail has no uniform finite-channel error bound at $q=0$.}
+\hyp{P5}{For the absolute periodic energies quoted below the positive background
+is uniform in the plane and has the same normalized transverse profile as the
+electrons. A mismatch can leave a finite electrostatic energy at neutrality.
+The finite cylinder strip instead uses its explicitly specified background.}
 
 \subsection*{Plane}
 \begin{proof}
@@ -59,6 +66,20 @@ $\sqrt{2}$. The angular average kills off-diagonal matrix elements.
 The radial Fourier measure $q\,\dd q/(2\pi)$ cancels $2\pi/q$. Exchange gives
 parity $(-1)^m$. This agrees with Morf--d'Ambrumenil--Das Sarma (2002),
 Eq.~(2), which writes the real-space interaction under an additional Fourier integral.
+\step{2}{1} In the planar guiding-centre number basis let $a,b$ count the
+quanta of the two one-particle oscillators. Write $m,J$ for the occupations of
+the relative and centre-of-mass oscillators. Then
+\[
+ C_{ab}^{mJ}=\sqrt{\frac{a!b!}{2^{m+J}m!J!}}\,
+ [u^av^b](u-v)^m(u+v)^J,\qquad
+ W_{ab;cd}=\sum_{m,J} C_{ab}^{mJ}V_m^{(n)} C_{cd}^{mJ*}.
+\]
+\pf In dimensionless units $b_i=(R_{ix}+\ii R_{iy})/\sqrt2$ obeys
+$[b_i,b_j^\dagger]=\delta_{ij}$. Expand the normalized oscillator state
+built with $(b_1^\dagger-b_2^\dagger)/\sqrt2$ and
+$(b_1^\dagger+b_2^\dagger)/\sqrt2$ to obtain the coefficient above.
+Only $m+J=a+b=c+d$ contributes. Step 2 diagonalizes the relative factor
+and translation invariance leaves the centre-of-mass factor unchanged.
 \step{1}{3} For zero thickness the first two LLs have closed forms for every $m$:
 \begin{align}
  V_m^{(0)}&=\frac{\Gamma(m+1/2)}{2\,m!},\nonumber\\
@@ -326,7 +347,35 @@ wrap phases remain. A simultaneous diagonal translation contributes the
 unit factor $e^{2\pi\ii(a+b-c-d)/M}$. These are the two magnetic
 translations. Yoshioka--Halperin--Lee (1983), Eqs.~(1)--(4), use zero twist,
 and put $1/2$ and the reversed ket ordering inside their Eq.~(4).
-\step{2}{1} The zero Fourier mode couples only to total charge. Regulate
+\step{2}{1} For $|F(q)|\le1$, all LL indices $n\ge0$ and any cell shear,
+choose $\delta=\pi/\max(L_x,L_y)$ and a target absolute error $\epsilon>0$
+in $\EC$. Put $B=24\pi\,4^{n+1}/(A\delta^2)$. A sufficient radial cutoff is
+\[
+ Q=2\delta+\max\{1,\delta,\sqrt{6\max(0,\log(B/\epsilon))}\}.
+\]
+\pf On the circle $|z|=1/2$ the Laguerre generating function obeys
+$|(1-z)^{-1}\exp[-x(1+z)/(2(1-z))]|\le 2e^{-x/6}$.
+Cauchy's coefficient bound at $x=q^2/2$ gives
+$|K_n(q)|\le 2\pi\,4^{n+1}e^{-q^2/6}/q$.
+Reciprocal points are separated by at least $2\delta$ (use $q_y$ for
+$t\ne0$, $q_x$ otherwise). Cover each omitted point by its disjoint
+disk of radius $\delta$. Within such a disk $q\ge |\mathbf x|-\delta$,
+and the union lies outside radius $Q-\delta$. Integrating the decreasing
+kernel bound over that exterior and dividing by $A\pi\delta^2$ bounds the
+entire omitted sum, since each phase has unit magnitude. With $u=Q-2\delta$
+the radial integral is bounded by
+\[
+ \frac{4\pi\,4^{n+1}}{A\delta^2}
+ (1+\delta/u)\frac{3}{u}e^{-u^2/6}
+ \le B e^{-u^2/6}\le\epsilon .
+\]
+The reference routine \texttt{torus\_coulomb\_cutoff} evaluates this bound
+in logarithms. It controls truncation only. The kernel-taking
+\texttt{torus\_element} requires \texttt{qmax}. For a supplied kernel
+outside the bound, $A^{-1}\sum_{Q<q\le Q'}|K(q)|$ bounds the contribution
+of each added shell. Convergence of several shells is an empirical estimate
+unless the remaining tail is bounded independently.
+\step{2}{2} The zero Fourier mode couples only to total charge. Regulate
 $V(0)$ first and include both backgrounds and the self-image term.
 For matched uniform neutralization the zero mode of the \emph{total}
 charge density vanishes. In a guiding-centre density implementation with
@@ -340,7 +389,7 @@ guiding-centre product. In contrast a finite model pseudopotential
 $K^{[m]}(q)=4\pi L_m(q^2)e^{-q^2/2}$ represents a parent with its finite
 $q=0$ term included and no jellium shift. Omitting that term subtracts
 $K^{[m]}(0)N(N-1)/(2A)$ from every level.
-\step{1}{4} Absolute energies of the periodic Coulomb system use
+\step{1}{4} With matched transverse profiles (\usehyp{P5}), absolute energies of the periodic Coulomb system use
 $H_{\rm cell}=H_2+N\mathcal M_F/2$. Define the zero-average periodic
 potential with the isolated point self interaction removed by the common
 ultraviolet regulator
@@ -362,6 +411,10 @@ instead repeats a microscopic point electron at identical $z$, its own
 images have $d=0$; for matched background the image energy then differs
 by $\tfrac12\sum_{\mathbf T\ne0}[1/|\mathbf T|-v(|\mathbf T|)]$
 per electron. It is essential to state the convention in absolute energies.
+For distinct uniform transverse profiles add the residual zero-mode energy
+$\lim_{\mu\downarrow0}N^2[V_\mu^{ee}(0)-2V_\mu^{eb}(0)+V_\mu^{bb}(0)]/(2A)$
+to $H_2+N\mathcal M_{F_{ee}}/2$. This follows by combining the three
+field-energy terms with a common infrared regulator before taking the limit.
 \step{2}{1} For $F=1$ the rapidly convergent two-dimensional Ewald expression is
 \begin{align}
  \mathcal M_1={}&\sum_{\mathbf T\ne0}\frac{\operatorname{erfc}(\alpha T)}{T}
@@ -378,6 +431,17 @@ background integral is $-A^{-1}\int\dd^2r\,\operatorname{erfc}(\alpha r)/r
 =-2\sqrt\pi/(A\alpha)$. At fixed aspect ratio $\mathcal M_1$ scales as
 $A^{-1/2}$. Its contribution per particle removes a leading finite-size
 offset. This is the one-body term in Yoshioka et al., Eq.~(3).
+\step{2}{2} For a square of side $L$ an independent evaluation gives
+$L\mathcal M_1=4\zeta(1/2)\beta(1/2)=-3.900264920002$.
+\pf For $\Re s>1$, group the unit-square Epstein sum
+$Z(s)=\sum'_{j,k}(j^2+k^2)^{-s}$ by $a=j^2+k^2$. The sum-of-two-squares
+formula counts $4\sum_{d\mid a}\chi_4(d)$ representations, where $\chi_4$
+is $0$ for even $d$ and $+1,-1$ for $d=1,3\bmod 4$. Hence
+$Z(s)=4\zeta(s)\beta(s)$, with $\beta(s)=\sum_{j\ge0}(-1)^j/(2j+1)^s$.
+Splitting the heat-kernel Mellin integral at $\alpha^2$ and applying the
+Poisson identity of the preceding step continues it to $s=1/2$.
+The isolated origin and the continuum term give exactly the two subtractions
+in Eq.~\eqref{pp-ewald}.
 \qedstep{1} \pf Eqs.~\eqref{pp-D}--\eqref{pp-ewald} fix the twists,
 matrix elements, absolute zero and normalization. A model parent can use a
 different zero as specified in step 3.
@@ -473,6 +537,51 @@ Finite longitudinal momentum in the $q_y=0$ line measures real density
 fluctuations. Zaletel et al., Eqs.~(3)--(6), use a real-space Gaussian
 envelope, periodization and extrapolation in its range for a gapped uniform
 bulk; a finite range changes the Hamiltonian.
+\step{2}{3} The periodic bulk energy $E_{\rm per}$ uses the fixed-separation
+images of Eq.~\eqref{pp-cylbg}, the matched uniform background of \usehyp{P5},
+and subtraction of only the isolated self interaction. In
+\texttt{src/cl-dmrg/interaction.jl}, \texttt{energy\_constants} gives
+\[
+ \frac{E_{\rm DMRG}}N=\frac{e_{\rm MPO}}\nu+S_V-\frac{K_n^\vee(0)}{2}.
+\]
+Here $e_{\rm MPO}$ is the chain energy per orbital with direct interaction
+$[D_s-D_0](n_i-\nu)(n_{i+s}-\nu)$ summed over each distinct pair once.
+Write $D_s=W_{s,0;s,0}$, $X_t=W_{0,t;t,0}$, $S_V=\sum_{t\ge1}X_t$ and
+$K_n^\vee$ for the two-dimensional inverse Fourier transform of $K_n$.
+For a neutral bulk at fixed filling, with the full interaction sums,
+\begin{equation}
+ \frac{E_{\rm per}-E_{\rm DMRG}}N =
+ \sum_{h\ge1}\!\left[v(hL_y)-K_n^\vee(hL_y)\right]
+ +\frac{\nu}{2\pi}\sum_{j\ge1} K_n(jL_y).                         \label{pp-cylzero}
+\end{equation}
+\pf Work first with the common regulator $\mu>0$. On a long neutral
+periodic chain write $n_i=\nu+\delta n_i$ with $\sum_i\delta n_i=0$.
+Including the diagonal in the direct sum requires subtracting $ND_0/2$
+because $n_i^2=n_i$. The fluctuation sum is unchanged on replacing
+$D_s$ by $D_s-D_0$, whose diagonal is zero. Its difference from the full
+direct pair sum, expressed as full minus fluctuation per particle, is
+$-D_0/2+(\nu/2)\sum_s D_s$. Poisson summation in the orbital separation
+in Eq.~\eqref{pp-cyl} gives $\sum_{s\in\Z} D_s=(2\pi)^{-1}
+\sum_{j\in\Z}K_{n,\mu}(|j|L_y)$. The uniform background cancels $j=0$.
+The remaining longitudinal Hartree harmonics account for the last term
+of Eq.~\eqref{pp-cylzero}.
+
+In the transverse momentum, Eq.~\eqref{pp-cyl} at zero phase gives
+$D_0+2S_V=\sum_{t\in\Z} X_t
+=\sum_{h\in\Z}K_{n,\mu}^\vee(|h|L_y)$ by Poisson summation.
+Subtract the DMRG constant and add $\sum_{h\ge1}v_\mu(hL_y)$.
+The $h=0$ term cancels, leaving the image differences before
+$\mu\downarrow0$. This gives Eq.~\eqref{pp-cylzero} whenever the displayed
+neutral limits exist. A truncation or MPO fit of the chain coefficients
+has its own error. The formula concerns the bulk energy per electron.
+
+For a filled point-layer LLL the direct fluctuation term vanishes
+and exchange contributes $-S_V$, giving $E_{\rm DMRG}/N=-\sqrt{\pi/8}$
+at each circumference. The radial Fourier integral is
+$K_0^\vee(r)=\int_0^\infty e^{-q^2/2}J_0(qr)\dd q
+=\sqrt{\pi/2}\,e^{-r^2/4}I_0(r^2/4)$ by angular averaging of the
+Gaussian cosine transform. Thus the image summand is explicitly
+$1/(hL_y)-K_0^\vee(hL_y)$ and falls as $-1/[2(hL_y)^3]$.
 \step{1}{4} As $L_y\to\infty$, the spacing of $X_j$ goes to zero.
 A single box-normalized matrix element is proportional to $1/L_y$.
 After the momentum sum (or the matching continuum delta normalization),
@@ -522,8 +631,9 @@ elements, including exchange and occupation signs.
 \end{proof}
 
 \noindent\texttt{src/th-pseudopotentials/th-pseudopotentials.jl} contains the
-reference formulas.\par\noindent The suite \texttt{test/th-pseudopotentials/runtests.jl} runs with
-\texttt{JULIA\_NUM\_THREADS=2 julia --project=.} followed by its path.
+reference formulas. From the repository root run\par\noindent
+\verb|bin/light -- julia --project=. test/th-pseudopotentials/runtests.jl|\par
+The two-thread suite passed 844 checks in 64.3 seconds on the shared machine.
 The continuous-kernel and explicit oscillator formulas are evaluated independently.
 \begin{itemize}
 \item For $m=0,1,2,3,7,12,31$ in each of $n=0,1$, planar quadrature
@@ -551,6 +661,25 @@ magnetic translations including the boundary wrap, and recover the same
 zero-mode count for a sheared cell. Ewald summation gives
 $\mathcal M_1L_x=-3.900264920002$ for a square cell and agrees at two
 splitting parameters to $2\times10^{-13}$ for a rectangular cell.
+\item At $M=5$ on a square torus the LL-aware cutoffs for target
+$10^{-13}$ are $20.265$ and $24.205$ (rounded up) for $n=20,40$.
+The point-layer $W_{01;01}$ values are $0.0155694696371977$ and
+$0.00103621380177183$, respectively. Both agree with $Q=32$ within
+$10^{-13}$. Using $Q=13$ changes each by more than $5\times10^{-5}$.
+\item For a square of side $2$ take $F_d(q)=e^{-dq}$, $d=0.6$.
+The independent real-space result is
+\[
+ \mathcal M_{F_d}=\mathcal M_1+
+ \sum_{\mathbf T\ne0}\left[(T^2+d^2)^{-1/2}-T^{-1}\right]
+ +2\pi d/A=-1.203649295680 .
+\]
+The last term removes the finite zero mode of $V_d-V_1$.
+The test expands the sum in $(d/2)^2$ and uses the square Epstein values
+at $s=k+1/2$, $k\ge1$. A physical matched profile with half its charge
+in each of two sheets separated by $d$ has $F=(1+F_d)/2$ and hence
+$\mathcal M_F=-1.576890877840$. For both kernels the regulated reciprocal
+expression \eqref{pp-M}, extrapolated linearly in $\Lambda^{-2}$ from
+$\Lambda=64,128$, agrees within $10^{-8}$.
 \item Five cylinder channels compared term by term with the Fourier
 integral agree within $3\times10^{-13}$. At $L_y=5,8,12,16$ the unit
 $V_1$ relative eigenvalue is $0.538483318,0.989936121,0.999998934,
@@ -558,15 +687,36 @@ $V_1$ relative eigenvalue is $0.538483318,0.989936121,0.999998934,
 direct-element differences, a finite-strip background and the Yukawa image sum.
 \end{itemize}
 
-The two-thread reference suite passed 821 checks in 81 seconds on the shared
-machine. In a separate comparison with the draft solver implementations,
+In a separate comparison with the draft solver implementations,
 \texttt{cl-ed-sphere}'s full $2Q=9$ LLL chord table agreed with
 Eq.~\eqref{pp-foc} to $2.3\times10^{-16}$. The LL1 two-electron spectrum
 from \texttt{cl-ed-torus} agreed to $8.4\times10^{-17}$ for $M=9$, $L_y=7$,
 shear $2.3$ and twists $(0.5,-0.4)$. Its point-layer Ewald constant agreed
 to machine precision. For \texttt{cl-dmrg}, fifteen nonzero-transfer LL1
-square-well cylinder elements ($w=1.6$, $L_y=7$) agreed to $8.0\times10^{-17}$.
-These comparisons concern the specified kernels and finite systems.
+square-well cylinder elements ($w=1.6$, $L_y=7$) agreed within
+$1.4\times10^{-16}$. The four direct differences $D_s-D_0$, $s=1,2,4,8$,
+agreed with \texttt{Wreg} within $6.7\times10^{-16}$.
+
+For the filled point-layer LLL at $L_y=7$, \texttt{energy\_constants}
+plus filled-chain exchange gives $E_{\rm DMRG}/N=-0.626657068657750$.
+The image sum in Eq.~\eqref{pp-cylzero} is $-0.001828280536614$ and
+the Hartree harmonics add $3.27105\times10^{-12}$. The converted energy is
+$-0.628485349191094$. The test sums 512 image differences and adds the
+leading $r^{-3}$ tail. Independently, the regulated periodic Hamiltonian
+at $\nu=1$ gives $E_\mu/N=E^{\rm img}_\mu/N+
+(2\pi)^{-1}\sum_{j\ge1}K_{0,\mu}(jL_y)-D_{0,\mu}/2-S_{V,\mu}$.
+Direct quadrature at $\mu=10^{-7},2\times10^{-7}$ and linear extrapolation
+give $-0.628485349191079$. The converted and extrapolated energies also
+agree within $2\times10^{-14}$ at $L_y=4$, where the first Hartree harmonic
+is $e^{-8}/4$. All these energies are per electron in $\EC$.
+
+\begin{remark}
+Equation~\eqref{pp-cylzero} converts the two ideal neutral bulk conventions
+at the same filling, circumference and interaction. A finite edge profile
+or a finite MPO interaction range requires its own energy calculation.
+The torus cutoff bound covers the physical Coulomb form factors $|F|\le1$.
+For arbitrary supplied kernels the accuracy depends on their high-$q$ tails.
+\end{remark}
 
 \subsection*{References fetched}
 Local copies below are relative to \texttt{refs/}. The original 1983 and
@@ -597,7 +747,13 @@ $e^{-\ii\theta_x}\phi_j$ in this section convention.
 \noindent\textbf{Absolute periodic Coulomb energy.}
 $\mathcal M_F$ is the zero-mean periodic effective potential at the origin
 after subtracting the isolated self potential with the same regulator.
-Add $N\mathcal M_F/2$ to the normal-ordered nonzero-mode torus pair sum.
+For a uniform neutralizing background with a matched transverse profile,
+add $N\mathcal M_F/2$ to the normal-ordered nonzero-mode torus pair sum.
+With unequal transverse profiles also retain the common-regulator $ee-2eb+bb$
+zero-mode energy of torus step 4.
+On the infinite cylinder the same periodic convention includes each
+electron's fixed-separation images. Equation~\eqref{pp-cylzero} converts
+the bulk energy reported using the \texttt{cl-dmrg} constant.
 
 \noindent\textbf{Sphere flux and shell size.} A shell of dimension $2l+1$
 at LL index $n$ has physical flux $2Q=2l-2n$. Label the flux used in a

@@ -1,6 +1,7 @@
 using Test, LinearAlgebra, QuadGK, Combinatorics
 include(joinpath(@__DIR__, "../../src/th-pseudopotentials/th-pseudopotentials.jl"))
 using .Pseudopotentials
+include("cylinder_crosscheck.jl")
 BLAS.set_num_threads(1)
 
 # Lift actual two-body matrix elements into the full fermion Fock sector, using
@@ -89,7 +90,7 @@ end
     M, Ly = 9, 7.0
     parent(q) = pp_kernel(1,q)
     for twists in ((0.,0.),(.71,-.43))
-        w(a,b,c,d) = torus_element(a,b,c,d,M,Ly,parent; twists,keepzero=true)
+        w(a,b,c,d) = torus_element(a,b,c,d,M,Ly,parent; qmax=13,twists,keepzero=true)
         levels = spectrum(M,3,w)
         @test maximum(abs,levels[1:3]) < 2e-12 && levels[4]>0.1
         @info "Torus Laughlin parent" twists first_four=levels[1:4]
@@ -104,30 +105,76 @@ end
         end
     end
     # Oblique cell with an independent pair of nonzero boundary twists.
-    oblique(a,b,c,d) = torus_element(a,b,c,d,M,Ly,parent; shear=Ly/2,
+    oblique(a,b,c,d) = torus_element(a,b,c,d,M,Ly,parent; qmax=13,shear=Ly/2,
                                      twists=(.37,.11),keepzero=true)
     sheared = spectrum(M,3,oblique)
     @test maximum(abs,sheared[1:3]) < 2e-12 && sheared[4]>0.1
     @test madelung(4.,6.;shear=2.,α=.2) ≈ madelung(4.,6.;shear=2.,α=.7) atol=2e-13
-    @test torus_element(1,2,3,4,M,Ly,parent;keepzero=true) == 0
-    @test torus_element(1,3,1,3,M,Ly,parent;keepzero=true) -
-          torus_element(1,3,1,3,M,Ly,parent) ≈ 2/M
+    @test torus_element(1,2,3,4,M,Ly,parent;qmax=13,keepzero=true) == 0
+    @test torus_element(1,3,1,3,M,Ly,parent;qmax=13,keepzero=true) -
+          torus_element(1,3,1,3,M,Ly,parent;qmax=13) ≈ 2/M
+    @test_throws UndefKeywordError torus_element(1,3,1,3,M,Ly,parent)
+    @test_throws DomainError torus_element(1,3,1,3,M,Ly,parent;qmax=-1)
+    @test abs(oblique(1,3,1,3) - torus_element(1,3,1,3,M,Ly,parent;
+        qmax=18,shear=Ly/2,twists=(.37,.11),keepzero=true)) < 1e-14
+    for (n, reference) in ((20,0.0155694696371977), (40,0.00103621380177183))
+        side = sqrt(2π*5)
+        cutoff = torus_coulomb_cutoff(5,side,n; atol=1e-13)
+        level(radius) = torus_element(0,1,0,1,5,side,q->projected_coulomb(q,n); qmax=radius)
+        value = level(cutoff)
+        @test abs(value-reference) < 1e-13
+        @test abs(value-level(32.0)) < 1e-13
+        @test abs(value-level(13.0)) > 5e-5
+        @info "Higher-LL torus element" n cutoff value
+    end
     j, s, t = 0, 2, 1
     k,p = torus_density(j,s,t,M; twists=(0.7,0.3))
     @test k == M-1 && p ≈ cis(0.7-(s/M)*(π+0.3))
     k2,p2 = torus_density(k,-s,-t,M; twists=(0.7,0.3))
     @test k2 == j && p*p2 ≈ 1
-    @test madelung(1.,1.) ≈ -3.9002649200 atol=1e-9
+    # Z_square(s) = 4 ζ(s) β(s); the two Hurwitz progressions compute β(s).
+    epstein(s) = 4*zeta(s)*(zeta(s,0.25)-zeta(s,0.75))/4^s
+    @test madelung(1.,1.) ≈ epstein(0.5) atol=2e-14
     @test madelung(4.,6.;α=.2) ≈ madelung(4.,6.;α=.7) atol=2e-13
     @test abs(regulated_madelung(2.,2.,one,60)-madelung(2.,2.))<5e-4
+    # Image sum for 1/sqrt(r²+d²) on a square, expanded in (d/L)².
+    # The omitted q=0 mode of V_d - V_0 contributes +2πd/A.
+    side, d = 2., 0.6
+    image_diff = sum((-1)^k*binomial(2k,k)/4.0^k * (d/side)^(2k)*epstein(k+0.5)
+                     for k in 1:15)/side
+    softened = epstein(0.5)/side + image_diff + 2π*d/side^2
+    m64, m128 = [regulated_madelung(side,side,q->exp(-d*q),Λ) for Λ in (64.,128.)]
+    @test abs(softened - (-1.203649295680)) < 1e-12
+    @test abs((4m128-m64)/3 - softened) < 1e-8
+    # A matched transverse profile consisting of two equally weighted delta layers.
+    bilayer(q) = (1 + exp(-d*q))/2
+    b64, b128 = [regulated_madelung(side,side,bilayer,Λ) for Λ in (64.,128.)]
+    @test abs((4b128-b64)/3 - (epstein(0.5)/side+softened)/2) < 1e-8
     # Filled LL: the finite reciprocal Fock sum + image energy tends to the
     # independently integrated planar exchange, -1/2 ∫dq F(q) F_n(q)^2.
     for n in 0:1
         Mfull = 12
-        W(a,b,c,d) = torus_element(a,b,c,d,Mfull,sqrt(2π*Mfull),q->projected_coulomb(q,n))
+        side = sqrt(2π*Mfull)
+        cutoff = torus_coulomb_cutoff(Mfull,side,n)
+        W(a,b,c,d) = torus_element(a,b,c,d,Mfull,side,q->projected_coulomb(q,n); qmax=cutoff)
         e = sum(W(a,b,a,b)-W(a,b,b,a) for a in 0:Mfull-1 for b in 0:a-1; init=0im)/Mfull
         planar = -quadgk(q->(n==0 ? 1 : (1-q*q/2)^2)*exp(-q*q/2),0,Inf)[1]/2
         @test abs(real(e)+madelung(sqrt(2π*Mfull),sqrt(2π*Mfull))/2-planar)<.02
+    end
+end
+
+@testset "Cylinder direct line and absolute energy against cl-dmrg" begin
+    comparison = cylinder_direct_crosscheck(7.0)
+    @test comparison.hopping < 1e-13
+    for difference in comparison.direct
+        @test abs(difference) < 1e-12
+    end
+    for Ly in (4.,7.)
+        e = filled_cylinder_crosscheck(Ly)
+        @test abs(e.dmrg + sqrt(π/8)) < 1e-14
+        @test abs(e.periodic - e.coarser) < 5e-13
+        @test abs(e.periodic - e.converted) < 5e-13
+        @info "Filled cylinder energies" Ly e
     end
 end
 

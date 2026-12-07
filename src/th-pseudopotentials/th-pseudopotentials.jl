@@ -6,9 +6,9 @@ using WignerSymbols: clebschgordan, wigner3j, wigner6j
 
 export fang_howard, square_well, plane_pp, plane_coulomb, projected_coulomb,
        pp_kernel, sphere_lll, sphere_channels, chord_coefficient, sphere_fourier_coefficient, sphere_element,
-       sphere_background, sphere_energy_at_flux, torus_density, torus_element,
+       sphere_background, sphere_energy_at_flux, torus_density, torus_element, torus_coulomb_cutoff,
        madelung, regulated_madelung, cylinder_element, cylinder_pp_element, cylinder_strip_background,
-       cylinder_image_energy
+       cylinder_image_energy, cylinder_energy_shift
 
 # All lengths in magnetic lengths. Arguments here are q/b and q*w respectively.
 function fang_howard(t)
@@ -125,9 +125,24 @@ function torus_density(j, s, t, M; twists=(0.0,0.0))
     mod(dest,M), cis(phase)
 end
 
+"""Radial cutoff bounding each torus Coulomb element's omitted sum by atol (E_C).
+For any LL n ≥ 0, any shear, and thickness |F(q)| ≤ 1. This bound excludes roundoff.
+Uses the Laguerre generating-function and reciprocal-disk estimate in the theory node."""
+function torus_coulomb_cutoff(M::Integer, Ly, n::Integer; atol=1e-13)
+    M > 0 && n >= 0 && isfinite(Ly) && Ly > 0 && isfinite(atol) && atol > 0 ||
+        throw(ArgumentError("require M > 0, n ≥ 0 and positive finite Ly, atol"))
+    area = 2π*M
+    radius = π/max(area/Ly, Ly)  # disjoint disks about reciprocal lattice points
+    log_prefactor = (n+1)*log(4) + log(24π/area) - 2log(radius)
+    2radius + max(1.0, radius, sqrt(6max(0.0, log_prefactor-log(atol))))
+end
+
 """Unsymmetrized <a,b|v|c,d> for labels 0:M-1. K(q) includes both LL form factors.
-Periods are (Lx,shear) and (0,Ly). qmax is a radial cutoff; keepzero=true for a finite parent kernel."""
-function torus_element(a,b,c,d, M,Ly,K; twists=(0.0,0.0), qmax=13.0, keepzero=false, shear=0.0)
+Periods are (Lx,shear) and (0,Ly). Supply a positive radial cutoff qmax. For Coulomb
+with |F| ≤ 1 use torus_coulomb_cutoff(M,Ly,n; atol); for other kernels check the tail
+separately. Set keepzero=true for a finite parent kernel."""
+function torus_element(a,b,c,d, M,Ly,K; qmax, twists=(0.0,0.0), keepzero=false, shear=0.0)
+    isfinite(qmax) && qmax > 0 || throw(DomainError(qmax))
     mod(a+b-c-d,M) == 0 || return 0.0im
     Lx = 2π*M/Ly
     tmax = floor(Int,qmax*Ly/(2π))
@@ -186,6 +201,9 @@ function cylinder_element(a,b,c,d, Ly,K; subtract=zero, atol=1e-12)
         throw(ArgumentError("Coulomb direct elements need a common regulator or finite-part subtraction"))
     end
     function integrand(x)
+        if iszero(transfer) && subtract === K
+            return -2*K(x)*sin(x*separation/2)^2
+        end
         val = K(hypot(x,transfer))*cos(x*separation)
         iszero(transfer) ? val-subtract(x) : val
     end
@@ -230,5 +248,15 @@ end
 
 """Energy per particle of its nonzero y images for point-layer Yukawa e^(-μr)/r."""
 cylinder_image_energy(Ly, μ) = -log(-expm1(-μ*Ly))/Ly
+
+"""Shift per electron to add to cl-dmrg's bulk Coulomb energy, for matched uniform background.
+K(q) is the projected kernel. image_difference(r) is bare v(r) minus the 2D inverse
+transform of K at r. Supply converged positive-image and Hartree-harmonic counts."""
+function cylinder_energy_shift(Ly, ν, K, image_difference; images::Integer, harmonics::Integer)
+    Ly > 0 && ν > 0 && images >= 1 && harmonics >= 1 ||
+        throw(ArgumentError("require positive Ly, filling and sum cutoffs"))
+    sum(h -> image_difference(h*Ly), 1:images) +
+        ν/(2π)*sum(j -> K(j*Ly), 1:harmonics)
+end
 
 end
