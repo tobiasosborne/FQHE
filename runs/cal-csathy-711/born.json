@@ -1,0 +1,61 @@
+{
+  "commit": "9853163",
+  "file_sha256": {
+    "src/cal-csathy-711/calibrate.py": "43f10304ad3896daa74cd313d993dcea79a6c2bd933fa5fb45da3b4881a2e546",
+    "data/samples/csathy-711/sheet.toml": "336b3109a3ddce9187995e1b79941cdaa6a5f2640fef9d1e9bd510143005a199",
+    "src/gt-sheets/disorder.py": "c6021db5e4a47d79cd49dbe6fa3bca54b289cd419925cda248134b717884bdc9",
+    "src/gt-sheets/sheets.py": "5fcec28b505dab36e757e167d0580cb0e269c0e6fb19d5c37a5fbd8b0d40ed84",
+    "src/dis-donors/dis_donors.py": "1acb8276963ac5dd844d54ccb286fb464a299ea775e0a9ceb9137a8bd16d0595",
+    "src/gt-sheets/registry.toml": "a6ef72ae4d19654d074e104138e41b1e3bd9f408216cbfea93f8ab5b9ec30d1b",
+    "data/materials/gaas.toml": "722df41b7f3e77dae18dc2d25e2978937867bd49afdcb65744d90c77643c3a42"
+  },
+  "status": "CALIBRATED (PROVISIONAL)",
+  "stated_mu_cm2_per_Vs": 35000000.0,
+  "n_cm2": 101000000000.0,
+  "well_width_nm": 49.0,
+  "n_d_total_cm2": 101000000000.0,
+  "setback_from_well_edge_nm": 256.595,
+  "barrier_depth_each_side_nm": 200.0,
+  "n_bg_well_cm3": 7229666142830.962,
+  "n_bg_barrier_cm3": 14459332285661.924,
+  "included": [
+    "remote",
+    "background"
+  ],
+  "excluded": [
+    "roughness (no explicit [roughness] table)"
+  ],
+  "background_provenance": {
+    "status": "calibrated",
+    "source": "calibrated on mu(B=0) (electrons.mobility_cm2_per_Vs; H25 Methods, first paragraph: 'low-temperature mobility 35 x 10^6 cm^2/Vs'; H24 p. 1, same value)",
+    "value": [
+      7229666142830.962,
+      14459332285661.924
+    ],
+    "note": "the calibrated quantity is no longer a check for this sample"
+  },
+  "mobility_relative_error": 2.220446049250313e-16,
+  "mobility_relative_tolerance": 1e-05,
+  "sensitivity": [
+    {
+      "background_scale": 0.5,
+      "mu_cm2_per_Vs": 64455758.40844885,
+      "tau_q_ps": 7.895062994896944
+    },
+    {
+      "background_scale": 1.0,
+      "mu_cm2_per_Vs": 35000000.00000001,
+      "tau_q_ps": 7.7761769428545335
+    },
+    {
+      "background_scale": 1.25,
+      "mu_cm2_per_Vs": 28490122.61006113,
+      "tau_q_ps": 7.718066547671725
+    },
+    {
+      "background_scale": 2.0,
+      "mu_cm2_per_Vs": 18286466.489390466,
+      "tau_q_ps": 7.548832120177647
+    }
+  ]
+}
