@@ -3,8 +3,8 @@
 ## Statement
 
 Spin-polarised electrons in one Landau level on a rectangular torus. This node
-computes magnetic-translation-resolved energies and the fixed-flux electron
-addition/removal second difference. Energies are in \(E_C\) and lengths in
+computes magnetic-translation-resolved energies and compares second
+differences at fixed flux and at fixed particle number. Energies are in \(E_C\) and lengths in
 \(\ell_B\). The microscopic energy zero follows `th-pseudopotentials`. The
 interpretation of the electron jump follows `th-gaps`, hypotheses G1–G3.
 
@@ -18,8 +18,9 @@ interpretation of the electron jump follows `th-gaps`, hypotheses G1–G3.
   for absolute energies. Angles are in radians. A model parent accepts a
   list of unit pseudopotential channels in the LLL.
 - `src/xv-ed-torus-b/scan.py` calculates and saves fixed-flux triplets and
-  the neutral gap. `extrapolate.py` fits triplets and records shape, size
-  window and extrapolation dependence. `compare_sphere.py` reads independent
+  the neutral gap. The `--fixed-n` mode calculates perpendicular-flux
+  triplets. `extrapolate.py` screens the neighbours for competing fillings
+  and records fit dependence on shape, size window and model. `compare_sphere.py` reads independent
   benchmark artifacts after the fits are frozen. `test/xv-ed-torus-b/test_torus.py`
   evaluates analytic and independently constructed reference cases.
 
@@ -57,15 +58,17 @@ interpretation of the electron jump follows `th-gaps`, hypotheses G1–G3.
    differ from Haldane's parity-centred convention (1985, pp. 2096–97, Fig. 1).
 4. Minimise over all reduced blocks. The reported neutral gap removes one
    exact centre-of-mass multiplet and includes excited levels from the
-   ground momentum block. The multiplet width is zero by symmetry. A
-   second degenerate multiplet would produce zero gap under this rule.
+   ground momentum block. The CSV's `com_width` and `com_multiplicity` are
+   the exact symmetry values \(0\) and \(D\). The driver requires a unique
+   reduced ground level within the eigensolver tolerance. Inversion-related
+   (K_x) partners with (2K_x\not\equiv0\pmod g) would trigger this check.
    For \(2/3\) the scan uses exact single-LL particle–hole conjugation.
    If \(E_2(N)\) denotes a pair eigenvalue, its conjugate has
    \(E_2(M-N)=E_2(N)+(M-2N)E_2(M)/M\), since the normal-ordering contraction
    is translation invariant and has trace \(2E_2(M)\). The identity was
    checked with both electron and hole matrices before using it in scans.
 
-### Background, self images and the jump
+### Background, self images and the two jumps
 
 Each sector \(N'=N-1,N,N+1\) has an in-plane uniform background of charge
 \(+N'e\) with the same transverse profile as the electrons. With a
@@ -95,26 +98,37 @@ second difference. It would be a different observable if a fixed total
 background charge or a charging capacitance were imposed in the two
 charged sectors.
 
-There are \(D\) elementary charges per side under `th-gaps` G1–G2. The
-separated-defect interpretation is \(\Delta_c=\lim_N\Delta_\mu/D\).
-The finite cells contain mutual repulsion and periodic self/image energies
-of the defects. The central size fit uses the periodic point-charge energy
-from `th-gaps`, Eq. `eq:thgaps-ewald`, as a model for the leading
-\(1/\sqrt N\) term. A periodic Green function \(G\) with its uniform mode
-removed is minimized for \(D\) equal charges over positions in each cell
-shape. For the two charged sectors together and after division by \(D\),
-this term is \([D\mathcal M_1+2\sum_{i<j}G(r_{ij})]/D^3\), with all
-quantities evaluated at the target cell size. The optimization uses 24
-starts and requires two solutions at the best energy within \(10^{-8}\).
-This classical point arrangement is a finite-size model. The exact
-triplets require no localization assumption. The spectra do not resolve
-actual defect separations, core structure or binding.
+At fixed \(N\), change perpendicular flux to \(M\pm1\) and set each area
+to \(2\pi(M\pm1)\). The field, energy unit, aspect ratio and interaction
+prescription are common to all sectors. The second difference is
+
+\[
+J_F(N)=E(N,M-1)+E(N,M+1)-2E(N,M).
+\]
+
+Each term uses its own \(N\mathcal M_F/2\) since the geometry changes.
+The torus defect count \(pM-DN\) gives \(p\) quasiparticles at \(M-1\)
+and \(p\) quasiholes at \(M+1\), compared with \(D\) per side for the
+fixed-flux jump. Under `th-gaps` G1–G3 the thermodynamic limits of
+\(J_F/p\) and \(\Delta_\mu/D\) are both \(\Delta_c\).
+
+The point model uses `th-gaps` Eq. `thgaps-ewald`. In each charged
+sector with \(t\) defects of charge magnitude \(e/D\), subtract
+\([t\mathcal M_1/2+\min\sum_{i<j} G(r_{ij})]/D^2\) from the sector
+energy. Here \(G\) is the periodic zero-mean Green function. The two
+subtractions use their respective areas, and the sum of their contributions
+to the jump is divided by \(t\). For equal cell areas this gives the
+original fixed-flux term \([D\mathcal M_1+2\min\sum_{i<j}G(r_{ij})]/D^3\).
+At fixed shape the term scales as \(M^{-1/2}\) in each charged sector.
+For one defect only the self-image term enters. For multiple defects the
+optimizer uses 24 starts and requires two solutions at the best energy
+within \(10^{-8}\). The validity of the subtraction depends on G2.
 
 ## How it was checked
 
 The exact checks preceded every Coulomb scan. The verification command is
 `bin/light -- env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -B -m pytest -p no:cacheprovider -q test/xv-ed-torus-b`.
-The final suite has 18 tests.
+The revised suite has 21 tests.
 
 - Periodized zero modes at \(1/3\) for 3 and 4 electrons and at \(1/5\)
   for 3 electrons, using channels \(V_1,V_3\) at \(1/5\). Zero-mode
@@ -147,6 +161,11 @@ The final suite has 18 tests.
   triplet cancels the Ewald term to \(3\times10^{-15}E_C\). The periodic
   point-defect coefficient is invariant under reciprocal aspect ratios
   within \(3\times10^{-12}E_C\).
+- A full-zone check at \(N=2,\nu=2/5\) reproduces the fixed-\(N\) flux
+  jump with its three geometry-specific self-image terms and divisor 2.
+  The single-defect subtraction is checked against the two independently
+  evaluated self images. Separate checks cover both neighbour screens,
+  particle–hole aliasing and rejection of degenerate reduced ground levels.
 
 ## Results
 
@@ -193,39 +212,105 @@ Thickness comparison in the largest square cells shared by all three
 widths. Energies are in \(E_C\). Width is the full square-well width in
 \(\ell_B\), with zero denoting the point layer.
 
-For `extrapolations.csv`, the central fit is the square at all available
-sizes with the classical point term fixed and a free \(1/N\) term.
-Only sectors with at least three electrons and three holes at the parent
-are used. Alternative fits let the \(1/\sqrt N\) coefficient vary, use
-all three shapes, drop the smallest size when residual degrees of freedom
-remain, or float both \(1/\sqrt N\) and \(1/N\) with at least five sizes.
-The reported sensitivity is the maximum of the central residual-based
-intercept standard error and the largest shift from the central result
-over these alternatives. The CSV also records the sensitivity when fits
-are limited to two free parameters. These intervals describe finite-size
-and fit dependence. ED residuals and numerical precision are reported
-separately. The fits have no controlled remainder bound.
+### Competing fillings and refits
 
-| Filling | \(w/\ell_B\) | Square fit sizes | \(\Delta_c\) candidate ± full sensitivity | Two-parameter sensitivity on \(\Delta_c\) | \(\Delta_\mu(\infty)\) candidate ± full sensitivity |
-|---|---:|---|---:|---:|---:|
-| 1/3 | 0 | 3–8 | 0.08062 ± 0.35630 | 0.03690 | 0.24187 ± 1.06889 |
-| 1/3 | 1 | 3–8 | 0.07920 ± 0.34491 | 0.04040 | 0.23759 ± 1.03473 |
-| 1/3 | 2 | 3–7 | 0.07712 ± 0.42772 | 0.05269 | 0.23136 ± 1.28317 |
-| 2/5 | 0 | 4, 6, 8, 10 | 0.01654 ± 0.02091 | 0.02091 | 0.08271 ± 0.10457 |
-| 2/5 | 1 | 4, 6, 8, 10 | 0.01648 ± 0.02010 | 0.02010 | 0.08238 ± 0.10051 |
-| 2/5 | 2 | 4, 6, 8 | 0.00978 ± 0.02900 | 0.02900 | 0.04892 ± 0.14502 |
-| 1/5 | 0 | 3–6 | 0.02760 ± 0.04643 | 0.04643 | 0.13801 ± 0.23213 |
-| 1/5 | 1 | 3–6 | 0.02749 ± 0.04767 | 0.04767 | 0.13745 ± 0.23833 |
-| 1/5 | 2 | 3–5 | 0.03298 ± 0.02410 | 0.02410 | 0.16488 ± 0.12052 |
+A neighbouring torus cell \((N',M')\) aliases a catalogue filling \(p'/D'\)
+when \(D'N'=p'M'\). The torus shift is zero. This condition checks exact
+commensurability and flags a possible competing phase. The catalogue
+uses the fillings in the reviewer's `pointmodel.py`, including the CFL
+candidates at \(1/2\) and \(1/4\). The conservative screen also includes
+the reported experimental candidates \(4/11,5/13,6/17,4/13,5/17,3/10\)
+from Pan et al., with particle–hole conjugates throughout. Boldface marks
+the catalogue matches. The same geometry screen applies across widths
+and aspect ratios in this LLL scan.
 
-The \(2/3\) results equal the \(1/3\) results at twice the listed square
-sizes. All values are in \(E_C\). Floating both powers produces unstable
-intercepts at \(1/3\) and \(2/3\). At zero width and aspect 0.8, the
-three-parameter \(1/3\) fit to \(N=4,5,6,7\) gives \(0.43692E_C\),
-about \(0.36E_C\) above the central value.
-The data resolve the triplets and several neutral gaps much more precisely
-than the thermodynamic charge estimates. The thickness-induced changes in
-the charge intercepts are smaller than the size-fit sensitivity.
+| Parent filling | \(N\) | \(M\) | \((N-1)/M\) | \((N+1)/M\) |
+|---|---:|---:|---:|---:|
+| 1/3 | 3 | 9 | **2/9** | **4/9** |
+| 1/3 | 4 | 12 | **1/4** | 5/12 |
+| 1/3 | 5 | 15 | 4/15 | **2/5** |
+| 1/3 | 6 | 18 | 5/18 | 7/18 |
+| 1/3 | 7 | 21 | **2/7** | 8/21 |
+| 1/3 | 8 | 24 | 7/24 | **3/8** |
+| 2/5 | 4 | 10 | **3/10** | **1/2** |
+| 2/5 | 6 | 15 | **1/3** | 7/15 |
+| 2/5 | 8 | 20 | 7/20 | 9/20 |
+| 2/5 | 10 | 25 | 9/25 | 11/25 |
+| 1/5 | 2 | 10 | 1/10 | **3/10** |
+| 1/5 | 3 | 15 | 2/15 | 4/15 |
+| 1/5 | 4 | 20 | 3/20 | **1/4** |
+| 1/5 | 5 | 25 | 4/25 | 6/25 |
+| 1/5 | 6 | 30 | 1/6 | 7/30 |
+| 2/3 | 6 | 9 | **5/9** | **7/9** |
+| 2/3 | 8 | 12 | 7/12 | **3/4** |
+| 2/3 | 10 | 15 | **3/5** | 11/15 |
+| 2/3 | 12 | 18 | 11/18 | 13/18 |
+| 2/3 | 14 | 21 | 13/21 | **5/7** |
+| 2/3 | 16 | 24 | **5/8** | 17/24 |
+
+`runs/xv-ed-torus-b/estimator_comparison.csv` lists both neighbours for
+all scanned triplets, including \(N/(M-1)\) and \(N/(M+1)\) at fixed \(N\).
+The main fits omit every catalogue-flagged size and require at least three
+electrons and three holes in the parent. The square point-model fit
+subtracts the point term then fits an intercept plus \(1/N\). Fits at
+other shapes, a free \(1/\sqrt N\) fit and shorter size windows provide a
+sensitivity check. The CSV allows both powers to float when at least five
+sizes remain. The reported sensitivity is the maximum shift from the
+central fit across the alternatives, or its residual-based intercept
+standard error if larger. Two-point fits have zero residual degrees
+of freedom and can only report model spread. Neither fit sensitivity
+has a controlled remainder bound.
+
+| Filling | \(w/\ell_B\) | Estimator and screen | Square fit sizes | Fit intercept under G1–G3 and the point model (\(E_C\)) | Fit sensitivity (\(E_C\)) |
+|---|---:|---|---|---:|---:|
+| 1/3 | 0 | Fixed flux, round-one examples only | 4, 6, 7, 8 | 0.06364 | 0.02742 |
+| 1/3 | 0 | Fixed flux, narrower window of same screen | 6, 7, 8 | 0.07227 | |
+| 1/3 | 0 | Fixed \(N\), catalogue | 5, 7, 8 | 0.09917 | 0.00290 |
+| 2/5 | 0 | Fixed flux, catalogue | 8, 10 | 0.03341 | 0.00171 |
+| 2/5 | 0 | Fixed \(N\), reviewer catalogue only | 8, 10 | 0.04304 | 0.00681 |
+| 2/5 | 1 | Fixed flux, catalogue | 8, 10 | 0.03294 | 0.00014 |
+| 1/5 | 0 | Fixed flux, catalogue | 3, 5, 6 | 0.02693 | 0.00840 |
+| 1/5 | 1 | Fixed flux, catalogue | 3, 5, 6 | 0.02683 | 0.01024 |
+| 1/5 | 2 | Fixed flux, catalogue | 3, 5 | 0.02602 | 0.01105 |
+
+The fixed-flux \(1/3\) point-model diagnostics remove \(N=3,5\), the
+sizes used in the round-one refits. The full catalogue also flags
+\(N=4,7,8\), leaving only \(N=6\) and hence no fixed-flux extrapolation.
+The \(2/3\) diagnostics give identical values at twice the tabulated
+sizes and share the same limitation. At \(2/5,w=2\) only \(N=8\)
+survives the catalogue screen. At \(2/5,w=0\) the old intercept was
+\(0.01654E_C\). Dropping just \(N=4\) gives \(0.03435E_C\), with \(N=6\)
+still aliased. The screened intercept is \(0.03341E_C\).
+
+### Fixed-\(N\) check of defect density
+
+`fixed_n_flux.csv` contains ten square point-layer triplets through
+\(N=8\) at \(1/3\) and \(N=10\) at \(2/5\). The maximum Ritz residual
+is \(5.21\times10^{-11}E_C\). The fixed-\(N\) catalogue screen flags
+\(N=3,4,6\) at \(1/3\) due to \(3/8,3/10\), \(4/11,4/13\) and \(6/17\)
+respectively. At \(2/5\), \(N=4,6,10\) have matches at \(4/9,4/11\),
+\(3/7,3/8\) and \(5/13\) respectively. With just \(N=8\) surviving,
+the \(2/5\) fixed-\(N\) route gives a finite-cell check.
+
+| Filling | \(N\) | Raw fixed flux \(\Delta_\mu/D\) | Fixed flux after point subtraction | Raw fixed \(N\) \(J_F/p\) | Fixed \(N\) after point subtraction |
+|---|---:|---:|---:|---:|---:|
+| 1/3 | 8 | 0.02504 | 0.08449 | 0.06339 | 0.09870 |
+| 2/5 | 8 | 0.00037 | 0.03149 | 0.01578 | 0.03548 |
+| 2/5 | 10 | 0.00404 | 0.03188 | 0.01938 | 0.03699 |
+
+All entries are in \(E_C\). At \(2/5,N=10\), the fixed-flux cell
+has five flux quanta per defect. The fixed-\(N\) cells have 12 and 13
+flux quanta per defect. The fixed-flux point correction is \(+0.02783E_C\),
+almost seven times the raw value. In the two-defect cells the correction
+is \(+0.01761E_C\). The corrected fixed-\(N\) values are still higher by
+\(0.00399\) and \(0.00512E_C\) at \(N=8,10\). This is consistent with
+finite-size effects from overlapping defects in the denser sectors.
+The change in flux also changes the finite-cell density and geometry,
+so this comparison alone cannot isolate overlap. The \(N=10\) comparison
+also has the possible \(5/13\) alias. Retaining \(N=10\) as in the
+reviewer's narrower catalogue, the fixed-\(N\) diagnostic ranges from
+\(0.04304E_C\) with the point subtraction to \(0.04985E_C\) with the
+free \(1/\sqrt N\) model.
 
 ### Independent comparisons
 
@@ -233,7 +318,7 @@ the charge intercepts are smaller than the size-fit sensitivity.
 all overlapping point-layer square/LLL parent sizes in `cl-ed-sphere-b`
 and the Julia `cl-ed-sphere` rows available through
 `runs/cl-ed-sphere-b/comparison_main.csv` and the snapshot of
-`runs/cl-ed-sphere/raw/nu1_3_N3-10.csv` with complete triplets through \(N=7\).
+`runs/cl-ed-sphere/raw/nu1_3_N3-10.csv` with complete triplets through \(N=10\).
 Their finite geometries have
 different fluxes at fixed \(N\). For a specific example at \(1/3\),
 \(N=8\), the torus and both sphere routes give \(E_0/N=-0.41132523\)
@@ -241,53 +326,100 @@ and \(-0.43909563\), and neutral gaps \(0.06026558\) and \(0.08159550\).
 The torus raw \(\Delta_\mu/D\) is \(0.02504483\) and the Ewald
 point-model-corrected value is \(0.08448801\). The sphere single-pair
 estimator is \(0.11270773\) in the common target-density unit, so the
-corrected finite-cell difference is \(-0.02821972E_C\).
+corrected finite-cell difference is \(-0.02821972E_C\). The fixed-flux
+neighbour at \(3/8\) is flagged by the full catalogue.
 
 Fitting the sphere proper single-pair energies in that common unit gives
 \(0.10139E_C\) from `cl-ed-sphere-b` at \(N=4\ldots10\) and
-\(0.10157E_C\) from `cl-ed-sphere` at \(N=4\ldots9\). The point-layer
-torus central value \(0.08062E_C\) lies lower by \(0.02077\) and
-\(0.02095E_C\), within the torus fit sensitivity. The Julia production
-snapshot at \(N=3\ldots7\) gives \(0.10070E_C\), a difference of
-\(0.02008E_C\). Feiguin et al.'s
-point-layer sphere DMRG intercept \(0.1010E_C\) differs by \(0.02038E_C\).
-At \(2/5\), the point-layer torus intercept \(0.01654\pm0.02091E_C\)
-falls below Morf et al.'s sphere value \(0.0500E_C\) by \(0.03346E_C\),
-outside the tested torus fit envelope. The finite torus point-layer
-\(1/3\) energy per particle at \(N=8\) is \(0.00116E_C\) below the
-Zaletel et al. infinite-cylinder point-layer estimate \(-0.410164(4)E_C\).
+\(0.10157E_C\) from `cl-ed-sphere` at \(N=4\ldots9\). The Julia
+production fit over \(N=3\ldots10\) gives \(0.10082E_C\).
+The fixed-flux comparison at \(1/3\) cannot discriminate among these
+values. Even the original two-parameter sensitivity of \(0.03690E_C\)
+exceeds the shift of \(0.01698E_C\) from removing \(N=3,5\), and the
+broader screen precludes a fixed-flux fit. The single-defect fixed-\(N\)
+intercept \(0.09917E_C\) is within \(0.00240E_C\) of each of these sphere
+intercepts and of Feiguin et al.'s \(0.1010E_C\) sphere DMRG result.
+This comparison covers one torus shape.
+
+At \(2/5\) the screened fixed-flux intercept differs from Morf et al.'s
+\(0.0500E_C\) by \(0.01659E_C\), within the original model and window
+sensitivity of about \(0.021E_C\). The fixed-\(N\) diagnostic differs by
+\(0.00696E_C\) under the point model and retains the potential \(5/13\)
+alias. The sparse screened windows cannot resolve the \(2/5\)
+thermodynamic charge gap or settle the comparison with \(0.0500E_C\).
+The earlier claim of a discrepancy
+beyond the fit sensitivity is withdrawn.
+
+The finite torus point-layer \(1/3\) energy per particle at \(N=8\)
+is \(0.00116E_C\) below the Zaletel et al. infinite-cylinder point-layer
+estimate \(-0.410164(4)E_C\).
 
 For finite thickness the literature sphere comparison matches RMS
 transverse width. An infinite square well has RMS width
 \(w\sqrt{1/12-1/(2\pi^2)}\). Morf et al.'s spherical Gaussian-profile
 fit gives \(0.09950,0.09519E_C\) at the corresponding RMS widths for
-\(w=1,2\) at \(1/3\). The torus differences are \(-0.02030,-0.01807E_C\).
-At \(2/5\) the sphere fit gives \(0.04890,0.04620E_C\), and the torus
-differences are \(-0.03243,-0.03641E_C\). The two profiles share their
-second moment and have different entire form factors. The in-repo sphere
-runs contain only point-layer cases. The in-repo cylinder DMRG and Julia
-torus directories contain no quantitative result CSV to match at the time
-of comparison.
+\(w=1,2\) at \(1/3\). The torus diagnostics with the narrower alias
+screen differ by \(-0.03707,-0.03844E_C\). At \(2/5\) the sphere fit
+gives \(0.04890,0.04620E_C\), with a torus intercept available only at
+\(w=1\), where the difference is \(-0.01596E_C\). The square well and
+Gaussian share their second moment and have different form factors.
 
 From the repository root, run the analysis and comparison drivers under
 `bin/light` with `.venv/bin/python -B`. For the baseline use
 `src/xv-ed-torus-b/scan.py runs/xv-ed-torus-b/coulomb.csv --profile point square:1 square:2`.
 For the square extension use
 `src/xv-ed-torus-b/scan.py runs/xv-ed-torus-b/large_cells.csv --aspect 1 --profile point square:1 --task 1/3:8 --task 2/3:16 --task 1/5:6 --task 2/5:10`.
-The fit driver takes the output CSV followed by the two raw CSVs. The
-comparison driver takes `runs/xv-ed-torus-b/comparisons.csv` as its output.
+The round-one raw scans use checkout bases `75ff7dd` and `9ed38b0`.
+Those stamps predate the first commit containing the solver and raw
+CSVs (`98162c0`). The Hamiltonian solver is unchanged in this revision.
+The review reproduced four historical rows with that solver to all printed
+digits. The new CSV stamps also identify checkout bases for runs made
+with the working-tree code.
+
+Run the new scan and analysis from the repository root.
+
+```sh
+bin/light -- env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -B src/xv-ed-torus-b/scan.py runs/xv-ed-torus-b/fixed_n_flux.csv --fixed-n --aspect 1 --task 1/3:3 --task 1/3:4 --task 1/3:5 --task 2/5:4 --task 2/5:6 --task 1/3:6 --task 1/3:7 --task 2/5:8 --task 1/3:8 --task 2/5:10
+bin/light -- env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -B src/xv-ed-torus-b/extrapolate.py runs/xv-ed-torus-b/extrapolations.csv runs/xv-ed-torus-b/coulomb.csv runs/xv-ed-torus-b/large_cells.csv runs/xv-ed-torus-b/fixed_n_flux.csv --estimator-output runs/xv-ed-torus-b/estimator_comparison.csv
+bin/light -- env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -B src/xv-ed-torus-b/compare_sphere.py runs/xv-ed-torus-b/comparisons.csv
+```
 
 ## Unresolved / failed
 
-The finite-size extrapolation depends on the electrostatic model and the size
-window. The interval quantifies that sensitivity. The implementation uses rectangular tori and a single
-spin-polarised LL, and excludes LL mixing and spin textures.
-The strong \(2/5\) discrepancy is unresolved. A direct same-interaction
-comparison at finite thickness with the project sphere and cylinder runs
-awaits their numerical outputs. The Julia torus same-cell comparison also
-awaits its run outputs. The heavy queue submission was cancelled before
-execution because it was behind many jobs. Eight-minute `bin/light` scopes
-completed the reported square extension across two invocations.
+Aliasing drives the depressed earlier \(2/5\) intercept, and defect overlap
+is the leading explanation for the remaining estimator dependence. At
+fixed flux the cells pack five like-charge defects into at most 25 flux
+quanta per side. The two-defect comparison tests sensitivity to defect
+density, while G2 itself remains unverified without defect density
+profiles, core separations, or evidence against binding. The torus
+data at these sizes leave the \(2/5\) gap unresolved. Same-form-factor
+thickness comparisons and same-cell comparisons with the Julia torus
+solver remain pending.
+
+## Changes after round 1
+
+- Added the zero-shift neighbour audit and catalogue-screened fits.
+  The narrower \(1/3\) refits reproduce the review's numerical diagnostic
+  and show why the fuller catalogue is consequential.
+- Added fixed-\(N\) perpendicular-flux triplets and their sector-specific
+  Ewald subtraction. Aliasing and the sensitivity to defect density now
+  inform the \(2/5\) conclusion.
+- Documented the symmetry-derived COM columns and checkout stamps,
+  added the reduced-ground-level guard, and verified the revised suite
+  with 21 passing tests. The matched-RMS entries are labelled separately
+  in the comparisons CSV.
+
+Suggested text for the charge-gap row in `xv.md` for the orchestrator.
+“At \(2/5\), the old torus intercept \(0.01654E_C\) was depressed by
+aliasing. The two screened sizes \(N=8,10\) give \(0.03341E_C\) at fixed
+flux. The two-defect fixed-\(N\) estimator gives \(0.03548E_C\) after
+point subtraction at \(N=8\). The possible \(5/13\) alias at \(N=10\)
+leaves one screened fixed-\(N\) size. The five-defect sectors are likely
+affected by core overlap. With the original fit sensitivity of roughly
+\(0.021E_C\), the torus data leave the \(2/5\) gap unresolved. At \(1/3\)
+the round-one exclusions give \(0.06364\)–\(0.07227E_C\) at fixed flux,
+the full alias screen leaves one size, and the single-defect fixed-\(N\)
+fit gives \(0.09917E_C\).”
 
 ## Proposed dictionary entries
 
@@ -308,3 +440,5 @@ The literature comparisons used local Morf–d'Ambrumenil–Das Sarma
 Table II, Feiguin et al. `refs/feiguin-2007-density-matrix-0706.4469/paper.pdf`,
 Fig. 2, and Zaletel et al.
 `refs/zaletel-2015-infinite-cylinder-1410.3861/paper.pdf`, Eq. (6) and Fig. 3.
+Pan et al. (2003), Figs. 1–3, is available in
+`refs/pan-2003-cf-fqhe-cond-mat-0303429/paper.pdf`.

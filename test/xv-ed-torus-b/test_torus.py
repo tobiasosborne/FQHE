@@ -1,4 +1,5 @@
 import sys
+from fractions import Fraction
 from itertools import combinations
 from math import comb, gcd, pi, sqrt
 from pathlib import Path
@@ -184,7 +185,6 @@ def test_filled_shell_and_custom_interaction():
 
 
 def test_fixed_flux_jump_and_model_fit():
-    from fractions import Fraction
     from extrapolate import fit, point_defect_coefficient
     from scan import triplet
 
@@ -201,3 +201,52 @@ def test_fixed_flux_jump_and_model_fit():
     params, rmse, stderr = fit(n, y, (0, 1), coefficient)
     np.testing.assert_allclose(params, [0.09, 0.123], atol=2e-15)
     assert max(rmse, stderr) < 1e-14
+
+
+def test_fixed_n_flux_jump():
+    from extrapolate import point_defect_shift
+    from scan import flux_triplet
+
+    f, n, aspect = Fraction(2, 5), 2, 1.2
+    row = flux_triplet(f, n, aspect, 0, Profile())
+    assert (row["flux_minus"], row["flux"], row["flux_plus"]) == (4, 5, 6)
+    totals = []
+    for flux in (4, 5, 6):
+        interaction = coulomb(Cell(flux, aspect))
+        pair = TorusED(interaction, n).spectrum(1, full_zone=True)[0][0]
+        totals.append(pair + n*interaction.image/2)
+    expected = (totals[0] + totals[2] - 2*totals[1])/2
+    assert row["delta_flux_over_p"] == pytest.approx(expected, abs=2e-14)
+    pair_difference = (row["pair_minus"] + row["pair_plus"] - 2*row["pair_parent"])/2
+    assert abs(expected - pair_difference) > 1e-4
+    # One Laughlin defect per side has only the independently evaluated self images.
+    expected_shift = (self_image(Cell(8, aspect)) + self_image(Cell(10, aspect))) / 18
+    assert point_defect_shift(Fraction(1, 3), aspect, 1, 8, 10) == pytest.approx(
+        expected_shift, abs=2e-14)
+
+
+def test_competing_cells_at_zero_torus_shift():
+    from extrapolate import ROUND_ONE_CELLS, TripletPoint
+
+    def flags(filling, n, flux, estimator="fixed_flux"):
+        return TripletPoint(Fraction(filling), n, flux, estimator, 0).alias_flags()
+
+    assert flags("2/5", 4, 10) == (Fraction(3, 10), Fraction(1, 2))
+    assert flags("2/5", 6, 15) == (Fraction(1, 3), None)
+    assert flags("2/5", 8, 20) == (None, None)
+    assert flags("1/3", 3, 9) == (Fraction(2, 9), Fraction(4, 9))
+    assert flags("1/3", 5, 15) == (None, Fraction(2, 5))
+    assert flags("2/3", 10, 15) == (Fraction(3, 5), None)
+    assert flags("2/5", 6, 15, "fixed_N") == (Fraction(3, 7), Fraction(3, 8))
+    assert flags("2/5", 10, 25, "fixed_N") == (None, Fraction(5, 13))
+    point = TripletPoint(Fraction(1, 3), 8, 24, "fixed_flux", 0)
+    assert point.alias_flags() == (None, Fraction(3, 8))
+    assert point.alias_flags(ROUND_ONE_CELLS) == (None, None)
+
+
+def test_triplet_rejects_degenerate_reduced_ground_level(monkeypatch):
+    import scan
+
+    monkeypatch.setattr(scan, "low_levels", lambda *_: ((-1.0, -1.0), 0.0))
+    with pytest.raises(RuntimeError, match="non-unique reduced ground level"):
+        scan.triplet(Fraction(1, 3), 3, 1.0, 0, Profile())
