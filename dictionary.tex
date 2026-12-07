@@ -6,7 +6,7 @@
 \usepackage[hidelinks]{hyperref}
 \input{nodes/macros}
 \title{Dictionary, version 1}
-\author{}\date{2026-12-07}
+\author{}\date{2026-12-07 (v1.1)}
 \begin{document}\maketitle
 Every symbol, definition, unit and sign convention used by the nodes, the code and the summary is
 stated here once. Nodes use these entries and do not redefine them; a node that needs a new or
@@ -71,10 +71,21 @@ that uses them, with source. \emph{Using the wrong shift is the error that sank 
 \item[Torus.] Periods $L_1,L_2$ (rectangular unless stated, aspect ratio $L_1/L_2$) with
 $L_1L_2=2\pi\ellB^2\Nphi$, $\Nphi\in\Z$. Many-body states are labelled by the conserved
 magnetic-translation momenta (Haldane 1985).
-\item[Cylinder.] Circumference $L_y$ (in $\ellB$), Landau gauge, orbitals centred at
-$x_k=2\pi k\ellB^2/L_y$. ``Infinite cylinder'' means iDMRG or an extrapolation in length, stated.
+\item[Cylinder.] Circumference $L_y$ (in $\ellB$), Landau gauge, orbitals $e^{\ii k_y y}\phi(x-x_k)$ with $k_y=-2\pi k/L_y$, $k\in\Z$, centred at
+$x_k=-k_y\ellB^2=2\pi k\ellB^2/L_y$ (charge $-e$, gauge $\vA=(0,Bx,0)$; node \texttt{th-model}). ``Infinite cylinder'' means iDMRG or an extrapolation in length, stated.
 \item[Thermodynamic limit.] $N\to\infty$ at fixed $\nu$; a quoted ``thermodynamic'' number states the
 sizes and the extrapolation form used.
+\end{description}
+
+\section{Composite fermions}
+\begin{description}[leftmargin=1.2em]
+\item[Flux attachment.] Each electron binds $2s$ flux quanta ($s=1,2,\dots$); mean effective field
+$\bar B^*=B-2s\Phi_0 n$, fluctuation $b=-2s\Phi_0\,\delta n$. Jain fractions
+$\nu=p/(2sp\pm1)$ with $p$ filled $\Lambda$ levels; the shift table above is the case $s=1$.
+\emph{Node \texttt{th-cf-transport} writes $p$ for the dictionary's $s$ and $N_L$ for the dictionary's
+$p$; read it with that substitution.}
+\item[Chern--Simons resistivity.] $(\rho_{\rm CS})_{xy}=+2sR_K$, $\rho=\rho_{\rm CF}+\rho_{\rm CS}$
+(node \texttt{th-cf-transport}, accepted, with its hypotheses CF1--).
 \end{description}
 
 \section{Gaps}
@@ -84,11 +95,18 @@ of these it is, in which geometry, at which size or after which extrapolation.
 \item[Neutral gap $\Delta_n$.] Lowest excitation energy at fixed $N$ and $\Nphi$ (on the sphere, the
 lowest state above the $L=0$ ground state; on the torus, above the (quasi-)degenerate ground-state
 manifold).
-\item[Charge gap $\Delta_c$.] Energy to create a far-separated quasiparticle--quasihole pair. On the
-sphere, for $\nu=1/m$: $\Delta_c=\varepsilon_{qp}+\varepsilon_{qh}$ with
-$\varepsilon_{qh}=E(N,\Nphi+1)-E(N,\Nphi)$-type differences corrected for the background and
-self-energy terms and for the change of $\ellB$ with $\Nphi$; the exact recipe is fixed by node
-\texttt{th-gaps}.
+\item[Charge gap $\Delta_c$.] Zero-temperature clean bulk energy to create one elementary
+quasiparticle and its conjugate quasihole at infinite separation, relative to the homogeneous ground
+state at the target field and Hamiltonian parameters; the allowed spin sectors are stated. For
+Laughlin and single-component Jain $\nu=p/D$ in lowest terms the charges are $-e/D$ and $+e/D$. On the
+sphere the defect imbalance $n_{\rm def}=p(\Nphi+\mathcal S)-DN$ is $0$ for the parent, $+1$ for one
+hole and $-1$ for one particle; at fixed $N$ one flux quantum produces $p$ elementary charges of one
+sign. Compare background-neutralised total energies in one common Coulomb unit; on the sphere remove
+the interaction with the compensating background for each isolated defect (including the compensating
+shell's self-energy and the core--shell cross term), or the mutual attraction of an antipodal neutral
+pair, before thermodynamic extrapolation. ED formulas and conditions: node \texttt{th-gaps}
+(accepted). The chemical-potential jump at an incompressible $\nu=p/D$ is $D\Delta_c$ (node
+\texttt{th-screening}).
 \item[Activation gap $\Delta_{\rm act}$.] Defined by the measured law
 $\rho_{xx}\propto\exp(-\Delta_{\rm act}/(2\kB T))$. Theory compares $\Delta_{\rm act}$ with $\Delta_c$,
 reduced by disorder, thickness and LL mixing; that identification is a hypothesis, not a definition.
@@ -103,7 +121,8 @@ $\sigma_{xx}=\rho_{xx}/(\rho_{xx}^2+\rho_{xy}^2)$, $\sigma_{xy}=-\rho_{xy}/(\rho
 $\rho_{xy}=+B/(ne)$, $\sigma_{xy}=-ne/B$. On a quantised plateau $\rho_{xy}=h/(\nu e^2)$ with
 $\nu>0$. Plots show $R_{xy}$ with this sign.
 \item[Hall bar.] Channel width $W$, voltage-probe separation $L$ (along the current). Four-terminal
-resistances: $R_{xx}=V_{xx}/I$, $R_{xy}=V_{xy}/I$. For a homogeneous sample $R_{xx}=\rho_{xx}L/W$,
+resistances: $R_{xx}=V_{xx}/I$, $R_{xy}=V_{xy}/I$, with conventional current $I$ along $+x$ and
+$V_{xy}=V(y=+W/2)-V(y=-W/2)$ (upper minus lower edge); then $R_{xy}=+\rho_{xy}$. For a homogeneous sample $R_{xx}=\rho_{xx}L/W$,
 $R_{xy}=\rho_{xy}$.
 \item[Mobility, transport and quantum lifetimes.] $\mu=e\tau_t/m^*$ with $\tau_t$ the transport
 (momentum-relaxation) time at $B=0$; the quantum lifetime $\tau_q$ is the single-particle lifetime

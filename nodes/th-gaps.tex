@@ -49,7 +49,7 @@ that channel. Neither spectral isolation nor density-response weight is assured.
 charge neutral and large enough for macroscopic thermal populations. Mobile
 qp and qh are dilute, nondegenerate, effectively independent and unbound.
 Their two mobility thresholds have a common equilibrium chemical potential
-near the midpoint. Localised reservoirs, uncompensated doping, strong binding
+near the midpoint, and neutrality balances the densities of the two mobile species. Localised reservoirs, uncompensated doping, strong binding
 or a second carrier species can invalidate this description. Dilute-gas
 corrections vanish with fugacity for an ideal gas; an interacting sample
 requires small interaction free energy per carrier compared with $k_{\rm B}T$.}
@@ -57,7 +57,7 @@ requires small interaction free energy per carrier compared with $k_{\rm B}T$.}
 over a mobility threshold; their longitudinal mobilities and state-count
 prefactors vary slowly on an Arrhenius plot. The plateau has approximately
 constant nonzero $\sigma_{xy}$ and $\sigma_{xx}\ll|\sigma_{xy}|$. Geometry
-probes bulk resistivity in linear response. There is no universal accuracy
+probes bulk resistivity in linear response. The bulk tensor is isotropic (the dictionary's inversion formula is used). There is no universal accuracy
 for this mobility model, or for representing disorder by a constant broadening.}
 \hyp{G7}{If hopping dominates at lower temperature, there are localised states
 near the chemical potential, a finite localisation length, and an inelastic
@@ -132,17 +132,17 @@ DMRG bond dimension. A ground-state transfer-matrix correlation length alone
 does not determine an excitation energy.
 
 \step{1}{2} Count defects before selecting a sphere Hamiltonian. For $F$ flux
-quanta define the integer
+quanta define the integer defect imbalance
 \begin{equation}
- h=p(F+\mathcal S)-DN,\qquad
- F_0(N)=DN/p-\mathcal S,\qquad F_h(N)=F_0(N)+h/p .
+ n_{\rm def}=p(F+\mathcal S)-DN,\qquad
+ F_0(N)=DN/p-\mathcal S,\qquad F_{n_{\rm def}}(N)=F_0(N)+n_{\rm def}/p .
  \label{eq:thgaps-defect}
 \end{equation}
-Here $h=+1$ is one qh and $h=-1$ one qp if \usehyp{G1} holds and no extra
+Here $n_{\rm def}=+1$ is one qh and $n_{\rm def}=-1$ one qp if \usehyp{G1} holds and no extra
 neutral excitations are present.
-\pf The parent has $h=0$ by the dictionary shift. Relative to the reference
+\pf The parent has $n_{\rm def}=0$ by the dictionary shift. Relative to the reference
 electron number $\nu(F+\mathcal S)$ the localised charge is
-$e[\nu(F+\mathcal S)-N]=h e/D$, balanced by the uniform compensation on
+$e[\nu(F+\mathcal S)-N]=n_{\rm def}\,e/D$, balanced by the uniform compensation on
 a neutral finite sphere. A unit change in $F$ gives $p$ elementary charges;
 adding one electron at fixed $F$ gives $D$ negative elementary charges.
 Equivalently, for the Jain shell construction $2Q^*=F-2(N-1)$, $p$ filled
@@ -427,7 +427,7 @@ $\pm e^*$ in a uniform $B$, the magnitude of the dipole momentum is
 $\hbar k=e^*B d$ (magnetic translation generator of the neutral pair).
 Thus $d=(e/e^*)\ellB^2 k$. With \usehyp{G4} the infimum
 $\omega_{\min}(k)$ of the neutral excitation \emph{energies} at momentum
-$\hbar k$ satisfies $\limsup_{k\to\infty}\omega_{\min}(k)\le\Delta_c$.
+$\hbar k$ satisfies $\limsup_{j\to\infty}\omega_{\min}(k_j)\le\Delta_c$ along every sequence $k_j\to\infty$ of momenta for which the pair trial states are constructed (for all sufficiently large $k$ if they exist for all).
 \pf In the single pair channel the point-core energy at large $d$ is
 $\Delta_c-K(e^*)^2/d+o(1/d)$ if subleading core response decays faster than
 $1/d$. Magnetic translations give this family its momentum, and
@@ -478,7 +478,7 @@ State the fitted temperature window, slope uncertainty and prefactor
 assumption. The identification $\Delta_{\rm act}\simeq\Delta_{\rm mob}$
 requires this shift to be small there. A perfectly clean translation-invariant
 fluid alone provides no dissipative mobility law.
-\step{2}{2} A commonly tested model moves the upper and lower mobility
+\step{2}{2} (\textbf{Modelled.}) A commonly tested model moves the upper and lower mobility
 edges inward by $\gamma_{\rm p}$ and $\gamma_{\rm h}$ relative to the
 clean formation thresholds. It gives
 $\Delta_{\rm act}\simeq\Delta_c-\Gamma$ with
@@ -543,12 +543,14 @@ one elementary quasiparticle and its conjugate quasihole at infinite
 separation, relative to the homogeneous ground state at the target field and
 Hamiltonian parameters. State the allowed spin sectors. For Laughlin and
 single-component Jain $\nu=p/D$ in lowest terms, their charges are $-e/D$
-and $+e/D$. On the sphere $h=p(\Nphi+\mathcal S)-DN$ is $0$ for the
+and $+e/D$. On the sphere $n_{\rm def}=p(\Nphi+\mathcal S)-DN$ is $0$ for the
 parent, $+1$ for one hole and $-1$ for one particle. At fixed electron
 number a whole flux quantum produces $p$ elementary charges of one sign.
 Compare background-neutralised total energies in one common Coulomb unit.
 On the sphere remove the interaction with the compensating background for
 each isolated defect, or remove the mutual Coulomb attraction for an
-antipodal neutral pair, before thermodynamic extrapolation. The ED formulas
+antipodal neutral pair, before thermodynamic extrapolation. The isolated-defect
+subtraction includes the compensating shell's self-energy as well as the core--shell cross term. The ED formulas
 and their conditions are given in \texttt{th-gaps}.
 \end{description}
+\noindent\emph{Minor fixes after the round-1 review (orchestrator): defect imbalance renamed $n_{\rm def}$; isotropy and species balance made explicit in G5--G6; large-$k$ bound quantified along sequences; edge-shift model labelled modelled.}

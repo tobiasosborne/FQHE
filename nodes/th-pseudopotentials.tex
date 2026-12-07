@@ -1,0 +1,604 @@
+\nodehead{th-pseudopotentials}{Two-body interactions projected to a Landau level}{draft}
+{\texttt{th-model}, dictionary (Fourier transform, charge, gauges, magnetic length and geometries).
+Source equations are identified at their point of use.}
+
+\begin{statement}
+Let $q=|\vq|$ in units of $1/\ellB$, $V(q)=2\pi F(q)/q$ in units of
+$\EC\ellB^2$, and $f_n(q)=L_n(q^2/2)e^{-q^2/4}$. Write
+$K_n(q)=V(q)f_n(q)^2$. Throughout, lengths including $R,L_x,L_y$ are in
+$\ellB$ and energies are in $\EC$. For any $n\geq0$ and real isotropic $F$
+for which the indicated regulated integrals exist, the formulas below give the
+ordered product matrix elements $W_{ab;cd}=\langle a,b|v|c,d\rangle$.
+Their second-quantized Hamiltonian is
+$H_2=\tfrac12\sum_{abcd}W_{ab;cd}c_a^\dagger c_b^\dagger c_d c_c$.
+For ordered fermion Slaters $a<b$, $c<d$ the element is
+$W_{ab;cd}-W_{ab;dc}$. All self and background terms below are additional to
+this pair operator. Spin-independent matrix elements carry the two direct
+spin Kronecker deltas before antisymmetrization.
+\end{statement}
+
+\hyp{P1}{Freeze the transverse wavefunction and project to a single orbital LL.
+The projection formulas are exact within this subspace. Virtual LL transitions
+give relative corrections generally of order $\kappa$ at small $\kappa$.
+Subband mixing depends on the ratio of interaction matrix elements to subband spacings.
+Fang--Howard and infinite-well profiles approximate a sample only to the
+extent that its transverse density agrees with the chosen profile.}
+\hyp{P2}{For a flat sample represented by a finite sphere, specify the curvature
+continuation and the positive charge distribution. Here the chord model applies
+the planar radial kernel to the chord. A second choice copies the planar pair
+energies. Both represent local flat physics as $R$ grows. They can differ
+substantially in individual finite-size levels or in the uniform background.}
+\hyp{P3}{For an optional charged-defect correction suppose an isolated defect
+is localized on a scale much smaller than $R$, with uniform compensating charge.
+Only its monopole contribution is universal at order $1/R$. Multiple nearby
+defects need their mutual energies as well.}
+\hyp{P4}{A finite reciprocal cutoff, transverse quadrature, or a truncated
+pseudopotential expansion is a numerical approximation. Increase the cutoff,
+tighten tolerances, or increase the number of channels at fixed neutralization.
+An unscreened Coulomb tail has no uniform finite-channel error bound at $q=0$.}
+
+\subsection*{Plane}
+\begin{proof}
+\step{1}{1} Projection separates cyclotron and guiding-centre motion.
+\pf For electron charge $-e$ and $B>0$, set
+$R_x=x-\pi_y/(eB)$ and $R_y=y+\pi_x/(eB)$ in physical units. They commute
+with $\bm\pi$ and $[R_x,R_y]=+\ii\ellB^2$. The remaining oscillator
+$\bm\eta=\vr-\mathbf R$ has the opposite commutator. Normal ordering its
+displacement gives $\langle n|e^{\ii\vq\cdot\bm\eta}|n\rangle=f_n(q)$
+in dimensionless units. For $i\ne j$ the two oscillator factors multiply.
+For $i=j$ the physical density product before projection is the identity.
+\step{1}{2} The planar channel of relative guiding-centre angular momentum $m$
+has eigenvalue
+\begin{equation}
+ V_m^{(n)}=\int_0^\infty \dd q\, F(q)
+      [L_n(q^2/2)]^2 L_m(q^2)e^{-q^2}.                 \label{pp-plane}
+\end{equation}
+\pf The relative guiding centre has commutator $2\ii$ in these units.
+Its diagonal displacement is $L_m(q^2)e^{-q^2/2}$ by step 1 with length
+$\sqrt{2}$. The angular average kills off-diagonal matrix elements.
+The radial Fourier measure $q\,\dd q/(2\pi)$ cancels $2\pi/q$. Exchange gives
+parity $(-1)^m$. This agrees with Morf--d'Ambrumenil--Das Sarma (2002),
+Eq.~(2), which writes the real-space interaction under an additional Fourier integral.
+\step{1}{3} For zero thickness the first two LLs have closed forms for every $m$:
+\begin{align}
+ V_m^{(0)}&=\frac{\Gamma(m+1/2)}{2\,m!},\nonumber\\
+ V_m^{(1)}&=V_m^{(0)}\left[1+\frac{1}{2(2m-1)}
+                         +\frac{9}{16(2m-1)(2m-3)}\right].       \label{pp-ll1}
+\end{align}
+\pf Set $x=q^2$. For the $q^{2r}$ moment of the LLL integrand, expand $L_m$
+and sum the terminating binomial series to get
+$I_r=\Gamma(r+1/2)(1/2-r)_m/(2m!)$, with $(a)_m$ the rising factorial.
+The LL1 polynomial is $1-q^2+q^4/4$, giving $I_0-I_1+I_2/4$.
+\step{1}{4} Two thickness kernels can be evaluated without cancelling large
+nearly equal terms in the small-$q$ limit.
+\step{2}{1} For Fang--Howard, measure $z\geq0$ into the electron material
+from the interface (reflect the coordinate if necessary).
+$\rho(z)=b^3z^2e^{-bz}/2$. With $t=q/b$, $u=1/(1+t)$,
+\[
+ F_{\rm FH}(q)=\frac{1+9t/8+3t^2/8}{(1+t)^3}
+              =\frac{3u+3u^2+2u^3}{8}.
+\]
+\pf The density of the dimensionless separation $s=b|z-z'|$ is
+$e^{-s}(3+3s+s^2)/8$, obtained by integrating $2\rho(z)\rho(z+s/b)/b$.
+Its Laplace transform is the displayed result.
+\step{2}{2} For a well of full width $w$, use $h(v)=1-\cos(2\pi v)$
+on $0<v=z/w<1$. Set $x=qw$ and $0\leq s\leq1$. Then
+\[
+ F_{\rm SQ}(q)=\int_0^1 e^{-xs}
+ \left[(1-s)(2+\cos(2\pi s))+\frac{3}{2\pi}\sin(2\pi s)\right]\dd s .
+\]
+\pf The bracket is $2\int_0^{1-s}h(v)h(v+s)\dd v$. Its transform uses
+$J(z)=(z+e^{-z}-1)/z^2$, $B(z)=(1-e^{-z})/z$ and $z=x-2\pi\ii$:
+$F_{\rm SQ}=2J(x)+\Re J(z)+3\Im B(z)/(2\pi)$.
+Use $J(x)=1/2-x/6+x^2/24-\cdots$ near zero and
+$\operatorname{expm1}(-x)$ elsewhere. Both kernels have $F(0)=1$.
+Peterson--Jolicoeur--Das Sarma (2008), Eqs.~(4),(8),(9), use a Fourier
+transform divided by $2\pi$, and use $d=3/b$ for Fang--Howard.
+\qedstep{1} \pf Insert either kernel into Eq.~\eqref{pp-plane}. The reference
+integrates in $q$, avoiding an endpoint singularity, and uses recurrences for
+the Gaussian-weighted Laguerres with rescaling. Unit-width seed intervals cover
+the oscillatory region before an adaptive Gauss--Kronrod tail integral.
+\end{proof}
+
+\subsection*{Sphere}
+\begin{proof}
+\step{1}{1} Write $K=2Q>0$, $l=Q+n$, $D=2l+1$, $R=\sqrt Q$. In the north
+gauge $A_\phi=\hbar Q(1-\cos\theta)/(eR_{\rm phys}\sin\theta)$, normalized
+monopole harmonics for measure $\dd\Omega$ can be taken as
+\[
+ Y_{Qla}(\theta,\phi)=\sqrt{D/(4\pi)}\,
+ D^{l\,*}_{aQ}(\phi,\theta,-\phi),\qquad a=-l,\ldots,l .
+\]
+\pf The mechanical angular momentum $\bm\Lambda=\vr\times\bm\pi$ is
+tangential. $\mathbf J=\bm\Lambda+\hbar Q\hat{\mathbf r}$ generates
+rotations, with body-axis component $\hbar Q$.
+The rotation matrix with fixed right index $Q$ spans each $l=Q,Q+1,\ldots$ once.
+Orthogonality gives the normalization. The kinetic energy is
+$\hbar^2[l(l+1)-Q^2]/(2m^*R_{\rm phys}^2)$.
+Haldane (1983), p.~606, uses $S=Q$, the two-string gauge and unnumbered
+equations in the paragraphs on single- and two-particle states.
+\step{1}{2} Set $m=2l-L$. For any rotational scalar interaction,
+\[
+ W_{ab;cd}=\sum_{L,M} C^{LM}_{la,lb}\,C^{LM*}_{lc,ld}\,V_L .
+\]
+\pf Each $L=0,\ldots,2l$ occurs exactly once in $l\otimes l$. A scalar acts
+as the identity times $V_L$ on that multiplet. The Clebsch--Gordan (CG)
+transform gives the expression and conserves $a+b=c+d$. In code the indices
+are shifted by $l$ to start at zero. Exchange in the coupled basis gives
+$(-1)^{2l-L}$ and an allowed two-fermion multiplet has degeneracy $2L+1$.
+\step{1}{3} An explicit finite sum works in every LL. Put $u=\cos\gamma$ for
+the angular separation, $s=R\sqrt{2(1-u)}$ for the chord. Expand
+$v(s)=\sum_k U_k P_k(u)$, with $U_k=(2k+1)\int_{-1}^1v(s)P_k(u)\dd u/2$.
+Then
+\begin{equation}
+ V_L=(-1)^{2Q+L}D^2\sum_{k=0}^{2l}U_k
+ \begin{Bmatrix}L&l&l\\ k&l&l\end{Bmatrix}
+ \begin{pmatrix}l&k&l\\-Q&0&Q\end{pmatrix}^{\!2}.             \label{pp-six}
+\end{equation}
+\pf The addition theorem writes $P_k$ as a scalar product of two
+$\sqrt{4\pi/(2k+1)}\,Y_{kh}$ tensors. Integration of three rotation matrices
+gives the single-shell reduced matrix element, of magnitude
+$D\left|\left(\begin{smallmatrix}l&k&l\\-Q&0&Q\end{smallmatrix}\right)\right|$.
+Recoupling the scalar product in a pair of angular momentum $L$ gives the
+displayed $6j$ and phase $(-1)^{2l+L}=(-1)^{2Q+L}$.
+The triangle rule truncates the sum. This is Wooten--Macek, arXiv:1408.5379,
+Eqs.~(5),(7)--(10), with their $V_k/\sqrt Q=U_k$. For $k=0$ it gives
+the same $U_0$ in every channel.
+\step{1}{4} For a point layer with Coulomb chord interaction $U_k=1/R$.
+In the LLL the finite sum equals the Fano--Ortolani--Colombo (FOC) result
+\begin{equation}
+ V_L=\frac{2}{R}\,
+ \frac{\binom{2K-2L}{K-L}\binom{2K+2L+2}{K+L+1}}
+      {\binom{2K+2}{K+1}^{\!2}} .                                  \label{pp-foc}
+\end{equation}
+\step{2}{1} The Legendre generating function for
+$(1-2tu+t^2)^{-1/2}$ at $t\uparrow1$ proves the assertion about $U_k$.
+The endpoint singularity is integrable. To evaluate the LLL pair average set
+$p=\sin^2(\gamma/2)$ and hold the first direction at the pole. The angular
+measure of the second direction is uniform in $p$. Averaging over the
+$2L+1$ pair states weights $p$ proportionally to $p^K P_L(2/p-1)$.
+\pf The overlap of the second spin coherent state with $J_z=Q-h$ has squared
+magnitude $\binom Kh p^h(1-p)^{K-h}$. Multiply by
+$|C_{QQ,Q\,Q-h}^{L,K-h}|^2$ and sum $h=K-L,\ldots,K$.
+The factorial CG formula leaves, up to a $p$-independent factor,
+$p^K\sum_{j=0}^L (L+j)![(1-p)/p]^j/[(L-j)!(j!)^2]$, the stated Legendre polynomial.
+\step{2}{2} Write $I_L(a)=\int_0^1p^aP_L(2/p-1)\dd p$.
+Integration of the preceding finite sum by the beta integral and the terminating
+Vandermonde identity gives
+$I_L(a)=\Gamma(a+L+2)\Gamma(a-L+1)/\Gamma(a+2)^2$ for $a>L-1$.
+\pf Weight by $1/(2R\sqrt p)$ and divide by the norm.
+The result $I_L(K-1/2)/[2RI_L(K)]$ gives Eq.~\eqref{pp-foc} by gamma
+duplication. FOC (1986), Eqs.~(23)--(25), put the $R^{-1}$ in their Eq.~(24)
+and denote the dimensionless remaining factor by $V_J^{(S)}$.
+Keeping $m=K-L$ fixed, the large-argument gamma ratios give
+$V_{K-m}=\Gamma(m+1/2)/(2m!)+O_m(K^{-1})$.
+\step{1}{5} Under \usehyp{P2}, a general planar kernel has chord continuation
+$v(s)=\int_0^\infty F(q)J_0(qs)\dd q$ (Abel limit when needed). For layer densities,
+use $v(s)=\langle(s^2+d^2)^{-1/2}\rangle$ with $d=|z-z'|$ sampled from
+the two transverse profiles. In this case
+\[
+ U_k=R^{-1}\big\langle\exp[-(2k+1)\operatorname{asinh}(d/(2R))]\big\rangle .
+\]
+\pf The Hankel transform of $e^{-qd}$ is $1/\sqrt{s^2+d^2}$ with the
+radial measure of step 2 of the plane proof. Put
+$t=e^{-2\operatorname{asinh}(d/(2R))}$ in the Legendre generating
+function and multiply by $\sqrt t/R$. This is an effective chord kernel
+with a flat transverse separation. Actual concentric shells use
+$(R+z)^2+(R+z')^2-2(R+z)(R+z')u$ under their square root.
+\step{2}{1} A one-dimensional transform also gives $U_k$ directly from a
+general $F$, without a nested Hankel transform:
+\[
+ U_k=\frac{F_\infty}{R}+
+ (2k+1)\int_0^\infty [F(q)-F_\infty]\,
+      \frac{J_{2k+1}(2Rq)}{Rq}\dd q .
+\]
+\pf Set $t=s/(2R)$ in the angular average. The finite Hankel identity
+$\int_0^1 tP_k(1-2t^2)J_0(xt)\dd t=J_{2k+1}(x)/x$ follows by
+inserting the power series for $J_0$ and integrating $P_k(1-2t^2)$
+by Rodrigues' formula. Apply the transform with an Abel regulator before
+removing it. A constant $F_\infty$ can be integrated exactly by step 4.
+The code splits the remaining finite-cutoff integral at intervals of
+at most $\pi/(2R)$. At fixed $k,R$, for bounded $F-F_\infty$ the absolute
+tail is $O(q_{\max}^{-1/2})$ by the large-argument Bessel asymptotic;
+an additional $1/q$ decay improves this to $O(q_{\max}^{-3/2})$.
+\step{2}{2} Alternatively assign $V_L=V_{2l-L}^{(n)}$ from Eq.~\eqref{pp-plane}
+at the desired shell degeneracy. This can be done in a fictitious LLL with
+$Q_{\rm eff}=l$, preserving all CG coefficients. The physical flux of the
+$n$th shell is $2Q=2l-2n$. Specify separately which flux a quoted shift counts.
+\pf This defines a scalar pair operator by step 2. At fixed $m,n$ the physical
+shell contracts locally to a planar LL as $Q\to\infty$ (the length of its
+cyclotron orbit stays finite). The mapped and chord prescriptions thus share
+the local planar limit. Mapped values change the full set of finite-size
+pair energies, including the long-distance part. A physical neutralization
+energy requires an explicit prescription. For a uniform mixed shell in a
+mapped model the direct average is $D^{-2}\sum_L(2L+1)V_L$, the normalized
+two-particle trace, which requires even as well as odd channels.
+See Peterson et al. (2008), Sec.~III A, Table~I, for a comparison.
+\step{1}{6} Let the positive uniform background have total charge $+Ze$ and
+let $U_0^{eb},U_0^{bb}$ use the actual respective profiles. Then
+\begin{equation}
+ E_{eb}=-NZ U_0^{eb},\qquad E_{bb}=\tfrac12Z^2 U_0^{bb},\qquad
+ E_{\rm neutral}=E_{ee}-N^2/(2R)                                 \label{pp-bg}
+\end{equation}
+in the last equality for $Z=N$ and zero thickness. With a common finite
+profile replace $1/R$ by $U_0$. With distinct profiles keep both terms.
+\pf Angular averaging over a uniform shell picks out $P_0=1$, giving
+$U_0=\int_0^1\dd p/(2R\sqrt p)=1/R$ for bare Coulomb.
+Every electron sees the whole background. Its electrostatic field energy
+counts each pair of continuous background elements once. The $i=j$ electron
+term has already been excluded. For energy per electron the point-layer
+shift is $-N/(2R)$. FOC discuss these terms immediately before Eq.~(23).
+\step{1}{7} Use a common energy unit before taking charge-gap differences.
+Let the physical area and $N$ be fixed, with reference flux $K_*$, and let
+$e_K$ be the dimensionless total sector energy including Eq.~\eqref{pp-bg}.
+\[
+ \ellB(K)=\ellB(K_*)\sqrt{K_*/K},\qquad
+ E(K)/\EC(K_*)=\sqrt{K/K_*}\ e_K .
+\]
+\pf Flux quantization gives $R_{\rm phys}^2=K\ellB(K)^2/2$.
+For fixed physical transverse width recompute $w/\ellB(K)$ sector by sector.
+Thus for a Laughlin central flux $K_0=3(N-1)$ at $1/3$ (generally
+$K_0=m(N-1)$), in central units use
+$\sqrt{(K_0+1)/K_0}\,e_{K_0+1}+\sqrt{(K_0-1)/K_0}\,e_{K_0-1}-2e_{K_0}$.
+The point-layer background is constant after conversion at fixed physical
+radius. In bulk fixed-density units choose $K_*=N/\nu$ instead. For a
+fixed-field sequence $R_{\rm phys}$ varies and all sector energies already
+share $\EC$; the exact radius must still enter each background.
+\step{2}{1} If \usehyp{P3} applies, a localized charge $q_*e$ and a uniform
+compensator $-q_*e$ contribute $-q_*^2/R+q_*^2/(2R)=-q_*^2/(2R)$
+to the finite-sector energy relative to the intrinsic localized self energy.
+Removing that term adds $q_*^2/(2R)$ per singly charged sector, converted
+in the same units as that sector. This is distinct from Eq.~\eqref{pp-bg}.
+\pf Apply the angular average of step 6 to the compensator. The microscopic
+defect core is part of $E_{ee}$. Morf et al., Eqs.~(3)--(8), use the opposite
+sign for their shift $X=-\mathcal S$ and common bulk fixed-density units.
+The excitation count, explicit finite-size correction and gap observable
+are specified by \texttt{th-gaps}.
+\qedstep{1} \pf Steps 2--7 specify ordered two-body matrix elements and their
+energy zero separately for each sphere prescription.
+\end{proof}
+
+\subsection*{Torus}
+\begin{proof}
+\step{1}{1} Let $M=\Nphi$, $A=L_xL_y=2\pi M$,
+$\vq=(2\pi s/L_x,2\pi t/L_y)$, $s,t\in\Z$. Choose the twisted section
+\[
+ \psi(x+L_x,y)=e^{\ii\theta_x-\ii L_x y}\psi(x,y),\qquad
+ \psi(x,y+L_y)=e^{\ii\theta_y}\psi(x,y).
+\]
+For $j=0,\ldots,M-1$, put
+$X_j=(2\pi j-\theta_y)/L_y$. If $h_n$ is the normalized $n$th oscillator
+wavefunction, a normalized orbital is
+\[
+ \phi_j=\frac{1}{\sqrt{L_y}}\sum_{h\in\Z}e^{\ii h\theta_x}
+     e^{-\ii X_{j+hM}y}h_n(x-X_{j+hM}).
+\]
+\pf In $\vA=(0,Bx,0)$ the conserved physical momentum is
+$\hbar k_y=-\hbar X_j/\ellB$ (here $X_j$ dimensionless). This sign yields
+the dictionary's positive centre $X_j$ at positive orbital index. Shifting
+$x$ shifts the image index, and $e^{-\ii X_jL_y}=e^{\ii\theta_y}$.
+The two periods commute because $A=2\pi M$. Integrating over $y$ removes
+cross terms and the image sum completes the oscillator norm. Haldane--Rezayi
+(1985), Eqs.~(1)--(5), use $\vA=(-By,0)$ and a holomorphic coordinate with
+their field/charge convention. The twists here are the phases of the two
+displayed boundary conditions.
+\step{1}{2} The projected density is $f_n(q)D(\vq)$. Define
+$u=j-t$, $h=\lfloor u/M\rfloor$, $[u]_M=u-hM$. Then
+\begin{equation}
+ D(\vq)|j\rangle=e^{\ii q_x(X_j-q_y/2)-\ii h\theta_x}|[u]_M\rangle,
+ \qquad D(-\vq)=D(\vq)^\dagger .                                \label{pp-D}
+\end{equation}
+\pf The $y$ integral shifts $j$ down by $t$. The midpoint of the two
+oscillators gives the $q_x$ phase and their oscillator displacement gives
+$f_n$. Wrapping uses $\phi_{u+M}=e^{-\ii\theta_x}\phi_u$.
+This one-body formula also applies to an external potential with the
+dictionary Fourier sign. Along the twist seam
+$\phi_j(\theta_x,\theta_y+2\pi)=\phi_{j-1}(\theta_x,\theta_y)$
+with the same wrap rule. A Chern-number calculation such as \texttt{tr-brute}
+must identify these bases and include the orbital-basis overlaps when
+taking twist derivatives or discrete overlaps.
+\step{2}{1} For an oblique cell rotate the axes so the primitive periods are
+$\mathbf a_1=(L_x,h)$ and $\mathbf a_2=(0,L_y)$, where $h$ is the shear.
+Set $q_y=2\pi t/L_y$, $q_x=(2\pi s-hq_y)/L_x$. In a convenient orbital
+phase convention the coefficient in Eq.~\eqref{pp-D} is
+\[
+  \exp\{\ii[s(2\pi j-\theta_y-\pi t)/M
+                -\lfloor(j-t)/M\rfloor\theta_x]\}.
+\]
+\pf In the orbital sum of step 1 multiply each image with centre $X$
+by $e^{\ii hX^2/(2L_x)}$. Direct substitution gives the first
+boundary phase $e^{\ii\theta_x-\ii L_x(y+h/2)}$ on translation by
+$\mathbf a_1$. The extra difference of quadratic phases in the overlap
+cancels the shear term in $q_x(X_j-q_y/2)$, leaving the coefficient above.
+Use the actual norm of $\vq$ in the interaction and the sheared direct and
+reciprocal lattices in the Ewald sums. The rectangular case has $h=0$.
+\step{1}{3} For the Coulomb problem with uniform matched neutralization,
+the ordered matrix elements are
+\begin{equation}
+ W_{ab;cd}=A^{-1}\sum_{\vq\ne0} K_n(q)
+ D_{ac}(\vq)D_{bd}(-\vq).                                          \label{pp-torus}
+\end{equation}
+\pf Fourier expand the periodized interaction and use step 2 for two
+distinct particles. Nonzero terms require $a=c-t$, $b=d+t$ modulo $M$,
+hence $a+b=c+d\pmod M$. Under simultaneous unit shifts of the four
+orbital labels, the two midpoint phases cancel and only consistent boundary
+wrap phases remain. A simultaneous diagonal translation contributes the
+unit factor $e^{2\pi\ii(a+b-c-d)/M}$. These are the two magnetic
+translations. Yoshioka--Halperin--Lee (1983), Eqs.~(1)--(4), use zero twist,
+and put $1/2$ and the reversed ket ordering inside their Eq.~(4).
+\step{2}{1} The zero Fourier mode couples only to total charge. Regulate
+$V(0)$ first and include both backgrounds and the self-image term.
+For matched uniform neutralization the zero mode of the \emph{total}
+charge density vanishes. In a guiding-centre density implementation with
+$\bar\rho(\vq)=\sum_i D_i(\vq)$ the pair sum at $\vq\ne0$ is
+\[
+ H_2=\frac{1}{2A}\sum_{\vq\ne0}K_n(q)
+       [\bar\rho(\vq)\bar\rho(-\vq)-N].
+\]
+\pf $D_i(\vq)D_i(-\vq)=1$. This removes diagonal contractions of the
+guiding-centre product. In contrast a finite model pseudopotential
+$K^{[m]}(q)=4\pi L_m(q^2)e^{-q^2/2}$ represents a parent with its finite
+$q=0$ term included and no jellium shift. Omitting that term subtracts
+$K^{[m]}(0)N(N-1)/(2A)$ from every level.
+\step{1}{4} Absolute energies of the periodic Coulomb system use
+$H_{\rm cell}=H_2+N\mathcal M_F/2$. Define the zero-average periodic
+potential with the isolated point self interaction removed by the common
+ultraviolet regulator
+\begin{equation}
+ \mathcal M_F=\lim_{\Lambda\to\infty}
+ \left[\frac1A\sum_{\vq\ne0} V(q)e^{-q^2/\Lambda^2}
+ -\int\frac{\dd^2q}{(2\pi)^2}V(q)e^{-q^2/\Lambda^2}\right].         \label{pp-M}
+\end{equation}
+\pf For a finite common regulator the total periodic density field energy
+contains $N$ diagonal terms. Removing only each electron's isolated
+infinite-plane self potential leaves precisely the sum minus the integral.
+The factor $1/2$ comes from field-energy pair counting. Projection concerns
+the $i\ne j$ part. Periodic copies of a particle have the same in-plane
+position modulo a lattice vector, so its self-image separation is fixed
+before projection and no $f_n^2$ belongs in Eq.~\eqref{pp-M}. Here images
+periodize the \emph{effective two-dimensional potential} $v$ also in the
+self term. This specifies the finite-thickness self convention. If one
+instead repeats a microscopic point electron at identical $z$, its own
+images have $d=0$; for matched background the image energy then differs
+by $\tfrac12\sum_{\mathbf T\ne0}[1/|\mathbf T|-v(|\mathbf T|)]$
+per electron. It is essential to state the convention in absolute energies.
+\step{2}{1} For $F=1$ the rapidly convergent two-dimensional Ewald expression is
+\begin{align}
+ \mathcal M_1={}&\sum_{\mathbf T\ne0}\frac{\operatorname{erfc}(\alpha T)}{T}
+ +\frac{2\pi}{A}\sum_{\vq\ne0}\frac{\operatorname{erfc}(q/(2\alpha))}{q}
+ -\frac{2\alpha}{\sqrt\pi}-\frac{2\sqrt\pi}{A\alpha},\qquad\alpha>0 .
+                                                                    \label{pp-ewald}
+\end{align}
+Here $\mathbf T$ ranges over the direct lattice, $T=|\mathbf T|$.
+\pf Split $1/T=(2/\sqrt\pi)\int_0^\infty e^{-u^2T^2}\dd u$ at $\alpha$.
+Use $\sum_{\mathbf T}e^{-u^2T^2}=\pi(Au^2)^{-1}
+\sum_{\vq}e^{-q^2/(4u^2)}$ on the low-$u$ piece. The excluded isolated
+origin gives $-2\alpha/\sqrt\pi$. The missing direct short-range
+background integral is $-A^{-1}\int\dd^2r\,\operatorname{erfc}(\alpha r)/r
+=-2\sqrt\pi/(A\alpha)$. At fixed aspect ratio $\mathcal M_1$ scales as
+$A^{-1/2}$. Its contribution per particle removes a leading finite-size
+offset. This is the one-body term in Yoshioka et al., Eq.~(3).
+\qedstep{1} \pf Eqs.~\eqref{pp-D}--\eqref{pp-ewald} fix the twists,
+matrix elements, absolute zero and normalization. A model parent can use a
+different zero as specified in step 3.
+\end{proof}
+
+\subsection*{Cylinder}
+\begin{proof}
+\step{1}{1} Use $e^{-\ii X_jy}h_n(x-X_j)/\sqrt{L_y}$, with
+$X_j=2\pi j/L_y$, $j\in\Z$. Let $p=X_c-X_a$, $D_x=X_a-X_d$. Then
+\begin{equation}
+ W_{ab;cd}=\frac{\delta_{a+b,c+d}}{L_y}
+ \int_{-\infty}^{\infty}\frac{\dd k}{2\pi}
+  K_n(\sqrt{k^2+p^2})\,e^{\ii kD_x}.                               \label{pp-cyl}
+\end{equation}
+\pf Use the same midpoint integral as on the torus. The discrete momentum
+transfer along $y$ is $q_y=p$ and the two midpoint phases combine to
+$kD_x$. Along $x$ the sum divided by $L_x$ becomes an integral.
+Finite orbital windows restrict the allowed indices while leaving these
+matrix elements intact. Physical open edges require a positive background or
+confining potential. Zaletel--Mong--Pollmann--Rezayi (2015), Eq.~(1), use
+$x$ around the compact direction, $\vA=(-By,0)$, and ordered hopping
+coefficients including their fermion ordering. Their Eq.~(2) compresses
+those coefficients for an MPO.
+\step{1}{2} A finite pseudopotential sum yields finite cylinder coefficients,
+including all $p=0$ terms. For $r=(X_a-X_b)/\sqrt2$ and
+$r'=(X_c-X_d)/\sqrt2$ put $g_m(r)=H_m(r)e^{-r^2/2}/\sqrt{2^m m!}$,
+with physicists' Hermite polynomials. For one unit channel,
+\begin{equation}
+ W^{[m]}_{ab;cd}=\delta_{a+b,c+d}\,\frac{\sqrt{8\pi}}{L_y}
+                          g_m(r)g_m(r').                          \label{pp-hermite}
+\end{equation}
+\step{2}{1} Invert the planar Laguerre transform. With $x=q^2$,
+$V_m^{(n)}=(4\pi)^{-1}\int_0^\infty \dd x\,
+K_n(\sqrt x)L_m(x)e^{-x/2}$. The orthonormality
+$\int_0^\infty e^{-x}L_m(x)L_j(x)\dd x=\delta_{mj}$ gives
+$K_n(q)=\sum_m V_m^{(n)} K^{[m]}(q)$ on its domain of convergence.
+A general bare projected Coulomb kernel requires a regulator or a weak
+interpretation at $q=0$.
+\step{2}{2} Insert $K^{[m]}$ into Eq.~\eqref{pp-cyl}, sum with $z^m$,
+$|z|<1$, and use $\sum z^mL_m(x)=(1-z)^{-1}e^{-zx/(1-z)}$. The Gaussian
+$k$ integral gives, with $p=(r'-r)/\sqrt2$, $D_x=(r+r')/\sqrt2$,
+\[
+ \frac{\sqrt{8\pi}}{L_y\sqrt{1-z^2}}
+ \exp\!\left[-\frac{p^2(1+z)}{2(1-z)}
+               -\frac{D_x^2(1-z)}{2(1+z)}\right].
+\]
+\pf Mehler's formula identifies each Taylor coefficient with
+Eq.~\eqref{pp-hermite}. Thus a DMRG check can sum
+$\sum_m V_m^{(n)} W^{[m]}$ directly. Odd $m$ suffice \emph{after}
+fermionic antisymmetrization. For point Coulomb, direct matrix elements
+with $p=0$ individually have $\int_0 \dd k/k$. A finite-channel model avoids
+that divergence, but an arbitrarily large finite-channel sum does not by
+itself define an absolute Coulomb energy.
+\step{1}{3} Fix the electrostatic convention for a finite open cylinder.
+A direct-element difference on the $p=0$ line is finite, e.g.\ subtract
+$2\pi e^{-|k|}/|k|$ inside each such integral for $F(0)=1$.
+This fixes a common additive pair constant. Absolute energies can instead
+be obtained by first screening all charges with the same infrared regulator
+and including images, electron--background and background--background terms.
+\step{2}{1} For a transverse Coulomb layer one convenient regulator is
+$v_\mu(s)=\langle e^{-\mu\sqrt{s^2+d^2}}/\sqrt{s^2+d^2}\rangle$,
+$V_\mu(q)=2\pi F(\sqrt{q^2+\mu^2})/\sqrt{q^2+\mu^2}$.
+Use this $V_\mu f_n^2$ for the pair term. Give the background a uniform
+$y$ density and charge $+Ze$, with a normalized profile along $x$ of Fourier
+transform $b(k)$, $b(0)=1$. Include
+\begin{align}
+ U_j^{eb}&=-\frac{Z}{L_y}\int\frac{\dd k}{2\pi}\,
+ V_\mu^{eb}(|k|)f_n(|k|)\,b(k)e^{\ii kX_j},\nonumber\\
+ E^{bb}&=\frac{Z^2}{2L_y}\int\frac{\dd k}{2\pi}\,V_\mu^{bb}(|k|)|b(k)|^2,
+ & E^{\rm img}&=\frac{N}{2}\sum_{h\in\Z\setminus\{0\}}
+                                    v_\mu^{ee}(|h|L_y).            \label{pp-cylbg}
+\end{align}
+\pf The background samples only $q_y=0$. One electron projection gives one
+$f_n$ in $eb$ and neither charge in $bb$ is an orbital. For a strip of
+width $W$ centred at $x_0$, $b(k)=e^{-\ii kx_0}\sin(kW/2)/(kW/2)$.
+The image term restores the fixed-separation copies omitted by $i\ne j$.
+For a point sheet $E^{\rm img}/N=-\log(1-e^{-\mu L_y})/L_y$.
+With $Z=N$, the long-wavelength logarithms of $H_2$, $eb$, $bb$, and
+images have coefficients proportional to
+$N(N-1)/2,-N^2,N^2/2,N/2$ and cancel before $\mu\downarrow0$.
+The resulting edge energetics depend on $b$.
+\step{2}{2} On an infinite cylinder use a neutral state per unit length
+with uniform compensating density $n_b=\nu/(2\pi)$ in a homogeneous bulk.
+For a finite regulator the background energies per particle in the bulk
+are $-n_bV_\mu^{eb}(0)$ and $+n_bV_\mu^{bb}(0)/2$. Keep
+$E^{\rm img}/N$ and the full interaction on the $q_y=0$ line.
+\pf These terms follow from convolution with a constant background,
+or by taking the length to infinity for a neutral strip before removing
+the regulator. Equivalently, on neutral periodic cells use
+Eq.~\eqref{pp-torus} and the matching regulated Eq.~\eqref{pp-M}
+before taking the long-cell limit. Only the uniform mode is neutralized.
+Finite longitudinal momentum in the $q_y=0$ line measures real density
+fluctuations. Zaletel et al., Eqs.~(3)--(6), use a real-space Gaussian
+envelope, periodization and extrapolation in its range for a gapped uniform
+bulk; a finite range changes the Hamiltonian.
+\step{1}{4} As $L_y\to\infty$, the spacing of $X_j$ goes to zero.
+A single box-normalized matrix element is proportional to $1/L_y$.
+After the momentum sum (or the matching continuum delta normalization),
+one recovers the planar interaction.
+\pf For example, in the centre-of-mass-zero sector the relative arguments
+are $r_j=\sqrt2\,2\pi j/L_y$. A unit odd channel on normalized Slaters
+$j,-j$ with $j>0$ has rank one by Eq.~\eqref{pp-hermite}, and eigenvalue
+$2\sqrt{8\pi}\sum_{j>0}g_m(r_j)^2/L_y$. Its Riemann limit is one since
+$\int_0^\infty g_m(r)^2\dd r=\sqrt\pi/2$. The full relative-oscillator
+orthogonality similarly recovers independent planar channels for finite
+sums. For general kernels take the continuum limit in the neutral or
+regulated quadratic form of Eq.~\eqref{pp-cyl} before removing the regulator.
+\qedstep{1} \pf Steps 1--4 provide the Fourier and independent Hermite
+forms, the neutral bulk/edge prescriptions and their planar normalization.
+\end{proof}
+
+\subsection*{Exact parent states and numerical checks}
+\begin{proof}
+\step{1}{1} On the LLL sphere the spin-polarized unit $V_1$ parent has
+one zero mode at $2Q=3(N-1)$.
+\pf Positivity makes the energy zero exactly when every pair has zero
+projection onto $m=1$. An antisymmetric LLL polynomial must then vanish
+cubically at each coincident pair. Thus it is divisible by
+$\prod_{i<j}(u_iv_j-u_jv_i)^3$ in spinor coordinates. This factor uses all
+$2Q$ powers in each particle's spinor, leaving a constant. It gives the
+sphere Laughlin polynomial in Haldane (1983), p.~606, unnumbered equations
+under \emph{$N$-particle states} and \emph{Remarks}.
+\step{1}{2} On the LLL torus the periodized unit $V_1$ parent has the same
+local cubic-zero condition and three centre-of-mass states at $M=3N$.
+\pf The underlying LLL kernel before the two $f_0$ factors is
+$4\pi(1-q^2)$, the transform of $4\pi(1+\nabla^2)\delta^{(2)}(\vr)$.
+On fermions the contact term vanishes and the derivative term measures
+the squared linear coefficient at coincidence with a positive weight.
+Periodization imposes this at all translates. Dividing the analytic part
+by the cube of the odd theta function for each pair removes those zeros.
+The remaining section has boundary phases depending only on the sum of
+coordinates. Along relative translations at fixed sum it is a holomorphic
+function on a compact torus and is constant. The centre-of-mass function
+is a degree-three theta section. Its Fourier coefficients obey a
+three-step recursion from the second period, leaving three independent
+coefficients. The twists change the phases in this recursion.
+See Haldane--Rezayi (1985), Eqs.~(8)--(13), taking the complex coordinate
+consistent with the sign of the field.
+\qedstep{1} \pf These counts refer to the unshifted parent Hamiltonians.
+The tests construct complete spin-polarized Fock matrices from the ordered
+elements, including exchange and occupation signs.
+\end{proof}
+
+\noindent\texttt{src/th-pseudopotentials/th-pseudopotentials.jl} contains the
+reference formulas.\par\noindent The suite \texttt{test/th-pseudopotentials/runtests.jl} runs with
+\texttt{JULIA\_NUM\_THREADS=2 julia --project=.} followed by its path.
+The continuous-kernel and explicit oscillator formulas are evaluated independently.
+\begin{itemize}
+\item For $m=0,1,2,3,7,12,31$ in each of $n=0,1$, planar quadrature
+matches the closed forms within $2\times10^{-13}$. In particular the
+two $m=1$ values are $0.443113462726379$ and $0.415418871305980$.
+The square-well transform is checked against the positive real-space double
+integral, including $qw=0,10^{-9},20$. A separate moment tests $n=2$.
+\item For $2Q=1,6,13$ all LLL spherical channels agree between
+Eqs.~\eqref{pp-foc} and \eqref{pp-six} within $3\times10^{-14}$.
+At $2Q=1000$ the chord $m=1$ value is $0.443639640041078$. For
+$m=0,1,3,5$ the errors decrease through $2Q=4000$. The LL1 $m=1$
+value at $2Q=60$ is $0.433609495431729$ and the leading $1/Q$
+extrapolation from $2Q=30,60$ is within $0.002$ of the planar result.
+The full two-particle spectrum of a finite-separation interaction in
+the $2Q=5$, $n=1$ shell gives each allowed $V_L$ exactly $2L+1$ times
+within $10^{-12}$. For four electrons at $2Q=9$, Coulomb ED including
+Eq.~\eqref{pp-bg} gives $E/N=-0.47502443855$, reproducing the rounded
+$-0.475024$ in FOC Table~I.
+\item For the sphere at $N=4$, $2Q=9$ the first two parent energies are
+$0$ (within $2\times10^{-15}$) and $0.680604246855$. For the torus at
+$N=3$, $M=9$, $L_y=7$, three eigenvalues have magnitude below
+$2\times10^{-15}$ and the fourth is $0.526410777663$, at both
+$(\theta_x,\theta_y)=(0,0)$ and $(0.71,-0.43)$. The tests check both
+magnetic translations including the boundary wrap, and recover the same
+zero-mode count for a sheared cell. Ewald summation gives
+$\mathcal M_1L_x=-3.900264920002$ for a square cell and agrees at two
+splitting parameters to $2\times10^{-13}$ for a rectangular cell.
+\item Five cylinder channels compared term by term with the Fourier
+integral agree within $3\times10^{-13}$. At $L_y=5,8,12,16$ the unit
+$V_1$ relative eigenvalue is $0.538483318,0.989936121,0.999998934,
+0.9999999999984$, respectively. Separate integrals check neutral Coulomb
+direct-element differences, a finite-strip background and the Yukawa image sum.
+\end{itemize}
+
+The two-thread reference suite passed 821 checks in 81 seconds on the shared
+machine. In a separate comparison with the draft solver implementations,
+\texttt{cl-ed-sphere}'s full $2Q=9$ LLL chord table agreed with
+Eq.~\eqref{pp-foc} to $2.3\times10^{-16}$. The LL1 two-electron spectrum
+from \texttt{cl-ed-torus} agreed to $8.4\times10^{-17}$ for $M=9$, $L_y=7$,
+shear $2.3$ and twists $(0.5,-0.4)$. Its point-layer Ewald constant agreed
+to machine precision. For \texttt{cl-dmrg}, fifteen nonzero-transfer LL1
+square-well cylinder elements ($w=1.6$, $L_y=7$) agreed to $8.0\times10^{-17}$.
+These comparisons concern the specified kernels and finite systems.
+
+\subsection*{References fetched}
+Local copies below are relative to \texttt{refs/}. The original 1983 and
+1985--86 APS papers have journal PDFs. Both arXiv entries have PDFs and source.
+\begin{itemize}
+\item \texttt{haldane-1983-hierarchy}, Phys. Rev. Lett. 51, 605 (1983),
+p.~606 (the projector and Laughlin equations are unnumbered).
+\item \texttt{fano-1986-configuration}, Phys. Rev. B 34, 2670 (1986),
+Eqs.~(23)--(25), Appendix Eqs.~(A3)--(A12).
+\item \texttt{haldane-1985-periodic-laughlin}, Phys. Rev. B 31, 2529 (1985),
+Eqs.~(1)--(5),(8)--(13).
+\item \texttt{yoshioka-1983-ground-state}, Phys. Rev. Lett. 50, 1219 (1983),
+Eqs.~(1)--(4).
+\item \texttt{wooten-2014-sphere-1408.5379}, arXiv:1408.5379, Eqs.~(5),(7)--(10).
+\item \texttt{zaletel-2015-infinite-cylinder-1410.3861}, arXiv:1410.3861,
+Eqs.~(1)--(6).
+\end{itemize}
+Other local sources cited in the derivation are listed below.\par
+\noindent\texttt{morf-2002-excitation-gaps-cond-mat-0202407}, Eqs.~(2)--(8).\par
+\noindent\texttt{peterson-2008-finite-thickness-0801.4819}, Eqs.~(4),(8),(9), Table~I.
+
+\subsection*{Proposed dictionary entries}
+\noindent\textbf{Orbital label and twists.} In the dictionary Landau gauge,
+$j$ labels increasing $X_j=(2\pi j-\theta_y)/L_y$ with wave factor
+$e^{-\ii X_jy}$. A torus orbital continued to $j+\Nphi$ is
+$e^{-\ii\theta_x}\phi_j$ in this section convention.
+
+\noindent\textbf{Absolute periodic Coulomb energy.}
+$\mathcal M_F$ is the zero-mean periodic effective potential at the origin
+after subtracting the isolated self potential with the same regulator.
+Add $N\mathcal M_F/2$ to the normal-ordered nonzero-mode torus pair sum.
+
+\noindent\textbf{Sphere flux and shell size.} A shell of dimension $2l+1$
+at LL index $n$ has physical flux $2Q=2l-2n$. Label the flux used in a
+finite-size shift and the common field or density used in energy differences.

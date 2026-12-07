@@ -19,14 +19,14 @@ massive particles in static disorder is the modelling step of Route B. With an i
 CF Hall plateau of signed index $C\ne0$, the electron plateau has
 $\rho_{xy}=(2p+1/C)R_K$ and $\rho_{xx}=0$. At half filling the weak-scattering estimate
 for a sheet of uncorrelated remote donors gives
-$\rho_{xx}/R_K\simeq 2(n_i/n)/(k_F d_s)$. Its control parameter is evaluated below.
+$\rho_{xx}/R_K\simeq 2(n_i/n)/(k_F d_s)$. This is a Born estimate; its control parameter $\alpha=\sqrt{n_i/2n}$ equals $1/\sqrt2$ at $n_i=n$, which is not small, and the semiclassical result there is about half the Born resistivity (step $\langle2\rangle4$ of $\langle1\rangle4$).
 Throughout this node lengths, energies, magnetic fields and sheet resistivities are in
 metres, joules, tesla and ohms, respectively.
 \end{statement}
 
 \hyp{CF1}{Active Hilbert space and phase. Use a single spin-polarised lowest LL at
 $B>0$, with a Jain liquid at the fractions considered and a compressible CF Fermi
-sea near half filling. Projection to an electronic LL is controlled as
+sea near half filling. The LL-projection error vanishes as
 $\kappa\to0$ and disorder mixing with other electronic LLs vanishes. The choice of
 phase, full polarisation, and accuracy of the projected Jain trial state at physical
 parameters require independent many-body checks. Spin transitions, pairing, thickness
@@ -86,7 +86,7 @@ $-2p\Phi_0$ per other particle. The distributional curl gives
 $b_{\rm CS}=-2p\Phi_0\hat n$ with self-flux omitted at the particle.
 The unitary change of variables preserves density, interactions and the band mass.
 Taking expectations gives $B^*(\vr)=B+\langle b_{\rm CS}(\vr)\rangle$.
-This is HLR (2.3)--(2.11) in SI, or the L\'opez--Fradkin constraint (2.5)
+This is HLR (2.3)--(2.11) in SI, with the sign of the phase in (2.3) translated to the dictionary's charge and field convention, or the L\'opez--Fradkin constraint (2.5)
 and uniform saddle (3.13)--(3.17). Treating a CF as a free particle in this
 expectation value invokes \usehyp{CF2}.
 \step{2}{2} Write $\bar B^*=B-2p\Phi_0 n$ for the spatial mean. At $\bar B^*\ne0$
@@ -284,7 +284,7 @@ Here $\tau_{\rm CF}$ is in seconds and $\mu_{\rm CF}$ in
 $\mathrm{m^2\,V^{-1}\,s^{-1}}$. This is a mobility referred to zero
 \emph{effective} field. HLR (5.10) gives the general density ratio, and
 (5.11) sets $n_i=n$. At their example $k_Fd_s=15$ this yields
-$0.1333 R_K\simeq3.44\,\mathrm{k}\Omega$ per square. HLR, p.~7322, compare
+$0.1333 R_K\simeq3.44\,\mathrm{k}\Omega$ per square (Born estimate at $\alpha=1/\sqrt2$, not small; Evers et al.\ give about twice the Born conductivity, i.e.\ roughly $1.7\,\mathrm{k}\Omega$). HLR, p.~7322, compare
 an observed value of order $1\,\mathrm{k}\Omega$ for the example.
 \step{2}{4} Large $k_Fd_s$ does not by itself control this prefactor.
 \pf The rms bending angle over $d_s$ is
@@ -324,7 +324,7 @@ For $\alpha b_{\rm rms}\ll |\bar B^*|\ll b_{\rm rms}$ the leading
 correction is positive, $\Delta\rho_{xx}/\rho_0\simeq(\bar B^*/b_{\rm rms})^2$.
 \pf The first limit uses the small-curvature expansion of the velocity
 autocorrelation, including the finite time to cross a correlated region
-(Mirlin--Polyakov--W\"olfle (2)--(4); Evers et al. (41)). In the second,
+(Mirlin--Polyakov--W\"olfle (2)--(4); Evers et al. (41), which agree to logarithmic accuracy, $\ln(\ell/d)=2\abs{\ln\alpha}-\ln2$). In the second,
 repeated cyclotron returns sample the same field. Mirlin et al. (1999),
 (19)--(21), sum the return contribution and give the self-consistent crossover
 $\rho_{xx}/\rho_0\simeq\tfrac12+\sqrt{\tfrac14+(\bar B^*/b_{\rm rms})^2}$,
@@ -427,7 +427,7 @@ conductivities; the static Hamiltonian supplies no inelastic length or hopping
 rate. Once the CF tensor converges, invert and add $2pR_KJ$, then apply the
 specified Hall-bar geometry. For a singular CF tensor, take an appropriate
 conducting limit before inversion; the formula $1/C$ assumes $C\ne0$.
-\qedstep{1} \pf Flux counting and the CS electric constraint fix the
+\qedstep{1} \pf By $\langle1\rangle1$--$\langle1\rangle6$ (in particular $\langle1\rangle1\langle2\rangle2$, $\langle1\rangle2\langle2\rangle3$, $\langle1\rangle6\langle2\rangle4$): flux counting and the CS electric constraint fix the
 fractional plateau values conditional on CF integer plateaus. The quenched
 fields, mass and localisation problem determine whether those plateaus occur
 and what resistance separates them.
@@ -465,6 +465,9 @@ Phys. Rev. X 7, 031029, (8), (12)--(13), (16)--(26).
 \item \texttt{jain-2020-thirty-years-2011.13488}. Jain, arXiv:2011.13488, (8)--(10), Appendix A.1.
 \end{itemize}
 
+\begin{remark}[Local additivity, added after review]
+In this node's convention $E_{\rm CS}=-2pR_K J j$ holds locally with a density-independent coefficient, so $\rho=\rho_{\rm CF}+2pR_KJ$ holds for the local CF resistivity as well as for the effective bulk tensor, and $\nabla\times E_{\rm CS}=0$ at steady state. Minor fixes after the round-1 review were applied by the orchestrator.
+\end{remark}
 \subsection*{Proposed dictionary entries}
 \begin{itemize}
 \item $2p$ is the number of attached flux quanta, $\bar B^*=B-2p\Phi_0 n$
