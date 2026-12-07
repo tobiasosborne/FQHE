@@ -61,8 +61,12 @@ None yet between our own routes.
 - **Square-well pseudopotentials at d = 1 ℓ_B (finding, 2026-12-07):** `ground-truth/pseudopotentials.csv` PP058–PP062 (our own mpmath
   evaluation in gt-benchmarks, Sonnet) are lower by exactly 0.00137955 E_C for every m than two independent evaluations of the same
   stated formula in xv-deriv-pp (Muse; V_1^(0) = 0.4376112705 vs 0.4362317208); at d = 2, 4 ℓ_B the two agree to 4e−11. A
-  constant offset in m at one width only points to the d = 1 evaluation (e.g. a closed-form cancellation), not the formula; cause
-  not yet identified. PP058–PP062 flagged UNVERIFIED (no test uses them). th-pseudopotentials' square-well numbers use its own
+  constant offset in m at one width only points to the d = 1 evaluation (e.g. a closed-form cancellation), not the formula. **Cause
+  found** (xv-deriv-pp round-1 review, Sol): catastrophic cancellation of `1-e^{-qd}` at small qd in the generator's first
+  quadrature interval, amplified by the 1/(qd)^2 coefficient. Replaying the generator byte-for-byte with only `-expm1(-qd)`
+  substituted reproduces xv-deriv-pp's five values and leaves d = 2, 4 unchanged; a third route (real-space Coulomb integral with the
+  relative radial density, Sol) gives V_1^(0) = 0.437611270461818. PP058–PP062 stay flagged UNVERIFIED and uncorrected until
+  xv-deriv-pp is accepted (no test uses them). th-pseudopotentials' square-well numbers use its own
   width convention (Peterson et al.) and must be compared at a matched convention before being counted.
 
 Open discrepancies inside a source or with the literature (checks, not routes):
