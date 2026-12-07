@@ -21,26 +21,62 @@ def test_shift_table():
     assert se.twoQ_for(2, 3, 6) == (9, 0)
 
 
+def fano_eq25(twoQ, L):
+    """Fano-Ortolani-Colombo (1986) Eq. (25), LLL chord-Coulomb V_L in E_C.
+
+    With K = 2Q = 2S (Fano's S is the dictionary's Q) and R = sqrt(Q):
+    V_L = (2/R) C(2K-2L, K-L) C(2K+2L+2, K+L+1) / C(2K+2, K+1)^2.
+    Same closed form as th-pseudopotentials Eq. (pp-foc). This is the
+    genuinely independent finite-sphere target: it shares no code path
+    with the Gauss-Jacobi integral in sphere_ed.pseudopotentials.
+    """
+    from math import comb, sqrt
+    K = twoQ
+    return (2.0 * comb(2 * (K - L), K - L) * comb(2 * (K + L + 1), K + L + 1)
+            / (sqrt(K / 2.0) * comb(2 * (K + 1), K + 1) ** 2))
+
+
+def test_pseudopotentials_match_fano_eq25():
+    # Absolute tolerance (rtol=0 equivalent: plain abs comparison).
+    # Includes the review counterexample Q=1 (twoQ=2, L=1): Eq. (25) and
+    # the code give 0.7 E_C, not 20/21 from the formerly documented formula.
+    assert abs(se.pseudopotentials(2)[1] - 0.7) < 1e-12
+    for twoQ in (2, 5, 9, 12):
+        V = se.pseudopotentials(twoQ)
+        for L in range(twoQ + 1):
+            if (twoQ - L) % 2 == 1:
+                assert abs(V[L] - fano_eq25(twoQ, L)) < 1e-12, (twoQ, L)
+
+
 def test_pseudopotential_planar_limit():
-    # Sphere V_m -> planar Gamma(m+1/2)/(2 Gamma(m+1)) as Q -> infinity.
-    twoQ = 120
-    V = se.pseudopotentials(twoQ, Ls=[twoQ - 1, twoQ - 3, twoQ - 5])
+    # Sphere V_m -> planar Gamma(m+1/2)/(2 Gamma(m+1)) as Q -> infinity,
+    # approached monotonically in 1/Q over a sequence of sphere sizes
+    # (not only at 2Q=120). Absolute errors shrink with twoQ.
+    seq = [30, 60, 120]
+    errs = {m: [] for m in (1, 3, 5)}
+    for twoQ in seq:
+        V = se.pseudopotentials(twoQ, Ls=[twoQ - 1, twoQ - 3, twoQ - 5])
+        for m in (1, 3, 5):
+            planar = gamma(m + 0.5) / (2 * gamma(m + 1))
+            errs[m].append(abs(V[twoQ - m] - planar))
     for m in (1, 3, 5):
-        planar = gamma(m + 0.5) / (2 * gamma(m + 1))
-        assert V[twoQ - m] == pytest.approx(planar, rel=0.02), (m, V[twoQ - m], planar)
+        assert errs[m][0] > errs[m][1] > errs[m][2], (m, errs[m])
+        assert errs[m][2] < 0.006, (m, errs[m])
 
 
 def test_N2_spectrum_is_pseudopotentials():
+    # Each two-electron energy is paired with its own L, and the pair is
+    # checked against the independent Eq. (25) value for that L
+    # (absolute tolerance, no relative component).
     for twoQ in (5, 9):
         r = se.spectrum(2, twoQ, k=100)
-        V = se.pseudopotentials(twoQ)
-        expected = sorted(V[L] for L in range(twoQ + 1) if (twoQ - L) % 2 == 1)
-        got = sorted(set(np.round(r["energies"], 9)))
-        assert np.allclose(got, expected, atol=1e-9)
-        # every state has integer L, and the set of L is the fermionic one
-        assert np.allclose(r["L"], np.round(r["L"]), atol=1e-8)
-        assert sorted(set(np.round(r["L"]).astype(int))) == \
-            [L for L in range(twoQ + 1) if (twoQ - L) % 2 == 1]
+        seen = set()
+        for E, L in zip(r["energies"], r["L"]):
+            assert abs(L - round(L)) < 1e-12
+            Li = int(round(L))
+            assert abs(E - fano_eq25(twoQ, Li)) < 1e-9, (twoQ, E, Li)
+            seen.add(Li)
+        assert seen == {L for L in range(twoQ + 1) if (twoQ - L) % 2 == 1}
 
 
 def test_hermitian_and_integer_L():
@@ -48,13 +84,17 @@ def test_hermitian_and_integer_L():
     A = H.toarray()
     assert np.max(np.abs(A - A.T)) < 1e-12
     evals, evecs = np.linalg.eigh(A)
-    for s in range(A.shape[0]):
-        L, L2 = se.total_L(occ, masks, evecs[:, s], 9, twoM)
-        assert abs(L - round(L)) < 1e-7, (s, L)
+    # Joint H/L^2 labels for the whole sector (raw <L^2> of an arbitrary
+    # eigenvector in a degenerate eigenspace need not be an allowed L).
+    Ls, _, residuals = se.resolve_degenerate_L(occ, masks, evecs, evals, 9, twoM)
+    assert np.allclose(Ls, np.round(Ls), atol=0, rtol=0)
+    assert np.max(residuals) < 1e-10, np.max(residuals)
 
 
 def test_laughlin_V1_zero_mode():
-    for (N, twoQ) in [(4, 9), (5, 12)]:
+    # Automated for N=4,5,6 (the N=6 case was previously only a spot run
+    # reported in the node text; it is part of the suite now).
+    for (N, twoQ) in [(4, 9), (5, 12), (6, 15)]:
         V = np.zeros(twoQ + 1)
         V[twoQ - 1] = 1.0  # only relative m=1
         r = se.spectrum(N, twoQ, k=10, V=V)
@@ -67,6 +107,81 @@ def test_laughlin_V1_zero_mode():
         Vq[twoQ - 2] = 1.0
         rq = se.spectrum(N, twoQ - 1, k=4, V=Vq)
         assert rq["energies"][0] > 1e-3
+
+
+def _v1_only(twoQ):
+    V = np.zeros(twoQ + 1)
+    V[twoQ - 1] = 1.0
+    return V
+
+
+def test_V1_quasihole_zero_mode_multiplets():
+    # Exact zero-mode counting for the V1-only (relative m=1) Hamiltonian
+    # in quasihole sectors of the nu=1/3 parent 2Q0 = 3(N-1). One added
+    # flux quantum makes one Laughlin quasihole, a single multiplet with
+    # L = N/2 (one state in the minimal-|Lz| sector). Two added flux make
+    # two identical (bosonic) quasiholes: the symmetric product of two
+    # l_h = N/2 multiplets, L = 2l_h, 2l_h-2, ... down to 0 or 1.
+    # These are exactly the degenerate cases where labelling H-eigenvectors
+    # by the raw <L^2> expectation fails (round-1 review, major issue 1).
+    cases = [  # (N, twoQ, sorted L of the zero modes in the sector)
+        (4, 10, [2.0]),            # one hole
+        (5, 13, [2.5]),            # one hole
+        (4, 11, [0.0, 2.0, 4.0]),  # two holes, review reproducer
+        (5, 14, [1.0, 3.0, 5.0]),  # two holes
+    ]
+    for (N, twoQ, expected_L) in cases:
+        r = se.spectrum(N, twoQ, k=12, V=_v1_only(twoQ))
+        zero = r["energies"] < 1e-8
+        assert int(np.sum(zero)) == len(expected_L), (N, twoQ, r["energies"][:6])
+        assert sorted(r["L"][zero].tolist()) == expected_L, (N, twoQ, r["L"][zero])
+        assert np.max(np.abs(r["energies"][zero])) < 1e-10
+        assert np.max(r["L_residuals"][zero]) < 1e-10
+        # sector parity: no impossible (half-)integer for this Lz sector
+        for L in r["L"]:
+            assert round(2 * L) % 2 == r["twoM"] % 2 and 2 * L >= abs(r["twoM"])
+        # the next state is separated by an O(V1) gap
+        assert r["energies"][~zero][0] > 0.1, (N, twoQ)
+
+
+def test_degenerate_group_at_cutoff_is_completed_or_rejected():
+    # Asking for k=2 of the threefold zero-mode space at (4,11) must not
+    # silently label a truncated eigenspace: spectrum() completes the
+    # degenerate group, and resolve_degenerate_L on a deliberately
+    # truncated pair raises instead of returning mixed-L labels.
+    twoQ = 11
+    r = se.spectrum(4, twoQ, k=2, V=_v1_only(twoQ))
+    assert len(r["energies"]) == 3
+    assert sorted(r["L"].tolist()) == [0.0, 2.0, 4.0]
+    H, occ, masks, twoM, info = se.build_hamiltonian(4, twoQ, V=_v1_only(twoQ))
+    evals, evecs = np.linalg.eigh(H.toarray())
+    with pytest.raises(RuntimeError):
+        se.resolve_degenerate_L(occ, masks, evecs[:, :2], evals[:2], twoQ, twoM)
+
+
+def test_incompatible_twoM_rejected():
+    # (5,13): reachable sectors have odd 2Lz; 2Lz=0 must raise, not be
+    # silently floored to the 2Lz=-1 determinants (round-1 review).
+    with pytest.raises(ValueError, match="incompatible sector"):
+        se.basis(5, 13, twoM=0)
+    with pytest.raises(ValueError, match="incompatible sector"):
+        se.basis(5, 13, twoM=101)  # right parity, unreachable range
+    with pytest.raises(ValueError, match="incompatible sector"):
+        se.spectrum(5, 13, k=4, twoM=0)
+    # a compatible explicit sector works and really has that 2Lz
+    occ, masks, twoM = se.basis(5, 13, twoM=1)
+    assert np.all(2 * occ.sum(axis=1) - 5 * 13 == 1)
+
+
+def test_mask_limit_and_sparse_full_spectrum_rejected():
+    # 65 orbitals overflow the uint64 masks (orbital 64 would map to 0).
+    with pytest.raises(ValueError, match="64-orbital"):
+        se.basis(1, 64, twoM=64)
+    occ, masks, _ = se.basis(1, 63, twoM=63)  # largest allowed shell
+    assert masks[0] == np.uint64(1) << np.uint64(63)
+    # Full spectrum of a dim>400 sector must be rejected before eigsh.
+    with pytest.raises(ValueError, match="full spectrum"):
+        se.spectrum(6, 16, k=10000)
 
 
 def test_particle_hole_symmetry():

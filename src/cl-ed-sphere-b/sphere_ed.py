@@ -141,17 +141,45 @@ def pair_elements(twoQ, V):
     return out
 
 
+MAX_ORBITALS = 64  # uint64 determinant masks and 64-entry numba occ flags
+
+
 def basis(N, twoQ, twoM=None):
     """Determinants (sorted orbital tuples) with total 2*Lz = twoM.
 
     Orbital i has 2m = 2i - twoQ. Default sector: twoM = 0 if reachable else 1.
     Returns (occ array (dim,N) int64, masks sorted ascending with occ reordered
     to match, twoM).
+
+    Raises ValueError for an incompatible sector (wrong 2Lz parity or a
+    2Lz outside the reachable range, i.e. an empty sector) instead of
+    silently flooring to a neighbouring sector, and for more than
+    MAX_ORBITALS orbitals (twoQ > 63), where the uint64 masks overflow.
     """
     norb = twoQ + 1
+    if twoQ < 0 or N < 0:
+        raise ValueError(f"need N>=0 and twoQ>=0, got N={N}, twoQ={twoQ}")
+    if norb > MAX_ORBITALS:
+        raise ValueError(
+            f"twoQ={twoQ} gives {norb} orbitals, above the {MAX_ORBITALS}-orbital "
+            "limit of the uint64 determinant masks (need twoQ <= 63)")
+    if N > norb:
+        raise ValueError(f"N={N} exceeds the {norb} orbitals at twoQ={twoQ}")
     if twoM is None:
         twoM = 0 if (N * twoQ) % 2 == 0 else 1
+    if (twoM + N * twoQ) % 2 != 0:
+        raise ValueError(
+            f"incompatible sector: 2Lz={twoM} has the wrong parity for "
+            f"N={N}, twoQ={twoQ} (2Lz + N*twoQ must be even; the reachable "
+            f"sectors have 2Lz = {(N * twoQ) % 2} mod 2)")
     target_sum_i = (twoM + N * twoQ) // 2  # sum of orbital indices
+    min_sum = N * (N - 1) // 2
+    max_sum = N * (2 * norb - N - 1) // 2
+    if not (min_sum <= target_sum_i <= max_sum):
+        raise ValueError(
+            f"incompatible sector: 2Lz={twoM} is unreachable for N={N}, "
+            f"twoQ={twoQ} (orbital-index sum {target_sum_i} outside "
+            f"[{min_sum}, {max_sum}]); the sector is empty")
     occs = []
     # recursive generation with sum pruning (avoids enumerating all C(norb,N))
     def rec(start, left, rem, cur):
@@ -171,7 +199,11 @@ def basis(N, twoQ, twoM=None):
             rec(s + 1, left - 1, rem - s, cur)
             cur.pop()
     rec(0, N, target_sum_i, [])
-    occ = np.array(occs, dtype=np.int64)
+    if not occs:
+        raise ValueError(
+            f"incompatible sector: no determinant has 2Lz={twoM} for "
+            f"N={N}, twoQ={twoQ}; the sector is empty")
+    occ = np.array(occs, dtype=np.int64).reshape(len(occs), N)
     masks = np.zeros(len(occs), dtype=np.uint64)
     for r, comb in enumerate(occs):
         mm = np.uint64(0)
@@ -342,7 +374,14 @@ def _norm2_Lpm(occ, masks, psi, twoQ, step):
 
 
 def total_L(occ, masks, psi, twoQ, twoM):
-    """L from <L^2> = M^2 + (||L+ psi||^2 + ||L- psi||^2)/2. Returns (L, <L^2>)."""
+    """L from <L^2> = M^2 + (||L+ psi||^2 + ||L- psi||^2)/2. Returns (L, <L^2>).
+
+    NOTE: this is only an expectation value. An H-eigenvector inside a
+    degenerate energy eigenspace can mix several L, in which case the value
+    returned here is not a valid label. Use resolve_degenerate_L (as
+    spectrum() does) for labelling; total_L is kept for direct checks of a
+    state already known to be a joint H/L^2 eigenvector.
+    """
     M = twoM / 2.0
     np2 = _norm2_Lpm(occ, masks, psi, twoQ, +1)
     nm2 = _norm2_Lpm(occ, masks, psi, twoQ, -1)
@@ -351,28 +390,201 @@ def total_L(occ, masks, psi, twoQ, twoM):
     return L, L2
 
 
-def spectrum(N, twoQ, k=20, V=None, twoM=None, tol=1e-10):
+def _lifted(occ, masks, psi, twoQ, step):
+    """L+ psi (step=+1) or L- psi (step=-1) as (sorted unique masks, values)."""
+    cap = max(1, occ.shape[0] * occ.shape[1])
+    out_mask = np.empty(cap, dtype=np.uint64)
+    out_val = np.empty(cap, dtype=np.float64)
+    cnt = _apply_Lpm(occ, masks, np.ascontiguousarray(psi, dtype=np.float64),
+                     twoQ, step, out_mask, out_val)
+    if cnt == 0:
+        return np.empty(0, dtype=np.uint64), np.empty(0, dtype=np.float64)
+    uniq, inverse = np.unique(out_mask[:cnt], return_inverse=True)
+    vals = np.zeros(len(uniq))
+    np.add.at(vals, inverse, out_val[:cnt])
+    return uniq, vals
+
+
+@numba.njit(cache=True)
+def _occ_from_masks(masks, N, norb):
+    occ = np.zeros((masks.shape[0], N), dtype=np.int64)
+    for r in range(masks.shape[0]):
+        t = 0
+        for i in range(norb):
+            if (masks[r] >> np.uint64(i)) & np.uint64(1):
+                occ[r, t] = i
+                t += 1
+    return occ
+
+
+def _L2_from_lifts(occ, masks, psi, twoQ, twoM, lifts):
+    """L^2 psi from precomputed first lifts {(+1): L+psi, (-1): L-psi}."""
+    M = twoM / 2.0
+    out = (M * M) * np.array(psi, dtype=np.float64)
+    N = occ.shape[1]
+    for step in (+1, -1):
+        m1, v1 = lifts[step]
+        if len(m1) == 0:
+            continue
+        occ1 = _occ_from_masks(m1, N, twoQ + 1)
+        m2, v2 = _lifted(occ1, m1, v1, twoQ, -step)
+        idx = np.searchsorted(masks, m2)
+        assert np.all(masks[idx] == m2), "L^2 returned a determinant outside the sector"
+        np.add.at(out, idx, 0.5 * v2)
+    return out
+
+
+def apply_L2(occ, masks, psi, twoQ, twoM):
+    """Explicit L^2 psi in the same Lz sector: M^2 psi + (L- L+ + L+ L-)psi/2."""
+    lifts = {step: _lifted(occ, masks, psi, twoQ, step) for step in (+1, -1)}
+    return _L2_from_lifts(occ, masks, psi, twoQ, twoM, lifts)
+
+
+def _gram_lifted(lifts):
+    """Gram matrix <lift_i|lift_j> for a list of (masks, values) lifts."""
+    n = len(lifts)
+    G = np.zeros((n, n))
+    for i in range(n):
+        mi, vi = lifts[i]
+        G[i, i] = float(vi @ vi)
+        for j in range(i + 1, n):
+            mj, vj = lifts[j]
+            _, ii, jj = np.intersect1d(mi, mj, assume_unique=True,
+                                       return_indices=True)
+            G[i, j] = G[j, i] = float(vi[ii] @ vj[jj]) if len(ii) else 0.0
+    return G
+
+
+def resolve_degenerate_L(occ, masks, evecs, energies, twoQ, twoM,
+                         deg_tol=1e-7, residual_tol=1e-5):
+    """Diagonalise L^2 inside each (near-)degenerate energy group.
+
+    eigenvectors of H within one energy (to deg_tol) are rotated to joint
+    H/L^2 eigenvectors. The projected L^2 matrix is
+    P_ij = M^2 delta_ij + (<L+psi_i|L+psi_j> + <L-psi_i|L-psi_j>)/2.
+    Every rotated vector is then checked against the explicit L^2 operator:
+    ||L^2 psi - L(L+1) psi|| <= residual_tol, with L an allowed integer or
+    half-integer (>= |M|, same fractionality as M). A group whose members
+    fail this check -- e.g. because the eigensolver cutoff truncated the
+    degenerate eigenspace -- raises RuntimeError rather than returning a
+    mixed-L expectation value as a label.
+
+    Returns (L array of exact allowed values, rotated evecs, residuals).
+    Energies must be sorted ascending.
+    """
+    evecs = np.array(evecs, dtype=np.float64)
+    energies = np.asarray(energies, dtype=np.float64)
+    n = len(energies)
+    Ls = np.empty(n)
+    residuals = np.empty(n)
+    M = twoM / 2.0
+    i = 0
+    while i < n:
+        j = i + 1
+        while j < n and energies[j] - energies[i] <= deg_tol:
+            j += 1
+        idx = list(range(i, j))
+        lifts_up = [_lifted(occ, masks, evecs[:, s], twoQ, +1) for s in idx]
+        lifts_dn = [_lifted(occ, masks, evecs[:, s], twoQ, -1) for s in idx]
+        P = (M * M) * np.eye(len(idx)) + 0.5 * (
+            _gram_lifted(lifts_up) + _gram_lifted(lifts_dn))
+        P = 0.5 * (P + P.T)
+        c2, U = np.linalg.eigh(P)
+        rotated = evecs[:, idx] @ U
+        for a, s in enumerate(idx):
+            if c2[a] < -1e-8:
+                raise RuntimeError(f"projected <L^2>={c2[a]} < 0 for state {s}")
+            Lraw = 0.5 * (np.sqrt(1.0 + 4.0 * max(c2[a], 0.0)) - 1.0)
+            twoL = round(2.0 * Lraw)
+            if abs(2.0 * Lraw - twoL) > 1e-4 or twoL % 2 != twoM % 2 \
+                    or twoL < abs(twoM):
+                raise RuntimeError(
+                    f"state {s} (E={energies[s]:.12g}) has no allowed L: "
+                    f"projected L={Lraw:.8f} in sector 2Lz={twoM}; the "
+                    "degenerate eigenspace is probably truncated by the "
+                    "eigensolver cutoff -- request more eigenpairs")
+            Lr = twoL / 2.0
+            if len(idx) == 1:
+                sign = float(U[0, 0])
+                lifts = {+1: (lifts_up[0][0], sign * lifts_up[0][1]),
+                         -1: (lifts_dn[0][0], sign * lifts_dn[0][1])}
+                L2psi = _L2_from_lifts(occ, masks, rotated[:, a], twoQ, twoM, lifts)
+            else:
+                L2psi = apply_L2(occ, masks, rotated[:, a], twoQ, twoM)
+            resid = float(np.linalg.norm(
+                L2psi - Lr * (Lr + 1.0) * rotated[:, a]))
+            if resid > residual_tol:
+                raise RuntimeError(
+                    f"state {s} (E={energies[s]:.12g}, L={Lr}) is not a joint "
+                    f"H/L^2 eigenvector: ||L^2 psi - L(L+1) psi|| = {resid:.3e} "
+                    f"> {residual_tol:.1e}; the degenerate eigenspace is "
+                    "probably truncated by the eigensolver cutoff -- "
+                    "request more eigenpairs")
+            Ls[s] = Lr
+            residuals[s] = resid
+        evecs[:, idx] = rotated
+        i = j
+    return Ls, evecs, residuals
+
+
+def _group_end(energies, start, deg_tol):
+    """First index past the degenerate group (within deg_tol) of energies[start]."""
+    j = start + 1
+    while j < len(energies) and energies[j] - energies[start] <= deg_tol:
+        j += 1
+    return j
+
+
+def spectrum(N, twoQ, k=20, V=None, twoM=None, tol=1e-10, deg_tol=1e-7):
     """Lowest eigenpairs with L labels in the minimal-|Lz| sector.
 
-    Returns dict with energies (sorted), L values, eigenvectors, basis info.
-    For small sectors uses dense diagonalisation.
+    Returns dict with energies (sorted), L values, eigenvectors, basis info
+    and L_residuals (||L^2 psi - L(L+1) psi|| per state). L labels come from
+    resolve_degenerate_L, so degenerate eigenspaces are labelled by joint
+    H/L^2 eigenvectors, never by a mixed-L expectation value. If a
+    degenerate group straddles the requested k, more than k eigenpairs are
+    returned so the group is complete.
+
+    For small sectors (dim <= 400) uses dense diagonalisation, which also
+    serves requests for (nearly) the full spectrum. Above that, requesting
+    k >= dim eigenpairs raises ValueError instead of sending an invalid
+    k to sparse eigsh.
     """
+    if k <= 0:
+        raise ValueError(f"k must be positive, got {k}")
     H, occ, masks, twoM_used, info = build_hamiltonian(N, twoQ, V=V, twoM=twoM)
     dim = H.shape[0]
     kk = min(k, dim)
     if dim <= 400:
-        evals, evecs = np.linalg.eigh(H.toarray())
-        evals, evecs = evals[:kk], evecs[:, :kk]
+        all_evals, all_evecs = np.linalg.eigh(H.toarray())
+        if kk < dim:
+            kk = max(kk, _group_end(all_evals, kk - 1, deg_tol))
+            kk = min(kk, dim)
+        evals, evecs = all_evals[:kk], all_evecs[:, :kk]
     else:
-        evals, evecs = eigsh(H, k=kk, which="SA", tol=tol, maxiter=10000)
-        order = np.argsort(evals)
-        evals, evecs = evals[order], evecs[:, order]
-    Ls = []
-    for s in range(len(evals)):
-        L, _ = total_L(occ, masks, evecs[:, s], twoQ, twoM_used)
-        Ls.append(L)
-    return dict(energies=evals, L=np.array(Ls), evecs=evecs, occ=occ,
-                masks=masks, twoM=twoM_used, H=H, info=info, dim=dim)
+        if k >= dim:
+            raise ValueError(
+                f"requesting the full spectrum (k={k}) of a sector with "
+                f"dim={dim} > 400 is not supported by the sparse solver; "
+                "request k < dim eigenpairs")
+        fetch = min(dim - 1, kk + 4)
+        while True:
+            evals, evecs = eigsh(H, k=fetch, which="SA", tol=tol, maxiter=10000)
+            order = np.argsort(evals)
+            evals, evecs = evals[order], evecs[:, order]
+            # A degenerate group touching the fetch boundary may continue
+            # past it; fetch more so the returned eigenspace is complete.
+            if fetch < dim - 1 and evals[-1] - evals[-2] <= deg_tol:
+                fetch = min(dim - 1, fetch + max(4, fetch - kk + 4))
+                continue
+            break
+        kk = max(kk, _group_end(evals, kk - 1, deg_tol))
+        kk = min(kk, len(evals))
+        evals, evecs = evals[:kk], evecs[:, :kk]
+    Ls, evecs, residuals = resolve_degenerate_L(
+        occ, masks, evecs, evals, twoQ, twoM_used, deg_tol=deg_tol)
+    return dict(energies=evals, L=Ls, L_residuals=residuals, evecs=evecs,
+                occ=occ, masks=masks, twoM=twoM_used, H=H, info=info, dim=dim)
 
 
 def round_L(L):
@@ -382,7 +594,12 @@ def round_L(L):
 
 
 def multiplets(energies, Ls, tolE=1e-6):
-    """Group sorted (E, L) into distinct multiplets: list of (E_mean, L, count)."""
+    """Group sorted (E, L) into distinct multiplets: list of (E_mean, L, count).
+
+    Ls must already be joint-eigenvector labels (e.g. from spectrum() /
+    resolve_degenerate_L); feeding raw <L^2> expectation values of
+    degenerate H-eigenvectors would mislabel mixed-L states.
+    """
     out = []
     used = np.zeros(len(energies), dtype=bool)
     for i in range(len(energies)):
