@@ -40,7 +40,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | tr-kubo | Route B engine: Kubo conductivities of non-interacting fermions in B with disorder incl. random magnetic field; integer-effect checks | th-cf-transport (checks) | open (worker running) | Opus 5.5 | |
 | tr-brute | Route C: interacting electrons with explicit disorder on small tori/cylinders; Hall conductance from many-body Chern numbers or flux pumping | cl-ed-torus (checks) | open (worker running) | Opus 5.5 | |
 | **Speculative research** | | | | | |
-| sp-transport | Most faithful computable path from the disordered interacting H to ρ(B,T) | — | draft (in review) | Gemini 4 Neon | GPT-6.2 Sol |
+| sp-transport | Most faithful computable path from the disordered interacting H to ρ(B,T) | — | draft (r1 FIX; Astra fixing, Neon over pace) | Gemini 4 Neon | GPT-6.2 Sol |
 | sp-transport-theory | What can be derived or proved about stage 3 from the microscopic model | — | accepted (r2) | GPT-6.2 Astra | GPT-6.2 Sol |
 | sp-solver | A clean many-body solver beyond ED/DMRG reach on this laptop, with thickness and LL mixing | — | open (worker running) | Gemini 4 Neon | |
 | **Cross-validation (advisor addition; see `xv.md`)** | | | | | |
