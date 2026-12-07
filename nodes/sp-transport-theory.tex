@@ -1,0 +1,475 @@
+\nodehead{sp-transport-theory}{What disorder must do to sustain a Hall plateau}{draft}
+{Model of record, dictionary entries for kinetic momentum, tensor signs, gaps and Hall bars.
+Clean commutator check: Kohn (1961), Eqs.~(4)--(8).}
+Across a plateau at fixed density, the difference between the observed and the clean Hall
+field must be supplied by a transverse force. The corresponding equilibrium force fluctuations
+determine dissipative bulk transport. A second result bounds the oscillator strength that
+disorder can move far below the cyclotron line. It gives a necessary plateau-width condition
+if a true optical gap is present. A separate inequality links the Hall shift to the sheet
+polarizability even with gapless optical absorption. We use SI energies (J), lengths (m), angular frequencies
+($\mathrm{s}^{-1}$), sheet currents ($\mathrm{A\,m}^{-1}$), and sheet conductivities (S).
+
+\hyp{STT1}{In-plane continuum, common constant parabolic mass, uniform perpendicular field
+$B>0$, time-independent scalar electron potential energy $U=V_{\rm dis}$, and homogeneous
+in-plane electric drive. Interactions, confinement and the neutralising background are invariant
+under simultaneous in-plane translation. Use the bulk, e.g. a magnetic torus with compatible
+flux. Assume the relevant commutators exist as forms. Spin, finite thickness, and all Landau
+levels (LLs) can be retained. These restrictions are exact within this bulk model.
+A wall, a contact, or a momentum-transferring dynamical bath adds a force with no error
+bound from the growth sheet.}
+\hyp{STT2}{Where a dc resistivity is used, take a stationary linear response of the bulk in
+which the indicated imposed current and the mean momentum have a regular dc limit. For
+statements about both columns suppose a finite resistivity tensor exists for independently
+imposed currents and is passive ($\bm j\cdot\rho\bm j\geq0$). This is a transport-limit
+hypothesis, with no finite-size or contact error estimate.}
+\hyp{STT3}{For formulas using a two-dimensional density and an unweighted spatial average,
+$U$ is independent of $z$, or there is a fixed common subband with a projected $U(\vr)$
+and in-plane translation invariant projected interaction. No LL projection is made.
+There is no subband error in the first case. Subband relaxation in a particular well
+has no error estimate here.}
+
+\subsection*{1. The induced force at fixed current}
+\begin{statement}
+Let $A_s$ be the area, $J(x,y)=(-y,x)$, $\bm P=\sum_i\bm\pi_{i,\parallel}$ and
+$\bm F=-\sum_i\nabla_{\parallel} U(\vr_i,z_i)$.
+Write $\bm f=\delta\langle\bm F\rangle/A_s$ for the drive-induced force density
+($\mathrm{N\,m}^{-2}$). Under \usehyp{STT1}--\usehyp{STT2},
+\[
+ \bm f=ne\rho\bm j+B J\bm j.                                      \tag{1}
+\]
+For a passive, finite dc tensor and $U=U(x,z)$ this fixes
+$\rho_{yy}=0$, $\rho_{yx}=-B/(ne)$ and $\rho_{xy}=+B/(ne)$ for any disorder strength.
+For an isotropic response at $\rho_{xy}=h/(\nu_0e^2)$ put $B_0=nh/(e\nu_0)$.
+Then, for $\bm j=(j,0)$,
+\[
+      f_x/j=ne\rho_{xx},\qquad f_y/j=B-B_0.                         \tag{2}
+\]
+Each ratio has units T. Under \usehyp{STT3}, let $\overline{g}=A_s^{-1}\int g\,\dd^2r$,
+$g_{\bm t}^2=\overline{(\bm t\cdot\nabla U)^2}$ for any real unit vector $\bm t$,
+and $\delta n$ be the induced change of the equilibrium density. Then
+\[
+ |\bm t\cdot\bm f|\leq g_{\bm t}\sqrt{\overline{(\delta n)^2}}.    \tag{3}
+\]
+The density here is the linear-response change under bias, including its sign.
+\end{statement}
+\begin{proof}
+\step{1}{1} The total kinetic momentum obeys
+$\dot{\bm P}=\omega_c J\bm P+\bm F-Ne\bm E$.
+\step{2}{1} Use the dictionary commutator
+$[\pi_x,\pi_y]=-\ii\hbar eB$ to obtain $(-\omega_c\pi_y,\omega_c\pi_x)$.
+The clean ladder-operator form is also Kohn (1961), Eqs.~(4)--(8), in Gaussian units.
+\step{2}{2} The summed gradient of the interaction vanishes pairwise, including for different
+$z_i$. The in-plane gradients of the uniform background, Zeeman energy and confinement vanish
+by \usehyp{STT1}. A scalar potential supplies its negative gradient. A spatially uniform
+time-dependent vector potential gives the same electric force by explicit differentiation
+of the mechanical momentum.
+\step{1}{2} The sheet current is $\bm j=-e\,\delta\langle\bm P\rangle/(m^*A_s)$.
+\pf Substitute this in step 1 and set the dc derivative to zero by \usehyp{STT2};
+solving for $\bm f$ yields (1). For $U=U(x,z)$ its $y$ component vanishes identically.
+Vary $j_x,j_y$ separately to fix the second row of $\rho$. Its symmetric part is positive
+semidefinite by passivity and has a zero $yy$ diagonal, hence a zero symmetric off-diagonal
+entry. This fixes $\rho_{xy}$ as stated.
+\step{1}{3} For an isotropic tensor, $\rho_{yx}=-\rho_{xy}$. Inserting the plateau value
+and a current along $x$ in (1) gives (2). For $U(\vr)$ the force expectation gives exactly
+$\bm f=-\overline{\delta n\nabla U}$.
+\qedstep{1}\pf Apply Cauchy--Schwarz to the component of the last identity along $\bm t$.
+The unprojected version uses the three-dimensional density under the $z$ integral.
+\end{proof}
+
+\subsection*{2. Longitudinal transport from fluctuations of the disorder force}
+\hyp{STT4}{Use equilibrium canonical linear response at $T>0$, with an equal Gibbs weight
+within each exactly degenerate eigenspace. For a pointwise dc noise formula take the
+thermodynamic limit before zero frequency and require finite, continuous total-momentum
+noise densities per area near zero, with no zero-frequency atom in the noise or the
+longitudinal conductivity. Neither this limit nor
+its convergence rate for a finite interacting Hall bar is proved here.}
+\begin{statement}
+For a Hermitian observable $X$ define the unsymmetrised connected noise by
+\[
+ S_{XX}(\omega)=\int_{-\infty}^{\infty} e^{\ii\omega t}
+ \langle\delta X(t)\delta X(0)\rangle\,\dd t .
+\]
+Under \usehyp{STT1} and \usehyp{STT4},
+\[
+  \operatorname{Re}\sigma_{xx}(0)
+       =\frac{S_{F_yF_y}(0)}{2A_s\kB T B^2}.                         \tag{4}
+\]
+In particular the left side in an isotropic conducting sample is
+$\rho_{xx}/(\rho_{xx}^2+\rho_{xy}^2)$. This uses the force of the full bare external
+potential, evaluated in the interacting, disordered equilibrium system.
+\end{statement}
+\begin{proof}
+\step{1}{1} At positive frequency the spatially integrated current
+$\mathcal I_x=-eP_x/m^*$ (units A m) has
+\[
+ \operatorname{Re}\sigma_{xx}(\omega)=
+ \frac{1-e^{-\hbar\omega/(\kB T)}}{2 A_s\hbar\omega}
+ S_{\mathcal I_x\mathcal I_x}(\omega).
+\]
+\pf In the energy basis the noise assigns $2\pi p_a|\mathcal I_{x,ba}|^2$ to
+$\omega=(E_b-E_a)/\hbar$, for $p_a$ the initial probability. Linear response to a
+uniform vector potential has the absorption weight
+$\pi(p_a-p_b)|\mathcal I_{x,ba}|^2/[A_s(E_b-E_a)]$ at that frequency
+(the vector-potential response divided by $\ii\omega$). Gibbs weights give the ratio.
+\step{1}{2} In equilibrium the force equation in section 1 gives
+$F_y=B\mathcal I_x+\dot P_y$. In matrix elements
+$\langle b|\dot P_y|a\rangle=\ii\omega P_{y,ba}$. The noise from the last term is
+$O(\omega^2)$ per area, and the cross terms are $O(|\omega|)$, by the bounded
+spectral densities of \usehyp{STT4} and Cauchy--Schwarz for the spectral matrix.
+\qedstep{1}\pf Take the regular zero-frequency limit in step 1 and substitute step 2.
+The force noise per area has units $\mathrm{N^2\,s\,m^{-2}}$, giving S in (4).
+\end{proof}
+
+\subsection*{3. A curvature sum rule and a conditional bound on plateau width}
+\hyp{STT5}{Use the causal, passive uniform conductivity of the full parabolic-band model
+with its diamagnetic term, in a Gibbs state (or its $T=0$ limit). Include any zero-frequency
+weight. Assume finite commutator expectations for the twice in-plane differentiable $U$.
+Use a passive bulk limit or a regulator with nonnegative zero-frequency optical weight.
+A stiffness at a single boundary twist of a finite ring need not have this sign.
+Singular bare background impurities may require a resolved finite-width or short-distance
+model and a new check of these expectations. No substitution of a screened potential
+and no truncation of the current to one LL are assumed.}
+\begin{statement}
+Set $D=ne^2/m^*$ (S/s), $u=(1,\ii)^t/\sqrt{2}$, $s(z)=u^\dagger\sigma(z)u$
+for $\operatorname{Im} z>0$, with time convention $e^{-\ii zt}$. The full
+\emph{signed frequency axis} is used, including the opposite circular polarisation at
+negative frequency. Under \usehyp{STT1} and \usehyp{STT5},
+$\dd\mu(\omega)=\operatorname{Re}s(\omega+\ii0)\,\dd\omega/(\pi D)$, understood as a
+measure, has the moments
+\[
+ \int\dd\mu=1,\quad \int\omega\,\dd\mu=\omega_c,\quad
+ \int(\omega-\omega_c)^2\dd\mu=v_U,\qquad
+ v_U=\frac{1}{2Nm^*}\left\langle\sum_i\nabla_{\parallel}^2 U(\vr_i,z_i)\right\rangle.
+                                                                    \tag{5}
+\]
+Here $v_U$ has units $\mathrm{s}^{-2}$ and is nonnegative. The equality is a
+finite-regulator sum rule, also valid if second moments converge in the bulk limit;
+for weak convergence alone the right-hand side bounds the limiting variance from above
+when the finite $v_U$ have a finite limit. This upper bound suffices for all the inequalities below.
+For $0\leq\Omega<\omega_c$ and $\eta>0$,
+\begin{align}
+ \mu([-\Omega,\Omega]) &\leq \frac{v_U}{(\omega_c-\Omega)^2},         \tag{6}\\
+ \left|s(\ii\eta)-\frac{\ii D}{\ii\eta-\omega_c}\right|
+        &\leq \frac{D v_U}{\eta(\omega_c^2+\eta^2)}.                \tag{7}
+\end{align}
+Introduce the additional hypothesis only for the following dc bounds.
+\end{statement}
+\hyp{STT6}{Assume a true bulk uniform-current optical gap. For some $\omega_g>0$ the measure in
+(5) has no support in $(-\omega_g,\omega_g)$, including at zero. A mobility gap permits
+optically active localised excitations inside this interval. Neither a clean charge gap nor
+an Arrhenius slope supplies $\omega_g$.
+At finite temperature the criterion must hold for the thermal transition measure itself.}
+\begin{statement}
+With \usehyp{STT6}, $\sigma_H=(\sigma_{xy}(0)-\sigma_{yx}(0))/2$ obeys
+\[
+ \left|\sigma_H+\frac{ne}{B}\right|
+     \leq \frac{D v_U}{\omega_c^2\omega_g}.                         \tag{8}
+\]
+On a dissipationless plateau at fixed $n$, $\sigma_H=-\nu_0 e^2/h$ implies
+\[
+   \hbar\omega_g\,\frac{|B-B_0|}{B_0}\ \leq   \frac{\ellB^2}{2N}\left\langle\sum_i \nabla_\parallel^2 U(\vr_i,z_i)\right\rangle .
+                                                                    \tag{9}
+\]
+Both sides are energies. This is a necessary condition at each field in the plateau,
+with the curvature and optical gap evaluated at that field.
+\end{statement}
+\begin{proof}
+\step{1}{1} The Kubo spectral weights at nonzero frequencies are known exactly.
+\step{2}{1} Write $P_+=(P_x+\ii P_y)/\sqrt{2}$, $P_-=P_+^\dagger$;
+$F_+$ is defined likewise. For $\Delta_{ba}=E_b-E_a\ne0$ the mass of $\mu$ at
+$\omega_{ba}=\Delta_{ba}/\hbar$ contributed by $a,b$ is
+\[
+     w_{ba}=\frac{(p_a-p_b)|\langle b|P_+|a\rangle|^2}{Nm^*\Delta_{ba}}\geq0.
+\]
+\pf A uniform vector potential $a u$ perturbs $H$ to first order by $eaP_+/m^*$.
+The linearised density matrix gives
+$\delta\varrho_{ba}=(p_a-p_b)(ea/m^*)P_{+,ba}/(\hbar z-\Delta_{ba})$.
+The projected sheet current is
+$-e\,\delta\langle P_-\rangle/(m^*A_s)-Da$, and the electric amplitude is $\ii z a$.
+\step{2}{2} Partial fractions give
+$s(z)=\ii D\int (z-\omega)^{-1}\dd\mu(\omega)$ with the indicated masses and the
+residual mass $1-\sum_{a,b}w_{ba}$ at zero (sum over nonzero transitions).
+This follows from $1/[z(\hbar z-\Delta)]=
+[(z-\Delta/\hbar)^{-1}-z^{-1}]/\Delta$. The real boundary value identifies the measure,
+whose total mass is one. Passivity in \usehyp{STT5} includes the residual mass.
+\step{1}{2} Spectral moments reduce to two equal-time commutators.
+\step{2}{1} Insert complete states in
+$\langle[P_-,P_+]\rangle/(Nm^*\hbar)$ and
+$\langle[P_-,[H,P_+]]\rangle/(Nm^*\hbar^2)$. These give
+$\sum\omega_{ba} w_{ba}$ and $\sum\omega_{ba}^2 w_{ba}$, respectively.
+In the first sum equal-energy terms cancel since the Gibbs weights agree.
+\step{2}{2} The dictionary commutator yields $[P_-,P_+]=N\hbar m^*\omega_c$.
+Section 1 gives $[H,P_+]=\hbar\omega_cP_+-\ii\hbar F_+$, and taking one more
+commutator gives $[P_-,F_+]=(\ii\hbar/2)\sum_i\nabla_{\parallel}^2U_i$.
+Hence the raw second moment is $\omega_c^2+v_U$. These identities yield (5).
+For a weak bulk limit a uniform second-moment bound implies convergence of first
+moments. Truncating the positive squared deviation before passing to the limit gives
+the stated variance inequality.
+\step{1}{3} On $[-\Omega,\Omega]$ each squared deviation is at least
+$(\omega_c-\Omega)^2$, proving (6). The unit mass and fixed mean give the exact identity
+\[
+ \frac{s(z)}{\ii D}-\frac{1}{z-\omega_c}
+ =\frac{1}{(z-\omega_c)^2}\int\frac{(\omega-\omega_c)^2}{z-\omega}\,\dd\mu(\omega).
+\]
+\pf Expand the resolvent through its linear term about $\omega_c$ with exact remainder.
+Use $|\ii\eta-\omega|\geq\eta$ to obtain (7).
+\step{1}{4} Under \usehyp{STT6} the inverse frequency is bounded by $1/\omega_g$
+on the support. Taking $z\to0$ in step 3 gives (8), since reality of the time-domain
+tensor makes $\operatorname{Im}s(0)=\sigma_H$. The clean value is $-D/\omega_c=-ne/B$.
+\qedstep{1}\pf Divide (8) by $ne/B=\nu e^2/h$ and use
+$|1-\nu_0/\nu|=|1-B/B_0|$ and $\hbar/(m^*\omega_c)=\ellB^2$ to obtain (9).
+\end{proof}
+
+\subsection*{4. Evaluating the curvature, and the obstruction at zero frequency}
+\hyp{STT7}{For the spacer scaling only, use a zero-thickness electron sheet and one parallel
+sheet of uncorrelated Poisson ionised donors at distance $d_s>0$, with uniform dielectric
+and $q=0$ removed. This is a benchmark disorder ensemble. Donor correlations, gates, finite
+thickness, additional layers and background impurities change its spectrum, with no universal
+relative error.}
+\begin{statement}
+For a smooth periodic two-dimensional $U$ in \usehyp{STT3}, let $n_0(\vr)$ be the equilibrium
+areal density and let $c_U=\sqrt{\overline{(\nabla^2 U)^2}}$ (J/m$^2$). Then
+\[
+ 0\leq 2m^*v_U=\frac{\overline{(n_0-n)\nabla^2U}}{n}
+ \leq \min\left(\sup_{\vr}\nabla^2 U,\;
+                 c_U\frac{\sqrt{\overline{(n_0-n)^2}}}{n}\right).    \tag{10}
+\]
+An approximate equilibrium density of the same mean with RMS error at most $\epsilon_n$
+changes this estimate of $2m^*v_U$ by at most $c_U\epsilon_n/n$.
+For the ensemble in \usehyp{STT7} on the plane, with $C=e^2/(2\varepsilon\varepsilon_0)$,
+\[
+  \mathbb E\, g_{\bm t}^2=\frac{n_d C^2}{16\pi d_s^2},\qquad
+  \mathbb E\, c_U^2=\frac{3 n_d C^2}{16\pi d_s^4}.                   \tag{11}
+\]
+These are ensemble second moments of the derivatives of the bare electron energy.
+\end{statement}
+\begin{proof}
+\step{1}{1} Integrate the one-electron curvature operator against $n_0$ in (5).
+\pf The area integral of a Laplacian vanishes by periodicity. The first bound uses positivity
+of $n_0$ and its total $N$. The second and the error bound are Cauchy--Schwarz. The lower
+bound follows from the finite-regulator variance, or its nonnegative limit.
+\step{1}{2} A sheet fluctuation with planar wave number $q$ gives single-donor energy transform
+$-C e^{-qd_s}/q$.
+\pf Fourier transformation of Poisson's equation leaves
+$(\partial_z^2-q^2)\phi_q=-e\delta(z-d_s)/(\varepsilon\varepsilon_0)$.
+Continuity, decay and the derivative jump give the stated electron energy at $z=0$.
+Poisson sheet counts have connected Fourier spectrum $n_d$. Thus the energy spectrum is
+$n_d C^2 e^{-2qd_s}/q^2$ at $q>0$.
+\step{1}{3} In the dictionary transform, the derivative factors in the two squared moments
+are $(\bm t\cdot\vq)^2$ and $q^4$. Angular integration gives, respectively,
+$n_d C^2/(4\pi)\int_0^\infty q e^{-2qd_s}\dd q$ and
+$n_d C^2/(2\pi)\int_0^\infty q^3 e^{-2qd_s}\dd q$.
+\qedstep{1}\pf The radial integrals are $1/(4d_s^2)$ and $3/(8d_s^4)$.
+The constant potential and its possible infrared variance do not enter either expression.
+\end{proof}
+\begin{remark}
+Equation (11) gives neither a deterministic maximum nor an upper bound on the curvature
+sampled by electrons without information about $n_0$. An impurity placed much closer than
+$d_s$ can dominate the derivative moments. Under \usehyp{STT3}, a single smooth modulation
+$U=U_0\cos(qx)$, for instance, gives $v_U/\omega_c^2\leq
+(|U_0|/\hw)(q\ellB)^2/2$ by (10). This controls (6) even when the ratio of the
+modulation amplitude to the clean fractional gap is large. The one-direction dc result
+in section 1 applies independently whenever its finite-tensor hypothesis holds.
+\end{remark}
+
+\hyp{STT8}{For an analytic stress test only, put $U=m^*\omega_0^2(x^2+y^2)/2$ on the
+plane, $\omega_0>0$. This is an exactly soluble confining potential. It is not a
+stationary donor ensemble or a fixed-density bulk Hall bar. Normalise the response by
+$D$ for any common reference area.}
+\begin{statement}
+There are positive optical measures of unit mass, exact mean $\omega_c$, and arbitrarily
+small $v_U/\omega_c^2$ for which $s(0)=0$ instead of $-\ii D/\omega_c$.
+Consequently small curvature and the moments in (5) alone give no vanishing error bound
+for the zero-frequency Hall response as disorder curvature tends to zero.
+\end{statement}
+\begin{proof}
+\step{1}{1} For \usehyp{STT8}, $\bm F=-m^*\omega_0^2\sum_i\vr_{i,\parallel}$.
+\pf Combine the equation of section 1 with $\sum_i\dot{\vr}_{i,\parallel}=\bm P/m^*$.
+For circular drive this gives $s(z)=\ii D z/(z^2-\omega_c z-\omega_0^2)$.
+\step{1}{2} The signed frequencies are
+$w_\pm=(\omega_c\pm\sqrt{\omega_c^2+4\omega_0^2})/2$.
+Their masses are $w_+/(w_+-w_-)$ and $-w_-/(w_+-w_-)$, both positive.
+Expanding the rational function through $z^{-3}$ gives mass one, mean $\omega_c$,
+and variance $\omega_0^2$, also given by (5) directly.
+\qedstep{1}\pf The weak negative-frequency line approaches zero as
+$w_-\sim-\omega_0^2/\omega_c$. Although its mass tends to zero, its contribution
+to the inverse-frequency moment cancels the positive line exactly at each $\omega_0>0$.
+The two orders of the $\omega_0\to0$ and $z\to0$ limits therefore differ.
+\end{proof}
+
+\subsection*{5. A plateau test using polarizability instead of an optical gap}
+\hyp{STT9}{For the dc polarizability test assume the inverse-square moment of the
+full optical measure is finite, including at the origin. This excludes a Drude atom
+and a regular nonzero longitudinal dc conductivity, but allows absorption down to
+arbitrarily low frequency. Finiteness need not follow from a vanishing dc conductivity.
+No inverse-moment cutoff error is known for the target sample.}
+\begin{statement}
+For $G(z)=s(z)/(\ii D)$ and $\eta=\operatorname{Im}z>0$, \usehyp{STT1} and \usehyp{STT5}
+give the finite-resolution inequality
+\[
+ |(z-\omega_c)G(z)-1|^2\leq
+ v_U\left(\frac{\operatorname{Re}s(z)}{D\eta}-|G(z)|^2\right).     \tag{12}
+\]
+Under \usehyp{STT9} define the mean diagonal sheet polarizability $\chi$ (F) by
+\[
+ \chi=\lim_{\eta\downarrow0}\frac{\sigma_{xx}(\ii\eta)+\sigma_{yy}(\ii\eta)}{2\eta}
+ =\frac{1}{\pi}\int_0^\infty
+ \frac{\operatorname{Re}\sigma_{xx}(\omega)+\operatorname{Re}\sigma_{yy}(\omega)}
+      {\omega^2}\,\dd\omega .
+\]
+Then
+\[
+ \left(1+\frac{\omega_c\sigma_H}{D}\right)^2\leq
+ v_U\left(\frac{\chi}{D}-\frac{\sigma_H^2}{D^2}\right).             \tag{13}
+\]
+In particular, on a dissipationless plateau, with $v_U>0$,
+\[
+  \chi\ \geq\ \frac{(\nu_0 e^2/h)^2}{D}
+           +\frac{D}{v_U}\left(\frac{B-B_0}{B_0}\right)^2.          \tag{14}
+\]
+All three terms in (14) have units F. This constrains a diagonal optical observable and
+the Hall trace using only one static equilibrium expectation from the disorder model.
+\end{statement}
+\begin{proof}
+\step{1}{1} On the probability space $\mu$, the mean of $a(\omega)=1/(z-\omega)$
+is $G$. Its variance is $-\operatorname{Im}G/\eta-|G|^2$ since
+$|a|^2=-\operatorname{Im}a/\eta$. The covariance without complex conjugation
+$\int(\omega-\omega_c)(a-G)\,\dd\mu=(z-\omega_c)G-1$.
+\pf Use $\omega/(z-\omega)=z/(z-\omega)-1$ and the mean in (5).
+Cauchy--Schwarz and $-\operatorname{Im}G=\operatorname{Re}s/D$ yield (12).
+\step{1}{2} At $z=\ii\eta$ the tensor is real by causality and reality of the time kernel.
+Thus $\operatorname{Re}s(\ii\eta)$ is half its trace, and
+$\operatorname{Re}s(\ii\eta)/\eta=D\int(\eta^2+\omega^2)^{-1}\dd\mu$.
+Monotone convergence gives $\chi=D\int\omega^{-2}\dd\mu$. Folding the two signs of
+frequency in this integral yields the displayed positive-frequency expression for
+$\chi$, because $\sigma(-\omega)=\sigma(\omega)^*$ componentwise.
+\step{1}{3} Under \usehyp{STT9}, $1/|\omega|$ is integrable by Cauchy--Schwarz.
+Dominated convergence gives $G(\ii0)=-\int\dd\mu/\omega=\sigma_H/D$, and the
+mean diagonal dc conductivity vanishes in this adiabatic limit. Take the limit of
+(12) to obtain (13).
+\qedstep{1}\pf Substitute $\sigma_H=-\nu_0e^2/h$ and $\omega_c\sigma_H/D=-B/B_0$
+in (13). The trap in \usehyp{STT8} has $\sigma_H=0$, $\chi=D/\omega_0^2$ and
+$v_U=\omega_0^2$, hence saturates (13). No spectral gap was used in this proof.
+\end{proof}
+
+\subsection*{Worked comparison with a measured fractional plateau}
+\hyp{STT10}{For a worked comparison only, treat the measured Hall resistance of
+\texttt{csathy-711} as the isotropic bulk $\rho_{xy}$ and use the nominal sheet density.
+This square van der Pauw device has unspecified contacts. The error of the bulk identification
+is unknown. The source-data description reports a $0.5\%$ density rescaling between thermal
+cycles. This is a sensitivity scale, not a quoted statistical uncertainty.}
+\begin{statement}
+For the two fields 6.200 and 6.400 T in the $\nu_0=2/3$ region of the
+\texttt{csathy-711} trace, the transverse force per sheet current required by
+\usehyp{STT1}, \usehyp{STT2} and \usehyp{STT10} increases by approximately
+$0.201\unit{T}$. This is an inference from the trace for validation.
+\end{statement}
+\begin{proof}
+\step{1}{1} The nominal density in the sample sheet is $1.01\times10^{15}\unit{m^{-2}}$,
+giving $B_0=6.266\unit T$ for $2/3$. The two Hall values in units of $R_K$ are
+1.50055 and 1.50036 in the 7.6 mK data (Hussain et al., 2025, Fig.~1 source data,
+\texttt{data/samples/csathy-711/rxy.csv}).
+\step{1}{2} Under \usehyp{STT10}, (1) gives $f_y/j=B-neR_{xy}$ at either field.
+The nominal values are $-0.068\unit T$ and $+0.133\unit T$. A common $0.5\%$ change
+of $n$ changes either absolute value by about $0.031\unit T$ at fixed trace coordinates.
+\qedstep{1}\pf Subtract the two equations to get
+$0.200\unit T-(nh/e)(1.50036-1.50055)\simeq0.201\unit T$. The density sensitivity
+of this difference is small because the measured Hall resistances nearly agree.
+No independent measurement of the force or sheet-current distribution is available here.
+\end{proof}
+
+\subsection*{Numerical checks}
+The accompanying \texttt{scratch/sp-transport-theory/check.py} tests the identities
+without using transport data to set a Hamiltonian parameter. For an independent check
+of (5), it diagonalises one particle in symmetric gauge with a quadratic anisotropic
+trap plus a cosine along $x$. In units $\ellB=\hbar=m^*=\omega_c=1$, the potential is
+$(0.64x^2+0.81y^2)/2+0.21\cos(1.15x+0.43)$ and $\kB T=1/6$.
+It sums both signs of the transition frequencies with the actual Gibbs weights. At
+$20\times20$ oscillator basis states the variance from the current transitions and
+half the independently evaluated mean Laplacian both give $0.651214784452$.
+Their difference at $12\times12$ is $2.1\times10^{-9}$; at $20\times20$ the mass and
+mean each differ from one by less than $10^{-10}$. The thermally weighted RMS residual
+of $F_{+,ba}=\ii(\omega_{ba}-1)P_{+,ba}$ is $1.5\times10^{-7}$ at the larger cutoff.
+The independent inverse moments give $\chi\omega_c^2/D=1.64440640$ and
+$|\sigma_H|\omega_c/D<10^{-10}$, satisfying (13). In the isotropic analytic trap
+$\omega_0/\omega_c=0.002$ the weak line carries $4.00\times10^{-6}$ of the mass
+and still cancels the dc inverse moment. Direct quadrature of the two dimensionless
+coefficients in (11) gives $0.0198943679$ and $0.0596831037$, within $10^{-13}$
+of $1/(16\pi)$ and $3/(16\pi)$ prior to rounding.
+
+\subsection*{Consequences for the computation}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Required density response.} From a trial bulk $(\rho_{xx},\rho_{xy})$ and a
+disorder realisation one can test both components of (1). For a purported isotropic plateau,
+$\sqrt{\overline{(\delta n)^2}}/|j|\geq |B-B_0|/g_{\hat y}$ when $g_{\hat y}>0$.
+It is the density response to the measuring current that must satisfy this check.
+For example a model with a strictly one-directional scalar potential and a regular passive
+bulk resistivity must recover a Hall slope $1/(ne)$ even if its equilibrium map contains
+strips at a fractional filling. An edge force or another disorder component changes this test.
+\item \textbf{A microscopic dissipative observable.} Equation (4) specifies which real-time
+equilibrium correlation to compute, including its prefactor. One may insert the external
+disorder gradient on each density operator; evaluating the two-density correlator in the
+\emph{same} disorder realisation retains the interaction and screening. Replacing it by a
+clean or a statically screened correlator needs a dynamical error bound. At fixed finite
+volume the positive-frequency spectrum is discrete. A broadened value at zero is not an
+estimate with a controlled error unless its volume and frequency limits are demonstrated.
+\item \textbf{Finite frequency and plateau width.} A static equilibrium density and the
+bare potential yield (10); with a certified density error they bracket the RHS of (9).
+A full-electron Kubo calculation can be checked against its two moments in (5) as well as
+its total spectral weight. A projected calculation can be compared on its low-frequency
+band using (6) after matching the physical current. Equations (6) and (7) require no optical
+gap and include the interacting Gibbs state at the measurement temperature. The control
+parameters are $v_U/\omega_c^2$, $\Omega/\omega_c$ and $\eta/\omega_c$. If a lower bound
+on $\omega_g/\omega_c$ is independently verified, use (9) to exclude inconsistent plateau
+widths. Without it (7) loses control at zero frequency. The trap exhibits the precise
+inverse-moment obstruction. No width or activation energy for a donor sample follows from
+$d_s/\ellB$ alone.
+\item \textbf{Test with optical data when the spectral gap is unknown.} A calculated or
+measured in-plane polarizability can be checked against (14) using the sample density,
+plateau filling and equilibrium curvature. A certified upper bound on $v_U$ gives a
+conservative lower bound on $\chi$. Positive measured spectral weight over an incomplete
+window provides only a lower bound on $\chi$; falsification requires an upper bound or a
+converged integral as well. The contribution from $|\omega|\geq\Omega_{\rm hi}$ is at most
+$D/\Omega_{\rm hi}^2$ by normalisation. The low-frequency tail needs independent control.
+For optical measurements one must isolate the conduction-band sheet response to match
+\usehyp{STT1}. A plateau with nonzero regular $\sigma_{xx}(0)$ at the measurement
+temperature has divergent $\chi$ by this definition. Equation (12) still applies at finite resolution.
+\item \textbf{Comparison to four-terminal data.} In a homogeneous isotropic bar, insert
+$\rho_{xx}=R_{xx} W/L$ and $\rho_{xy}=R_{xy}$ in (1), (2) and (4). In an inhomogeneous
+device the probe voltages need a separate boundary-value or lead calculation. No bound on
+that conversion follows from these bulk identities. The sample comparison infers the
+bias-induced force from transport. A microscopic calculation of this force or its
+zero-frequency noise in the target sample remains open.
+\end{enumerate}
+
+\subsection*{Conjectures and missing inputs}
+\begin{remark}
+\textbf{Conjecture (low-frequency force spectrum).} A dilute set of mobile charged
+excitations could dominate $S_{F_yF_y}(0)$ in a restricted low-temperature interval.
+To deduce an activation law from (4) one would need a bound on the force matrix elements
+and the relaxation or hopping times as well as excitation probabilities, uniform in volume
+over that interval. Knowledge of the clean pair energy $\Delta_c$ alone controls none
+of these time scales. No such estimate is supplied.
+\end{remark}
+\begin{remark}
+\textbf{Conjecture (weaker optical criterion for a real plateau).} The low-frequency
+inverse-moment tail could be small at some fields even in the absence of a hard optical
+gap. A sufficient input for a quantitative truncation of the resolvent proof is a
+verified bound on $\int_{0<|\omega|<\Omega}(\omega-\omega_c)^2
+\dd\mu/|\omega|$, together with absence of a zero atom. The remaining frequencies
+contribute at most $v_U/\Omega$ to the absolute weighted integral. Ordinary oscillator
+strength, a mobility gap and dc activation data supply no such estimate here.
+\end{remark}
+
+\subsection*{Local sources}
+Kohn (1961), Eqs.~(4)--(8), in \texttt{refs/kohn-1961-cyclotron}.
+Hussain et al.\ (2025), Fig.~1 and its source data, in
+\texttt{refs/hussain-2025-711-pnasnexus} and \texttt{data/samples/csathy-711}.
+
+\subsection*{Proposed dictionary entries}
+$\bm F$: summed in-plane force of bare external scalar disorder (N).
+$v_U$: mean in-plane Laplacian of the external electron energy per electron, divided
+by $2m^*$ ($\mathrm{s}^{-2}$). $\hbar\omega_g$: a strict gap in the uniform-current
+absorption measure of the disordered system, distinct from the dictionary excitation gaps.
+$\chi$: mean diagonal in-plane sheet polarizability (F), here defined through the
+uniform optical response.
