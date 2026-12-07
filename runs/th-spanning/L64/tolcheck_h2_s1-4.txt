@@ -1,0 +1,17 @@
+seed 1 adj 4 rising [0.31999219, 0.31999609]: tol 1e-10 wraps false → true (res 8.8e-11, 8.8e-11) OK
+seed 1 adj 4 falling [0.34404687, 0.34405078]: tol 1e-10 wraps true → false (res 9.6e-11, 9.6e-11) OK
+seed 1 adj 8 rising [0.31999219, 0.31999609]: tol 1e-10 wraps false → true (res 8.8e-11, 8.8e-11) OK
+seed 1 adj 8 falling [0.34406250, 0.34406641]: tol 1e-10 wraps true → false (res 9.8e-11, 9.7e-11) OK
+seed 2 adj 4 rising [0.31846484, 0.31846875]: tol 1e-10 wraps false → true (res 9.9e-11, 9.9e-11) OK
+seed 2 adj 4 falling [0.34858984, 0.34859375]: tol 1e-10 wraps true → false (res 8.3e-11, 9.3e-11) OK
+seed 2 adj 8 rising [0.31846484, 0.31846875]: tol 1e-10 wraps false → true (res 9.9e-11, 9.9e-11) OK
+seed 2 adj 8 falling [0.34858984, 0.34859375]: tol 1e-10 wraps true → false (res 8.3e-11, 9.3e-11) OK
+seed 3 adj 4 rising [0.31450000, 0.31450391]: tol 1e-10 wraps false → true (res 6.5e-11, 6.5e-11) OK
+seed 3 adj 4 falling [0.33974609, 0.33975000]: tol 1e-10 wraps true → false (res 9.6e-11, 9.5e-11) OK
+seed 3 adj 8 rising [0.31446484, 0.31446875]: tol 1e-10 wraps false → true (res 9.5e-11, 7.1e-11) OK
+seed 3 adj 8 falling [0.33975391, 0.33975781]: tol 1e-10 wraps true → false (res 5.9e-11, 6.7e-11) OK
+seed 4 adj 4 rising [0.32634766, 0.32635156]: tol 1e-10 wraps false → true (res 9.0e-11, 8.9e-11) OK
+seed 4 adj 4 falling [0.34162500, 0.34162891]: tol 1e-10 wraps true → false (res 9.9e-11, 9.3e-11) OK
+seed 4 adj 8 rising [0.32634766, 0.32635156]: tol 1e-10 wraps false → true (res 9.0e-11, 8.9e-11) OK
+seed 4 adj 8 falling [0.34170312, 0.34170703]: tol 1e-10 wraps true → false (res 9.0e-11, 8.8e-11) OK
+brackets checked: 16, changed: 0

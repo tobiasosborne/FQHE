@@ -1,0 +1,34 @@
+# tr-brute checks, commit 75ff7dd (code src/tr-brute/checks.jl)
+V1 model N=3 Nphi=9: zero modes 3 (pattern count 3), max|E_zero| 2.6e-12, first nonzero 0.51157
+V1 model N=4 Nphi=12: zero modes 3 (pattern count 3), max|E_zero| 9.8e-12, first nonzero 0.36097
+V1 model N=5 Nphi=15: zero modes 3 (pattern count 3), max|E_zero| 2.4e-12, first nonzero 0.41324
+V1 model N=3 Nphi=10: zero modes 10 (pattern count 10), max|E_zero| 3.8e-12, first nonzero 0.50735
+V1 model N=3 Nphi=11: zero modes 22 (pattern count 22), max|E_zero| 4.0e-12, first nonzero 0.52691
+V1 model N=4 Nphi=13: zero modes 13 (pattern count 13), max|E_zero| 3.6e-12, first nonzero 0.38510
+N=1 Nphi=6 W=0.2: single-state C = [0.0, -0.0, -0.0, 1.0, -0.0, 0.0], sum = 1.0000000000
+   lowest 1: FHS 0.000000  Kubo(32x32) 0.000000  min gap above 0.0897
+   lowest 2: FHS -0.000000  Kubo(32x32) 0.000000  min gap above 0.0186
+   lowest 3: FHS 0.000000  Kubo(32x32) 0.000001  min gap above 0.0085
+   lowest 4: FHS 1.000000  Kubo(32x32) 1.000000  min gap above 0.0167
+   lowest 5: FHS 1.000000  Kubo(32x32) 1.000000  min gap above 0.0341
+   lowest 6: FHS 1.000000  Kubo(32x32) 1.000000  min gap above NaN
+V1 N=3 Nphi=9 W=0.00: C(1-3) 6x6 1.00000000 3x3 1.00000000 Kubo(16x16) 1.00000 mindet 0.830 gap E4-E3 min 0.51157 width E3-E1 max 3.33e-16
+V1 N=3 Nphi=9 W=0.05: C(1-3) 6x6 1.00000000 3x3 1.00000000 Kubo(16x16) 1.00000 mindet 0.828 gap E4-E3 min 0.48221 width E3-E1 max 8.04e-03
+V1 N=3 Nphi=9 W=0.10: C(1-3) 6x6 1.00000000 3x3 1.00000000 Kubo(16x16) 1.00000 mindet 0.827 gap E4-E3 min 0.45271 width E3-E1 max 1.58e-02
+V1 N=4 Nphi=12 W=0.00: C(1-3) 6x6 1.00000000 3x3 1.00000000 Kubo(16x16) NaN mindet 0.790 gap E4-E3 min 0.36097 width E3-E1 max 8.88e-16
+V1 N=4 Nphi=12 W=0.05: C(1-3) 6x6 1.00000000 3x3 1.00000000 Kubo(16x16) NaN mindet 0.784 gap E4-E3 min 0.34924 width E3-E1 max 1.62e-03
+V1 N=4 Nphi=12 W=0.10: C(1-3) 6x6 1.00000000 3x3 1.00000000 Kubo(16x16) NaN mindet 0.778 gap E4-E3 min 0.32475 width E3-E1 max 3.33e-03
+Coulomb N=3 Nphi=9 W=0.00: C(1-3) 6x6 1.00000000 3x3 1.00000000 Kubo(16x16) 1.00000 mindet 0.828 gap E4-E3 min 0.06652 width E3-E1 max 1.11e-16
+Coulomb N=3 Nphi=9 W=0.05: C(1-3) 6x6 1.00000000 3x3 1.00000000 Kubo(16x16) 1.00000 mindet 0.809 gap E4-E3 min 0.03621 width E3-E1 max 8.89e-03
+Coulomb N=3 Nphi=9 W=0.10: C(1-3) 6x6 1.00000000 3x3 1.00000000 Kubo(16x16) 1.00000 mindet 0.769 gap E4-E3 min 0.00975 width E3-E1 max 2.51e-02
+Coulomb N=4 Nphi=12 W=0.00: C(1-3) 6x6 1.00000000 3x3 1.00000000 Kubo(16x16) NaN mindet 0.784 gap E4-E3 min 0.04717 width E3-E1 max 3.33e-16
+Coulomb N=4 Nphi=12 W=0.05: C(1-3) 6x6 1.00000000 3x3 1.00000000 Kubo(16x16) NaN mindet 0.741 gap E4-E3 min 0.03394 width E3-E1 max 5.94e-03
+Coulomb N=4 Nphi=12 W=0.10: C(1-3) 6x6 1.00000000 3x3 -2.00000000 Kubo(16x16) NaN mindet 0.715 gap E4-E3 min 0.02336 width E3-E1 max 2.02e-02
+2/5 N=4 Nphi=10 W=0.00: C(1-5) 6x6 2.000000 3x3 -1.000000 mindet 0.748 gap E6-E5 min 0.05803 width E5-E1 max 2.22e-16
+2/5 N=4 Nphi=10 W=0.02: C(1-5) 6x6 2.000000 3x3 -1.000000 mindet 0.742 gap E6-E5 min 0.04145 width E5-E1 max 1.37e-02
+2/5 N=4 Nphi=10 W=0.05: C(1-5) 6x6 2.000000 3x3 -1.000000 mindet 0.734 gap E6-E5 min 0.01700 width E5-E1 max 3.53e-02
+2/5 N=6 Nphi=15 W=0.02: C(1-5) 6x6 2.000000 3x3 -1.000000 mindet 0.652 gap E6-E5 min 0.02925 width E5-E1 max 1.30e-02
+2/5 N=6 Nphi=15 W=0.05: C(1-5) 6x6 2.000000 3x3 -1.000000 mindet 0.602 gap E6-E5 min 0.01255 width E5-E1 max 2.94e-02
+Lanczos vs dense N=5 (16 states): max |ΔE| = 5.11e-15, singular values of overlap (lowest 3) min = 1.0000000000
+clean Coulomb N=4 Nphi=12 square torus, interaction energy without Madelung/self-image term: E1..E6 = [-0.76241967, -0.76241967, -0.76241967, -0.71524554, -0.71524554, -0.71524554]
+clean Coulomb N=5 Nphi=15 square torus, interaction energy without Madelung/self-image term: E1..E6 = [-1.05883695, -1.05883695, -1.05883695, -0.99571155, -0.99571155, -0.99571155]

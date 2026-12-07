@@ -1,0 +1,37 @@
+# cl-ed-sphere production, case nu3_7_fh, commit 6a405b2 (working tree may be ahead), 2026-12-07T12:10:31.300
+# code: src/cl-ed-sphere/production.jl; threads 2
+# nu=3//7 family=cf shift S=5//1 p=3 s=1; LL n=0; profile FangHoward(1.0) width=1.0 l_B; prescription chord
+# units: energies in E_C = e^2/(4 pi eps eps0 l_B) of the sphere's own l_B (R = sqrt(Q) l_B), background -N^2 c0/2 included
+# energy_rescaled = energy * sqrt(nu*2Q/N) (Morf et al. 2002 Sec. III: units of the infinite-system l_0 at equal density)
+# E_per_particle = energy_rescaled/N for gap_type=ground; gap_type: ground | level (k-th lowest multiplet at the ground-state flux) | neutral (E1-E0) | qh_state / qp_state (lowest state at 2S0 +/- 1/p)
+# sector: Lz the Lanczos ran in (contains every multiplet once); L from <L^2>
+nu,N,twoQ,twol,S,LL,thickness_model,width,sector,L,energy,energy_rescaled,E_per_particle,gap_type,level,dim,seconds
+3//7,5,7,7,5//1,0,fang-howard,1.0,2Lz=1,1.5,-1.368055813112,-1.059691476173,,qh_state,0,6,67.0
+3//7,6,9,9,5//1,0,fang-howard,1.0,2Lz=0,0.0,-1.635554908584,-1.311361308252,-0.218560218042,ground,0,18,0.3
+3//7,6,9,9,5//1,0,fang-howard,1.0,2Lz=0,3.0,-1.589222102345,-1.274212418242,,level,1,18,0.0
+3//7,6,9,9,5//1,0,fang-howard,1.0,2Lz=0,4.0,-1.574498130498,-1.262406977237,,level,2,18,0.0
+3//7,6,9,9,5//1,0,fang-howard,1.0,2Lz=0,2.0,-1.574388346164,-1.262318953944,,level,3,18,0.0
+3//7,6,9,9,5//1,0,fang-howard,1.0,2Lz=0,0.0,-1.540870777218,-1.235445112638,,level,4,18,0.0
+3//7,6,9,9,5//1,0,fang-howard,1.0,2Lz=0,4.0,-1.535808009605,-1.231385867958,,level,5,18,0.0
+3//7,6,9,9,5//1,0,fang-howard,1.0,2Lz=0,2.0,-1.534342113411,-1.230210536246,,level,6,18,0.0
+3//7,6,9,9,5//1,0,fang-howard,1.0,2Lz=0,5.0,-1.521298409562,-1.219752306777,,level,7,18,0.0
+3//7,6,9,9,5//1,0,fang-howard,1.0,2Lz=0,3.0,0.046332806239,0.037148890010,,neutral,1,18,0.0
+3//7,7,11,11,5//1,0,fang-howard,1.0,2Lz=1,2.5,-1.858934491810,-1.525537949144,,qp_state,0,49,0.1
+3//7,8,14,14,5//1,0,fang-howard,1.0,2Lz=0,2.0,-2.087563606082,-1.807883114883,,qh_state,0,289,5.8
+3//7,9,16,16,5//1,0,fang-howard,1.0,2Lz=0,0.0,-2.352077920240,-2.053061925702,-0.228117991745,ground,0,910,25.4
+3//7,9,16,16,5//1,0,fang-howard,1.0,2Lz=0,2.0,-2.316936294368,-2.022387799873,,level,1,910,0.0
+3//7,9,16,16,5//1,0,fang-howard,1.0,2Lz=0,5.0,-2.315397120426,-2.021044298712,,level,2,910,0.0
+3//7,9,16,16,5//1,0,fang-howard,1.0,2Lz=0,4.0,-2.315078323965,-2.020766030347,,level,3,910,0.0
+3//7,9,16,16,5//1,0,fang-howard,1.0,2Lz=0,3.0,-2.306726002800,-2.013475526734,,level,4,910,0.0
+3//7,9,16,16,5//1,0,fang-howard,1.0,2Lz=0,8.0,-2.283092201204,-1.992846253444,,level,5,910,0.0
+3//7,9,16,16,5//1,0,fang-howard,1.0,2Lz=0,3.0,-2.282426176517,-1.992264899435,,level,6,910,0.0
+3//7,9,16,16,5//1,0,fang-howard,1.0,2Lz=0,7.0,-2.282164702989,-1.992036666629,,level,7,910,0.0
+3//7,9,16,16,5//1,0,fang-howard,1.0,2Lz=0,2.0,0.035141625872,0.030674125829,,neutral,1,910,0.0
+3//7,10,18,18,5//1,0,fang-howard,1.0,2Lz=0,3.0,-2.585058379469,-2.270482794990,,qp_state,0,2934,0.5
+3//7,11,21,21,5//1,0,fang-howard,1.0,2Lz=1,2.5,-2.815696436406,-2.546893255391,,qh_state,0,18084,67.2
+3//7,12,23,23,5//1,0,fang-howard,1.0,2Lz=0,0.0,-3.079601586388,-2.791125965899,-0.232593830492,ground,0,61108,127.5
+3//7,12,23,23,5//1,0,fang-howard,1.0,2Lz=0,6.0,-3.050960514465,-2.765167790045,,level,1,61108,0.0
+3//7,12,23,23,5//1,0,fang-howard,1.0,2Lz=0,2.0,-3.049735652292,-2.764057664427,,level,2,61108,0.0
+3//7,12,23,23,5//1,0,fang-howard,1.0,2Lz=0,4.0,-3.049288412036,-2.763652318522,,level,3,61108,0.0
+3//7,12,23,23,5//1,0,fang-howard,1.0,2Lz=0,6.0,0.028641071924,0.025958175853,,neutral,1,61108,0.0
+3//7,13,25,25,5//1,0,fang-howard,1.0,2Lz=1,3.5,-3.314674245106,-3.009198172449,,qp_state,0,208960,226.3

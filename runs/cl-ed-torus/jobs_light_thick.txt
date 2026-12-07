@@ -1,0 +1,11 @@
+1 3 6 0 sample:csathy-711 nev=5
+1 3 7 0 sample:csathy-711 nev=5
+1 3 8 0 sample:csathy-711 nev=5
+1 3 9 0 sample:csathy-711 nev=5
+2 5 8 0 sample:csathy-711 nev=5
+2 5 10 0 sample:csathy-711 nev=5
+3 7 9 0 sample:csathy-711 nev=5
+2 3 16 0 sample:csathy-711 nev=5
+1 5 7 0 sample:csathy-711 nev=5
+1 3 9 1 sample:csathy-711 nev=5
+1 2 12 1 sample:csathy-711 nev=6

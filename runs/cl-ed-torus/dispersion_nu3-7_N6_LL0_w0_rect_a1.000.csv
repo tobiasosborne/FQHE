@@ -1,0 +1,6 @@
+# lowest level per (K1,K2) minus E_gs; |k| relative to the ground-state momentum, folded (1/l_B); E_C; from spectrum_nu3-7_N6_LL0_w0_rect_a1.000.csv
+K1,K2,k_rel,dE
+1,1,0.000000,0.0000000000
+1,0,0.669925,0.0342530762
+0,1,0.669925,0.0342530762
+0,0,0.947416,0.0492813193

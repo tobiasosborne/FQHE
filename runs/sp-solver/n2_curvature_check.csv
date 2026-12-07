@@ -1,0 +1,10 @@
+# N=2 spherical curvature fixed-phase check: L=0 (exact CM-relative decoupling on S^2) vs L>0 (curvature phase mixing)
+# code: src/sp-solver/sp-solver.jl (via task-148) | commit: d467664 | date: 2026-12-07T10:46:58 | threads: 2
+# units: energies in E_C (no background, LLL zero-point energy 1/kappa subtracted), R = sqrt(Q) l_B
+# Exact reference: exact_two_body_sphere(PureCoulomb(), Q2, m_rel, kappa; nmax=24, bg_mode=:none)
+twoQ,m_rel,L,R_lB,kappa,dt_diff,E_exact_n24,E_FPDMC,se_FPDMC,diff_DMC_minus_exact,z_score
+3,3,0,1.224745,2.0,0.030,0.464214,0.464236,0.000028,0.000022,0.79
+3,3,0,1.224745,4.0,0.030,0.462162,0.462155,0.000006,-0.000007,-1.17
+6,0,6,1.732051,4.0,0.020,0.588688,0.589626,0.000344,0.000938,2.72
+6,0,6,1.732051,4.0,0.005,0.588688,0.589648,0.000618,0.000959,1.55
+1,0,1,0.707107,4.0,0.010,1.112187,1.120839,0.001649,0.008651,5.25

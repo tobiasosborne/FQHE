@@ -1,0 +1,26 @@
+B_T = 12.407003083169569
+EC_meV = 16.007938375809022
+L_nm = 466.15399705262035
+L_over_lB = 64.0
+T_K = 0.0
+code = "src/th-spanning/scan.jl"
+commit = "a7811a3"
+dis_screening_src = "/home/tobias/Projects/FQHE/scratch/th-spanning/dis-screening@d9849c0"
+donors = "Poisson sheet n_d=1e11 cm^-2 at 80 nm (dis-screening demo values, not a sample), Fang-Howard (b/(b+q))^3, b=0.2/nm; exact Fourier sum DS.donor_potential"
+energy_function = "SYNTHETIC: free spin-split LLs, box DOS width 0.1 meV, B=12.407003083169569 T, synthetic jump 0.02 E_C at ν=0.3333333333333333"
+gap_EC_SYNTHETIC = 0.02
+gap_meV = 0.32015876751618044
+hinv_list = [0.5, 1.0, 2.0, 4.0]
+kT_over_EC = 0.0
+lB_nm = 7.283656203947193
+margin_kT = 3.0
+nbisect = 10
+nu_bar_fixed = [0.3, 0.32, 0.3333333333333333]
+nu_bar_scan = [0.29, 0.294, 0.298, 0.302, 0.306, 0.31, 0.314, 0.318, 0.322, 0.326, 0.33, 0.334, 0.338, 0.342, 0.346, 0.35, 0.354, 0.358, 0.362, 0.366, 0.37, 0.374, 0.378]
+nu_f = 0.3333333333333333
+pinned_set = "T=0: cells with |nu-1/3|<=1e-12 (exact pinning by the prox)"
+refine_bracket = 0.002
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+status = "DIAGNOSTIC, SYNTHETIC energy function, demo donor parameters"
+tag = "L64g02"
+tol_EC = 1.0e-7

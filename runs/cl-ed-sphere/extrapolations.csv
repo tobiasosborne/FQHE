@@ -1,0 +1,49 @@
+# cl-ed-sphere analysis, commit 9853163 (working tree may be ahead), 2026-12-07T12:36:28.638; units E_C (dictionary); see nodes/cl-ed-sphere.md
+# thermodynamic-convention extrapolations; these are fits, not error-barred results: the spread linear vs quadratic is a lower bound on the extrapolation error
+nu,LL,thickness_model,width,quantity,value,alt_quadratic,sizes,note
+1//3,0,fang-howard,1.0,E_per_particle,-0.23796611847132873,-0.2375613996801501,6 7 8 9 10,linear fit in 1/N (alt: quadratic)
+1//3,0,fang-howard,1.0,e_corr_qh,0.005755869828599961,0.004321096508882103,4 5 6 7 8 9 10,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+1//3,0,fang-howard,1.0,e_corr_qp,0.060704582067838735,0.06005650834786632,4 5 6 7 8 9 10,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+1//3,0,fang-howard,1.0,charge_gap,0.0664604518964387,0.06437760485674845,4 5 6 7 8 9 10,"sum qh+qp at equal N, linear fit in 1/N (alt: quadratic)"
+1//3,0,zero,0.0,E_per_particle,-0.4101472479423111,-0.4103849467258991,6 7 8 9 10,linear fit in 1/N (alt: quadratic)
+1//3,0,zero,0.0,e_corr_qh,0.026420981812441055,0.0256413444525738,4 5 6 7 8 9 10,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+1//3,0,zero,0.0,e_corr_qp,0.07496848925543254,0.0727717784780551,4 5 6 7 8 9 10,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+1//3,0,zero,0.0,charge_gap,0.10138947106787362,0.0984131229306288,4 5 6 7 8 9 10,"sum qh+qp at equal N, linear fit in 1/N (alt: quadratic)"
+1//3,1,zero,0.0,E_per_particle,-0.3272053479466894,-0.3481944014579488,6 7 8 9 10,linear fit in 1/N (alt: quadratic)
+1//3,1,zero,0.0,e_corr_qh,-0.025650344695517628,0.018900514915099646,4 5 6 7 8 9 10,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+1//3,1,zero,0.0,e_corr_qp,0.05400088542764758,0.02496706522045675,4 5 6 7 8 9 10,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+1//3,1,zero,0.0,charge_gap,0.028350540732129965,0.043867580135556375,4 5 6 7 8 9 10,"sum qh+qp at equal N, linear fit in 1/N (alt: quadratic)"
+1//5,0,fang-howard,1.0,e_corr_qh,-0.0011516349278809749,-0.0026464745914403717,4 5 6 7,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+1//5,0,fang-howard,1.0,e_corr_qp,0.01685728986112965,0.009177445327576757,4 5 6 7 8,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+1//5,0,fang-howard,1.0,charge_gap,0.0174778128434741,0.015749074527882302,4 5 6 7,"sum qh+qp at equal N, linear fit in 1/N (alt: quadratic)"
+1//5,0,zero,0.0,e_corr_qh,0.006626862355895473,0.005481286251313257,4 5 6 7,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+1//5,0,zero,0.0,e_corr_qp,0.012649652150608844,-0.000977744608634287,4 5 6 7 8,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+1//5,0,zero,0.0,charge_gap,0.02223938520887994,0.018837471878654616,4 5 6 7,"sum qh+qp at equal N, linear fit in 1/N (alt: quadratic)"
+2//3,0,fang-howard,1.0,E_per_particle,-0.26287830404883616,-0.2628940712665372,6 8 10 12 14 16 18,linear fit in 1/N (alt: quadratic)
+2//3,0,fang-howard,1.0,e_corr_qh,0.004953367189492577,0.0018424552445659417,5 7 9 11 13 15 17,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+2//3,0,fang-howard,1.0,e_corr_qp,0.06398037428232,0.06364469610608137,5 7 9 11 13 15 17,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+2//3,0,fang-howard,1.0,charge_gap,0.06893374147181257,0.0654871513506473,5 7 9 11 13 15 17,"sum qh+qp at equal N, linear fit in 1/N (alt: quadratic)"
+2//3,0,zero,0.0,E_per_particle,-0.5182065770921763,-0.5185273893833525,6 8 10 12 14 16 18,linear fit in 1/N (alt: quadratic)
+2//3,0,zero,0.0,e_corr_qh,0.030217931150569196,0.025932415082273674,5 7 9 11 13 15 17,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+2//3,0,zero,0.0,e_corr_qp,0.0735013188967397,0.07371569945407487,5 7 9 11 13 15 17,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+2//3,0,zero,0.0,charge_gap,0.1037192500473089,0.0996481145363485,5 7 9 11 13 15 17,"sum qh+qp at equal N, linear fit in 1/N (alt: quadratic)"
+2//5,0,fang-howard,1.0,E_per_particle,-0.24374792372570045,-0.24270832460625325,6 8 10 12,linear fit in 1/N (alt: quadratic)
+2//5,0,fang-howard,1.0,e_corr_qh,-0.0005804702917859967,0.0003675006028965728,5 7 9 11,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+2//5,0,fang-howard,1.0,e_corr_qp,0.03370469330942186,0.031273810905120554,5 7 9 11,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+2//5,0,fang-howard,1.0,charge_gap,0.03312422301763586,0.03164131150801713,5 7 9 11,"sum qh+qp at equal N, linear fit in 1/N (alt: quadratic)"
+2//5,0,zero,0.0,E_per_particle,-0.4328809550377535,-0.43338564013913117,6 8 10 12,linear fit in 1/N (alt: quadratic)
+2//5,0,zero,0.0,e_corr_qh,0.009662555788938394,0.013202393629879744,5 7 9 11,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+2//5,0,zero,0.0,e_corr_qp,0.042266397312066245,0.035759348109674786,5 7 9 11,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+2//5,0,zero,0.0,charge_gap,0.05192895310100465,0.04896174173955449,5 7 9 11,"sum qh+qp at equal N, linear fit in 1/N (alt: quadratic)"
+2//7,0,fang-howard,1.0,e_corr_qh,-0.003926133656205953,-0.006037772494146609,5 7 9,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+2//7,0,fang-howard,1.0,e_corr_qp,0.014533797196623602,0.013465374707979408,5 7 9,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+2//7,0,fang-howard,1.0,charge_gap,0.010607663540417641,0.007427602213832776,5 7 9,"sum qh+qp at equal N, linear fit in 1/N (alt: quadratic)"
+2//7,0,zero,0.0,e_corr_qh,9.906463266181917e-5,-0.006041915195401544,5 7 9,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+2//7,0,zero,0.0,e_corr_qp,0.010236861248940226,0.006471846200598326,5 7 9,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+2//7,0,zero,0.0,charge_gap,0.010335925881602044,0.00042993100519676114,5 7 9,"sum qh+qp at equal N, linear fit in 1/N (alt: quadratic)"
+3//7,0,fang-howard,1.0,E_per_particle,-0.24675732070107145,-0.24480915431499994,6 9 12,linear fit in 1/N (alt: quadratic)
+3//7,0,fang-howard,1.0,e_corr_qh,-0.006643792811920567,0.010013325871940152,5 8 11,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+3//7,0,fang-howard,1.0,e_corr_qp,0.02278819314553632,0.035743279487383116,7 10 13,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+3//7,0,zero,0.0,E_per_particle,-0.4421089533789286,-0.4432575422599999,6 9 12,linear fit in 1/N (alt: quadratic)
+3//7,0,zero,0.0,e_corr_qh,0.008041381089680352,0.013263425485047269,5 8 11,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"
+3//7,0,zero,0.0,e_corr_qp,0.02777969902551086,0.04377993385488596,7 10 13,"Morf eq.(7), linear fit in 1/N, N>=4 (alt: quadratic)"

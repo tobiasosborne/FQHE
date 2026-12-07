@@ -1,0 +1,22 @@
+# Second LL tests: (a) single n=1 monopole harmonic core-collapse under naive unprojected FP-DMC (SPS8), (b) Moore-Read Pfaffian energies at nu=1/2 (shift S=3)
+# code: src/sp-solver/run_accuracy.jl | commit: e864116 | date: 2026-12-07T10:06:11 | threads: 2
+# units: energies in E_C = e^2/(4 pi eps eps_0 l_B); lengths in l_B; LLL zero-point energy N/(2 kappa) subtracted.
+# bg: matched_subband = -N^2 Vbar(R)/2 (identical to -N^2/(2R) for PureCoulomb), R = sqrt(Q) l_B, 2Q = N_phi.
+test_kind,N_val,twoQ,N_tot_all_elec,kappa,interaction,E_ref,E_meas,se_meas,notes
+n1_vmc_check,1,6,1,1.0,zero,1.33333333,1.33333278,0.00000027,exact_n1_excess_kinetic=1+2/2Q
+n1_fpdmc_collapse,1,6,1,1.0,zero,1.33333333,1.33325509,0.00007602,naive_valence_only_FPDMC_drops_toward_n0
+moore_read_lll,6,9,26,0.00,pure_coulomb_w0,-0.46314029,-0.53478834,0.00073844,rescaled_E_per_N=-0.46314029
+moore_read_lll,6,9,26,1.00,pure_coulomb_w0,-0.46876155,-0.54127921,0.00026542,rescaled_E_per_N=-0.46876155
+moore_read_lll,6,9,26,1.00,zds_lambda=1.5,-0.21867538,-0.25250457,0.00012421,rescaled_E_per_N=-0.21867538
+moore_read_lll,8,13,36,0.00,pure_coulomb_w0,-0.45872381,-0.50890838,0.00059843,rescaled_E_per_N=-0.45872381
+moore_read_lll,8,13,36,1.00,pure_coulomb_w0,-0.46512127,-0.51600572,0.00018286,rescaled_E_per_N=-0.46512127
+moore_read_lll,8,13,36,1.00,zds_lambda=1.5,-0.22284475,-0.24722406,0.00015888,rescaled_E_per_N=-0.22284475
+moore_read_lll,12,21,56,0.00,pure_coulomb_w0,-0.45948530,-0.49121045,0.00050940,rescaled_E_per_N=-0.45948530
+moore_read_lll,12,21,56,1.00,pure_coulomb_w0,-0.46541900,-0.49755384,0.00018447,rescaled_E_per_N=-0.46541900
+moore_read_lll,12,21,56,1.00,zds_lambda=1.5,-0.22779442,-0.24352248,0.00019250,rescaled_E_per_N=-0.22779442
+moore_read_lll,16,29,76,0.00,pure_coulomb_w0,-0.45830530,-0.48142747,0.00050290,rescaled_E_per_N=-0.45830530
+moore_read_lll,16,29,76,1.00,pure_coulomb_w0,-0.46502666,-0.48848793,0.00017305,rescaled_E_per_N=-0.46502666
+moore_read_lll,16,29,76,1.00,zds_lambda=1.5,-0.23015095,-0.24176241,0.00008009,rescaled_E_per_N=-0.23015095
+moore_read_lll,20,37,96,0.00,pure_coulomb_w0,-0.45805486,-0.47626277,0.00041522,rescaled_E_per_N=-0.45805486
+moore_read_lll,20,37,96,1.00,pure_coulomb_w0,-0.46498972,-0.48347329,0.00021286,rescaled_E_per_N=-0.46498972
+moore_read_lll,20,37,96,1.00,zds_lambda=1.5,-0.23152578,-0.24072905,0.00006752,rescaled_E_per_N=-0.23152578

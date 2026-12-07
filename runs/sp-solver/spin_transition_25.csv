@@ -1,0 +1,14 @@
+# nu=2/5 spin-singlet (SS, S=3) to fully-polarized (FP, S=4) critical Zeeman energy alpha_Z^crit = 2*(E_FP - E_SS)/N (Zhang-Wojs-Jain 2016 Eq. 3)
+# code: src/sp-solver/run_physics.jl | commit: 25a95c5 | date: 2026-12-07T11:46:35 | threads: 6
+# gaas.toml: m*=0.067 m_e, eps_r=12.35, g*=-0.44 => kappa=2.6302/sqrt(B[T]), alpha_Z=0.005604*sqrt(B[T])
+# units: energies in E_C = e^2/(4 pi eps eps_0 l_B); lengths in l_B; LLL zero-point energy N/(2 kappa) subtracted.
+# bg: matched_subband = -N^2 Vbar(R)/2 (identical to -N^2/(2R) for PureCoulomb), R = sqrt(Q) l_B.
+interaction,kappa,E_FP_inf,se_FP,E_SS_inf,se_SS,alpha_Z_crit,se_alpha_Z,B_crit_T_bulk_g
+isw_w=3.0,0.000,-0.337327,0.000238,-0.341382,0.000205,0.008111,0.000629,2.095
+isw_w=3.0,1.000,-0.340420,0.000107,-0.342890,0.000157,0.004940,0.000381,0.777
+isw_w=3.0,1.500,-0.340983,0.000101,-0.343768,0.000100,0.005569,0.000284,0.988
+pure_coulomb_w0,0.000,-0.432602,0.000312,-0.438430,0.000254,0.011657,0.000805,4.327
+pure_coulomb_w0,0.600,-0.435725,0.000372,-0.439704,0.000152,0.007956,0.000803,2.016
+pure_coulomb_w0,1.000,-0.436553,0.000126,-0.440269,0.000161,0.007433,0.000409,1.759
+pure_coulomb_w0,1.500,-0.438343,0.000375,-0.441700,0.000191,0.006714,0.000842,1.435
+pure_coulomb_w0,2.000,-0.439828,0.000102,-0.442348,0.000077,0.005042,0.000256,0.809

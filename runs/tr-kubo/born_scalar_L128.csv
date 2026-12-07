@@ -1,0 +1,10 @@
+# node: tr-kubo; code: src/tr-kubo/ (rmf.jl); commit: a3b0ca0 (+ uncommitted working tree)
+# born = sigma_Born = k_F^2 * 24 / W^2 (continuum m = 1/(2t), no weak-localisation correction)
+# fermi_level = E_F = -2-2cos(k_F), k_F = 0.8
+# kpm = Greenwood M = 2048, R = 2 per direction, S = 2
+# model = white box scalar disorder, B = 0, 128x128 torus
+# units = sigma in e^2/h
+W,sxx_kubo,sem,sxx_born
+1.0,15.250793392094685,0.598463573117658,15.360000000000003
+1.5,5.152153585990618,0.7754121201906496,6.826666666666668
+2.0,3.3445914995280908,0.7611090375666199,3.8400000000000007
