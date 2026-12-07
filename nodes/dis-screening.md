@@ -1,8 +1,20 @@
 # dis-screening — nonlinear screening solver (Route A, stage 3 front end)
 
-Status: **draft**, revised after round-1 review (FIX NEEDED, GPT-6.2 Sol). Worker: Opus 5.5,
-2026-12-07. Not re-reviewed. Nothing here is established. All energy functions used so far are
-SYNTHETIC; no physical number about GaAs follows from this node yet.
+Status: **draft** (restated as **dis-screening-2** after the round-2 REJECT by GPT-6.2 Sol; advisor
+ruling: fix by a declared domain of validity). Original worker Opus 5.5; dis-screening-2 fixer
+Sonnet 5.5, 2026-12-07. Not reviewed again. Nothing here is established. Energy functions used in the
+tests and the demo are SYNTHETIC or the draft cl-gaps tables; no physical number about GaAs follows
+from this node yet.
+
+**API:** `solve_screening`, `load_energy_function`, `incompressible_mask`, `EnergyFunction`, `jumps`,
+`thermal_smooth`, `certify_point`, `pinned_mask` keep their signatures. Changes visible to other nodes:
+(1) new refusals (domain, stricter loader and constructor); (2) `ScreeningResult.residual` now means a
+modelled UPPER BOUND on the KKT violation including rounding (before: the exact-arithmetic update
+identity, now `residual_update`); `ScreeningResult` has one more field (positional constructor
+changed; nobody constructs it outside this node); `Certificate` fields `kkt_inf/kkt_2` renamed
+`kkt_update/kkt_update_2`, new `kkt_bound`; (3) `clusters`, `mask_stats` removed, `incompressible_stats`
+rows carry `νf, jump, present, area, area_exact` only (no cluster/wrapping fields); (4) `stats.csv`
+columns changed (below). th-spanning uses its own snapshot of d9849c0 and is not affected.
 
 ## Statement
 
@@ -10,9 +22,11 @@ Given a disorder potential energy V_dis(r) in the electron plane (from a donor c
 periodic grid), the clean liquid's electron chemical potential μ(ν) at fixed B (tabulated; a jump
 Δ_μ of μ is a cusp of F, i.e. an incompressible filling), a mean filling ν̄ and a temperature T, the
 code computes the unique minimiser ν(r) of the discretised Thomas–Fermi/LDA functional on a periodic
-grid, a **certified a-posteriori bound on the distance to that minimiser** (for the coupled,
-neutrality-constrained problem), the coupled KKT residual, and diagnostic statistics of the
-incompressible regions; it writes local filling maps ν(r) for node tr-local.
+grid, an **a-posteriori bound on the distance to that minimiser** (for the coupled,
+neutrality-constrained problem; exact-arithmetic argument plus a first-order floating-point model,
+valid inside the declared domain below), a modelled upper bound on the coupled KKT violation, and
+area fractions of the incompressible regions; it writes local filling maps ν(r) for node tr-local.
+Input outside the declared domain is refused.
 
 **Chemical-potential jump vs charge gap.** Δ_μ = μ⁺ − μ⁻ is the electron addition minus removal
 energy per electron at fixed B. It is *not* the dictionary charge gap Δ_c (energy of one elementary
@@ -22,10 +36,10 @@ quasiparticles, and the jump is Δ_μ = D·Δ_c (th-gaps step ⟨2⟩4; dictiona
 last sentence). At 1/3 this is a factor of three. Everything in this node (code, files, tables) is
 in terms of Δ_μ.
 
-**Connectivity is a diagnostic only.** By advisor ruling after th-screening round 2, wrapping /
-connectivity of the incompressible set is not part of the pipeline: it is studied by node
-th-spanning (which reads `src/dis-screening/analysis.jl`). Nothing in the pipeline may depend on it.
-**tr-local should use the filling map ν(r) (`nu.csv`), not the incompressibility masks.**
+**No connectivity here.** Wrapping / clusters / connectivity of the incompressible set is not computed
+by this node at all (advisor ruling, dis-screening-2). It belongs to node th-spanning (diagnostic
+only), which uses its own snapshot of an earlier revision of this code. The masks stay only as plain
+area outputs. **tr-local should use the filling map ν(r) (`nu.csv`), not the incompressibility masks.**
 
 Functional (dictionary units; ℓ_B lengths, E_C energies; n = ν/(2πℓ²)); it is th-screening's
 functional, Eq. (sc:functional), step ⟨1⟩5, with u(n;B) → F and the neutraliser n₀ = n̄:
@@ -64,7 +78,8 @@ applies.
 - **H3 (Hartree).** Coulomb interaction beyond f enters only through the Hartree term (mean field).
   Exchange–correlation is only in f (via H1). The input μ(ν) must therefore *exclude* the
   macroscopic direct (Hartree) term (th-screening ⟨1⟩5: "neutral, clean u").
-- **H4 (convexity on the grid).** μ(ν) has non-negative jumps, every retained nonzero-mode multiplier
+- **H4 (convexity on the grid).** μ(ν) has non-negative jumps (exactly: μR ≥ μL, enforced by the
+  table constructor with no tolerance), every retained nonzero-mode multiplier
   W(q) of the grid is finite and > 0, and c := max(0, −min dμ/dν) < W_min := min_{q≠0} W(q) over
   all nonzero modes of the grid. This is a *sufficient* condition for strong convexity of G on the
   constraint set (modulus W_min − c in the unnormalised sum) and is the solver's acceptance criterion
@@ -89,6 +104,39 @@ applies.
   (relative) are dropped, so deep inside a gap the T>0 table has small residual μ jumps at a
   filling resolution 1e-13. The interpolation check n_T(μ_T(ν)) = ν to 1e-5 was done at **five
   fillings of one table** (test 2) only; it is not a global bound.
+
+## Domain of validity (declared; advisor ruling, dis-screening-2)
+
+The code refuses (error message starting "outside the declared domain", tests in "declared domain:
+refusals at the boundary") any input outside the following ranges, which are wide enough for every
+input the pipeline currently sends (cl-gaps T-A tables, 13 fields 2–8 T, ν ∈ [0, 2.5]; 4 µm tile on
+64²–256²; csathy-711 temperature). Lengths in ℓ_B, energies in E_C. The ranges are constants in
+`src/dis-screening/domain.jl` (`DOMAIN`); "inside" means these hold and H1–H6 are accepted.
+
+| Input | Allowed range | Pipeline inputs (for scale) |
+|---|---|---|
+| number of cells N = N_xN_y | 2 … 2²⁴ | 64²–256² = 4096–65536 |
+| box lengths L_x, L_y | 1 … 10⁶ | 4 µm = 220–440 ℓ_B (2–8 T) |
+| cell size h = L/N_axis | 10⁻² … 10³ | 0.86–1.7 (256²), 3.5–6.9 (64²) |
+| potential V | finite, \|V\| ≤ 10³ E_C | bare rms ≈ 0.3–1 E_C |
+| table fillings | \|ν\| ≤ 100; range ν_max − ν_min ≥ 0.1 | [0, 2.5] |
+| table μ | finite entries \|μ\| ≤ 10³ E_C | ≤ 7.8 |
+| jumps Δ_μ = μR − μL | exactly 0, or 10⁻⁸ ≤ Δ_μ ≤ 100 E_C (negative: refused by the constructor, exactly) | 0.075 … 2.04 (cl-gaps), 0.02–0.05 (synthetic) |
+| branch slopes dμ/dν | −100 … 10¹⁴ E_C | cl-gaps −16.6 … +1.4; H5 tables up to 8.9·10¹² at kT/E_C ≈ 10⁻⁴ |
+| mean filling ν̄ | ν_min + 10⁻⁶ ≤ ν̄ ≤ ν_max − 10⁻⁶ | 0.2–2.3 |
+| kernel multipliers W(q), q ≠ 0 | 10⁻⁵ ≤ W_min, W_max ≤ 10⁴, all finite > 0; (W_min − c)/(W_max − c) ≥ 10⁻⁸; c < W_min (H4) | W_min 0.04–0.8, W_max 35–160 |
+| tolerance `tol` | 10⁻¹⁵ … 1 | 10⁻⁶ – 10⁻⁸ |
+| H5 temperature kT/E_C (`thermal_smooth`) | 10⁻⁶ … 0.5 | csathy-711 7.6 mK: 5·10⁻⁵ (8 T) … 1.0·10⁻⁴ (2 T); demo 0.3 K: 0.002–0.006 |
+
+Rounding assumptions inside the domain (what "right" means for the bounds): IEEE-754 binary64 with
+round-to-nearest, no overflow or underflow of the quantities the code forms (guaranteed by the ranges
+above together with scaled norms); the FFT error is the empirical first-order model of ⟨2⟩5 (2–3
+orders of magnitude above the observed error on grids up to 96×64; extrapolated by log₂N beyond);
+the per-cell proximal rounding model of ⟨2⟩5; pairwise/compensated sums as stated. The distance bound
+and the KKT bound are therefore **modelled** bounds, not interval arithmetic. The domain was chosen
+so that nothing relies on subnormal numbers: the 2⁻⁶⁰⁰ case of the round-2 review has table range
+10⁻¹⁸¹ ≪ 0.1 and is refused (the norms are scaled as well, so squares can no longer underflow even for
+a tiny V).
 
 ## Convexity and uniqueness (argument)
 
@@ -133,28 +181,48 @@ condition). Hence for any x, with x̂ ∈ H:
 ‖x̂ − x*‖ ≤ ‖x̂ − T x̂‖ + ‖T x̂ − T x*‖ ≤ ‖x̂ − Tx‖ + κ‖x̂ − x*‖, so
 **‖x̂ − x*‖ ≤ (√N|mean x − ν̄| + ‖x − T̃x‖ + ε_T)/(1 − κ)**, where T̃x is the computed image and
 ε_T ≥ ‖T̃x − Tx‖. The returned filling is x⁺ = T̃x, with **‖x⁺ − x*‖ ≤ ε_T + κ‖x̂ − x*‖ =: D**
-(`dist_bound`). Since ‖·‖_∞ ≤ ‖·‖₂, D bounds the sup-norm error in every cell; D/√N bounds the rms.
-⟨2⟩4. Coupled KKT residual at x⁺. The prox optimality gives, with λ := τ/t,
-λ − u_i(x⁺) + e_i ∈ ∂F̃(x⁺_i), e = (x − x⁺)/t + (K − cI)(x⁺ − x), where u(x⁺) = Kx⁺ + V is the
-Hartree field *updated* at x⁺ and x⁺ satisfies neutrality (up to the reported floating-point mean
-error). `residual` = ‖e‖_∞ (energy units) is computed explicitly. This is the residual of the
-coupled system (Hartree updated, neutrality kept), not of independent cells at fixed field.
-⟨2⟩5. Floating point (a **model**, not an interval bound): ε_T = ε_y + ε_prox with
- (a) ε_y: error of y = x − t(Kx + V − cx): FFT error modelled as eps·(14 log₂N + 4)·W_max·‖x‖₂ (twice
-     the radix-2 bound of Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed.,
-     Thm 24.2, quoted from memory, not from a local copy — see Unresolved), times t, plus
-     elementwise roundings; the prox is nonexpansive so δy passes with factor 1. The FFT model is
-     checked against a 256-bit BigFloat direct DFT on three small grids (test 9): actual errors
-     ≈1e-16, model ≈2e-14.
- (b) ε_prox: per-cell rounding ρ_i of prox1 (first-order model, `prox1_err`) in ℓ2, plus the error
-     of the multiplier τ: all components of p(y + τ̃) − p(y + τ*) share a sign (p monotone), so
-     their ℓ2 norm is ≤ min(N·δm, √N·Δτ), δm = |mean(x⁺) − ν̄| (Neumaier sum) + summation error +
-     mean ρ, and Δτ a bracket from a lower bound on the slope of m(τ) = mean p(y + τ) (`tau_bound`).
- With N = 65536 and W_max/W_min ≈ 800 (demo grids) the floor of D is ≈ 1e-7–3e-7 in filling;
- the demo uses tol = 1e-6. For the 1D CSG test (N = 8000, κ = 0.99975) the floor is ≈ 1e-8.
+(`dist_bound`). All norms scaled. Since ‖·‖_∞ ≤ ‖·‖₂, D bounds the sup-norm error in every cell; D/√N bounds the rms.
+⟨2⟩4. Coupled KKT: exact-arithmetic identity, then the reported **bound** (choice made in
+dis-screening-2: the reported number is a modelled UPPER BOUND including rounding; the bare update
+identity is kept only as a labelled diagnostic). In exact arithmetic the prox optimality gives, with
+λ := τ/t, λ − u_i(x⁺) + e_i ∈ ∂F̃(x⁺_i), e = (x − x⁺)/t + (K − cI)(x⁺ − x), where u(x⁺) = Kx⁺ + V is
+the Hartree field *updated* at x⁺ and x⁺ is neutral up to the reported mean error. `residual_update`
+= max_i|e_i| is this identity evaluated in floating point: it contains **no** rounding of the proximal
+graph (a cell on a branch of slope s with coordinate error δ has KKT error s·δ, huge on steep
+branches), of y or of the FFT, and certifies nothing (round-2 issue 2: a steep branch with
+`residual_update = 0` has a 256-bit KKT violation of 5·10⁻⁷ E_C, test "KKT bound includes rounding").
+`residual` (= `cert.kkt_bound`, CSV `kkt_bound_EC`) is
+    max_i [ |e_i| + η_i/t + ev_i + ext_i ] + ε_FFT(x⁺),
+with η_i = 2ε(|x_i| + t|ψ_i| + t|V_i| + tc|x_i| + |y_i|) the rounding of the y update (divided by t:
+energy units), ev_i the rounding of evaluating e_i, ε_FFT = `fft_err_model` for ψ⁺, and ext_i the
+amount by which the subdifferential over [x⁺_i − ρ_i, x⁺_i + ρ_i] (ρ_i = the modelled coordinate error
+of the proximal graph, ⟨2⟩5b) extends beyond ∂F̃(x⁺_i). This follows from the identity applied at the
+exact prox point p_i with |x⁺_i − p_i| ≤ ρ_i and the exact y_i = ŷ_i + η_i. It bounds the sup-norm KKT
+violation at the returned x⁺ and the multiplier λ (neutrality enters separately through
+`mean_err_out`). It is exactly as modelled as the distance bound (same ρ_i, same FFT allowance).
+Where cells sit on steep branches (H5 tables near a gap, slopes up to ≈ 10¹³) it is large by
+construction — ε·|ν|·slope ≈ 10⁻³–10⁻² E_C — that is the conditioning of the KKT inclusion in floating
+point, not a lack of convergence; the distance bound is the quantity that certifies convergence.
+⟨2⟩5. Floating point (a **model**, not an interval bound; valid inside the declared domain):
+ε_T = ε_y + ε_prox with
+ (a) ε_y: error of y = x − t(Kx + V − cx). The FFT is allowed an **empirical first-order model**
+     ε·(14 log₂N + 4)·W_max·‖x‖₂ (ε = eps(Float64)); the coefficient 14 = 2 (safety) × 2 (two real
+     transforms) × 3.5 (per-transform relative ℓ2 error ≈ 3.5·ε·log₂N). It is not a theorem and is not
+     attributed to a source. It is checked against a 256-bit BigFloat separable direct DFT on five
+     grids, 6×10, 8×8, 9×1, 32×24 and 96×64 (test "FFT rounding model"; observed errors and ratios in
+     "How it was checked"); beyond 96×64 it is extrapolated by its log₂N growth, not checked. Times t,
+     plus elementwise roundings; the prox is nonexpansive so δy passes with factor 1.
+ (b) ε_prox: per-cell rounding ρ_i of prox1 (first-order model, `prox1_err`; for a cell pinned at a
+     cusp the allowance 3ε(|s| + threshold magnitude), because rounding of the thresholds can move the
+     exact prox onto the adjacent branch) in ℓ2, plus the error of the multiplier τ: all components of
+     p(y + τ̃) − p(y + τ*) share a sign (p monotone), so their ℓ2 norm is ≤ min(N·δm, √N·Δτ),
+     δm = |mean(x⁺) − ν̄| (Neumaier sum) + summation error + mean ρ, and Δτ a bracket from a lower
+     bound on the slope of m(τ) = mean p(y + τ) (`tau_bound`).
+ With N = 65536 and W_max/W_min ≈ 800 (demo grids) the floor of D is ≈ 1e-7–3e-7 in filling; the
+ demo uses tol = 1e-6. For the 1D CSG test (N = 8000, κ = 0.99975) the floor is ≈ 1e-8.
 ⟨2⟩6. Stopping rule: every 10 FISTA iterations the certificate is evaluated at x = T̃(x_k)
 (one extra compensated step, removing the iterate's own mean error); stop when D < tol. The
-fixed-field residuals are kept as **diagnostics only**: `residual_strict` (δν = 0) and
+fixed-field residuals are kept as **diagnostics only** (as is `residual_update`): `residual_strict` (δν = 0) and
 `residual_local` (each cell's ∂F̃ widened to its extremes over [ν_i − 1e-12, ν_i + 1e-12]; fixed
 field, mean unconstrained — a zero value does **not** certify anything, see the 3-cell
 counterexample in test 8).
@@ -169,26 +237,35 @@ in a jump interval are returned exactly at the cusp ν_k), and the mean constrai
 Convergence: certificate ⟨2⟩3–⟨2⟩6. T = 0 with cusps is solved directly; T > 0 uses the smooth
 H5 table (or a supplied finite-T table).
 
-## Incompressible regions: declared criteria (diagnostic statistics)
+## Incompressible regions: declared criteria (area outputs only)
 
 - **T = 0: filling criterion** (th-screening ⟨2⟩3, "use the solved density to measure pinned area").
-  Mask = {i : |ν_i − ν_k| ≤ tol}, default tol = D (cells within the certified distance of ν_k cannot
-  be resolved); `area_exact` reports the exactly pinned prox output (|ν_i − ν_k| = 0) alongside.
+  Mask = {i : |ν_i − ν_k| ≤ tol}, default tol = D. This is a **superset**, conditional on D, of the
+  cells of the exact minimiser that are pinned at ν_k (cells farther than D from ν_k are certainly not
+  pinned); it is not an estimate of the pinned area. `area_exact` reports the cells whose computed
+  output equals ν_k exactly, with its own qualification: the output is a rounded prox, so at
+  ν̄ = nextfloat(ν_k) a probe rounded the entire output onto the cusp although the exact solution is
+  uniform above it. Example in the tests (round-2 issue 3): ν̄ = 0.5 + 10⁻¹⁰ on a 4×4 grid with
+  W_min = 10⁻⁴ gives D = 5.5·10⁻¹⁰ ≥ 10⁻¹⁰, area 1, area_exact 0 — the tolerance mask is the whole
+  grid because the certified distance cannot exclude pinning there.
   The round-1 chemical-potential mask (w = λ − u in the closed jump interval) is **not** used at
-  T = 0: at an endpoint of the interval an adjacent flat compressible branch shares the slope, so
-  it can mark unpinned cells and report wrapping with zero pinned area (review issue 2; test 10
-  reproduces the two-cell example: filling mask empty, chemical mask full).
+  T = 0: at an endpoint of the interval an adjacent flat compressible branch shares the slope, so it
+  can mark unpinned cells (review issue 2; test "T = 0 mask" reproduces the two-cell example).
 - **T > 0: declared conventions** (no cell is exactly pinned): (i) `chemical`, margin m·kT:
   w = λ − u inside the T=0 jump interval shrunk by m·kT at both ends (m = 0 and 3 in the demo;
   m = 0 is not a measure of incompressibility at T > 0); (ii) `filling`, declared tolerance
   |ν − ν_k| ≤ 1e-3 (th-screening ⟨2⟩5).
-- Area, cluster count, largest cluster, and wrapping in x / y of the set and of its complement on
-  the 4-neighbour periodic grid (`clusters`, `mask_stats`) are **diagnostics** for th-spanning.
+- **No cluster count, largest cluster or wrapping** is computed (removed in dis-screening-2:
+  connectivity is th-spanning's; the round-2 mask-wrapping issue 3 therefore no longer applies to this
+  node, and th-spanning must carry the "possible connectivity only, conditional on D" qualification
+  for its own use of these masks).
 
 ## Energy-function file format v1 (proposed interface for cl-gaps)
 
-Proposal, to be agreed with cl-gaps (not yet started). Implemented by `load_energy_function`
-(strict by default) and `write_energy_function`; round trip tested (test 11).
+Agreed in practice with cl-gaps: its draft tables (`runs/cl-gaps/T-A/`, 78 files: 13 fields × central,
+±σ, steps, steps ±σ) are written in this format and load strictly. Implemented by
+`load_energy_function` (strict by default; full schema validation, below) and `write_energy_function`;
+round trip and 78-table load tested.
 
 ```
 # format = "dis-screening energy-function v1"      (required, exact string)
@@ -210,7 +287,8 @@ nu,mu[,mu_err]
 
 Rules: rows sorted by ν, strictly increasing except the repeated ν of a jump (at most twice);
 μ piecewise linear between rows; the first and last ν are the box ends ν_min, ν_max (the density
-range the table represents, th-screening S8); jumps ≥ 0 (a negative jump is refused);
+range the table represents, th-screening S8); jumps ≥ 0 exactly (a negative jump of any size, even −2⁻⁵⁵, is refused; a jump on the first or last
+row is refused); jumps in the declared domain ({0} ∪ [10⁻⁸, 100] E_C);
 dμ/dν may be negative only where H4 holds on the intended grid (the solver refuses otherwise).
 μ **excludes** the macroscopic Hartree term (neutral background, H3) and includes everything else
 in the clean energy per electron at fixed B (interaction within the LL, and for multi-LL tables the
@@ -218,6 +296,15 @@ LL kinetic energy ħω_c(n+½) and Zeeman energy, all in E_C at B_T); a constant
 irrelevant. Jumps are **chemical-potential jumps Δ_μ**; if they were obtained from a charge gap
 as D·Δ_c, say so in `jump_convention`. `mu_err` (1σ, E_C) is optional and ignored by the solver
 (propagate uncertainty by solving with tables at ±σ). A finite-T table (kT_EC > 0) replaces H5.
+
+**Strict validation** (`strict=true`, the default; every violation is an error): the CSV header line
+must be present before the first data row and be exactly `nu,mu` or `nu,mu,mu_err`; every data row has
+exactly as many fields as the header (so `mu_err` is all rows or none); every field parses as a finite
+Float64, `mu_err ≥ 0`; ≥ 2 rows; the required keys exist, `format`, `quantity`, `mu_unit` have the exact
+values above; `kT_EC` is a finite number ≥ 0 (not a string, not a Bool); `label` and `source` are
+non-empty strings; `B_T`, if present, is a finite number > 0; the table must then pass the
+`EnergyFunction` constructor (strictly increasing ν except a repeated jump ν, exact jumps ≥ 0, finite μ).
+`strict=false` parses only the table (finite numbers, 2–3 fields).
 
 ## What was built
 
@@ -227,27 +314,29 @@ as D·Δ_c, say so in `jump_convention`. `mu_err` (1σ, E_C) is optional and ign
   (closed form), `thermal_smooth` (H5), format-v1 `load_energy_function`/`write_energy_function`.
 - `src/dis-screening/solver.jl` — `Grid`, kernel `W(q)=F(q)/q` (`fang_howard(b)`), `kernel_bounds`
   (H4 on every nonzero mode), `setup`, `solve_screening` (FISTA + exact prox + mean constraint;
-  stops on the certificate), `certify!`/`certify_point` (⟨2⟩), `tau_bound`, `fft_err_model`,
-  `el_residual` (fixed-field diagnostics, endpoint-safe on descending branches), `linear_response`,
-  `energy`.
+  stops on the certificate), `certify!`/`certify_point` (⟨2⟩; scaled norms `Ssq`/`l2`), `tau_bound`,
+  `fft_err_model`, `el_residual` (fixed-field diagnostics, endpoint-safe on descending branches),
+  `linear_response`, `energy`.
+- `src/dis-screening/domain.jl` — `DOMAIN` (the table above), `check_grid_domain`,
+  `check_table_domain`, `check_problem_domain`.
 - `src/dis-screening/analysis.jl` — `incompressible_mask` (criterion `:filling` default, `:chemical`
-  for T>0), `pinned_mask`, `clusters` (4-connected periodic, winding detection), `mask_stats`,
-  `incompressible_stats` (explicit absent rows for requested fillings without a jump). Diagnostic.
+  for T>0), `pinned_mask`, `incompressible_stats` (area rows; explicit absent rows for requested
+  fillings without a jump). No connectivity.
 - `src/dis-screening/io.jl` — `.npy` reader, `load_dis_donors`, `donor_potential` (exact Fourier
   sum, test/demo only), `random_donors`, `write_case`, `provenance` (HEAD at start, dirty flag,
   SHA-256 of each source file).
 - `src/dis-screening/physical.jl` — SI constants, `load_materials`, `scales`, `n_cm2_to_B`,
   `ef_synthetic_ll` (**SYNTHETIC** energy function; placeholder Δ_μ values).
 - `src/dis-screening/run_bscan.jl` — B-scan driver; `src/dis-screening/summarize_bscan.jl` —
-  writes `summary.md` (solver statistics, every wrapping row with direction/criterion/parameter,
-  absent jumps, area table) from `stats.csv`.
-- `test/dis-screening/runtests.jl` — 99 tests in 11 test sets, 67 s on 2 threads under `bin/light`
-  (machine load ≈ 100), log `scratch/dis-screening/test-r2.log`.
+  writes `summary.md` (solver statistics, absent jumps, area table) from `stats.csv`.
+- `test/dis-screening/runtests.jl` — 271 tests in 16 test sets, ≈ 60 s on 2 threads under `bin/light`
+  (log `scratch/dis-screening/test-r3.log`).
 
 ## How it was checked (test/dis-screening/runtests.jl; all energy functions synthetic)
 
-Run: `bin/light -- julia --project=. test/dis-screening/runtests.jl` → 99/99 pass, 67 s.
-"bound" = certified distance bound D (ℓ2 over cells, filling units; ⟨2⟩3).
+Run: `bin/light -- julia --project=. test/dis-screening/runtests.jl` → 271/271 pass, 63 s
+(`scratch/dis-screening/test-r3.log`). "bound" = distance bound D (ℓ2 over cells, filling units; ⟨2⟩3;
+modelled floating point). "KKT bound" = `residual` (⟨2⟩4).
 
 | # | Test | Compared against | Result | Tolerance |
 |---|---|---|---|---|
@@ -259,10 +348,14 @@ Run: `bin/light -- julia --project=. test/dis-screening/runtests.jl` → 99/99 p
 | 6 | 2D donors 64², two-level ladder + μ jump 0.05 at 1/3 (synthetic) | KKT, neutrality, masks, random feasible perturbations, loose vs tight solves, T → 0 | T=0: bound 8.7e-9, coupled KKT 2.0e-10 E_C, 110 iterations; 13.26 % pinned at 1/3 (ν̄=0.4), ν=1 pinned area > 0 at ν̄=0.9; pinned cells have w in the jump interval ±2·KKT and extra chemical-mask cells lie within 2·KKT of an endpoint; 20 perturbations never lower G; loose (tol 1e-3) vs tight: 2.6e-4 ≤ 5.5e-4; T>0 (kT=0.005): bound 1.3e-7, coupled KKT 2.9e-9, strict 2.7e-9 E_C, loose vs tight 2.4e-3 ≤ 7.5e-3; ‖ν_T − ν_0‖∞ = 0.030, 0.0125, 0.0033 at kT = 0.02, 0.005, 0.00125 | monotone ↓; bounds hold |
 | 7 | H4 guard on every nonzero mode | W_min = 1/(π√2) on 16² (h=1); review issue 3 | dμ/dν = −5 (magnitude 5 > W_min ≈ 0.2251) refused; c = W_min refused; W(2) = −1/2, NaN, 0 multipliers refused (the alternating trial has G = −0.0625); weakly negative −0.05 solved | exact |
 | 8 | Certificate, review issue 1 | three-cell torus, exact minimiser η₃ = 150δ/103 | old relaxed residual 0 (false pass); new bound at that point 2.4e-12 ≥ true ℓ2 1.78e-12 (sup 1.46e-12 > 1e-12); solved error 6.9e-15 ≤ bound 6.2e-13; descending branch at exact uniform solution certified, strict and local residual exactly 0 | bound ≥ true |
-| 9 | FFT rounding model | 256-bit BigFloat direct DFT, grids 6×10, 8×8, 9×1 | actual 7.9e-17, 1.0e-16, 2.9e-17 ≤ model 5.9e-14, 5.8e-14, 1.7e-14 | model ≥ actual |
-| 10 | T=0 mask, review issue 2 | reviewer's two-cell exact solution (0.25, 0.75), cusp at 0.5 | filling mask empty, no wrapping, area_exact 0; chemical mask full (documented); explicit absent row for a filling without a jump | exact |
-| 11 | Energy-function format v1 | write/read round trip; strict refusal | identical table and header; file without required keys refused, read with strict=false | exact |
-| — | Percolation machinery (in 6) | band wraps in x only; two separate clusters don't wrap | ✓ | exact |
+| 9 | FFT rounding model (empirical, first order) | 256-bit BigFloat separable direct DFT, grids 6×10, 8×8, 9×1, 32×24, 96×64 | actual 7.9e-17, 1.0e-16, 2.9e-17, 1.9e-15, 9.0e-15 ≤ model 5.9e-14, 5.8e-14, 1.7e-14, 3.2e-12, 2.8e-11 (ratios 744, 578, 597, 1720, 3130) | model ≥ actual |
+| 10 | T=0 mask, area only | reviewer's two-cell exact solution (0.25, 0.75), cusp at 0.5; round-2 near-cusp uniform solution ν̄=0.5+1e-10 | filling mask empty, area_exact 0; chemical mask full (documented); explicit absent row; stats rows have no cluster/wrapping fields and `clusters`, `mask_stats` are not defined; near-cusp: D = 5.5e-10 ≥ 1e-10 so the declared area is 1 (superset), area_exact 0 | exact |
+| 11 | Format v1 + 78 draft cl-gaps tables | write/read round trip; 22 malformed files (wrong unit/format, missing header line, kT string/negative/NaN/Bool/missing, empty label, B_T negative/string, wrong header, NaN/Inf/text field, extra column, one row, negative mu_err, negative jump, unsorted) + mu_err on the first row only; non-strict parse; all 78 tables of `runs/cl-gaps/T-A` | every malformed file refused; round trip identical; 78/78 load strictly and lie in the table domain | exact |
+| 12 | Scaled norms | `l2` on 1e-200, 3e200 vectors against BigFloat; tiny V (1e-170, 1e-150, 1e-100, squares underflow) with ν̄=0 on [−1,1], exact solution −V/W of the alternating mode; round-2 2⁻⁶⁰⁰ reproducer | l2 correct to 1e-14/1e-15; bound ≥ true error in all three; 2⁻⁶⁰⁰ case refused by the domain | bound ≥ true |
+| 13 | KKT bound includes rounding | steep ramp slope 1e10, three cells, 256-bit evaluation at the returned filling; nonlinear 6×10 torus (T=0 with 6 pinned cells; H5 kT=0.01) | ramp: true KKT 5.0e-7 ≤ bound 2.1e-5, while the update identity is 0 (the round-2 failure mode); 6×10 T=0: true 1.46e-13 ≤ 1.98e-13; kT=0.01: true 4.3e-10 ≤ bound 4.1e-3 (cells in the steep part of the H5 table) | bound ≥ true |
+| 14 | Table constructor, exact jumps | −2⁻⁵⁵, −1e-300, −1e-12 refused; jump at a box end, NaN, Inf, unsorted refused; Δ_μ = 1e-8 solved against the exact two-cell solution; 5e-9, 2⁻⁵⁵, 101 refused by the domain | exact | exact |
+| 15 | Declared domain, boundary refusals | every row of the domain table (cells, L, h, V, ν range/magnitude, μ, jumps, slopes both ends, ν̄, tol, ν0, W_min/W_max/κ gap, H5 kT) just outside; baselines just inside accepted | 28 refusals, each with the message "outside the declared domain" | exact |
+| 16 | Real draft tables | cl-gaps T-A B=5 T steps 64² and central 8² on the 4 µm tile with a synthetic two-mode V and the 49 nm square-well form factor; central 64² (H4); csathy-711 temperature 7.6 mK (kT/E_C = 6.4e-5) H5-smoothed steps table, max slope 7.8e12 | steps 64²: 20 its, D = 3.2e-8, KKT bound 3.5e-10; central 8²: 30 its, D = 3.9e-8, KKT bound 1.0e-8; central 64² refused (H4: c = 7.5 ≥ W_min = 0.67); 7.6 mK: 20 its, D = 3.2e-8, KKT bound 4.3e-10 | converged |
 
 ### CSG strip: exact solution used by the test (own derivation, consistent with CSG 1992)
 
@@ -288,110 +381,69 @@ result and are not tested.
 
 ## Results
 
-### Demo B-scan (SYNTHETIC energy function; pipeline demonstration only)
+### Demo B-scan (SYNTHETIC energy function; pipeline demonstration only) — **re-run PENDING**
 
-`runs/dis-screening/demo-synthetic/` — `stats.csv` (81 values of ν̄ = 0.25…2.25, step 0.025,
-B = 16.5…1.84 T; one row per (ν̄, criterion, ν_f) for ν_f ∈ {1/3, 2/5, 3/5, 2/3, 1, 2, 3}, absent
-jumps as explicit `present=false` rows), `summary.md` (generated by `summarize_bscan.jl`; copied
-below), maps `nu0.325/ nu0.500/ nu0.675/ nu1.000/ nu1.500/ nu2.000/` (`nu.csv`,
-`screened_potential.csv`, `sidecar.toml`), `sidecar.toml`. Heavy job `dis-screening-bscan-r1`
-(2 threads, 2027 s; log `runs/logs/heavy-dis-screening-bscan-r1.log`). Provenance: HEAD c80a327 at
-start, `src/dis-screening` modified relative to HEAD (uncommitted revision), SHA-256 of every source
-file in the sidecars (`src_sha256`). All 81 solves certified at D < tol = 1e-6 (filling, ℓ2 over
-65536 cells, so rms error < 4e-9), coupled KKT residual ≤ 2.1e-8 E_C, 420–2060 iterations.
+Configuration (unchanged from round 1): `src/dis-screening/run_bscan.jl demo-synthetic generate`:
+81 values of ν̄ = 0.25…2.25 (step 0.025, B = 16.5…1.84 T); Poisson donor sheet generated in the driver
+(DEMO parameters, not a real sample: n = n_d = 1e11 cm⁻², spacer 80 nm, Fang–Howard b = 0.2/nm, 4 µm
+box, 256² grid, h = 15.6 nm, seed 1, 15983 donors — count drawn with the rounded-normal approximation;
+bare rms 8.86 meV); materials `data/materials/gaas.toml`; T = 0.3 K under H5; energy function
+`ef_synthetic_ll` (spin-split free LLs, 0.1 meV flat-top DOS width, synthetic **μ jumps** Δ_μ = 0.02 E_C
+at ν = 1/3, 2/5, 3/5, 2/3, placeholders); tol = 1e-6 on D. Reported fillings 1/3, 2/5, 3/5, 2/3, 1, 2, 3
+(explicit `present=false` rows when absent). Maps at ν̄ = 0.325, 0.5, 0.675, 1.0, 1.5, 2.0.
 
-Check against the round-0 demo (same donor configuration, old stopping rule): the new ν̄ = 0.325,
-1.000, 2.000 maps differ from the old ones by at most 2.7e-7, 1.7e-7, 7.0e-7 in filling (sup); the
-area fractions at margin 3kT are unchanged to the printed digits. At ν̄ = 2 the strict fixed-field
-residual is 5.9e-4 E_C (as the reviewer found) while the coupled KKT residual is 3.0e-9 E_C and
-D = 9.6e-7: the strict number is the slope·eps floor of the near-jump T>0 table, not a lack of
-convergence.
-
-Inputs: Poisson donor sheet generated in `run_bscan.jl` (DEMO parameters, not a real sample:
-n = n_d = 1e11 cm⁻², spacer 80 nm, Fang–Howard b = 0.2/nm, 4 µm box, 256² grid, h = 15.6 nm,
-seed 1, 15983 donors — count drawn with the rounded-normal approximation; bare potential rms
-8.86 meV); materials from data/materials/gaas.toml (m* = 0.067, ε = 12.6, g* = −0.44);
-T = 0.3 K under H5; energy function `ef_synthetic_ll`: spin-split free LLs with 0.1 meV flat-top
-DOS width and synthetic **μ jumps** Δ_μ = 0.02 E_C at ν = 1/3, 2/5, 3/5, 2/3 (placeholders; under
-th-gaps' hypotheses these would correspond to Δ_c = Δ_μ/3 or Δ_μ/5, but no physical meaning is
-claimed). The ν = 1 μ jump is the synthetic Zeeman gap minus the DOS width; it is absent
-(boxes overlap) for ν̄ ≥ 1.075 (B ≤ 3.85 T), and its area is 0 at margin 3kT wherever present.
-
-**These numbers describe the synthetic input, not GaAs.** Wrapping depends strongly on the
-declared criterion and margin (e.g. at margin 0 every synthetic fraction's "region" wraps near its
-own filling, because w sits within ~kT of a jump edge there; at margin 3kT only the ν = 2 region
-wraps, at ν̄ = 1.975–2.075). It is a diagnostic for th-spanning, not a result.
-
-Generated summary (`runs/dis-screening/demo-synthetic/summary.md`):
-
-- solves: 81; converged: 81; iterations 420–2060
-- certified distance bound (ℓ2 over cells, filling): max 9.99e-07; coupled KKT residual: max 2.06e-08 E_C
-- fixed-field diagnostics: strict max 6.16e-04 E_C, local (δν=1e-12) max 1.72e-08 E_C
-
-#### Wrapping rows (4-neighbour periodic adjacency; diagnostic only, see th-spanning)
-
-| criterion | param | ν_f | ν̄ with x-wrapping | ν̄ with y-wrapping |
-|---|---|---|---|---|
-| chemical | 0 | 0.3333 | 0.250, 0.275, 0.300, 0.325, 0.350 | 0.250, 0.275, 0.300, 0.325, 0.350 |
-| chemical | 0 | 0.4 | 0.400, 0.425, 0.450, 0.475 | 0.375, 0.400, 0.425, 0.450, 0.475 |
-| chemical | 0 | 0.6 | 0.550, 0.575, 0.600, 0.625 | 0.550, 0.575, 0.600, 0.625 |
-| chemical | 0 | 0.6667 | 0.650, 0.675, 0.700, 0.725, 0.750, 0.775, 0.800 | 0.650, 0.675, 0.700, 0.725, 0.750, 0.775, 0.800 |
-| chemical | 0 | 2 | 1.850, 1.875, 1.900, 1.925, 1.950, 1.975, 2.000, 2.025, 2.050, 2.075, 2.100, 2.125, 2.150, 2.175, 2.200, 2.225 | 1.850, 1.875, 1.900, 1.925, 1.950, 1.975, 2.000, 2.025, 2.050, 2.075, 2.100, 2.125, 2.150, 2.175, 2.200, 2.225, 2.250 |
-| chemical | 3 | 2 | 2.000, 2.025, 2.050 | 1.975, 2.000, 2.025, 2.050, 2.075 |
-| filling | 0.001 | 2 | 2.000, 2.025 | 1.975, 2.000, 2.025, 2.050, 2.075 |
-
-Combinations (criterion, param, ν_f) not listed have no wrapping row.
-
-#### Absent jumps (present = false)
-
-- ν_f = 1: no jump in the T=0 table at 48 of 81 ν̄ values (1.075 … 2.250)
-- ν_f = 3: no jump in the T=0 table at 48 of 81 ν̄ values (1.075 … 2.250)
-
-#### Area fraction at selected ν̄ (chemical criterion, margin 3kT)
-
-| ν̄ | B (T) | 0.3333 | 0.4 | 0.6 | 0.6667 | 1 | 2 | 3 |
-|---|---|---|---|---|---|---|---|---|
-| 0.300 | 13.79 | 0.096 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
-| 0.325 | 12.73 | 0.240 | 0.001 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
-| 0.400 | 10.34 | 0.006 | 0.186 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
-| 0.600 | 6.89 | 0.000 | 0.000 | 0.125 | 0.034 | 0.000 | 0.000 | 0.000 |
-| 0.675 | 6.13 | 0.000 | 0.000 | 0.028 | 0.125 | 0.000 | 0.000 | 0.000 |
-| 1.000 | 4.14 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
-| 1.900 | 2.18 | 0.000 | 0.000 | 0.000 | 0.000 | absent | 0.335 | absent |
-| 2.000 | 2.07 | 0.000 | 0.000 | 0.000 | 0.000 | absent | 0.529 | absent |
-| 2.100 | 1.97 | 0.000 | 0.000 | 0.000 | 0.000 | absent | 0.378 | absent |
-
+**Status:** heavy job `dis-screening-bscan-r2` (`HEAVY_PRIO=6`, 6 GB, 2 threads; the last run took
+2027 s) was queued at 13:01 and had not started when this was written (long queue). Until it finishes,
+`runs/dis-screening/demo-synthetic/` still holds the **round-1 outputs**, whose `stats.csv` has
+the old columns (wrapping, `kkt_residual_EC` = update identity) and which are **superseded and must not
+be used**. The new run overwrites `stats.csv`, `summary.md`, the maps and the sidecars (columns:
+`B_T, nu_bar, lB_nm, EC_meV, kT_over_EC, nu_std, dist_bound_nu, kkt_bound_EC, kkt_update_diag_EC,
+el_residual_strict_EC, el_residual_local_EC, iterations, converged, criterion, param, nu_f, mu_jump_EC,
+present, area, area_exact`). The orchestrator should, when the job finishes (log
+`runs/logs/heavy-dis-screening-bscan-r2.log`, ends with "done in … s"): run
+`bin/light -- julia --project=. src/dis-screening/summarize_bscan.jl demo-synthetic` if `summary.md`
+is missing, and paste its text here. Expected qualitative differences (from a 2-point smoke test at
+N=32, not a result): the KKT bound at ν̄ = 2 is ≈ 10⁻² E_C (cells in the steep part of the H5 table;
+see ⟨2⟩4) while the distance bound is < 10⁻⁶ in filling.
 
 ## Unresolved / failed
 
-- **No real energy function yet.** All results use synthetic μ(ν). The project's μ(ν) must come
-  from cl-gaps in format v1 above (proposal; not yet agreed — cl-gaps has not started).
-- **Floating-point part of the certificate is modelled**, not an interval bound: first-order
-  rounding models for the FFT (Higham Thm 24.2, factor 2 safety; the theorem is quoted from memory,
-  no local copy in `refs/`) and for the per-cell prox. The model is checked against BigFloat on
-  small grids only. The exact-arithmetic part (⟨2⟩1–⟨2⟩4) is an argument in this file, not reviewed.
-- **The certified bound is an ℓ2 bound** used for the sup norm; for the 256² demo grids it is
-  ≈ 1e-7–1e-6 in filling, far above the actual error (tests show bound/true ≈ 10²–10⁴), because of
-  the factor 1/(1−κ) ≈ W_max/W_min ≈ 800 and the √N/N factors in the rounding terms.
-- **Incompressibility at T>0 is a convention** (chemical margin or declared filling tolerance);
-  no criterion is derived. Transport must use ν(r).
-- **Connectivity / wrapping** of masks is diagnostic only (th-spanning); the demo numbers below
-  depend on the criterion, the margin and the grid.
-- **Negative compressibility.** Supported only while H4 holds on the chosen grid; no convex-envelope
-  option (that would be a new physical model, th-screening ⟨2⟩4).
+- **No physical energy function from this node.** Tests/demo use synthetic μ(ν); the project's μ(ν)
+  comes from cl-gaps (draft tables load; `int-first-trace` uses them). Nothing here establishes a
+  GaAs number.
+- **Floating-point part of both bounds is modelled**, not an interval bound: an empirical first-order
+  FFT model (checked against BigFloat on grids up to 96×64, extrapolated beyond), a first-order per-cell
+  prox model, and a first-order treatment of the multiplier error. The exact-arithmetic part
+  (⟨2⟩1–⟨2⟩4) is an argument in this file; the round-2 reviewer confirmed it holds under H4.
+- **The distance bound is an ℓ2 bound** used for the sup norm; for the 256² demo grids ≈ 1e-7–1e-6 in
+  filling, far above the actual error (bound/true ≈ 10²–10⁴), because of 1/(1−κ) ≈ W_max/W_min ≈ 800.
+- **The KKT bound is loose on steep branches** by construction (ε·|ν|·slope; H5 tables near a gap give
+  10⁻³–10⁻² E_C although the true violation can be 10⁻¹⁰). Convergence is judged by D.
+- **Incompressibility at T>0 is a convention** (chemical margin or declared filling tolerance); no
+  criterion is derived. Transport must use ν(r). At T = 0 the mask is a superset conditional on D.
+- **Domain.** Inside the table above only. Outside (e.g. tiny table ranges, jumps below 10⁻⁸ E_C,
+  slopes beyond 10¹⁴, W_min < 10⁻⁵, grids above 2²⁴ cells, H5 kT/E_C outside 10⁻⁶–0.5) the code refuses
+  rather than guessing; if a later node needs more, the bounds must be re-checked there. The FFT model
+  is checked only up to 96×64 (extrapolated to 2²⁴ cells).
+- **Negative compressibility.** Supported only while H4 holds on the chosen grid (central cl-gaps
+  tables need c ≈ 7–17 E_C vs W_min ≈ 0.4–0.8 at 256²–64²: refused on those grids; only coarse
+  grids pass, e.g. 8² at 5 T); no convex-envelope option (that would be a new physical model,
+  th-screening ⟨2⟩4).
 - **H1 is not tested:** LDA validity for strips of width ~ℓ is not addressed; the CSG test is a test
   of the solver's mathematics, not of the physics at that scale.
 - **No gates/images (H2).** The CSG half-space case (Eq. (19)) is not implemented.
 - **dis-donors input**: the reader matches dis-donors' format and loads `runs/dis-donors/test-sheet`
-  (round-1 reviewer: shape, zero mean, 9.272662 meV rms match its sidecar); no screening run with a
-  dis-donors realisation has been made yet. The demo generates its own donor sheet (below).
+  (round-1 reviewer: shape, zero mean, 9.272662 meV rms match its sidecar).
 - **Demo donor count** uses a rounded-normal approximation to the Poisson draw for mean > 500
   (kept so that the demo configuration is reproducible; labelled in code and sidecar).
 - **Convergence rate** is ~√(W_max/W_min) iterations per e-fold.
+- **Demo re-run pending** (see Results).
 
 ## Changes after round-1 review
 
-Review: `reviews/dis-screening.md` (round 1, FIX NEEDED). Every item, in order.
+Review: `reviews/dis-screening.md` (round 1, FIX NEEDED). Every item, in order. (Historical: statements
+here about wrapping, `clusters`/`mask_stats`, the "certified" residual and Higham are superseded by
+"Changes for dis-screening-2" below.)
 
 **Major 1 — the relaxed residual did not certify the coupled problem.** Fixed by a new certificate
 (section "Convergence certificate", ⟨2⟩1–⟨2⟩6; code `certify!`, `certify_point`, `tau_bound`,
@@ -461,6 +513,68 @@ precisely for cl-gaps and implemented with a strict loader. API changes visible 
 behaviour); `jumps` field `gap` renamed `jump`; `load_energy_function` returns (ef, meta::Dict) and
 is strict by default. `clusters`/`mask_stats` are unchanged.
 
+## Changes for dis-screening-2
+
+Review: `reviews/dis-screening.md`, "Round 2" (REJECT, GPT-6.2 Sol, revision 9853163); advisor ruling:
+declared domain, not case-by-case. Every item:
+
+**(0) Domain of validity.** New section "Domain of validity" (table of ranges, rounding assumptions)
+and `src/dis-screening/domain.jl`; refusals via `solve_screening`/`setup`/`certify_point`/
+`thermal_smooth`, tests at the boundary (test 15). The ranges cover the cl-gaps tables (13 fields,
+ν ∈ [0, 2.5], jumps 0.075–2.04, slopes −16.6…+1.4, scanned over all 78 files), 4 µm tiles on
+64²–256² and the csathy-711 H5 temperature (checked at 2, 5, 8 T: kT/E_C = 1.0e-4, 6.4e-5, 5.1e-5,
+max slope 8.9e12).
+
+**(1) Certificate — major 1 (2⁻⁶⁰⁰ underflow).** All ℓ2 sums in `certify!` (fixed-point residual, ρ,
+‖x‖, ‖ψ‖, ‖V‖, ‖y‖, KKT ℓ2) use scaled accumulation (`Ssq`, `l2`), so squares neither underflow nor
+overflow. The 2⁻⁶⁰⁰ reproducer is now **refused by the domain** (table range 10⁻¹⁸¹ < 0.1, ν̄ margin);
+inside the domain tiny-V solves with underflowing squares keep bound ≥ true error (test 12). The
+pinned-cell coordinate error (rounded thresholds) is now part of ρ (⟨2⟩5b); previously pinned cells
+were taken as exact.
+
+**(2) KKT residual — major 2.** Choice: **include the rounding**. `ScreeningResult.residual`
+(CSV `kkt_bound_EC`, sidecar `kkt_bound`) is now a modelled upper bound including the proximal-graph
+(ρ_i × local slope via the subdifferential extension), y-update and FFT rounding (⟨2⟩4); the update
+identity is kept as `residual_update` (CSV `kkt_update_diag_EC`, sidecar `kkt_update_diag`), labelled a
+diagnostic that certifies nothing. Test 13: steep ramp (update 0, true 5.0e-7, bound 2.1e-5) and a
+6×10 torus against a 256-bit evaluation. The reviewer's exact case (slope 10¹², |μ| ~ 5·10¹¹) is outside
+the domain (|μ| ≤ 10³); the slope-10¹⁰ analogue is inside. The generated summary and CSV carry the
+qualification ("MODELLED upper bound…"), and the node says where the bound is loose (⟨2⟩4).
+
+**(3) Wrapping — major 3.** Removed: `clusters`, `mask_stats`, cluster/wrapping fields of
+`incompressible_stats`, the CSV columns `nclusters, largest_cluster, wraps_x, wraps_y,
+complement_wraps_x, complement_wraps_y`, the wrapping table of `summary.md`, and every wrapping claim of
+this file. The masks remain as plain area outputs (`area`, `area_exact`) with their qualification
+(superset conditional on D; rounding of exact pinning). th-spanning is unaffected (it includes its own
+snapshot of d9849c0). Its cross-check test `test/th-spanning/runtests.jl` ("cross-check with
+dis-screening's 4-connected clusters") uses `DS.clusters` from that snapshot; it needs no change.
+
+**(4) Loader and constructor — major 4.** `load_energy_function(strict=true)` now validates the whole
+schema (header line present and exact, rectangular rows, all fields finite, `kT_EC` a finite real
+≥ 0, `label`/`source` non-empty strings, `B_T` finite > 0, `mu_err` ≥ 0 and complete, ≥ 2 rows).
+`EnergyFunction` refuses any negative jump **exactly** (the old 1e-14·max(1,|μ|) tolerance is gone;
+−2⁻⁵⁵ is refused), non-finite entries and a jump on the first/last row; the domain further requires
+jumps ∈ {0} ∪ [10⁻⁸, 100] E_C. Tests 11 and 14 (22 malformed files, the 78 tables, the constructor
+cases).
+
+**Rule-6 minor.** The Higham theorem attribution is removed from the node and the code. ⟨2⟩5a states
+the FFT allowance as an empirical first-order model with its coefficient (14 = 2 × 2 × 3.5) and the
+small-grid checks (now five grids up to 96×64, ratios 578–3130; test 9).
+
+**Stale text.** "cl-gaps has not started" corrected: draft tables exist, load strictly and are scanned
+for the domain.
+
+**Also.** `solve_screening` now refuses `maxiter < 1`, a `ν0` of the wrong size, or non-finite `ν0`;
+`certify_point` refuses an `x` of the wrong size or non-finite.
+
+**Demo outputs.** The demo B-scan must be re-run for the new CSV columns; it is queued (heavy job
+`dis-screening-bscan-r2`, prio 6) and had not started when this was written; see Results.
+
+**API changes list.** Signatures of `solve_screening`, `load_energy_function`, `incompressible_mask`
+unchanged. Behaviour: new refusals; `residual` meaning; removed `clusters`/`mask_stats` and the
+cluster/wrapping fields; `Certificate` field renames; `ScreeningResult` gained `residual_update`;
+`incompressible_stats` row fields.
+
 ## Proposed dictionary entries
 
 - **Energy function μ(ν) (fixed B).** μ(ν) = ∂F/∂ν, F(ν) = energy per flux quantum of the uniform
@@ -478,7 +592,6 @@ is strict by default. `clusters`/`mask_stats` are unchanged.
 ## References fetched
 
 None fetched. Used: `refs/chklovskii-1992-edge/paper.pdf` (scanned PDF, read as images; Eqs. (2),
-(19), (19′), (20), (25)–(27) and the text after Eq. (29)). Higham, *Accuracy and Stability of
-Numerical Algorithms* (2nd ed.), Thm 24.2, is cited for the FFT error model from memory; it is not
-in `refs/` (flagged above). O'Donoghue & Candès (2015) adaptive restart: algorithmic choice only,
-no result relied on.
+(19), (19′), (20), (25)–(27) and the text after Eq. (29)). No theorem from a source not held in `refs/`
+is relied on (the FFT allowance is an empirical model, ⟨2⟩5a). O'Donoghue & Candès (2015) adaptive
+restart: algorithmic choice only, no result relied on.

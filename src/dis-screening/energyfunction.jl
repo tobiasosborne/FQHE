@@ -41,10 +41,18 @@ function EnergyFunction(νs::AbstractVector, μs::AbstractVector; label::Abstrac
             push!(ν, v); push!(μL, μs[i]); push!(μR, μs[i]); i += 1
         end
     end
+    length(ν) >= 2 || error("a table needs at least two distinct fillings")
+    all(isfinite, ν) || error("non-finite ν in table")
     all(diff(ν) .> 0) || error("ν breakpoints must be strictly increasing")
+    all(isfinite, μL) && all(isfinite, μR) || error("non-finite μ in table")
+    (νs[1] == νs[2] || νs[end] == νs[end-1]) &&
+        error("a jump at a box end (first/last ν repeated) is meaningless: refused")
     for k in eachindex(ν)
-        μR[k] - μL[k] >= -1e-14 * max(1, abs(μL[k])) ||
-            error("negative jump of μ at ν = $(ν[k]): non-convex energy function refused")
+        # EXACT test (review round 2, issue 4): a jump of -2^-55 changes the exact minimiser and is
+        # not absorbed by any tolerance. Rounded input that gives μR < μL by one ulp must be fixed
+        # by the producer.
+        μR[k] >= μL[k] ||
+            error("negative jump of μ at ν = $(ν[k]): μR − μL = $(μR[k] - μL[k]) < 0; non-convex energy function refused")
     end
     μL[1] = -Inf; μR[end] = Inf
     EnergyFunction(ν, μL, μR, String(label))
@@ -200,7 +208,9 @@ The T>0 energy function under H5: tabulate μ_T(ν) = n_T⁻¹(ν) on a fine w-g
 (jump-free) EnergyFunction. Interpolation error is O((kT/pts_per_kT)² μ'') in μ.
 """
 function thermal_smooth(ef::EnergyFunction, kT::Float64; pts_per_kT=48, margin=40.0, maxpts=2_000_000)
-    kT > 0 || error("kT must be > 0")
+    (isfinite(kT) && DOMAIN.kT[1] <= kT <= DOMAIN.kT[2]) ||
+        refuse("kT/E_C = $kT outside $(DOMAIN.kT) (thermal_smooth)")
+    check_table_domain(ef)
     p = n0_pieces(ef)
     corners = sort(vcat(p.rw, p.sw))
     wlo = corners[1] - margin * kT; whi = corners[end] + margin * kT
@@ -269,15 +279,23 @@ const EF_REQUIRED = ("format", "quantity", "mu_unit", "kT_EC", "label", "source"
 """
     load_energy_function(path; strict=true) -> (ef, meta::Dict)
 
-Read a μ(ν) table in format v1. With strict=true the keys $(join(EF_REQUIRED, ", ")) are required,
-`format` must equal "$(EF_FORMAT)", `quantity` must be "mu" and `mu_unit` must be "E_C".
-The optional column mu_err (1σ, same unit) is returned in meta["mu_err"]; the solver ignores it.
+Read a μ(ν) table in format v1. With strict=true (default) the FULL schema is validated and any
+violation is an error: the keys $(join(EF_REQUIRED, ", ")) are required; `format` must equal
+"$(EF_FORMAT)", `quantity` "mu", `mu_unit` "E_C"; `kT_EC` a finite number ≥ 0 (a real, not a string
+or Bool); `label` and `source` non-empty strings; `B_T`, if present, a finite number > 0; the CSV
+header line must be present, exactly `nu,mu` or `nu,mu,mu_err`, before the first data row; every
+data row has exactly as many fields as the header, every field parses as a finite Float64 (and
+`mu_err` ≥ 0); at least 2 rows. With strict=false only the table itself is parsed (data rows may
+carry 2 or 3 fields but must be finite numbers). The optional column mu_err (1σ, same unit) is
+returned in meta["mu_err"] (one entry per row); the solver ignores it. The table is then built by
+`EnergyFunction` (strictly increasing ν except repeated jump ν, jumps ≥ 0 exactly).
 """
 function load_energy_function(path::AbstractString; strict::Bool=true)
     νs = Float64[]; μs = Float64[]; errs = Float64[]
     meta = Dict{String,Any}()
     header = nothing
-    for line in eachline(path)
+    nrows = 0
+    for (ln, line) in enumerate(eachline(path))
         s = strip(line)
         isempty(s) && continue
         if startswith(s, "#")
@@ -294,14 +312,30 @@ function load_energy_function(path::AbstractString; strict::Bool=true)
             continue
         end
         if header === nothing && occursin(r"^[A-Za-z]", s)
-            header = strip.(split(s, ','))
-            header[1:2] == ["nu", "mu"] || error("$path: CSV header must start with nu,mu")
+            header = String.(strip.(split(s, ',')))
+            header in (["nu", "mu"], ["nu", "mu", "mu_err"]) ||
+                error("$path:$ln: CSV header must be exactly `nu,mu` or `nu,mu,mu_err`, got `$s`")
             continue
         end
-        f = split(s, ',')
-        push!(νs, parse(Float64, f[1])); push!(μs, parse(Float64, f[2]))
-        length(f) >= 3 && push!(errs, parse(Float64, f[3]))
+        f = String.(strip.(split(s, ',')))
+        if strict
+            header === nothing && error("$path:$ln: data row before the CSV header line (`nu,mu[,mu_err]`)")
+            length(f) == length(header) ||
+                error("$path:$ln: row has $(length(f)) fields, header has $(length(header))")
+        else
+            length(f) in (2, 3) || error("$path:$ln: row must have 2 or 3 fields")
+        end
+        vals = map(x -> something(tryparse(Float64, x), NaN), f)
+        all(isfinite, vals) || error("$path:$ln: non-numeric or non-finite field in `$s`")
+        push!(νs, vals[1]); push!(μs, vals[2])
+        if length(vals) == 3
+            vals[3] >= 0 || error("$path:$ln: mu_err must be ≥ 0")
+            push!(errs, vals[3])
+        end
+        nrows += 1
     end
+    length(errs) in (0, nrows) || error("$path: mu_err present in only some rows")
+    nrows >= 2 || error("$path: fewer than 2 data rows")
     if strict
         for k in EF_REQUIRED
             haskey(meta, k) || error("$path: required header key `$k` missing")
@@ -309,6 +343,19 @@ function load_energy_function(path::AbstractString; strict::Bool=true)
         meta["format"] == EF_FORMAT || error("$path: format must be \"$(EF_FORMAT)\"")
         meta["quantity"] == "mu" || error("$path: quantity must be \"mu\"")
         meta["mu_unit"] == "E_C" || error("$path: mu_unit must be \"E_C\"")
+        kT = meta["kT_EC"]
+        (kT isa Real && !(kT isa Bool) && isfinite(kT) && kT >= 0) ||
+            error("$path: kT_EC must be a finite number ≥ 0, got $(repr(kT))")
+        for k in ("label", "source")
+            (meta[k] isa AbstractString && !isempty(strip(meta[k]))) ||
+                error("$path: header key `$k` must be a non-empty string")
+        end
+        if haskey(meta, "B_T")
+            B = meta["B_T"]
+            (B isa Real && !(B isa Bool) && isfinite(B) && B > 0) ||
+                error("$path: B_T must be a finite number > 0, got $(repr(B))")
+        end
+        header === nothing && error("$path: CSV header line `nu,mu[,mu_err]` missing")
     end
     isempty(errs) || (meta["mu_err"] = errs)
     label = "file:" * path * " | " * string(get(meta, "label", "unlabelled"))

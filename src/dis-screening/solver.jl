@@ -95,6 +95,31 @@ function nsum(v)
     s + comp
 end
 
+# ---- scaled ℓ2 accumulation (no underflow/overflow of squares) ---------------------------------
+"Running scaled sum of squares: √Σx² = s·√q (LAPACK dlassq), valid for any Float64 magnitudes."
+mutable struct Ssq
+    s::Float64
+    q::Float64
+end
+Ssq() = Ssq(0.0, 1.0)
+@inline function add!(a::Ssq, x::Float64)
+    ax = abs(x)
+    ax == 0 && return a
+    if a.s < ax
+        r = a.s / ax; a.q = 1 + a.q * r * r; a.s = ax
+    else
+        r = ax / a.s; a.q += r * r
+    end
+    a
+end
+val(a::Ssq) = a.s * sqrt(a.q)
+"Scaled ℓ2 norm of an array."
+function l2(v)
+    a = Ssq()
+    @inbounds for x in v; add!(a, Float64(x)); end
+    val(a)
+end
+
 # ---- proximal map of Φ(ν) = F(ν) + (c/2)ν² with step t (plus box), elementwise ------------------
 struct ProxTable
     ν::Vector{Float64}
@@ -102,19 +127,22 @@ struct ProxTable
     a::Vector{Float64}      # segment k: ν = (y − a_k)·inv_k
     inv::Vector{Float64}
     aabs::Vector{Float64}   # magnitude of the terms entering a_k (rounding model)
+    Babs::Vector{Float64}   # magnitude of the terms entering each threshold B_j (rounding model)
 end
 function ProxTable(ef::EnergyFunction, t::Float64, c::Float64)
     K = nseg(ef); ν = ef.ν
     G(k, m) = ν[k] * (1 + t * c) + t * m
-    B = Float64[]
+    B = Float64[]; Babs = Float64[]
+    Gabs(k, m) = abs(ν[k]) * (1 + t * c) + t * abs(m)
     for k in 1:K
         push!(B, G(k, ef.μR[k]), G(k + 1, ef.μL[k+1]))
+        push!(Babs, Gabs(k, ef.μR[k]), Gabs(k + 1, ef.μL[k+1]))
     end
     issorted(B) || error("prox thresholds not monotone: t·c too large or table broken")
     a = [t * ef.μR[k] - t * slope(ef, k) * ν[k] for k in 1:K]
     aabs = [t * abs(ef.μR[k]) + t * abs(slope(ef, k) * ν[k]) for k in 1:K]
     inv = [1 / (1 + t * c + t * slope(ef, k)) for k in 1:K]
-    ProxTable(copy(ν), B, a, inv, aabs)
+    ProxTable(copy(ν), B, a, inv, aabs, Babs)
 end
 @inline function prox1(P::ProxTable, y::Float64)
     j = searchsortedlast(P.B, y)
@@ -125,12 +153,21 @@ end
         return (y - P.a[k]) * P.inv[k], P.inv[k]
     end
 end
-"First-order rounding bound for prox1(P, s) (s itself already rounded; pinned cells are exact)."
+"""
+First-order rounding model for prox1(P, s) (s itself already rounded). A pinned output (j even) is
+exact as a float, but the exact prox of a nearby s' may lie on the adjacent linear branch: the
+computed thresholds carry rounding ≤ 3ε·Babs and the branch inverse is ≤ 1, so the coordinate error of
+a pinned cell is allowed 3ε(|s| + max adjacent Babs).
+"""
 @inline function prox1_err(P::ProxTable, s::Float64, out::Float64)
     j = searchsortedlast(P.B, s)
-    iseven(j) && return 0.0
-    k = (j + 1) ÷ 2
     ε = eps(Float64)
+    if iseven(j)
+        nb = length(P.B)
+        bb = max(j >= 1 ? P.Babs[j] : 0.0, j < nb ? P.Babs[j+1] : 0.0)
+        return 3ε * (abs(s) + bb)
+    end
+    k = (j + 1) ÷ 2
     # s − a (1 rounding), a_k (≤ 3 roundings of its terms), ·inv (1), inv itself (≤ 4 relative)
     2ε * ((abs(s) + abs(s - P.a[k]) + 3P.aabs[k]) * P.inv[k] + 5abs(out))
 end
@@ -218,14 +255,24 @@ end
 
 # ---- certificate ----------------------------------------------------------------------------
 """
-Certificate of a candidate filling x for the mass-constrained problem (all norms over cells, no 1/N).
+Certificate of a candidate filling x for the mass-constrained problem (all ℓ2 norms over cells, no
+1/N, computed with scaled accumulation).
 
 - `kappa`: contraction factor of T on the hyperplane, max_q≠0 |1 − t(W(q) − c)|.
 - `fixed_point`: ‖x − x⁺‖₂ with x⁺ = T̃(x) the computed proximal-gradient image.
 - `mean_err_in`, `mean_err_out`: mean(x) − ν̄ and mean(x⁺) − ν̄ (Neumaier sums).
 - `eps_T`: modelled bound on ‖T̃(x) − T(x)‖₂ (floating point; see node file).
 - `dist_in`: bound on ‖x − x*‖₂; `dist_out`: bound on ‖x⁺ − x*‖₂ (both ≥ sup-norm distance).
-- `kkt_inf`, `kkt_2`: sup and ℓ2 norm of e, where λ − u_i(x⁺) + e_i ∈ ∂F̃(x⁺_i), λ = τ/t (energy units).
+- `kkt_update`, `kkt_update_2`: sup and ℓ2 norm of e_i = (x_i − x⁺_i)/t + (ψ⁺_i − ψ_i) − c(x⁺_i − x_i),
+  the EXACT-ARITHMETIC identity residual (λ − u_i(x⁺) + e_i ∈ ∂F̃(x⁺_i), λ = τ/t). A diagnostic: it
+  contains no rounding error of the proximal graph, of y or of the FFT (review round 2, issue 2) and
+  by itself certifies nothing.
+- `kkt_bound`: modelled upper bound on the sup-norm KKT violation of x⁺ at the multiplier λ,
+      max_i [ |e_i| + (η_i + e-evaluation rounding)/t + ext_i ] + ε_FFT(x⁺),
+  where ext_i is how far ∂F̃ extends beyond ∂F̃(x⁺_i) over [x⁺_i − ρ_i, x⁺_i + ρ_i] (the proximal
+  graph rounding ρ_i, in filling units, times the local slope), η_i the rounding of the elementwise
+  y update, ε_FFT the FFT model. Same first-order rounding model as ε_T; neutrality is separate
+  (`mean_err_out`).
 """
 struct Certificate
     kappa::Float64
@@ -237,24 +284,28 @@ struct Certificate
     eps_T::Float64
     dist_in::Float64
     dist_out::Float64
-    kkt_inf::Float64
-    kkt_2::Float64
+    kkt_update::Float64
+    kkt_update_2::Float64
+    kkt_bound::Float64
     λ::Float64
 end
 
 """
-    fft_err_model(N, Wmax, nx) -> bound on ‖fl(Kx) − Kx‖₂
+    fft_err_model(N, Wmax, nx) -> allowance for ‖fl(Kx) − Kx‖₂
 
-First-order model for rfft → ·W → irfft: each transform has relative ℓ2 error ≤ log₂N·η,
-η ≈ μ + γ₄(√2 + μ) ≈ 3.3·eps (Higham, Accuracy and Stability, 2nd ed., Thm 24.2, radix-2
-Cooley–Tukey); a factor 2 safety is applied (FFTW uses other algorithms for N ≠ 2^k).
-Checked against a BigFloat direct DFT in the tests. Not a rigorous interval bound.
+EMPIRICAL first-order model: ε·(14·log₂N + 4)·W_max·‖x‖₂ (ε = eps(Float64)), i.e. a per-transform
+relative ℓ2 error of ≈ 3.5·ε·log₂N for each of the two real transforms plus the multiplier, times a
+safety factor 2 (the coefficient 14 = 2 × 2 transforms × 3.5). It is not a theorem: it is checked
+against a 256-bit BigFloat DFT on small grids (test "FFT rounding model", grids up to 96×64) where
+the observed error is 2.5–3.5 orders of magnitude below the model, and the model grows only like log₂N beyond
+those sizes. It is an allowance, not an interval bound.
 """
 fft_err_model(N, Wmax, nx) = eps(Float64) * (14 * log2(max(N, 2)) + 4) * Wmax * nx
 
 struct Workspace
     C::Convolver
     P::ProxTable
+    ef::EnergyFunction
     V::Matrix{Float64}
     t::Float64
     c::Float64
@@ -267,17 +318,22 @@ struct Workspace
     ψp::Matrix{Float64}
 end
 
+# extension of the interval [a, b] by [alo, ahi] ⊇ [a, b], treating equal infinities as 0
+@inline ext(big, small) = big == small ? 0.0 : max(0.0, big - small)
+
 """
     certify!(ws, x0, ν̄, τ0; kkt=true, pre=true) -> (Certificate, τ)
 
-With pre=true first sets x = T̃(x0) (one extra step), else x = x0. Computes x⁺ = T̃(x) into ws.xp (and ψ⁺ = W⋆x⁺ into ws.ψp when kkt=true), and the a-posteriori
-bounds. Argument (exact arithmetic, H4 with c < W_min):
+With pre=true first sets x = T̃(x0) (one extra step), else x = x0. Computes x⁺ = T̃(x) into ws.xp (and
+ψ⁺ = W⋆x⁺ into ws.ψp when kkt=true), and the a-posteriori bounds. Argument (exact arithmetic, H4 with
+c < W_min):
   T(x) = prox_{t(h + I_H)}(x − t((K − cI)x + V)) is κ-contractive on H = {mean = ν̄}; T(x) = T(x̂)
   for x̂ = x − (mean(x) − ν̄) (K kills constants, the prox absorbs constant shifts through τ);
   hence ‖x̂ − x*‖ ≤ ‖x̂ − T x̂‖/(1 − κ) ≤ (√N|e_in| + ‖x − T̃x‖ + ε_T)/(1 − κ).
+All norms are scaled (no underflow of squares). Rounding assumptions: see node file, ⟨2⟩5.
 """
 function certify!(ws::Workspace, x0::AbstractMatrix, ν̄::Float64, τ0::Float64; kkt=true, pre=true)
-    N = length(x0); t = ws.t; c = ws.c; P = ws.P
+    N = length(x0); t = ws.t; c = ws.c; P = ws.P; ef = ws.ef
     if pre
         # one preliminary step x = T̃(x0) with the compensated mean solve: removes the iterate's own
         # mean error (the bound below is then applied to x, whose mean is ν̄ to ~1e-16)
@@ -293,41 +349,52 @@ function certify!(ws::Workspace, x0::AbstractMatrix, ν̄::Float64, τ0::Float64
     τ = prox_mean!(ws.xp, P, ws.y, ν̄, τ0; tol=2eps(Float64), compensated=true)
     e_in = nsum(x) / N - ν̄
     e_out = nsum(ws.xp) / N - ν̄
-    r2 = 0.0; ρsum = 0.0; ρ2 = 0.0
-    nx2 = 0.0; nψ2 = 0.0; nV2 = 0.0; ny2 = 0.0
+    ε = eps(Float64)
+    if kkt
+        apply!(ws.ψp, ws.C, ws.xp)
+    end
+    r2 = Ssq(); ρ2 = Ssq(); ρsum = 0.0
+    nx = Ssq(); nxp = Ssq(); nψ = Ssq(); nV = Ssq(); ny = Ssq()
+    kinf = 0.0; k2 = Ssq(); kb = 0.0
     @inbounds for i in eachindex(x)
-        d = x[i] - ws.xp[i]; r2 += d * d
+        d = x[i] - ws.xp[i]; add!(r2, d)
         s = ws.y[i] + τ
         # rounding of s = y + τ (prox is 1-Lipschitz) + rounding inside prox1
-        ρ = prox1_err(P, s, ws.xp[i]) + eps(Float64) * abs(s)
-        ρsum += ρ; ρ2 += ρ * ρ
-        nx2 += x[i]^2; nψ2 += ws.ψ[i]^2; nV2 += ws.V[i]^2; ny2 += ws.y[i]^2
+        ρ = prox1_err(P, s, ws.xp[i]) + ε * abs(s)
+        ρsum += ρ; add!(ρ2, ρ)
+        add!(nx, x[i]); add!(nxp, ws.xp[i]); add!(nψ, ws.ψ[i]); add!(nV, ws.V[i]); add!(ny, ws.y[i])
+        if kkt
+            e = d / t + (ws.ψp[i] - ws.ψ[i]) - c * (ws.xp[i] - x[i])
+            kinf = max(kinf, abs(e)); add!(k2, e)
+            # rounding of the y update (η) and of evaluating e, in energy units
+            η = 2ε * (abs(x[i]) + t * abs(ws.ψ[i]) + t * abs(ws.V[i]) + t * c * abs(x[i]) + abs(ws.y[i])) / t
+            ev = 4ε * ((abs(x[i]) + abs(ws.xp[i])) * (1 / t + c) + abs(ws.ψ[i]) + abs(ws.ψp[i]))
+            # proximal-graph extension: ∂F̃ over [x⁺ − ρ, x⁺ + ρ] versus ∂F̃(x⁺)
+            lo0, hi0 = subdiff(ef, ws.xp[i])
+            lo1, hi1 = subdiff_range(ef, ws.xp[i], ρ)
+            ex = max(ext(lo0, lo1), ext(hi1, hi0))
+            kb = max(kb, abs(e) + η + ev + ex)
+        end
     end
-    r = sqrt(r2)
-    ε = eps(Float64)
-    nx = sqrt(nx2)
+    r = val(r2)
+    nxv = val(nx)
     # y error: t·(FFT error) + rounding of the elementwise update
-    eps_y = t * fft_err_model(N, ws.Wmax, nx) + 2ε * (nx + 2t * sqrt(nψ2) + 2t * sqrt(nV2) + 2t * c * nx + sqrt(ny2))
+    eps_y = t * fft_err_model(N, ws.Wmax, nxv) + 2ε * (nxv + 2t * val(nψ) + 2t * val(nV) + 2t * c * nxv + val(ny))
     # prox error at the computed y: per-cell rounding (ℓ2) + error of τ via the monotone ℓ1 argument
     # (all components of p(y+τ̃) − p(y+τ*) share a sign, so ‖·‖₂ ≤ ‖·‖₁ = N|m(τ̃) − ν̄|)
     mean_sum_err = 4ε * (abs(ν̄) + abs(e_out)) + N * ε^2 * (nsum(abs.(ws.xp)) / N)
     δm = abs(e_out) + mean_sum_err + ρsum / N          # ≥ |m(τ̃) − ν̄| (exact mean at the computed τ̃)
-    eps_prox = sqrt(ρ2) + min(N * δm, sqrt(N) * tau_bound(P, ws.y, τ, δm))
+    eps_prox = val(ρ2) + min(N * δm, sqrt(N) * tau_bound(P, ws.y, τ, δm))
     eps_T = eps_y + eps_prox
     κ = ws.kappa
     dist_in = sqrt(N) * abs(e_in) + (sqrt(N) * abs(e_in) + r + eps_T) / (1 - κ)
     dist_out = eps_T + κ * (dist_in - sqrt(N) * abs(e_in))
-    kinf = NaN; k2 = NaN
+    kbound = NaN
     if kkt
-        apply!(ws.ψp, ws.C, ws.xp)
-        kinf = 0.0; k2s = 0.0
-        @inbounds for i in eachindex(x)
-            e = (x[i] - ws.xp[i]) / t + (ws.ψp[i] - ws.ψ[i]) - c * (ws.xp[i] - x[i])
-            kinf = max(kinf, abs(e)); k2s += e * e
-        end
-        k2 = sqrt(k2s)
+        kbound = kb + fft_err_model(N, ws.Wmax, val(nxp))
     end
-    Certificate(κ, r, e_in, e_out, eps_y, eps_prox, eps_T, dist_in, dist_out, kinf, k2, τ / t), τ
+    Certificate(κ, r, e_in, e_out, eps_y, eps_prox, eps_T, dist_in, dist_out,
+                kkt ? kinf : NaN, kkt ? val(k2) : NaN, kbound, τ / t), τ
 end
 
 """
@@ -366,7 +433,8 @@ struct ScreeningResult
     ψ::Matrix{Float64}       # Hartree potential energy W⋆ν
     u::Matrix{Float64}       # ψ + V (screened potential energy)
     λ::Float64               # electrochemical potential (= τ/t, the neutrality multiplier)
-    residual::Float64        # coupled KKT residual sup_i|e_i| at ν (energy units) = cert.kkt_inf
+    residual::Float64        # MODELLED UPPER BOUND (incl. rounding) on the sup-norm coupled-KKT violation at ν, E_C = cert.kkt_bound
+    residual_update::Float64 # exact-arithmetic update identity max|e_i| (diagnostic, no rounding; cert.kkt_update)
     dist_bound::Float64      # certified (modelled fp) bound on ‖ν − ν*‖₂ ≥ ‖ν − ν*‖∞ (filling)
     cert::Certificate
     residual_strict::Float64 # strict fixed-field EL residual at ν (diagnostic)
@@ -390,25 +458,30 @@ end
 """
     setup(grid, V, ef; formfactor, pref) -> Workspace
 
-Checks H4 on this grid: every nonzero-mode multiplier finite and > 0, and c < W_min, where
+Checks the declared domain (domain.jl) and H4 on this grid: every nonzero-mode multiplier finite and
+> 0, and c < W_min, where
 c = max(0, −min dμ/dν). c < W_min is the SUFFICIENT condition for strong convexity on the
 constraint set used here and the solver's acceptance criterion (c = W_min still gives a convex,
 not strongly convex, functional, and is refused because the certificate needs κ < 1).
 """
-function setup(g::Grid, V::AbstractMatrix, ef::EnergyFunction; formfactor=q -> 1.0, pref=1.0)
+function setup(g::Grid, V::AbstractMatrix, ef::EnergyFunction; formfactor=q -> 1.0, pref=1.0,
+               ν̄=nothing, tol=nothing)
     size(V) == (g.Nx, g.Ny) || error("V has wrong size")
+    check_grid_domain(g)
+    check_table_domain(ef)
     W = kernel(g; formfactor=formfactor, pref=pref)
     Wmin, Wmax = kernel_bounds(W)
     c = weak_convexity(ef)
     c < Wmin || error("H4 fails on this grid: max(−dμ/dν) = $c ≥ min W(q) = $Wmin. " *
                       "Coarsen the grid or pass a convexified energy function (modelling choice).")
+    check_problem_domain(g, V, ef, ν̄, Wmin, Wmax, c; tol=tol)
     t = 1 / (Wmax - c)
     κ = max(abs(1 - t * (Wmax - c)), abs(1 - t * (Wmin - c)))
     κ < 1 || error("contraction factor κ = $κ ≥ 1")
     P = ProxTable(ef, t, c)
     C = Convolver(g, W)
     z() = zeros(g.Nx, g.Ny)
-    Workspace(C, P, Matrix{Float64}(V), t, c, Wmin, Wmax, κ, z(), z(), z(), z())
+    Workspace(C, P, ef, Matrix{Float64}(V), t, c, Wmin, Wmax, κ, z(), z(), z(), z())
 end
 
 """
@@ -420,15 +493,22 @@ restart. Smooth part: ½ν·W⋆ν + V·ν − (c/2)|ν|² (c = weak-convexity s
 
 Stopping / convergence: every `check_every` iterations `certify!` is evaluated at the current
 iterate; the run stops when the certified distance bound ‖ν_out − ν*‖₂ (≥ sup-norm error, filling
-units) is < `tol`. The returned filling is ν_out = T̃(x_last). `residual` is the coupled KKT
-residual at ν_out (Hartree field updated, neutrality kept); `residual_strict` and
-`residual_local` are fixed-field diagnostics. Refuses unless H4 holds on the grid (see `setup`).
+units) is < `tol`. The returned filling is ν_out = T̃(x_last). `residual` is a MODELLED UPPER BOUND
+(first-order rounding model, like the distance bound) on the sup-norm coupled-KKT violation at ν_out
+(Hartree field updated, neutrality kept; includes the proximal-graph, y-update and FFT rounding);
+`residual_update` is the exact-arithmetic update identity max|e_i| WITHOUT rounding (diagnostic);
+`residual_strict` and `residual_local` are fixed-field diagnostics. Refuses input outside the declared
+domain (domain.jl) and unless H4 holds on the grid (see `setup`).
 """
 function solve_screening(g::Grid, V::AbstractMatrix, ef::EnergyFunction, ν̄::Float64;
                          formfactor=q -> 1.0, pref=1.0, tol=1e-8, maxiter=200_000,
                          ν0=nothing, verbose=false, check_every=10, δν=1e-12)
-    ef.ν[1] < ν̄ < ef.ν[end] || error("ν̄ outside the energy-function range")
-    ws = setup(g, V, ef; formfactor=formfactor, pref=pref)
+    ef.ν[1] < ν̄ < ef.ν[end] || refuse("ν̄ = $ν̄ outside the energy-function range")
+    maxiter >= 1 && check_every >= 1 || refuse("maxiter, check_every must be ≥ 1")
+    ws = setup(g, V, ef; formfactor=formfactor, pref=pref, ν̄=ν̄, tol=tol)
+    if ν0 !== nothing
+        size(ν0) == (g.Nx, g.Ny) && all(isfinite, ν0) || refuse("ν0 has the wrong size or is not finite")
+    end
     t = ws.t; c = ws.c; P = ws.P; C = ws.C; W = C.W
     x = zeros(g.Nx, g.Ny); ψ = similar(x); y = similar(x); z = similar(x); xold = similar(x)
     if ν0 === nothing
@@ -475,7 +555,7 @@ function solve_screening(g::Grid, V::AbstractMatrix, ef::EnergyFunction, ν̄::F
     u = ψo .+ V
     ress, _ = el_residual(ef, νo, u)
     resl, _ = el_residual(ef, νo, u; δν=δν)
-    ScreeningResult(νo, ψo, u, cert.λ, cert.kkt_inf, cert.dist_out, cert, ress, resl, δν, tol,
+    ScreeningResult(νo, ψo, u, cert.λ, cert.kkt_bound, cert.kkt_update, cert.dist_out, cert, ress, resl, δν, tol,
                     it, cert.dist_out < tol, energy(ef, νo, ψo, V), hist)
 end
 
@@ -486,7 +566,8 @@ Certificate of an arbitrary candidate filling x (e.g. from another solver or a s
 """
 function certify_point(g::Grid, V::AbstractMatrix, ef::EnergyFunction, ν̄::Float64, x::AbstractMatrix;
                        formfactor=q -> 1.0, pref=1.0)
-    ws = setup(g, V, ef; formfactor=formfactor, pref=pref)
+    ws = setup(g, V, ef; formfactor=formfactor, pref=pref, ν̄=ν̄)
+    size(x) == (g.Nx, g.Ny) && all(isfinite, x) || refuse("x has the wrong size or is not finite")
     first(certify!(ws, Matrix{Float64}(x), ν̄, 0.0; kkt=true, pre=false))
 end
 

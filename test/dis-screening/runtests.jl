@@ -4,6 +4,43 @@ include("../../src/dis-screening/dis-screening.jl")
 using .DisScreening, Test, Random, QuadGK, FFTW
 
 const T0 = time()
+const DS = DisScreening
+
+# error message of a refusal (nothing if f() does not throw)
+refusal(f) = try f(); nothing catch e; e isa ErrorException ? e.msg : rethrow() end
+isdomain(f) = (m = refusal(f); m !== nothing && startswith(m, "outside the declared domain"))
+
+# 256-bit reference: K x = F⁻¹ diag(W) F x over the full grid, separable direct DFT (Lx, Ly box lengths)
+function bigK(x::AbstractMatrix, Lx, Ly, ffb)
+    Nx, Ny = size(x)
+    setprecision(256) do
+        Tx = [cis(-2big(π) * (a - 1) * (i - 1) / big(Nx)) for a in 1:Nx, i in 1:Nx]
+        Ty = [cis(-2big(π) * (b - 1) * (j - 1) / big(Ny)) for j in 1:Ny, b in 1:Ny]
+        xh = Tx * Complex{BigFloat}.(big.(x)) * Ty
+        qxs = [2big(π) * (k <= Nx ÷ 2 ? k : k - Nx) / big(Lx) for k in 0:Nx-1]
+        qys = [2big(π) * (k <= Ny ÷ 2 ? k : k - Ny) / big(Ly) for k in 0:Ny-1]
+        M = [(q = sqrt(qxs[a]^2 + qys[b]^2); q == 0 ? big(0) : ffb(q) / q) * xh[a, b] for a in 1:Nx, b in 1:Ny]
+        y = permutedims(conj.(Tx)) * M * conj.(permutedims(Ty))
+        real.(y) ./ (Nx * Ny)
+    end
+end
+# 256-bit subdifferential of the table at a Float64 filling (exact breakpoint ⇒ jump interval)
+function bigsub(ef, v::Float64)
+    k = searchsortedlast(ef.ν, v)
+    ef.ν[k] == v && return (big(ef.μL[k]), big(ef.μR[k]))
+    m = big(ef.μR[k]) + (big(ef.μL[k+1]) - big(ef.μR[k])) / (big(ef.ν[k+1]) - big(ef.ν[k])) * (big(v) - big(ef.ν[k]))
+    (m, m)
+end
+# least sup-norm KKT violation over constant λ of the returned filling, all in 256 bits:
+# ½ max(0, max_i(u_i+lo_i) − min_i(u_i+hi_i)),  u = K ν + V
+function true_kkt(ef, ν::AbstractMatrix, V, Lx, Ly, ffb)
+    u = setprecision(256) do; bigK(ν, Lx, Ly, ffb) .+ big.(V); end
+    setprecision(256) do
+        lo = [bigsub(ef, ν[i])[1] + u[i] for i in eachindex(ν)]
+        hi = [bigsub(ef, ν[i])[2] + u[i] for i in eachindex(ν)]
+        Float64(max(big(0), (maximum(lo) - minimum(hi)) / 2))
+    end
+end
 
 @testset "dis-screening" begin
 
@@ -134,7 +171,7 @@ end
     ef0 = add_jump(ef0, 1 / 3, 0.05)
     ν̄ = 0.4
     r0 = solve_screening(g, V, ef0, ν̄; tol=1e-8)
-    @test r0.converged && r0.dist_bound < 1e-8 && r0.residual < 1e-8
+    @test r0.converged && r0.dist_bound < 1e-8 && r0.residual < 1e-8 && r0.residual_update <= r0.residual
     @test sum(r0.ν) / N^2 ≈ ν̄ atol = 1e-12
     @test 0 <= minimum(r0.ν) && maximum(r0.ν) <= 2
     # exactly pinned cells have w = λ − u inside their jump interval up to the coupled KKT residual;
@@ -189,13 +226,6 @@ end
     @test errs[1] > errs[2] > errs[3]
     println("  donors 64²: T=0 iters $(r0.iterations), dist bound $(r0.dist_bound), KKT $(r0.residual); pinned ",
             "fractions $(round.(fr, digits=4)); ‖ν_T−ν_0‖∞ at kT=0.02,0.005,0.00125: $(round.(errs, sigdigits=3))")
-    # percolation machinery: a horizontal band wraps in x only
-    mk = falses(10, 10); mk[:, 4:5] .= true
-    s = mask_stats(mk)
-    @test s.wraps_x && !s.wraps_y && s.nclusters == 1 && s.area ≈ 0.2
-    mk2 = falses(10, 10); mk2[3:5, 3:5] .= true; mk2[8, 8] = true
-    s2 = mask_stats(mk2)
-    @test !s2.wraps_x && !s2.wraps_y && s2.nclusters == 2
 end
 
 @testset "non-convexity guard (H4 on every nonzero mode)" begin
@@ -255,50 +285,139 @@ end
     @test r2.converged && r2.residual_strict == 0 && r2.residual_local == 0 && all(r2.ν .== 0.5)
 end
 
-@testset "FFT rounding model vs BigFloat direct DFT" begin
+@testset "FFT rounding model vs BigFloat direct DFT (empirical model, small-grid checks)" begin
     rng = MersenneTwister(5)
-    for (Nx, Ny) in ((6, 10), (8, 8), (9, 1))
-        g = Grid(Nx, Ny, 7.0, 5.0)
+    for (Nx, Ny, Lx, Ly) in ((6, 10, 7.0, 5.0), (8, 8, 7.0, 5.0), (9, 1, 7.0, 5.0), (32, 24, 30.0, 20.0), (96, 64, 60.0, 40.0))
+        g = Grid(Nx, Ny, Lx, Ly)
         W = DisScreening.kernel(g; formfactor=fang_howard(0.9))
         x = 2 .* rand(rng, Nx, Ny)
         C = DisScreening.Convolver(g, W)
         ψ = DisScreening.apply!(zeros(Nx, Ny), C, x)
-        # exact K x in BigFloat: K = F⁻¹ diag(W(q)) F over the full grid
-        setprecision(256) do
-            qxs = [2big(π) * (k <= Nx ÷ 2 ? k : k - Nx) / big(7) for k in 0:Nx-1]
-            qys = [2big(π) * (k <= Ny ÷ 2 ? k : k - Ny) / big(5) for k in 0:Ny-1]
-            ff = fang_howard(big(0.9))
-            Wf(a, b) = (q = sqrt(qxs[a]^2 + qys[b]^2); q == 0 ? big(0) : ff(q) / q)
-            xh = [sum(big(x[i, j]) * cis(-2big(π) * ((a - 1) * (i - 1) / big(Nx) + (b - 1) * (j - 1) / big(Ny)))
-                      for i in 1:Nx, j in 1:Ny) for a in 1:Nx, b in 1:Ny]
-            ex = [real(sum(Wf(a, b) * xh[a, b] * cis(2big(π) * ((a - 1) * (i - 1) / big(Nx) + (b - 1) * (j - 1) / big(Ny)))
-                           for a in 1:Nx, b in 1:Ny)) / (Nx * Ny) for i in 1:Nx, j in 1:Ny]
-            err = Float64(sqrt(sum(abs2, big.(ψ) .- ex)))
-            model = DisScreening.fft_err_model(Nx * Ny, maximum(W), sqrt(sum(abs2, x)))
-            @test err <= model
-            println("  FFT $(Nx)×$(Ny): actual ‖δψ‖₂ = $(round(err, sigdigits=3)), model $(round(model, sigdigits=3))")
-        end
+        ex = bigK(x, Lx, Ly, fang_howard(big(0.9)))
+        err = Float64(sqrt(sum(abs2, big.(ψ) .- ex)))
+        model = DisScreening.fft_err_model(Nx * Ny, maximum(W), sqrt(sum(abs2, x)))
+        @test err <= model
+        println("  FFT $(Nx)×$(Ny): actual ‖δψ‖₂ = $(round(err, sigdigits=3)), model $(round(model, sigdigits=3)) (ratio $(round(model / err, sigdigits=3)))")
     end
 end
 
-@testset "T = 0 mask: filling criterion (review round 1, issue 2)" begin
+@testset "scaled norms (no underflow of squares)" begin
+    @test DisScreening.l2([1e-200, 1e-200]) ≈ sqrt(2) * 1e-200 rtol = 1e-15
+    @test DisScreening.l2([3e200, 4e200]) ≈ 5e200 rtol = 1e-15
+    @test DisScreening.l2(zeros(5)) == 0 && DisScreening.l2(Float64[]) == 0
+    v = randn(MersenneTwister(1), 1000) .* 1e-170
+    @test DisScreening.l2(v) ≈ sqrt(sum(abs2, big.(v))) rtol = 1e-14
+    # the round-2 reproducer: 4-cell torus, W(1)=1, W(2)=1/4, flat μ, solution uniform at ν̄ = m = 2⁻⁶⁰⁰.
+    # It is outside the declared domain (table range, ν̄ margin): refused, not mis-certified.
+    mode = reshape([1.0, -1.0, 1.0, -1.0], :, 1)
+    g4 = Grid(4, 1, 2π, 1.0)
+    micro = 2.0^-600
+    micro_ff(q) = q * (q < 1.5 ? 1.0 : 0.25)
+    @test isdomain(() -> solve_screening(g4, zeros(4, 1), EnergyFunction([0.0, 4micro], [0.0, 0.0]), micro;
+                                         formfactor=micro_ff, ν0=micro .+ (micro / 2) * mode, maxiter=1, check_every=1, tol=2.0^-620))
+    # inside the domain with tiny V (squares of the step underflow): bound ≥ true error, never a false pass.
+    # ν̄ = 0 in the middle of [−1, 1]; exact solution of the linear problem (μ flat): ν = −V/W.
+    ef = EnergyFunction([-1.0, 1.0], [0.0, 0.0]; label="SYNTHETIC flat")
+    for amp in (1e-170, 1e-150, 1e-100)
+        V = amp .* mode
+        r = solve_screening(g4, V, ef, 0.0; formfactor=micro_ff, tol=1e-15, maxiter=3, check_every=1, ν0=zeros(4, 1))
+        exact = -amp .* mode ./ [1.0, 0.25, 1.0, 0.25] .* 0 .- amp .* mode   # mode (1,−1,1,−1) is the q=2 eigenvector, W=1/4·… see below
+        # eigenvalue of the alternating mode: q = 2 → W = micro_ff(2)/2 = 0.25·2/2 = 0.25
+        exact = -amp .* mode ./ 0.25
+        err = sqrt(sum(abs2, BigFloat.(r.ν) .- BigFloat.(exact)))
+        @test Float64(err) <= r.dist_bound
+        @test !isnan(r.dist_bound) && r.dist_bound > 0
+    end
+end
+
+@testset "KKT bound includes rounding (round-2 issue 2): steep branch" begin
+    # ramp of slope 1e10 (width 2e-11 around 1/2); three cells W(1)=1 (K = projector on mean zero)
+    w = 1e-11
+    ef = EnergyFunction([0.0, 0.5 - w, 0.5 + w, 1.0], [-0.1, -0.1, 0.1, 0.1]; label="SYNTHETIC steep ramp")
+    @test DisScreening.slope(ef, 2) ≈ 1e10 rtol = 1e-6
+    g3 = Grid(3, 1, 2π, 1.0)
+    V = reshape([-0.04, 0.01, 0.03], :, 1)
+    r = solve_screening(g3, V, ef, 0.5; ν0=fill(0.5, 3, 1), tol=1e-12)
+    ν = vec(r.ν)
+    @test r.converged && all(0 .< abs.(ν .- 0.5) .< w)           # all cells inside the ramp
+    # independent 256-bit evaluation of the KKT violation at the returned filling
+    ff1(q) = one(q)
+    t = true_kkt(ef, r.ν, V, 2π, 1.0, ff1)
+    println("  steep ramp (slope 1e10): reported bound $(r.residual), true least KKT violation $t, update identity $(r.residual_update), strict diagnostic $(r.residual_strict)")
+    @test t <= r.residual                                      # the bound covers the 256-bit value
+    @test t > 1e-8                                             # rounding of ν IS visible here (slope·ulp)
+    @test r.residual_update < t                                # the update identity alone would NOT cover it (diagnostic only)
+    # nonlinear small torus, T = 0 (cusp) and T > 0 (H5): bound vs 256-bit value
+    rng = MersenneTwister(21)
+    Lx, Ly = 7.0, 5.0
+    gs = Grid(6, 10, Lx, Ly)
+    Vs = 0.35 .* randn(rng, 6, 10)
+    ef0 = add_jump(ef_from_dos_boxes([0.0, 0.5], [0.1, 0.1], [1.0, 1.0]; label="SYNTHETIC two levels"), 1 / 3, 0.05)
+    for (efc, nm) in ((ef0, "T=0"), (thermal_smooth(ef0, 0.01), "kT=0.01"))
+        rs = solve_screening(gs, Vs, efc, 0.4; formfactor=fang_howard(0.9), tol=1e-10)
+        ts = true_kkt(efc, rs.ν, Vs, Lx, Ly, fang_howard(big(0.9)))
+        @test rs.converged && ts <= rs.residual
+        println("  6×10 $nm: KKT bound $(rs.residual) ≥ 256-bit value $ts (update $(rs.residual_update)); pinned cells $(count(pinned_mask(rs, 1/3)))")
+    end
+end
+
+@testset "T = 0 mask: area only, no connectivity (review round 1 issue 2; dis-screening-2 ruling)" begin
     # exact two-cell solution with fillings (0.25, 0.75) for a cusp at 0.5 and w at the endpoints
     g = Grid(2, 1, 2π, 1.0)
     flat_cusp = EnergyFunction([0.0, 0.5, 0.5, 1.0], [0.0, 0.0, 0.125, 0.125]; label="SYNTHETIC")
     r = solve_screening(g, reshape([0.25, -0.375], :, 1), flat_cusp, 0.5; tol=1e-12)
     @test r.converged && maximum(abs.(vec(r.ν) .- [0.25, 0.75])) < 1e-12
     mf = incompressible_mask(flat_cusp, r, 0.5)                  # :filling (T = 0 default)
-    @test !any(mf) && !mask_stats(mf).wraps_x
+    @test !any(mf)
     mc = incompressible_mask(flat_cusp, r, 0.5; criterion=:chemical)
     @test all(mc)     # chemical-potential criterion marks unpinned endpoint cells: not a T=0 measure
     st = incompressible_stats(flat_cusp, r)
-    @test st[1].area == 0 && !st[1].wraps_x && st[1].area_exact == 0
+    @test st[1].area == 0 && st[1].area_exact == 0
+    @test keys(st[1]) == (:νf, :jump, :present, :area, :area_exact)        # no cluster / wrapping fields
+    # connectivity does not live here any more (th-spanning)
+    @test !isdefined(DisScreening, :clusters) && !isdefined(DisScreening, :mask_stats)
     # explicit absent rows for fillings without a jump
     st2 = incompressible_stats(flat_cusp, r; fillings=[0.5, 0.25])
     @test st2[2].present == false && isnan(st2[2].area) && st2[2].jump == 0
+    # round-2 issue 3 example: uniform exact solution at ν̄ = 0.5 + 1e-10 on a 4×4 grid, W_min = 1e-4:
+    # the tolerance mask (|ν − ν_f| ≤ D) is a superset of possibly pinned cells; area_exact = 0.
+    r2 = solve_screening(Grid(4, 4, 2π, 2π), zeros(4, 4), flat_cusp, 0.5000000001;
+                         formfactor=q -> q * (q < 2.5 ? 1.0 : 1e-4))
+    s2 = incompressible_stats(flat_cusp, r2)[1]
+    @test r2.converged && all(==(0.5000000001), r2.ν) && s2.area_exact == 0 && s2.area == 1
+    println("  near-cusp uniform solution: D = $(r2.dist_bound) ≥ |ν − ν_f| = 1e-10 so the declared area is $(s2.area) (a superset conditional on D), exactly pinned $(s2.area_exact)")
 end
 
-@testset "energy-function file format v1" begin
+@testset "table constructor: exactly non-negative jumps (round-2 issue 4)" begin
+    for J in (-2.0^-55, -1e-300, -1e-12)
+        @test_throws ErrorException EnergyFunction([0.0, 0.5, 0.5, 1.0], [0.0, 0.0, J, J]; label="neg")
+    end
+    ef0 = EnergyFunction([0.0, 0.5, 0.5, 1.0], [0.0, 0.0, 0.0, 0.0]; label="zero jump ok")
+    @test isempty(jumps(ef0; mingap=0.0))
+    # the round-2 reproducer table would have been solved with converged=true at the wrong uniform minimiser
+    @test_throws ErrorException EnergyFunction([0.0, 0.5, 0.5, 1.0], [0.0, 0.0, -2.0^-55, -2.0^-55])
+    # a jump of 1e-8 (the smallest allowed) is solved correctly: two cells, exact minimiser d = a − Δ/2
+    Δ = 1e-8
+    cusp = EnergyFunction([0.0, 0.5, 0.5, 1.0], [0.0, 0.0, Δ, Δ]; label="SYNTHETIC tiny jump")
+    g2 = Grid(2, 1, 2π, 1.0)
+    d_exact = 2.0^-40
+    a = Δ / 2 + d_exact
+    r = solve_screening(g2, reshape([-a, a], :, 1), cusp, 0.5; ν0=fill(0.5, 2, 1), tol=1e-12)
+    ex = [0.5 + d_exact, 0.5 - d_exact]
+    @test r.converged && sqrt(sum(abs2, vec(r.ν) .- ex)) <= r.dist_bound && maximum(abs.(vec(r.ν) .- ex)) < 1e-12
+    # a jump below the stated minimum and one above the maximum are refused by the domain check
+    for J in (5e-9, 2.0^-55, 101.0)
+        efj = EnergyFunction([0.0, 0.5, 0.5, 1.0], [0.0, 0.0, J, J]; label="out of domain")
+        @test isdomain(() -> solve_screening(g2, zeros(2, 1), efj, 0.5))
+    end
+    @test_throws ErrorException EnergyFunction([0.0, 0.0, 1.0], [0.0, 1.0, 2.0])         # jump at the box end
+    @test_throws ErrorException EnergyFunction([0.0, 1.0, 1.0], [0.0, 1.0, 2.0])
+    @test_throws ErrorException EnergyFunction([0.0, NaN], [0.0, 1.0])
+    @test_throws ErrorException EnergyFunction([0.0, 1.0], [0.0, Inf])
+    @test_throws ErrorException EnergyFunction([0.0, 1.0, 0.5], [0.0, 1.0, 2.0])
+end
+
+@testset "energy-function file format v1: strict schema" begin
     dir = mktempdir()
     ef = add_jump(ef_from_dos_boxes([0.0, 1.0], [0.2, 0.2], [1.0, 1.0]; label="SYNTHETIC two boxes"), 1 / 3, 0.05)
     path = joinpath(dir, "ef.csv")
@@ -306,11 +425,137 @@ end
     ef2, meta = load_energy_function(path)
     @test ef2.ν == ef.ν && ef2.μL[2:end] == ef.μL[2:end] && ef2.μR[1:end-1] == ef.μR[1:end-1]
     @test meta["format"] == "dis-screening energy-function v1" && meta["kT_EC"] == 0.0 && meta["B_T"] == 5.0
-    bad = joinpath(dir, "bad.csv")
-    open(bad, "w") do io; println(io, "# mu_unit = \"meV\"\nnu,mu\n0,0\n1,1"); end
-    @test_throws ErrorException load_energy_function(bad)
-    efb, _ = load_energy_function(bad; strict=false)
-    @test efb.ν == [0.0, 1.0]
+    good = read(path, String)
+    hdr = "# format = \"dis-screening energy-function v1\"\n# quantity = \"mu\"\n# mu_unit = \"E_C\"\n# kT_EC = 0.0\n# label = \"x\"\n# source = \"s\"\n"
+    mk(name, text) = (f = joinpath(dir, name); write(f, text); f)
+    # each of these must be refused in strict mode (round-2 issue 4: header, kT, rectangular mu_err, …)
+    bad = Dict(
+        "wrong unit" => replace(good, "mu_unit = \"E_C\"" => "mu_unit = \"meV\""),
+        "wrong format" => replace(good, "dis-screening energy-function v1" => "v2"),
+        "no header line" => replace(good, "nu,mu\n" => ""),
+        "kT string" => replace(good, "kT_EC = 0.0" => "kT_EC = \"cold\""),
+        "kT negative" => replace(good, "kT_EC = 0.0" => "kT_EC = -0.01"),
+        "kT NaN" => replace(good, "kT_EC = 0.0" => "kT_EC = nan"),
+        "kT bool" => replace(good, "kT_EC = 0.0" => "kT_EC = true"),
+        "kT missing" => join(filter(l -> !startswith(l, "# kT_EC"), split(good, '\n')), '\n'),
+        "label empty" => replace(good, r"# label = \".*\"" => "# label = \"\""),
+        "B_T negative" => replace(good, "B_T = 5.0" => "B_T = -5.0"),
+        "B_T string" => replace(good, "B_T = 5.0" => "B_T = \"five\""),
+        "bad header" => replace(good, "nu,mu\n" => "mu,nu\n"),
+        "partial mu_err" => replace(good, "nu,mu\n" => "nu,mu,mu_err\n"),
+        "ragged rows" => replace(good, "nu,mu\n" => "nu,mu,mu_err\n") * "",
+        "NaN value" => good * "2.0,NaN\n",
+        "Inf value" => good * "2.0,Inf\n",
+        "text value" => good * "2.0,abc\n",
+        "extra column" => good * "3.0,1.0,0.1\n",
+        "single row" => hdr * "nu,mu\n0.0,0.0\n",
+        "negative mu_err" => hdr * "nu,mu,mu_err\n0.0,0.0,-0.1\n1.0,1.0,0.1\n",
+        "negative jump" => hdr * "nu,mu\n0.0,0.0\n0.5,0.1\n0.5,0.0\n1.0,1.0\n",
+        "unsorted" => hdr * "nu,mu\n0.0,0.0\n1.0,1.0\n0.5,0.5\n",
+    )
+    for (name, text) in bad
+        @test_throws ErrorException load_energy_function(mk("bad.csv", text))
+    end
+    # mu_err given for only the first row
+    @test_throws ErrorException load_energy_function(mk("e1.csv", hdr * "nu,mu,mu_err\n0.0,0.0,0.1\n1.0,1.0\n"))
+    # a valid minimal file, with and without mu_err
+    efm, mm = load_energy_function(mk("ok.csv", hdr * "nu,mu,mu_err\n0.0,0.0,0.1\n1.0,1.0,0.2\n"))
+    @test efm.ν == [0.0, 1.0] && mm["mu_err"] == [0.1, 0.2]
+    @test load_energy_function(mk("ok2.csv", hdr * "nu,mu\n0.0,0.0\n1.0,1.0\n"))[1].ν == [0.0, 1.0]
+    # non-strict mode still parses plain tables, but non-finite numbers are never accepted
+    open(mk("ns.csv", ""), "w") do io; println(io, "# mu_unit = \"meV\"\nnu,mu\n0,0\n1,1"); end
+    @test load_energy_function(joinpath(dir, "ns.csv"); strict=false)[1].ν == [0.0, 1.0]
+    @test_throws ErrorException load_energy_function(mk("ns2.csv", "nu,mu\n0,0\n1,NaN\n"); strict=false)
+    # all 78 draft cl-gaps tables load strictly and sit inside the table domain
+    gdir = joinpath(@__DIR__, "..", "..", "runs", "cl-gaps", "T-A")
+    files = sort(filter(p -> startswith(basename(p), "mu_B") && endswith(p, ".csv"), readdir(gdir; join=true)))
+    n_ok = 0
+    for f in files
+        e, m = load_energy_function(f; strict=true)
+        check_table_domain(e)
+        @test m["kT_EC"] == 0 && m["B_T"] > 0 && e.ν[1] == 0.0 && e.ν[end] == 2.5
+        n_ok += 1
+    end
+    @test n_ok >= 78
+end
+
+@testset "declared domain: refusals at the boundary" begin
+    g = Grid(16, 16, 32.0, 32.0)
+    flat = EnergyFunction([0.0, 2.0], [0.0, 0.0]; label="SYNTHETIC flat")
+    V0 = zeros(16, 16)
+    ok() = solve_screening(g, V0, flat, 1.0; tol=1e-6)
+    @test ok().converged                                                      # baseline is inside
+    # grid: cells, box length, cell size
+    @test isdomain(() -> solve_screening(Grid(1, 1, 8.0, 8.0), zeros(1, 1), flat, 1.0))
+    @test isdomain(() -> solve_screening(Grid(4, 4, 0.5, 8.0), zeros(4, 4), flat, 1.0))
+    @test isdomain(() -> solve_screening(Grid(1000, 1, 1.0, 1.0), zeros(1000, 1), flat, 1.0))     # h = 1e-3
+    @test isdomain(() -> solve_screening(Grid(4, 4, 1e5, 1e5), zeros(4, 4), flat, 1.0))           # h = 2.5e4
+    @test isdomain(() -> check_problem_domain(Grid(2^13, 2^12, 1e5, 1e5), zeros(2, 1), flat, 1.0, 0.1, 10.0, 0.0))
+    # potential
+    @test isdomain(() -> solve_screening(g, fill(2e3, 16, 16), flat, 1.0))
+    @test isdomain(() -> solve_screening(g, fill(NaN, 16, 16), flat, 1.0))
+    # table: range, |ν|, |μ|, jumps, slopes (both ends)
+    @test isdomain(() -> solve_screening(g, V0, EnergyFunction([0.0, 0.05], [0.0, 0.0]), 0.025))
+    @test isdomain(() -> solve_screening(g, V0, EnergyFunction([-200.0, 200.0], [0.0, 0.0]), 0.0))
+    @test isdomain(() -> solve_screening(g, V0, EnergyFunction([0.0, 2.0], [0.0, 2e3]), 1.0))
+    @test isdomain(() -> check_table_domain(EnergyFunction([0.0, 0.5, 0.5, 1.0], [0.0, 0.0, 1e-9, 1e-9])))
+    @test isdomain(() -> check_table_domain(EnergyFunction([0.0, 1.0, 2.0], [0.0, -200.0, -200.0])))   # slope −200
+    @test isdomain(() -> check_table_domain(EnergyFunction([0.0, 1e-15, 0.5, 1.0], [0.0, 1.0, 1.0, 1.0])))  # slope 1e15
+    check_table_domain(EnergyFunction([0.0, 1.0, 2.0], [0.0, -99.0, -99.0]))                           # slope −99 inside
+    check_table_domain(EnergyFunction([0.0, 1e-13, 0.5, 1.0], [0.0, 1.0, 1.0, 1.0]))                   # slope 1e13 inside
+    # filling and tolerance
+    @test isdomain(() -> solve_screening(g, V0, flat, 1e-7))
+    @test isdomain(() -> solve_screening(g, V0, flat, 2.0 - 1e-7))
+    @test isdomain(() -> solve_screening(g, V0, flat, 1.0; tol=1e-16))
+    @test isdomain(() -> solve_screening(g, V0, flat, 1.0; tol=2.0))
+    @test isdomain(() -> solve_screening(g, V0, flat, 1.0; ν0=zeros(3, 3)))
+    @test isdomain(() -> solve_screening(g, V0, flat, 5.0))                                  # outside the table
+    # kernel multipliers and the contraction gap
+    g4 = Grid(4, 1, 2π, 1.0)
+    f0 = EnergyFunction([0.0, 2.0], [0.0, 0.0])
+    @test isdomain(() -> solve_screening(g4, zeros(4, 1), f0, 1.0; formfactor=q -> 1e-9))            # W_max < 1e-5
+    @test isdomain(() -> solve_screening(g4, zeros(4, 1), f0, 1.0; formfactor=q -> 1e6))             # W_max > 1e4
+    @test isdomain(() -> solve_screening(g4, zeros(4, 1), f0, 1.0; formfactor=q -> q * (q < 1.5 ? 9e3 : 1.1e-5)))   # κ gap
+    r = solve_screening(g4, zeros(4, 1), f0, 1.0; formfactor=q -> q * (q < 1.5 ? 1.0 : 1e-3))      # ratio 1e3, inside
+    @test r.converged
+    # temperature of the H5 smoothing
+    efb = ef_from_dos_boxes([0.0, 1.0], [0.2, 0.2], [1.0, 1.0]; label="SYNTHETIC")
+    @test isdomain(() -> thermal_smooth(efb, 1e-7))
+    @test isdomain(() -> thermal_smooth(efb, 0.6))
+    @test isdomain(() -> thermal_smooth(efb, NaN))
+    # the nonzero-mode and c < W_min refusals (H4) are unchanged
+    @test_throws ErrorException solve_screening(g4, zeros(4, 1), f0, 1.0; formfactor=q -> q < 1.5 ? 1.0 : -1.0)
+end
+
+@testset "real draft tables (cl-gaps T-A, csathy-711): inside the domain, 4 µm tile" begin
+    root = joinpath(@__DIR__, "..", "..")
+    mat = DS.load_materials(joinpath(root, "data", "materials", "gaas.toml"))
+    sc = DS.scales(mat, 5.0)
+    width = 49.0 / sc.ℓ_nm
+    # square-well e–e form factor (sp-solver distance density), by quadrature
+    ffw(q) = first(quadgk(x -> exp(-q * width * x) * 2 * ((1 - x) * (1 + 0.5cos(2π * x)) + 0.75 / π * sin(2π * x)), 0.0, 1.0; rtol=1e-10))
+    steps, ms = load_energy_function(joinpath(root, "runs", "cl-gaps", "T-A", "mu_B5.00T_steps.csv"))
+    central, _ = load_energy_function(joinpath(root, "runs", "cl-gaps", "T-A", "mu_B5.00T_central.csv"))
+    for (n, tab, nm) in ((64, steps, "steps"), (8, central, "central"))
+        grid = Grid(n, n, 4000 / sc.ℓ_nm, 4000 / sc.ℓ_nm)
+        V = [0.42cospi(2i / n) + 0.23cospi(4j / n) for i in 0:n-1, j in 0:n-1]
+        r = solve_screening(grid, V, tab, ms["nu_bar"]; formfactor=ffw, tol=1e-7, maxiter=10000)
+        @test r.converged && r.residual < 1e-6
+        println("  B=5 T $nm $(n)²: converged in $(r.iterations) its, D = $(r.dist_bound), KKT bound $(r.residual) E_C")
+    end
+    # central table on 64² violates H4 (negative compressibility vs W_min) and is refused as such
+    grid = Grid(64, 64, 4000 / sc.ℓ_nm, 4000 / sc.ℓ_nm)
+    @test occursin("H4 fails", something(refusal(() -> solve_screening(grid, zeros(64, 64), central, ms["nu_bar"]; formfactor=ffw)), ""))
+    # the csathy-711 temperature (7.6 mK): kT/E_C ≈ 6e-5 at 5 T, H5 smoothing of the steps table, 64²
+    kT = DS.K_B * 0.0076 / DS.MEV / sc.EC_meV
+    @test DOMAIN.kT[1] <= kT <= DOMAIN.kT[2]
+    efT = thermal_smooth(steps, kT)
+    check_table_domain(efT)
+    V = [0.42cospi(2i / 64) + 0.23cospi(4j / 64) for i in 0:63, j in 0:63]
+    rT = solve_screening(grid, V, efT, ms["nu_bar"]; formfactor=ffw, tol=1e-6, maxiter=20000)
+    @test rT.converged && rT.residual < 1e-6
+    println("  7.6 mK (kT/E_C = $(round(kT, sigdigits=3))): max slope $(round(maximum(DS.slope(efT, k) for k in 1:DS.nseg(efT)), sigdigits=3)), ",
+            "converged in $(rT.iterations) its, D = $(rT.dist_bound), KKT bound $(rT.residual) E_C")
 end
 
 end
