@@ -1,6 +1,52 @@
 # Node `sp-solver`: Alternating Amplitude–Phase Fixed-Phase Diffusion Monte Carlo (`AP-FPDMC`) on the Haldane Sphere
 
-**Status:** `draft` (Part A accuracy/ablation/scaling/2nd-LL completed; Part B thermodynamic sweep `sp-solver-physics` queued in `bin/heavy`)
+**Status:** `draft` (wound down cleanly on quota trigger; never `accepted`)
+**Last checked commit:** `73d363e` (Part A run at `e864116` / `d467664`; Part B `sp-solver-physics` started at `25a95c5`)
+
+---
+
+## HANDOFF
+
+### (1) What is done and checked (with numbers and run files)
+- **Full solver & tests (`445/445` passed in `1m 27.7s` on 2 threads):** `JULIA_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 julia --project=. test/sp-solver/runtests.jl` (modules in `src/sp-solver/`: `sp-solver.jl`, `interactions.jl`, `exact_benchmarks.jl`, `wavefunctions.jl`, `optimizer.jl`, `fpdmc.jl`). Checks include dictionary shifts, `FangHoward`/`InfiniteSquareWell` log-core splines (`rtol < 1e-9` vs quadrature, `< 1e-4` vs Hankel of $F(q)$), unique Haldane $V_1$ zero modes (`< 1e-13`) at $N=3,4,5$, Wigner 6j vs Fock 3j (integer & half-integer $Q$, `< 1e-11`), exact LLL kinetic eigenvalue $N/2$ and analytical holomorphic gradients across all 17 base states (Laughlin, defects, Halperin, Jain–Kamilla $n=0..3$, multi-det fixed-$L$ excitons, Moore–Read Pfaffian), exact $S_N$/$SO(3)$/$\mathcal{P}$ symmetries and Kato cusp cancellation, and exact zero-variance Hodge IBP identity.
+- **Independent LLL ED cross-check ([lll_crosscheck_ed.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/lll_crosscheck_ed.csv)):** `exact_multi_ll_ed` matches `runs/cl-ed-sphere-b/benchmark.csv` for $\nu=1/3, N=4..7$ to `|diff| = 3.1e-12 .. 4.6e-11` $E_C/N$.
+- **Exact $N=2$ infinite-LL & spherical-curvature check ([exact_2body_llm.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/exact_2body_llm.csv), [n2_curvature_check.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/n2_curvature_check.csv)):**
+  - At $L=0$ (`2Q=3, m=3`, exact CM–relative decoupling on $S^2$): `κ=2.0` gives `0.464236 ± 0.000028` vs exact `0.464214` ($z=+0.79$); `κ=4.0` gives `0.462155 ± 0.000006` vs exact `0.462162` ($z=-1.17$, 6 digits exact).
+  - At $L>0$ (`κ=4.0`): $\tau$-independent positive offset (`2Q=6, m=0, L=6`: `+0.000938` at `dt=0.020` and `+0.000959` at `dt=0.005`; `2Q=1, m=0, L=1`: `+0.008651`, $z=+5.25$) isolates genuine $O(1/R^2)$ finite-sphere $(n_1\ne n_2)$ phase mixing (`SPS1`).
+  - **OPEN — $\kappa = 0.5$ two-body sign discrepancy (still present in CSV; NOT re-run):** In `exact_2body_llm.csv` row 7 (`pure_coulomb_w0, 2Q=6, m_rel=3, triplet_pol, κ=0.5`), `E_LLL_exact = 0.36224580`, `E_multiLL_n24 = 0.36087928` (exact shift **`-0.00136652 E_C`**), whereas `E_VMC_J2 = 0.36225112 ± 0.00111892` and `E_FPDMC = 0.36269659 ± 0.00074858` (reported shift **`+0.00045079 E_C`**, wrong sign, $z = +2.43$). Relatedly, in `ablation_multi_ll_ed.csv` row 12 (`nu1/3_gs, N=4, 2Q=9, κ=0.5`), `VMC_J2` degraded $\mathrm{std}(E_L)$ (`var_reduction = 0.727x`). **Cause & unverified fix:** `optimize_j2_sr!` used an unscaled `max_step = 0.15`, injecting $1/(2\kappa)$ kinetic noise at small $\kappa$. A $\kappa$-scaled trust region `eff_max = min(max_step, 0.08 * max(kappa, 0.05))` was added to [optimizer.jl](file:///home/tobias/Projects/FQHE/src/sp-solver/optimizer.jl) (and used in Part B `run_physics.jl`), **but `run_accuracy.jl` has NOT been re-run** to confirm the $\kappa=0.5$ row flips negative and matches `-0.001367`. (Note: the spin-singlet `m=0, κ=0.5` row had the right sign: `-0.13263` vs exact `-0.13220`, $z=-1.00$.)
+- **Multi-LL sphere ED ablation ([ablation_multi_ll_ed.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/ablation_multi_ll_ed.csv), [ed_multill_convergence.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/ed_multill_convergence.csv)):** `AP-FPDMC` recovers **99–102%** of exact multi-LL shifts up to $\kappa=8$ (`N=3, 2Q=6, κ=8`: `-1.52353(2)` vs ED `ΔN≤5` `-1.52354`, while `PT2` overshoots to `-1.52719`; `N=4, 2Q=9, κ=4`: `-1.91189(15)` beats truncated `ΔN≤2` ED `-1.91130`; `nu=2/5, N=4, 2Q=6, κ=4`: `-2.26851(33)` vs ED `ΔN≤3` `-2.26918`, with 4-digit cross-validated Hodge chiral phase lowering `dE_phase_cv = -0.0006971` vs `dE_pred = -0.0006978`; `N=4` raw `1/3` charge-gap shift at `κ=4`: `-0.03839(60)` vs ED `-0.03817`, while `PT2` gives `-0.05918`). Cusp+J2 reduces $\mathrm{std}(E_L)$ by $2.3$–$15.8\times$ for $\kappa \ge 1$.
+- **Time-step & population convergence ([timestep_pop_check.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/timestep_pop_check.csv)):** $\nu=1/3, N=12, \kappa=1.5$: spread `< 7e-5 E_C/N` across `dt_diff ∈ [0.01, 0.16]` and `N_w ∈ [32, 512]`, `clip_frac = 0.0`, `mean_ess_frac ≥ 0.9990`.
+- **Wall-clock scaling ([scaling_timing.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/scaling_timing.csv)):** 2 CPU threads, `acc = 0.938..0.992`: $\nu=1/3$ up to $N=60$ (`453 μs`/walker-step, 2-LL dim $10^{69.0}$), $\nu=2/5, 3/7$ to $N=30$ (`1032, 845 μs`), $\nu=4/9$ to $N=24$ (`389 μs`), Moore–Read $\nu=1/2$ to $N=20$ (`260 μs`).
+- **Second Landau level (`SPS8`, [second_ll_check.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/second_ll_check.csv), [second_ll_node_collapse.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/second_ll_node_collapse.csv)):** Perturbing the exact $n=1$ node `c_node = 0.875` (`7/8`, $E = 1.333332(1)$) to `0.900..0.990` drops naive valence-only FP-DMC to `1.1661(15)..0.4743(103)` (`-0.167..-0.859 ħω_c` below $n=1$).
+- **Part B thermodynamic energies, spin transition, and gaps — COMPLETED CSVs on disk** (see Tables 6–8 below):
+  - [thermo_energies.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/thermo_energies.csv) (195 lines) & [thermo_energies_summary.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/thermo_energies_summary.csv) (45 lines): e.g. $\nu=1/3$ `w=0` (`N=6..50`) `E_∞/N = -0.40970(9)` ($\kappa=0$, vs Feiguin `-0.40977`) $\to$ `-0.41087(4)` ($\kappa=1.0$) $\to$ `-0.41152(6)` ($\kappa=1.5$) $\to$ `-0.41385(5)` ($\kappa=4.0$); also `zds_lambda=1.5`, `fang_howard_b=1.0`, `isw_w=3.0`, $\nu=2/5$ FP & SS (`N=6..26`), $\nu=3/7$ (`N=9..24`), $\nu=4/9$ (`N=16,20`).
+  - [spin_transition_25.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/spin_transition_25.csv) (14 lines): $\nu=2/5$ $\alpha_Z^{\mathrm{crit}}$ `w=0` drops `0.01166(81)` ($\kappa=0$) $\to$ `0.00743(41)` ($\kappa=1.0$) $\to$ `0.00504(26)` ($\kappa=2.0$); `isw_w=3.0`: `0.00811(63)` ($\kappa=0$) $\to$ `0.00494(38)` ($\kappa=1.0$) $\to$ `0.00557(28)` ($\kappa=1.5$).
+  - [gaps_13_25.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/gaps_13_25.csv) (156 lines) & [gaps_summary.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/gaps_summary.csv) (42 lines): $\nu=1/3$ $\Delta_c^{\mathrm{SP}}$ `w=0` (`N=6..20`, exciton): `0.1046(35)` ($\kappa=0$; isolated defects `0.0999(54)`; Morf 2002 `0.1012`) $\to$ `0.0888(38)` ($\kappa=1.0$) $\to$ `0.0894(17)` ($\kappa=1.5$) $\to$ `0.0704(30)` ($\kappa=4.0$); `zds_lambda=1.5`: `0.0716(16)` $\to$ `0.0607(9)`; `isw_w=3.0`: `0.0947(25)` $\to$ `0.0797(14)`; $\Delta_c^{\mathrm{SR}}$, neutral roton $\Delta_n$, and $\nu=2/5$ $\Delta_c^{\mathrm{SP}}$ (`0.0557(83)` at $\kappa=0$ $\to$ `0.0488(28)` at $\kappa=1.5$) all complete.
+
+### (2) What is half-done / unfinished
+- `exact_2body_llm.csv` row 7 (`κ=0.5, m=3`) and `ablation_multi_ll_ed.csv` row 12 (`N=4, κ=0.5`) have **not** been re-run after adding the $\kappa$-scaled SR trust region to `optimizer.jl`.
+- `test/sp-solver/runtests.jl` has **not** been re-run after the 4-line `eff_max` edit in `optimizer.jl` (syntax-checked only).
+- `second_ll_check.csv` row 7 still carries the old `notes` label `naive_valence_only_FPDMC_drops_toward_n0` from before `run_accuracy.jl` line 330 was corrected (value `1.333255(76)` is the exact `7/8` node check; actual collapse is in `second_ll_node_collapse.csv`).
+- Some `chi2_dof` values in `thermo_energies_summary.csv` and `gaps_summary.csv` are elevated (`5–21`, Birge-inflated in `se_inf`), and `excited_phase_ablation.csv` shows `~2.3σ` (`±0.002 E_C`) scatter between `static` and `AP` despite `|dPhi_cv| < 8e-5 E_C` (indicating residual autocorrelation / mild SE underestimation with `nsteps=1200`); `N ≥ 10` fit-window sensitivity has not yet been checked.
+- Not implemented (documented in *Unresolved / failed*): reverse-flux Jain states ($2/3, 3/5$), intra-LLL vortex splitting, and all-electron $\nu=5/2$ with active filled $n=0$ core ($N_{\mathrm{tot}} = 5 N_v - 4$).
+
+### (3) Heavy job `sp-solver-physics` — FINISHED (`rc = 0`)
+- **State at 2026-12-07T13:45:49+01:00:** **COMPLETED with exit code `0`** (started `11:46:31+01:00`, commit `25a95c5`, `6 GB / 6 threads`; total elapsed incl. queue wait `3h37m06s`, run time `~1h59m`). All 6 Part B CSVs are complete on disk: `thermo_energies.csv` (195 lines), `thermo_energies_summary.csv` (45 lines), `spin_transition_25.csv` (14 lines), `gaps_13_25.csv` (156 lines), `gaps_summary.csv` (42 lines), `excited_phase_ablation.csv` (10 lines).
+- **Log:** `runs/logs/heavy-sp-solver-physics.log`.
+- **Exact re-run commands** (no resume needed):
+  - Full Part B re-run: `bin/heavy sp-solver-physics 6 6 -- julia --project=. src/sp-solver/run_physics.jl`
+  - Unit tests (re-verify after `optimizer.jl` edit): `JULIA_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 julia --project=. test/sp-solver/runtests.jl`
+  - Targeted $\kappa=0.5$ re-check (fast, light, ~1 min): `JULIA_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 julia --project=. -e 'include("src/sp-solver/sp-solver.jl"); using .SPSolver; V=PureCoulomb(); for (st,bg,ex) in [(TwoBodyState(6,3),:none,exact_two_body_sphere(V,6,3,0.5;nmax=24,bg_mode=:none).energies[1]),(LaughlinState(4,3),:matched_subband,exact_multi_ll_ed(V,4,9,0.5;dN_max=2).energies[1])]; s=solve_ap_fpdmc(st,V,0.5;dt_diff=0.03,nwalkers=256,nsteps=2400,bg_mode=bg,seed=105); println(typeof(st)," ex=",ex," DMC=",s.energy,"+-",s.se," vmc_std=",s.vmc_j2_std); end'`
+  - Full Part A re-run (if regenerating all Part A CSVs): `bin/heavy sp-solver-accuracy 4 4 -- julia --project=. src/sp-solver/run_accuracy.jl`
+
+### (4) Next steps
+1. Re-run `test/sp-solver/runtests.jl` and the targeted $\kappa=0.5$ check above to verify the `eff_max` fix eliminates the `+0.00045` sign discrepancy in `exact_2body_llm.csv` row 7 (and update `exact_2body_llm.csv` / `second_ll_check.csv` note).
+2. Perform a fit-window sensitivity check (`N ≥ 10` vs all `N`, and quadratic $1/N^2$) and longer-block autocorrelation audit on `thermo_energies.csv` and `gaps_13_25.csv` to address `chi2_dof > 5` entries (`1/3 zds κ=1.0`, `2/5 FP κ=1.5`, `1/3 Δ_c κ=1.0, 2.0, 4.0`).
+3. Cross-check $\nu=1/3, 2/5, 3/7$ $\kappa=0$ energies against `ground-truth/cf-mc.csv` and `runs/cl-cf-mc/`, compute the explicit hybrid gap $\Delta_{\mathrm{ED}}^{\mathrm{LLL}} + [\Delta_{\mathrm{DMC}}(\kappa) - \Delta_{\mathrm{VMC}}(0)]$ for `cl-gaps`, and compute $B_c(\kappa)$ from $\Delta_c^{\mathrm{SP}} - \Delta_c^{\mathrm{SR}}$.
+4. Optional follow-up: implement reverse-flux $\nu=2/3, 3/5$ (Davenport–Simon 2012) and small all-electron $\nu=5/2$ with filled $n=0$ core ($N_v = 4, 6 \implies N_{\mathrm{tot}} = 16, 26$).
+
+---
+
 **Owner paths:** `nodes/sp-solver.md`, `src/sp-solver/`, `test/sp-solver/`, `runs/sp-solver/`, `scratch/sp-solver/`
 **Conventions:** `dictionary.tex` v1 — SI base formulas; energies in $E_C = e^2/(4\pi\varepsilon\varepsilon_0\ell_B)$; lengths in $\ell_B = \sqrt{\hbar/(eB)}$; LL-mixing parameter $\kappa = E_C/(\hbar\omega_c)$; kinetic momentum $\bm{\pi} = \mathbf{p} + e\mathbf{A}$ (electron charge $-e$, radial field $\mathbf{B} = +B\hat{\mathbf{r}}$); Haldane sphere radius $R = \sqrt{Q}\,\ell_B$ with total flux $\Nphi = 2Q \in \mathbb{Z}$. All reported continuous-space energies subtract the LLL zero-point kinetic energy $\frac{N}{2}\hbar\omega_c = \frac{N}{2\kappa}\,E_C$.
 **Shifts used:** Laughlin $\nu = 1/m$: $\mathcal{S} = m$; spin-polarised Jain $\nu = p/(2p+1)$: $\mathcal{S} = p+2$; spin-singlet Jain $\nu = 2/5$ (Halperin $(3,3,2)$): $\mathcal{S} = 3$; reverse-flux $\nu = p/(2p-1)$: $\mathcal{S} = 2-p$; Moore–Read Pfaffian $\nu = 1/2$: $\mathcal{S} = 3$.
@@ -244,7 +290,66 @@ Selected entries (pure all-electron DMC cost at $\kappa=1.0, \mathtt{dt\_diff}=0
 
 ### Part B: Thermodynamic Ground-State Energies, $\nu = 2/5$ Spin Transition, and Charge/Neutral Gaps
 
-*(Queued in `bin/heavy` as `sp-solver-physics` [6 GB, 6 threads] running [run_physics.jl](file:///home/tobias/Projects/FQHE/src/sp-solver/run_physics.jl); tables will be filled in directly from `thermo_energies_summary.csv`, `spin_transition_25.csv`, `gaps_summary.csv`, and `excited_phase_ablation.csv` upon completion.)*
+*(Produced by `sp-solver-physics`, commit `25a95c5`, 6 threads, [run_physics.jl](file:///home/tobias/Projects/FQHE/src/sp-solver/run_physics.jl); GaAs inputs from `data/materials/gaas.toml`: $m^* = 0.067\,m_e, \varepsilon = 12.35, g^* = -0.44 \implies \kappa = 2.6302/\sqrt{B[\mathrm{T}]}, \alpha_Z = 0.005604\sqrt{B[\mathrm{T}]}$. Background is `:matched_subband`. Uncertainties include Birge factor $\max(1, \sqrt{\chi^2/\mathrm{dof}})$.)*
+
+#### Table 6. Thermodynamic-Limit Ground-State Energies $E_\infty/N$ (`1/N` WLS fit of density-rescaled energies, [thermo_energies_summary.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/thermo_energies_summary.csv))
+
+| $\nu$ (spin) | Interaction | $N$ list | $\kappa = 0.0$ | $\kappa = 0.6$ | $\kappa = 1.0$ | $\kappa = 1.5$ | $\kappa = 2.0$ | $\kappa = 4.0$ |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| $1/3$ (FP) | `pure_coulomb_w0` | 6–50 | $-0.40970(9)$ | $-0.41040(6)$ | $-0.41087(4)$ | $-0.41152(6)$ | $-0.41184(9)$ | $-0.41385(5)$ |
+| $1/3$ (FP) | `zds_lambda=1.5` | 6–36 | $-0.23149(8)$ | — | $-0.23207(12)$ | $-0.23244(6)$ | — | — |
+| $1/3$ (FP) | `fang_howard_b=1.0` | 6–36 | $-0.23725(7)$ | — | $-0.23776(10)$ | $-0.23795(6)$ | — | — |
+| $1/3$ (FP) | `isw_w=3.0` | 6–36 | $-0.32570(10)$ | — | $-0.32675(7)$ | $-0.32736(10)$ | — | — |
+| $2/5$ (FP) | `pure_coulomb_w0` | 6–26 | $-0.43260(31)$ | $-0.43573(37)$ | $-0.43655(13)$ | $-0.43834(38)$ | $-0.43983(10)$ | — |
+| $2/5$ (SS) | `pure_coulomb_w0` | 6–26 | $-0.43843(25)$ | $-0.43970(15)$ | $-0.44027(16)$ | $-0.44170(19)$ | $-0.44235(8)$ | — |
+| $2/5$ (FP) | `isw_w=3.0` | 6–26 | $-0.33733(24)$ | — | $-0.34042(11)$ | $-0.34098(10)$ | — | — |
+| $2/5$ (SS) | `isw_w=3.0` | 6–26 | $-0.34138(21)$ | — | $-0.34289(16)$ | $-0.34377(10)$ | — | — |
+| $3/7$ (FP) | `pure_coulomb_w0` | 9–24 | $-0.44287(85)$ | — | $-0.44669(44)$ | $-0.44900(67)$ | — | — |
+| $3/7$ (FP) | `isw_w=3.0` | 9–24 | $-0.34273(48)$ | — | $-0.34569(49)$ | $-0.34680(38)$ | — | — |
+| $4/9$ (FP) | `pure_coulomb_w0` | 16, 20 | $-0.4499(26)$ | — | $-0.4516(9)$ | — | — | — |
+
+*(Note: $\nu=1/3$ $\kappa=0$ matches Feiguin et al. 2008 variational Laughlin $-0.40977$ to $0.8\sigma$. Full per-$N$ rows including $\chi^2/\mathrm{dof}$ are in [thermo_energies.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/thermo_energies.csv) and [thermo_energies_summary.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/thermo_energies_summary.csv); note elevated $\chi^2/\mathrm{dof}$ at `1/3 zds κ=1.0` (`21.0`), `1/3 fh κ=1.0` (`13.4`), and `2/5 FP κ=1.5` (`10.4`).)*
+
+#### Table 7. $\nu = 2/5$ Spin-Singlet to Fully-Polarised Transition ($\alpha_Z^{\mathrm{crit}} = 2(E_{\mathrm{FP}}-E_{\mathrm{SS}})/N$, [spin_transition_25.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/spin_transition_25.csv))
+
+| Interaction | $\kappa$ | $\alpha_Z^{\mathrm{crit}}$ ($E_C$) | $B_c$ [T] ($|g^*|=0.44$) |
+|---|---:|---:|---:|
+| `pure_coulomb_w0` | 0.0 | $0.01166(81)$ | 4.33 |
+| `pure_coulomb_w0` | 0.6 | $0.00796(80)$ | 2.02 |
+| `pure_coulomb_w0` | 1.0 | $0.00743(41)$ | 1.76 |
+| `pure_coulomb_w0` | 1.5 | $0.00671(84)$ | 1.44 |
+| `pure_coulomb_w0` | 2.0 | $0.00504(26)$ | 0.81 |
+| `isw_w=3.0` | 0.0 | $0.00811(63)$ | 2.10 |
+| `isw_w=3.0` | 1.0 | $0.00494(38)$ | 0.78 |
+| `isw_w=3.0` | 1.5 | $0.00557(28)$ | 0.99 |
+
+#### Table 8. Thermodynamic-Limit Charge ($\Delta_c$) and Neutral Magnetoroton ($\Delta_n$) Gaps (`gap_inf` unrescaled $1/N$ WLS, [gaps_summary.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/gaps_summary.csv))
+
+| $\nu$ | Gap type (estimator) | Interaction | $N$ list | $\kappa=0.0$ | $\kappa=0.6$ | $\kappa=1.0$ | $\kappa=1.5$ | $\kappa=2.0$ | $\kappa=4.0$ |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| $1/3$ | $\Delta_c^{\mathrm{SP}}$ (exciton $L=N$) | `pure_coulomb_w0` | 6–20 | $0.1046(35)$ | $0.0963(23)$ | $0.0888(38)$ | $0.0894(17)$ | $0.0805(34)$ | $0.0704(30)$ |
+| $1/3$ | $\Delta_c^{\mathrm{SP}}$ (isolated defects) | `pure_coulomb_w0` | 6–16 | $0.0999(54)$ | — | $0.0964(29)$ | $0.0856(34)$ | — | — |
+| $1/3$ | $\Delta_c^{\mathrm{SP}}$ (exciton $L=N$) | `zds_lambda=1.5` | 6–20 | $0.0716(16)$ | — | $0.0633(8)$ | $0.0623(19)$ | $0.0607(9)$ | — |
+| $1/3$ | $\Delta_c^{\mathrm{SP}}$ (exciton $L=N$) | `isw_w=3.0` | 6–20 | $0.0947(25)$ | — | $0.0818(21)$ | $0.0797(14)$ | — | — |
+| $1/3$ | $\Delta_c^{\mathrm{SR}}$ (no $E_Z$) | `pure_coulomb_w0` | 6–20 | $0.0842(31)$ | — | $0.0715(18)$ | $0.0707(23)$ | $0.0690(36)$ | — |
+| $1/3$ | $\Delta_c^{\mathrm{SR}}$ (no $E_Z$) | `zds_lambda=1.5` | 6–20 | $0.0620(19)$ | — | $0.0549(9)$ | $0.0535(11)$ | $0.0536(8)$ | — |
+| $1/3$ | $\Delta_n$ (roton $L_{\mathrm{rot}}$) | `pure_coulomb_w0` | 6–12 | $0.0567(54)$ | — | $0.0539(58)$ | $0.0546(54)$ | — | — |
+| $1/3$ | $\Delta_n$ (roton $L_{\mathrm{rot}}$) | `isw_w=3.0` | 6–12 | $0.0482(50)$ | — | $0.0461(40)$ | $0.0456(73)$ | — | — |
+| $2/5$ | $\Delta_c^{\mathrm{SP}}$ (exciton $L_{\max}$) | `pure_coulomb_w0` | 6–18 | $0.0557(83)$ | — | $0.0547(31)$ | $0.0488(28)$ | — | — |
+| $2/5$ | $\Delta_c^{\mathrm{SP}}$ (exciton $L_{\max}$) | `isw_w=3.0` | 6–18 | $0.0467(61)$ | — | $0.0471(41)$ | $0.0434(21)$ | — | — |
+
+*(Compare Morf et al. 2002 $\kappa=0$: $\Delta_{1/3} = 0.1012, \Delta_{2/5} = 0.0500$; Gattu 2025 Eq. (35) $\Delta_{1/3}(\kappa) = 0.0364 + 0.0665 e^{-0.144\kappa} = 0.1029, 0.0974, 0.0940, 0.0899, 0.0862, 0.0738$ at $\kappa=0, 0.6, 1.0, 1.5, 2.0, 4.0$. Density-rescaled extrapolations `gap_resc_inf` are in [gaps_summary.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/gaps_summary.csv) and finite-$N$ rows in [gaps_13_25.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/gaps_13_25.csv).)*
+
+#### Table 9. Excited-State Phase Ablation (`nu=1/3, N=6, 2Q=15, L=6` exciton vs `L=0` GS, [excited_phase_ablation.csv](file:///home/tobias/Projects/FQHE/runs/sp-solver/excited_phase_ablation.csv))
+
+| $\kappa$ | $\Delta\Phi_{\mathrm{gs}}^{\mathrm{cv}}$ | $\Delta\Phi_{\mathrm{exc}}^{\mathrm{cv}}$ | $\Delta_c^{\mathrm{static}}(N=6)$ | $\Delta_c^{\mathrm{AP}}(N=6)$ | Gattu 2025 Eq. (35) ($N\to\infty$) |
+|---:|---:|---:|---:|---:|---:|
+| 1.0 | $-2.0\times 10^{-6}$ | $-4.2\times 10^{-5}$ | $0.11388(88)$ | $0.11147(79)$ | 0.09398 |
+| 2.0 | $-2.5\times 10^{-6}$ | $-3.6\times 10^{-5}$ | $0.10268(74)$ | $0.10460(93)$ | 0.08626 |
+| 4.0 | $-5.2\times 10^{-6}$ | $-6.2\times 10^{-5}$ | $0.08741(93)$ | $0.08641(80)$ | 0.07378 |
+| 8.0 | $-0.7\times 10^{-6}$ | $-7.3\times 10^{-5}$ | $0.06902(71)$ | $0.07056(59)$ | 0.05741 |
+
+*Smooth 3-body chiral phase lowering is $12$–$100\times$ larger on the $L=6$ exciton than on the $L=0$ ground state, yet stays $< 8\times 10^{-5}\,E_C$ even at $\kappa=8$ (so any larger static-phase gap error at strong $\kappa$ must arise from vortex/nodal motion, not smooth chiral phase alone). Note `±0.002` ($\sim 2.3\sigma$) run-to-run scatter between `static` and `AP` at `nsteps=1200` suggests mild autocorrelation SE underestimation (`nblocks=32`).*
 
 ---
 
@@ -255,7 +360,7 @@ Selected entries (pure all-electron DMC cost at $\kappa=1.0, \mathtt{dt\_diff}=0
 3. **Reverse-flux Jain fractions $\nu = 2/3, 3/5$ ($\Phi_{-n} = \Phi_n^*$):** require negative-$q$ reverse-flux Jain–Kamilla projection (Davenport & Simon 2012, `refs/davenport-2012-negative-field-1203.0004`); not yet coded in `wavefunctions.jl` (only forward sequence $p/(2p+1)$ up to $p=4$ is implemented).
 4. **Statistical error scaling of gaps at high-order fractions ($\nu = 3/7, 4/9$):** total energy variance grows linearly in $N$, so independent-run gap error $\sigma(\Delta_c) \propto \sqrt{N/M}$ demands large sample counts when $\Delta_c \lesssim 0.03\,E_C$ (same challenge noted in Zhao et al. 2022, SM Sec. S3.C).
 5. **Backflow kinetic energy uses covariant finite differences** ($O(N)$ re-evaluations per walker step), making `optimize_backflow_sr!` practical only for $N \lesssim 10$ on CPU unless analytical backflow Hessians are added.
-6. **Part B thermodynamic sweep status:** queued as `sp-solver-physics` (`bin/heavy`); will be updated here once complete.
+6. **$\kappa = 0.5$ two-body sign discrepancy (unverified fix):** In `exact_2body_llm.csv` row 7 (`2Q=6, m=3, κ=0.5`), `E_FPDMC = 0.362697(749)` gives shift `+0.000451` vs exact `-0.001367` ($z=+2.43$) due to unscaled SR step size prior to adding `eff_max = min(max_step, 0.08 * max(kappa, 0.05))` in `optimizer.jl`; re-run pending (see HANDOFF §1, §3).
 
 ---
 

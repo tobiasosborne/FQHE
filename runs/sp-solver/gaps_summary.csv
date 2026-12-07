@@ -1,0 +1,42 @@
+# Thermodynamic limit (N -> inf) linear 1/N WLS extrapolations of charge and neutral gaps (unrescaled and density-rescaled)
+# code: src/sp-solver/run_physics.jl | commit: 25a95c5 | date: 2026-12-07T11:46:35 | threads: 6
+# gaas.toml: m*=0.067 m_e, eps_r=12.35, g*=-0.44 => kappa=2.6302/sqrt(B[T]), alpha_Z=0.005604*sqrt(B[T])
+# units: energies in E_C = e^2/(4 pi eps eps_0 l_B); lengths in l_B; LLL zero-point energy N/(2 kappa) subtracted.
+# bg: matched_subband = -N^2 Vbar(R)/2 (identical to -N^2/(2R) for PureCoulomb), R = sqrt(Q) l_B.
+nu,gap_type,estimator,interaction,kappa,N_list,gap_inf,se_inf,chi2_dof,gap_resc_inf,se_resc_inf,chi2_resc_dof
+1/3,charge_SP,exciton_Lmax,pure_coulomb_w0,0.000,6;8;12;16;20,0.10462,0.00347,1.804,0.10544,0.00321,1.686
+1/3,charge_SP,exciton_Lmax,pure_coulomb_w0,0.600,6;8;12;16;20,0.09625,0.00232,2.718,0.09714,0.00204,2.295
+1/3,charge_SP,exciton_Lmax,pure_coulomb_w0,1.000,6;8;12;16;20,0.08880,0.00382,8.009,0.08974,0.00343,7.047
+1/3,charge_SP,exciton_Lmax,pure_coulomb_w0,1.500,6;8;12;16;20,0.08942,0.00165,1.538,0.09012,0.00153,1.437
+1/3,charge_SP,exciton_Lmax,pure_coulomb_w0,2.000,6;8;12;16;20,0.08046,0.00343,6.987,0.08128,0.00314,6.387
+1/3,charge_SP,exciton_Lmax,pure_coulomb_w0,4.000,6;8;12;16;20,0.07038,0.00299,7.612,0.07103,0.00273,6.884
+1/3,charge_SP,exciton_Lmax,zds_lambda=1.5,0.000,6;10;16;20,0.07161,0.00160,0.726,0.07188,0.00153,0.666
+1/3,charge_SP,exciton_Lmax,zds_lambda=1.5,1.000,6;10;16;20,0.06325,0.00075,0.737,0.06374,0.00072,0.534
+1/3,charge_SP,exciton_Lmax,zds_lambda=1.5,1.500,6;10;16;20,0.06229,0.00185,6.915,0.06276,0.00185,7.498
+1/3,charge_SP,exciton_Lmax,zds_lambda=1.5,2.000,6;10;16;20,0.06072,0.00086,0.485,0.06122,0.00082,0.435
+1/3,charge_SP,exciton_Lmax,isw_w=3.0,0.000,6;10;16;20,0.09473,0.00245,1.092,0.09531,0.00225,0.984
+1/3,charge_SP,exciton_Lmax,isw_w=3.0,1.000,6;10;16;20,0.08182,0.00209,2.996,0.08269,0.00219,3.594
+1/3,charge_SP,exciton_Lmax,isw_w=3.0,1.500,6;10;16;20,0.07973,0.00137,1.522,0.08043,0.00147,1.883
+1/3,charge_SP,isolated_defects,pure_coulomb_w0,0.000,6;8;12;16,0.09986,0.00539,1.048,0.09981,0.00508,1.034
+1/3,charge_SP,isolated_defects,pure_coulomb_w0,1.000,6;8;12;16,0.09636,0.00291,0.270,0.09594,0.00276,0.248
+1/3,charge_SP,isolated_defects,pure_coulomb_w0,1.500,6;8;12;16,0.08560,0.00335,1.741,0.08552,0.00322,1.772
+1/3,charge_SR,exciton_sr,pure_coulomb_w0,0.000,6;10;16;20,0.08416,0.00311,1.359,0.08414,0.00298,1.358
+1/3,charge_SR,exciton_sr,pure_coulomb_w0,1.000,6;10;16;20,0.07150,0.00180,1.551,0.07182,0.00177,1.622
+1/3,charge_SR,exciton_sr,pure_coulomb_w0,1.500,6;10;16;20,0.07071,0.00231,2.646,0.07096,0.00225,2.732
+1/3,charge_SR,exciton_sr,pure_coulomb_w0,2.000,6;10;16;20,0.06901,0.00356,5.883,0.06927,0.00343,5.963
+1/3,charge_SR,exciton_sr,zds_lambda=1.5,0.000,6;10;16;20,0.06198,0.00185,1.280,0.06189,0.00177,1.271
+1/3,charge_SR,exciton_sr,zds_lambda=1.5,1.000,6;10;16;20,0.05491,0.00085,0.674,0.05500,0.00082,0.666
+1/3,charge_SR,exciton_sr,zds_lambda=1.5,1.500,6;10;16;20,0.05349,0.00106,1.640,0.05370,0.00106,1.781
+1/3,charge_SR,exciton_sr,zds_lambda=1.5,2.000,6;10;16;20,0.05358,0.00084,0.707,0.05366,0.00081,0.739
+1/3,neutral_roton,exciton_Lrot,pure_coulomb_w0,0.000,6;8;10;12,0.05669,0.00540,1.092,0.05840,0.00511,1.106
+1/3,neutral_roton,exciton_Lrot,pure_coulomb_w0,1.000,6;8;10;12,0.05387,0.00580,5.132,0.05500,0.00557,5.384
+1/3,neutral_roton,exciton_Lrot,pure_coulomb_w0,1.500,6;8;10;12,0.05455,0.00540,6.884,0.05526,0.00512,7.000
+1/3,neutral_roton,exciton_Lrot,isw_w=3.0,0.000,6;8;10;12,0.04820,0.00499,1.398,0.04955,0.00473,1.422
+1/3,neutral_roton,exciton_Lrot,isw_w=3.0,1.000,6;8;10;12,0.04611,0.00398,4.588,0.04690,0.00381,4.716
+1/3,neutral_roton,exciton_Lrot,isw_w=3.0,1.500,6;8;10;12,0.04555,0.00725,9.565,0.04617,0.00680,9.564
+2/5,charge_SP,exciton_Lmax,pure_coulomb_w0,0.000,6;10;14;18,0.05569,0.00831,1.628,0.05776,0.00803,1.774
+2/5,charge_SP,exciton_Lmax,pure_coulomb_w0,1.000,6;10;14;18,0.05468,0.00309,0.145,0.05649,0.00286,0.068
+2/5,charge_SP,exciton_Lmax,pure_coulomb_w0,1.500,6;10;14;18,0.04883,0.00281,0.326,0.05079,0.00260,0.479
+2/5,charge_SP,exciton_Lmax,isw_w=3.0,0.000,6;10;14;18,0.04669,0.00611,1.482,0.04843,0.00596,1.642
+2/5,charge_SP,exciton_Lmax,isw_w=3.0,1.000,6;10;14;18,0.04709,0.00409,3.300,0.04861,0.00398,3.639
+2/5,charge_SP,exciton_Lmax,isw_w=3.0,1.500,6;10;14;18,0.04340,0.00208,0.606,0.04500,0.00193,0.649
