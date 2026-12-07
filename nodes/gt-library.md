@@ -6,7 +6,7 @@ Build an indexed literature library spanning all eleven project topics, with law
 
 ## What was built
 
-- `refs/README.md`: 169 bibliography rows, with a topic key and provenance field.
+- `refs/README.md`: 164 bibliography rows (after the orchestrator's correction; 169 before), with a topic key and provenance field.
 - `refs/<source>/`: 144 folders present on disk; all 144 have an index row, including alternate/duplicate folders.
 - `scratch/gt-library/`: arXiv query/download scripts and metadata manifests.
 
@@ -45,3 +45,26 @@ The 22 papers downloaded directly for this node are the arXiv records listed in 
 - Metadata audit: `scratch/review-gt-library/crossref.json` contains the round-1 Crossref DOI records and `scratch/review-gt-library/arxiv_res.json` the arXiv query results. The DOI-title check was run over these records and the final rows were reconciled against the saved DOI records. arXiv metadata was checked against the supplied results; exact row counts below are computed from the current index.
 - Final index counts: 169 rows, 144 distinct folders indexed and 144 folders on disk, 93 rows carrying an arXiv identifier, 40 rows without a DOI, 23 marked unavailable locally, and 2 metadata/webpage-only rows. Duplicate citations across folders explain why row-level counts exceed distinct-source counts.
 - Unresolved: several legacy no-DOI scan records still need title-page/manual bibliographic cleanup; the Crossref cache does not provide complete author initials for all records, and the available local evidence cannot establish acquisition/licensing provenance. The Hu paper remains unavailable; the Ioffe pages are web material rather than a paper. No claim is made that every old scan is a full-text copy.
+
+
+## Advisor ruling and orchestrator corrections after round 2 (2026-12-07)
+
+Round 2 (Sonnet 5.5) rejected the revised index for errors the revision introduced, while verifying all 138 DOIs
+against Crossref and finding the local copies sound. **Advisor ruling:** the index is a finding aid, not a source;
+CLAUDE.md rule 6 already requires reading the local copy before citing. The orchestrator corrected the listed
+entries mechanically (script `scratch/orchestrator/fix_refs.py`; the pre-fix index is kept as
+`scratch/orchestrator/refs-README-before-fix.md`, untracked) and the node is `accepted (restated by advisor)`; no further review.
+
+- A line at the top of `refs/README.md` states that the index is a finding aid and that a citation must be checked against the local copy.
+- Duplicate-folder rows now carry the citation of the paper actually in the folder (read from its first page):
+  `jain-1996-study-cf-beyond-few-cond-mat-9607147` and `kamilla-1997-beyond-few-cond-mat-9607147` (Jain & Kamilla, “Study of composite fermions: Beyond few particle systems”, cond-mat/9607147; the link to PRB 55, R4895 is marked UNCONFIRMED),
+  `kamilla-1997-excitons-cf-cond-mat-9604023` (Kamilla, Wu & Jain, “Excitons of Composite Fermions”, cond-mat/9604023),
+  `wan-2005-mobility-gap-thickness` (Wan et al. 2005, same paper as `wan-2005-mobility-gap-cond-mat-0505530`).
+  The contradictory second Pan row (2005 citation) is deleted; the Pan arXiv id is `cond-mat/0303429`.
+- Morf–Halperin (PRB 33, 2221), Zhang–Das Sarma (PRB 33, 2903), Kalmeyer–Zhang (PRB 46, 9889) and TKNN (PRL 49, 405) each had a row denying the local copy and a second garbled row; each pair is merged into the full-citation row pointing to its folder.
+- Provenance set to “unknown (no arXiv source archive in folder)” for adachi-1985, codata-2018, vurgaftman-2001, yu-cardona-2010, dx-tutorial-2016, tutuc-2002, snelling-1991 (Yugova 2007).
+- Raw MathML/HTML stripped from 11+ titles (wrapped rows rejoined); table header separators fixed (every row now has 6 cells).
+- Nits: CODATA authors (Tiesinga, Mohr, Newell, Taylor); “pdftotext” removed for sammon-2018-mobility and simon-1993-response; Hussain row says it lists the paper; use-text of Haldane–Rezayi 1985 and Balram 2015 corrected.
+- **Counts recomputed from whole rows:** 164 rows; 144 folders indexed; 100 rows with an arXiv id; 31 without a DOI; 20 marked “not available locally”; 2 metadata/webpage-only.
+- **Not done** (stated plainly): 27 rows still have “publication details unresolved” and several OCR-debris titles remain (Laughlin 1981, Avron 1983, Kohn 1961, Haldane 1985, Girvin, Efros); Bonesteel year (1994 preprint vs PRB 51, 1995), Bhatt–Ippoliti and Gattu volume/pages; misleading folder names `dx-tutorial-2016-defects` and `snelling-1991-qw-gfactor` (kept, since other nodes cite paths; the rows say what they hold).
+  The folder `refs/willett-1987-even-denominator` was created by the gt-iconic worker after this correction and is not yet indexed.
