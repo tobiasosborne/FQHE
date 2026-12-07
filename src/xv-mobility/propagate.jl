@@ -128,8 +128,11 @@ function propagate(g::Grid, mat::Material, Ur::Matrix{Float64}, k0idx, tsample, 
 end
 
 """Exact second-order (time-dependent Born) predictions on the same grid configuration:
-returns (S_surv(t), S_mom(t)) with -ln|a|² ≈ S_surv, 1 - p ≈ S_mom."""
-function second_order(g::Grid, mat::Material, Uq, k0idx, ts)
+returns (S_surv(t), S_mom(t)) with -ln|a|² ≈ S_surv, 1 - p ≈ S_mom.
+With `ratio = θ -> |f_exact(θ)|²/|f_Born(θ)|²` (all scatterers at one depth) each |U_q|² is replaced by
+the single-site exact |T|² on the same structure factor: the same-configuration prediction of route (b)
+(single scattering by the exact one-ion T matrix, first order in density)."""
+function second_order(g::Grid, mat::Material, Uq, k0idx, ts; ratio = nothing)
     N = g.N; ħ = mat.hbar; A = g.L^2
     i0, j0 = k0idx
     k0 = (g.kx[i0], g.kx[j0]); k0n2 = k0[1]^2 + k0[2]^2
@@ -140,6 +143,9 @@ function second_order(g::Grid, mat::Material, Uq, k0idx, ts)
         M2 = abs2(Uq[qi, qj]) / A^2
         M2 == 0 && continue
         kx, ky = g.kx[i], g.kx[j]
+        if ratio !== nothing     # on-shell exact/Born |f(θ)|² ratio of one scatterer type (single depth)
+            M2 *= ratio(atan(k0[1] * ky - k0[2] * kx, k0[1] * kx + k0[2] * ky))
+        end
         Δω = mat.h2m * (kx^2 + ky^2 - k0n2) / ħ
         proj = ((kx - k0[1]) * k0[1] + (ky - k0[2]) * k0[2]) / k0n2
         for (n, t) in enumerate(ts)

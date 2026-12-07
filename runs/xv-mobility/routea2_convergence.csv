@@ -1,0 +1,8 @@
+# route (a) round 2 grid/time-step convergence at z = 0, n_i = 2e9 cm^-2, L = 3 um, seed 21, phi0 = 0.3 (the round-1 configuration law), from series2/dtscan512_* and the round-1 N=1024 series. Ratios of fitted slopes to the same-config second order.
+source,N,dx_nm,dt_ps,win,t_x_over_2,t_T_over_2,q_x_over_2,q_T_over_2
+series2/dtscan512_z0.0_n2.00e+09_N512_L3000_dt0.0025_T15_s21_phi0.300_Z+1.csv,512,5.859,0.0025,3-15,0.8549,0.7570,0.8180,0.7752
+series2/dtscan512_z0.0_n2.00e+09_N512_L3000_dt0.0025_T15_s21_phi0.300_Z+1.csv,512,5.859,0.0025,5-10,0.8744,0.7569,0.8519,0.7751
+series2/dtscan512_z0.0_n2.00e+09_N512_L3000_dt0.005_T15_s21_phi0.300_Z+1.csv,512,5.859,0.005,3-15,0.8539,0.7570,0.8175,0.7752
+series2/dtscan512_z0.0_n2.00e+09_N512_L3000_dt0.005_T15_s21_phi0.300_Z+1.csv,512,5.859,0.005,5-10,0.8734,0.7569,0.8514,0.7751
+series/impurity_imp_z0.0_N1024_L3000_dt0.0025_s21_lam1.0_phi0.3.csv,1024,2.930,0.0025,3-15,0.8559,,0.8148,
+series/impurity_imp_z0.0_N1024_L3000_dt0.0025_s21_lam1.0_phi0.3.csv,1024,2.930,0.0025,5-10,0.8741,,0.8468,

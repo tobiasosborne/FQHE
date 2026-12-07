@@ -42,6 +42,19 @@ function true_kkt(ef, ν::AbstractMatrix, V, Lx, Ly, ffb)
     end
 end
 
+# 256-bit KKT violation AT A GIVEN MULTIPLIER λ: max_i dist(λ − u_i, [lo_i, hi_i]), u = Kν + V (exact Hartree)
+function kkt_at_λ(ef, ν::AbstractMatrix, V, λ::Float64, Lx, Ly, ffb)
+    setprecision(256) do
+        u = bigK(ν, Lx, Ly, ffb) .+ big.(V)
+        m = big(0)
+        for i in eachindex(ν)
+            lo, hi = bigsub(ef, ν[i]); w = big(λ) - u[i]
+            m = max(m, lo - w, w - hi)
+        end
+        Float64(m)
+    end
+end
+
 @testset "dis-screening" begin
 
 @testset "energy function: table, jumps, primitive" begin
@@ -556,6 +569,250 @@ end
     @test rT.converged && rT.residual < 1e-6
     println("  7.6 mK (kT/E_C = $(round(kT, sigdigits=3))): max slope $(round(maximum(DS.slope(efT, k) for k in 1:DS.nseg(efT)), sigdigits=3)), ",
             "converged in $(rT.iterations) its, D = $(rT.dist_bound), KKT bound $(rT.residual) E_C")
+end
+
+
+@testset "round-1 review of dis-screening-2, major 1: KKT bound is never 0 or NaN below the true violation" begin
+    g2 = Grid(2, 1, 2π, 1.0)
+    ff1(W) = q -> q * big(W)
+    # (a) flat subdifferential: the proximal intercept t·μ and τ/t round; the reviewer's zero-bound case
+    # (W = 0.3, μ = 0.7: exact uniform filling, λ = 0.7000000000000001, true violation 1.1e-16) and a sweep
+    nfail = 0; ncase = 0; nrounded = 0
+    for W in (0.03, 0.07, 0.3, 0.7, 1.3, 3.0, 7.0, 13.0, 31.0), μ in (0.07, 0.3, 0.7, 0.9, 1.1, 1.3, 3.0, 11.0, 93.0, 997.0)
+        ef = EnergyFunction([-1.0, 1.0], [μ, μ]; label="SYNTHETIC flat")
+        r = solve_screening(g2, zeros(2, 1), ef, 0.0; formfactor=q -> q * W, ν0=zeros(2, 1), maxiter=1)
+        viol = kkt_at_λ(ef, r.ν, zeros(2, 1), r.λ, 2π, 1.0, ff1(W))
+        ncase += 1; viol > 0 && (nrounded += 1)
+        @test isfinite(r.residual) && r.residual >= viol
+        r.residual >= viol || (nfail += 1)
+    end
+    println("  flat μ sweep: $ncase cases, $nrounded with a nonzero true violation at the returned λ (rounding of t·μ, τ/t), $nfail bound failures")
+    @test nrounded > 0 && nfail == 0
+    ef = EnergyFunction([-1.0, 1.0], [0.7, 0.7]; label="SYNTHETIC flat")
+    r = solve_screening(g2, zeros(2, 1), ef, 0.0; formfactor=q -> 0.3q, ν0=zeros(2, 1), maxiter=1)
+    @test r.λ == 0.7000000000000001 && r.residual >= 1.1102230246251565e-16 && r.converged
+    # (b) the reviewer's second case: the linear prox used to compute ν₁ = 1.5983113365376924, just OUTSIDE the box
+    lo = 0.45488342472771853; hi = 1.5983113365376922
+    efb = EnergyFunction([lo, hi], [-21.92750791752157, 23.73887048217369]; label="SYNTHETIC box")
+    W = 1.7084908587057073
+    V = reshape([-26.46957079001404, 21.150343744597517], :, 1)
+    mean0 = 1.0265973806327053
+    rb = solve_screening(g2, V, efb, mean0; formfactor=q -> q * W, ν0=fill(mean0, 2, 1), maxiter=1)
+    @test all(lo .<= vec(rb.ν) .<= hi) && isfinite(rb.residual) && isfinite(rb.dist_bound)
+    @test !(rb.converged && !isfinite(rb.residual))
+    @test kkt_at_λ(efb, rb.ν, V, rb.λ, 2π, 1.0, ff1(W)) <= rb.residual
+    # every computed prox output stays inside its segment (clamp), also just inside each threshold
+    rng = MersenneTwister(118); nout = 0; ninside = 0
+    for j in 1:20000
+        l = randn(rng); h = l + 0.1 + 3rand(rng)
+        ml, mr = sort(randn(rng, 2) .* 11)
+        efr = EnergyFunction([l, h], [ml, mr])
+        tt = exp(8rand(rng) - 4)
+        P = DS.ProxTable(efr, tt, 0.0)
+        o1 = DS.prox1(P, nextfloat(P.B[1]))[1]; o2 = DS.prox1(P, prevfloat(P.B[2]))[1]
+        ninside += (l <= o1 <= h && l <= o2 <= h)
+        nout += 1
+    end
+    @test ninside == nout == 20000
+    # (c) random fuzz: tables with flat, ramped, steep and cusped branches; bound ≥ 256-bit violation at the returned λ
+    rng = MersenneTwister(2024); gs = Grid(3, 2, 5.0, 4.0); nbad = 0; ncase = 0; worst = 0.0
+    for trial in 1:60
+        nk = rand(rng, 3:5)
+        νs = sort(rand(rng, nk)) .* 2 .+ 0.0; νs = νs .+ 0.05 .* (0:nk-1)             # strictly increasing
+        μ = 0.0; rowsν = Float64[]; rowsμ = Float64[]
+        for k in 1:nk
+            if k > 1
+                slope = rand(rng) < 0.3 ? 0.0 : (rand(rng) < 0.2 ? 10.0^rand(rng, 3:7) : 4rand(rng))
+                μ += slope * (νs[k] - νs[k-1])
+            end
+            if k > 1 && k < nk && rand(rng) < 0.5
+                J = 0.01 + rand(rng); push!(rowsν, νs[k], νs[k]); push!(rowsμ, μ, μ + J); μ += J
+            else
+                push!(rowsν, νs[k]); push!(rowsμ, μ)
+            end
+        end
+        rowsμ .+= 20(rand(rng) - 0.5)
+        efr = EnergyFunction(rowsν, rowsμ; label="SYNTHETIC fuzz")
+        Wf = 0.1 + 5rand(rng)
+        Vf = 0.8 .* randn(rng, 3, 2)
+        ν̄ = νs[1] + (νs[end] - νs[1]) * (0.1 + 0.8rand(rng))
+        rr = try
+            solve_screening(gs, Vf, efr, ν̄; formfactor=q -> q * Wf, tol=1e-9, maxiter=300)
+        catch err
+            err isa ErrorException && startswith(err.msg, "outside the declared domain") ? nothing : rethrow()
+        end
+        rr === nothing && continue
+        v = kkt_at_λ(efr, rr.ν, Vf, rr.λ, 5.0, 4.0, ff1(Wf))
+        ncase += 1; worst = max(worst, v / max(rr.residual, 1e-300))
+        isfinite(rr.residual) && v <= rr.residual || (nbad += 1)
+        @test !(rr.converged && !isfinite(rr.residual))
+    end
+    println("  fuzz: $ncase solves, bound failures $nbad, largest violation/bound ratio $(round(worst, sigdigits=3))")
+    @test ncase >= 40 && nbad == 0
+    # the NaN guard: a bound is never NaN and `converged` needs finite bounds
+    @test DS.kkt_violation(efb, NaN, 0.0, 0.0, 0.0, 0.0) == Inf
+end
+
+@testset "round-1 review of dis-screening-2, major 2: gradual underflow and overflow" begin
+    g2 = Grid(2, 1, 2π, 1.0)
+    flat = EnergyFunction([-1.0, 1.0], [0.0, 0.0]; label="SYNTHETIC flat")
+    vv(a) = reshape([-a, a], 2, 1)
+    # the reviewer's reproducers: V = (−a, a) with a subnormal-producing amplitude, W = 8192 (and W = 1)
+    for (W, a) in ((1.0, nextfloat(0.0)), (8192.0, nextfloat(0.0)), (8192.0, nextfloat(0.0) * 2048),
+                   (8192.0, nextfloat(floatmin(Float64))), (8192.0, floatmin(Float64)), (8192.0, 1e-300), (3.0, 1e-310))
+        V = vv(a)
+        r = solve_screening(g2, V, flat, 0.0; formfactor=q -> q * W, ν0=zeros(2, 1), maxiter=1)
+        exact = -big.(V) ./ big(W)
+        err = Float64(sqrt(sum(abs2, big.(vec(r.ν)) .- vec(exact))))
+        viol = kkt_at_λ(flat, r.ν, V, r.λ, 2π, 1.0, q -> q * big(W))
+        @test err <= r.dist_bound && r.dist_bound > 0
+        @test viol <= r.residual && r.residual > 0
+    end
+    # a tiny but normal V and a subnormal solution amplitude, many cells (scaled norms and floors together)
+    g4 = Grid(4, 4, 2π, 2π)
+    V4 = [(-1.0)^(i + j) * 1e-310 for i in 1:4, j in 1:4]
+    r4 = solve_screening(g4, V4, flat, 0.0; formfactor=q -> 3q, ν0=zeros(4, 4), maxiter=1)
+    @test r4.dist_bound > 0 && isfinite(r4.residual) && r4.residual > 0
+    # candidate fillings of ±floatmax (overflow of FFT / prox arithmetic) are refused, not mis-certified
+    for x in (fill(floatmax(Float64), 2, 1), vv(floatmax(Float64)), fill(-floatmax(Float64), 2, 1), vv(2e3))
+        @test isdomain(() -> certify_point(g2, zeros(2, 1), flat, 0.0, x))
+        @test isdomain(() -> solve_screening(g2, zeros(2, 1), flat, 0.0; ν0=x, maxiter=1))
+    end
+    @test isdomain(() -> certify_point(g2, zeros(2, 1), flat, 0.0, fill(NaN, 2, 1)))
+    @test isdomain(() -> certify_point(g2, zeros(2, 1), flat, 0.0, zeros(3, 1)))
+    # a legitimate candidate at the edge of the accepted magnitude still certifies with finite bounds
+    c = certify_point(g2, zeros(2, 1), flat, 0.0, vv(DOMAIN.x_abs))
+    @test isfinite(c.dist_out) && isfinite(c.kkt_bound)
+    # and a tiny candidate: bound ≥ true distance to the exact solution (ν = −V/W)
+    a = nextfloat(0.0) * 4096; V = vv(a); W = 8192.0
+    cp = certify_point(g2, V, flat, 0.0, vv(a / 3 / W); formfactor=q -> q * W)
+    ex = -big.(V) ./ big(W)
+    @test Float64(sqrt(sum(abs2, big.(vec(vv(a / 3 / W))) .- vec(ex)))) <= cp.dist_in
+end
+
+@testset "round-1 review of dis-screening-2, major 3: H4 coverage of the cl-gaps tables (4 µm tile, 64²–256²)" begin
+    root = joinpath(@__DIR__, "..", "..")
+    mat = DS.load_materials(joinpath(root, "data", "materials", "gaas.toml"))
+    gdir = joinpath(root, "runs", "cl-gaps", "T-A")
+    nsteps_ok = 0; nfull_refused = 0; nsteps = 0; nfull = 0
+    Wmins = Dict{Tuple{Float64,Int},Float64}()
+    for f in sort(filter(p -> startswith(basename(p), "mu_B") && endswith(p, ".csv"), readdir(gdir; join=true)))
+        e, m = load_energy_function(f)
+        B = m["B_T"]; sc = DS.scales(mat, B); width = 49.0 / sc.ℓ_nm
+        c = weak_convexity(e)
+        steps = occursin("steps", basename(f))
+        for n in (64, 128, 256)
+            Wmin = get!(Wmins, (B, n)) do
+                L = 4000 / sc.ℓ_nm; q = maximum(DS.qgrid(Grid(n, n, L, L)))
+                # form factor of the 49 nm square well, by quadrature; W(q) = F(q)/q decreases in q, so W_min sits at q_max
+                first(quadgk(x -> exp(-q * width * x) * 2 * ((1 - x) * (1 + 0.5cos(2π * x)) + 0.75 / π * sin(2π * x)), 0.0, 1.0; rtol=1e-10)) / q
+            end
+            if steps
+                nsteps += 1; c < Wmin && (nsteps_ok += 1)
+            else
+                nfull += 1; c >= Wmin && (nfull_refused += 1)
+            end
+        end
+    end
+    println("  H4 on the 4 µm tile at 64², 128², 256²: steps tables accepted $nsteps_ok / $nsteps, full (central/plus/minus) tables refused $nfull_refused / $nfull")
+    @test nsteps == 3 * 39 && nsteps_ok == nsteps
+    @test nfull == 3 * 39 && nfull_refused == nfull
+    # the full central table IS accepted on a grid coarse enough for H4 (cl-gaps: h ≳ 35–40 ℓ_B) and refused below it
+    sc = DS.scales(mat, 8.0); width = 49.0 / sc.ℓ_nm
+    ffw(q) = first(quadgk(x -> exp(-q * width * x) * 2 * ((1 - x) * (1 + 0.5cos(2π * x)) + 0.75 / π * sin(2π * x)), 0.0, 1.0; rtol=1e-10))
+    ec, mc = load_energy_function(joinpath(gdir, "mu_B8.00T_central.csv"))
+    hmin = 35.21                                               # cl-gaps: H4 grid spacing for this table at 8 T (≈ 35 ℓ_B)
+    for (fac, ok) in ((1.08, true), (0.92, false))
+        n = 8; h = fac * hmin
+        r = refusal(() -> solve_screening(Grid(n, n, n * h, n * h), zeros(n, n), ec, mc["nu_bar"]; formfactor=ffw, tol=1e-6, maxiter=2000))
+        @test (r === nothing) == ok
+        ok || @test occursin("H4 fails", something(r, ""))
+    end
+end
+
+@testset "round-1 review of dis-screening-2, major 4: strict loader and inner constructor" begin
+    dir = mktempdir()
+    ef = add_jump(ef_from_dos_boxes([0.0, 1.0], [0.2, 0.2], [1.0, 1.0]; label="SYNTHETIC two boxes"), 1 / 3, 0.05)
+    path = joinpath(dir, "ef.csv")
+    write_energy_function(path, ef; kT_EC=0.0, source="test", extra=Dict{String,Any}("B_T" => 5.0))
+    good = read(path, String)
+    mk(name, text) = (f = joinpath(dir, name); write(f, text); f)
+    @test load_energy_function(mk("good.csv", good))[2]["B_T"] == 5.0
+    steps5 = joinpath(@__DIR__, "..", "..", "runs", "cl-gaps", "T-A", "mu_B5.00T_steps.csv")
+    real = read(steps5, String)
+    bad = Dict(
+        "bare word (the reviewer's mutation)" => replace(real, "# quantity = \"mu\"" => "# quantity = mu"),
+        "unquoted source" => replace(real, "# source = \"" => "# source = "),
+        "malformed TOML array" => replace(good, "# B_T = 5.0" => "# B_T = [1, 2"),
+        "metadata after the last row" => replace(real, "# kT_EC = 0.0" => "# kT_EC = \"cold\"") * "\n# kT_EC = 0.0\n",
+        "metadata after the header line" => replace(good, "nu,mu\n" => "nu,mu\n# B_T = 7.0\n"),
+        "metadata between rows" => replace(good, "\n0.0," => "\n# B_T = 7.0\n0.0,"; count=1),
+        "duplicate key before the header" => replace(good, "# B_T = 5.0\n" => "# B_T = 5.0\n# B_T = 5.0\n"),
+        "duplicate key, different value" => replace(good, "# B_T = 5.0\n" => "# B_T = 5.0\n# kT_EC = 0.0\n"),
+    )
+    for (name, text) in bad
+        @test occursin("# ", text)
+        @test_throws ErrorException load_energy_function(mk("bad.csv", text))
+    end
+    # the reviewer's accepted mutation is the one that must now fail with a TOML message
+    msg = refusal(() -> load_energy_function(mk("b1.csv", replace(real, "# quantity = \"mu\"" => "# quantity = mu"))))
+    @test msg !== nothing && occursin("not valid TOML", msg)
+    msg = refusal(() -> load_energy_function(mk("b2.csv", replace(good, "# B_T = 5.0\n" => "# B_T = 5.0\n# B_T = 5.0\n"))))
+    @test msg !== nothing && occursin("duplicate", msg)
+    # plain comments (no key = value) may appear anywhere; non-strict mode stays lenient
+    @test load_energy_function(mk("c1.csv", replace(good, "nu,mu\n" => "# a plain comment\nnu,mu\n")))[1].ν == ef.ν
+    nsl = mk("nsl.csv", "# quantity = mu\n# quantity = mu\nnu,mu\n0,0\n1,1\n")
+    @test load_energy_function(nsl; strict=false)[2]["quantity"] == "mu"
+    # the INNER constructor enforces the invariants for every construction path (no tolerance)
+    @test_throws ErrorException EnergyFunction([0.0, 0.5, 1.0], [-Inf, 0.0, 0.0], [0.0, -2.0^-55, Inf], "raw constructor")
+    @test_throws ErrorException EnergyFunction([0.0, 0.5, 1.0], [-Inf, 1.0, 0.0], [0.0, 0.0, Inf], "raw constructor")
+    @test_throws ErrorException EnergyFunction([0.0, 0.5, 1.0], [0.0, 0.0, 0.0], [0.0, 0.0, Inf], "box end μL[1] finite")
+    @test_throws ErrorException EnergyFunction([0.0, 0.5, 1.0], [-Inf, 0.0, 0.0], [0.0, 0.0, 5.0], "box end μR[end] finite")
+    @test_throws ErrorException EnergyFunction([0.0, 0.5, 1.0], [-Inf, NaN, 0.0], [0.0, 0.0, Inf], "NaN")
+    @test_throws ErrorException EnergyFunction([0.0, 0.5, 1.0], [-Inf, 0.0, 0.0], [0.0, Inf, Inf], "infinite interior limit")
+    @test_throws ErrorException EnergyFunction([0.0, 1.0, 0.5], [-Inf, 0.0, 0.0], [0.0, 0.0, Inf], "unsorted")
+    @test_throws ErrorException EnergyFunction([0.0, 0.5], [-Inf, 0.0], [0.0, Inf, 1.0], "lengths")
+    okc = EnergyFunction([0.0, 0.5, 1.0], [-Inf, 0.0, 0.0], [0.0, 2.0^-55, Inf], "raw constructor, valid")
+    @test okc.μR[2] - okc.μL[2] == 2.0^-55
+    # the raw object cannot alias the caller's vectors
+    νv = [0.0, 1.0]; mL = [-Inf, 1.0]; mR = [0.0, Inf]
+    e2 = EnergyFunction(νv, mL, mR, "alias"); mR[1] = 5.0
+    @test e2.μR[1] == 0.0
+    # add_jump and the table constructor still build valid objects through the inner constructor
+    @test jumps(add_jump(okc, 0.75, 0.1))[end].jump ≈ 0.1
+end
+
+
+@testset "warm starts and the mean projection (th-spanning observation on d9849c0)" begin
+    # d9849c0: `prox_mean!` threw "no convergence" when the bracket reached adjacent floats with the mean
+    # error (1.7e-13 on 65536 cells, sequential-sum rounding) above its 1e-13 tolerance. Now the best τ is
+    # returned whenever the root is bracketed; it errors only if the root was never bracketed.
+    rng = MersenneTwister(5)
+    ef = add_jump(ef_from_dos_boxes([0.0, 0.5], [0.1, 0.1], [1.0, 1.0]; label="SYNTHETIC two levels"), 1 / 3, 0.05)
+    P = DS.ProxTable(ef, 0.01, 0.0)
+    N = 65536
+    y = 0.32 .+ 0.02 .* randn(rng, N)
+    for ν̄ in (0.30, 0.325, 0.34), comp in (false, true)
+        out = similar(y)
+        τ = DS.prox_mean!(out, P, y, ν̄, 0.0; tol=1e-300, compensated=comp)       # unattainably tight tolerance
+        @test abs(DS.nsum(out) / N - ν̄) < 1e-12 && all(isfinite, out) && isfinite(τ)
+    end
+    out = similar(y)
+    @test_throws ErrorException DS.prox_mean!(out, P, y, 5.0, 0.0)               # target outside the table range
+    # warm starts from a nearby solution (th-spanning: ν0 = previous solution + dν) converge to the cold solution
+    L = 64.0; n = 64; g = Grid(n, n, L, L)
+    V = donor_potential(g, DS.random_donors(MersenneTwister(1), g, 0.03), 5.0) .* 3.0
+    r0 = solve_screening(g, V, ef, 0.32; tol=1e-8)
+    @test r0.converged
+    nwarm = 0
+    for dν in (1e-4, 1e-3, 5e-3, -5e-3, 1e-2, -2e-2)
+        rw = solve_screening(g, V, ef, 0.32 + dν; tol=1e-8, ν0=r0.ν .+ dν)
+        rc = solve_screening(g, V, ef, 0.32 + dν; tol=1e-8)
+        @test rw.converged && rc.converged
+        @test sqrt(sum(abs2, rw.ν .- rc.ν)) <= rw.dist_bound + rc.dist_bound
+        nwarm += rw.converged
+    end
+    @test nwarm == 6
 end
 
 end

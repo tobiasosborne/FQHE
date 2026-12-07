@@ -117,7 +117,7 @@ function write_case(dir::AbstractString, g::Grid, r::ScreeningResult, meta::Dict
         "dist_bound_note" => "bound on the l2 norm over cells of nu - nu_exact (>= sup-norm error): exact-arithmetic contraction argument + first-order floating-point MODEL (not an interval bound), valid inside the declared domain (nodes/dis-screening.md)",
         "tol_nu" => r.tol,
         "kkt_bound" => r.residual,
-        "kkt_bound_note" => "MODELLED upper bound (first-order rounding model: proximal graph, y update, FFT) on the sup-norm KKT violation at this nu at multiplier lambda (coupled: Hartree updated; neutrality error separate: mean_nu_achieved); energy_unit",
+        "kkt_bound_note" => "MODELLED upper bound (evaluated directly at this nu and multiplier lambda: distance of lambda-psi-V to the subdifferential plus scalar-rounding, table-evaluation and FFT allowances) on the sup-norm KKT violation (coupled: Hartree updated; neutrality error separate: mean_nu_achieved); energy_unit",
         "kkt_update_diag" => r.residual_update,
         "kkt_update_diag_note" => "exact-arithmetic update identity max_i|e_i| WITHOUT rounding: a diagnostic, certifies nothing; energy_unit",
         "fixed_point_residual" => r.cert.fixed_point, "contraction_factor" => r.cert.kappa,

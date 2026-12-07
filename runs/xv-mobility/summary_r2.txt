@@ -1,0 +1,12 @@
+== csathy-711
+tf_att missing
+tf_rep missing
+rpa_att missing
+rpa_rep missing
+== chung-2021-n1.0
+tf_att missing
+tf_rep missing
+rpa_att missing
+rpa_rep missing
+== route (a) round 2 ensembles (ratios to the same-config second order; T = same-config single-site exact-T prediction)
+== route (a): slopes of -ln<p> and -ln<|a|^2> (ensemble-averaged correlators) vs ensemble-averaged predictions

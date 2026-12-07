@@ -14,7 +14,7 @@ println(io, "# Summary of runs/dis-screening/$case/stats.csv (SYNTHETIC energy f
         minimum(solves.iterations), maximum(solves.iterations))
 @printf(io, "- distance bound (ℓ2 over cells, filling; MODELLED: exact contraction argument + first-order floating-point model, valid inside the declared domain): max %.2e\n",
         maximum(solves.dist_bound_nu))
-@printf(io, "- KKT bound (sup, E_C; MODELLED upper bound including proximal-graph, y-update and FFT rounding): max %.2e\n",
+@printf(io, "- KKT bound (sup, E_C; MODELLED upper bound, evaluated directly at the returned filling and multiplier, with scalar-rounding, table-evaluation and FFT allowances): max %.2e\n",
         maximum(solves.kkt_bound_EC))
 @printf(io, "- diagnostics that certify nothing: exact-arithmetic update identity max %.2e E_C; fixed-field strict max %.2e E_C, local (δν=1e-12) max %.2e E_C\n\n",
         maximum(solves.kkt_update_diag_EC), maximum(solves.el_residual_strict_EC), maximum(solves.el_residual_local_EC))

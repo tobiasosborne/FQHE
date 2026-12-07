@@ -11,6 +11,7 @@ const DOMAIN = (
     cell = (1e-2, 1e3),            # h_x = Lx/Nx, h_y = Ly/Ny  [ℓ_B]
     V_abs = 1e3,                   # max |V_i|  [E_C]
     nu_abs = 100.0,                # max |ν| of any table node
+    x_abs = 1e3,                   # max |x_i| of a candidate / warm-start filling (ν0, certify_point)
     nu_range_min = 0.1,            # ν_max − ν_min of the table
     nubar_margin = 1e-6,           # ν̄ − ν_min and ν_max − ν̄ at least this
     mu_abs = 1e3,                  # max |μ| of any finite table entry  [E_C]
@@ -90,5 +91,20 @@ function check_problem_domain(g::Grid, V::AbstractMatrix, ef::EnergyFunction, ν
     if tol !== nothing
         (isfinite(tol) && D.tol[1] <= tol <= D.tol[2]) || refuse("tol = $tol outside $(D.tol)")
     end
+    nothing
+end
+
+"""
+    check_candidate(g, x, name)
+
+Refuses a candidate/warm-start filling `x` (`ν0` of `solve_screening`, `x` of `certify_point`) of the wrong
+size, with a non-finite entry, or with |x_i| > DOMAIN.x_abs (the FFT, prox and certificate arithmetic
+are modelled for magnitudes up to this; ±floatmax overflows them).
+"""
+function check_candidate(g::Grid, x::AbstractMatrix, name::AbstractString)
+    size(x) == (g.Nx, g.Ny) || refuse("$name has size $(size(x)), expected $((g.Nx, g.Ny))")
+    all(isfinite, x) || refuse("$name has a non-finite entry")
+    m = maximum(abs, x)
+    m <= DOMAIN.x_abs || refuse("max |$name| = $m > $(DOMAIN.x_abs)")
     nothing
 end

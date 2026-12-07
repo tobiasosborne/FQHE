@@ -8,5 +8,6 @@ include("params.jl")
 include("envelope.jl")
 include("born.jl")
 include("partialwave.jl")
+include("radial.jl")
 isfile(joinpath(@__DIR__, "propagate.jl")) && include("propagate.jl")
 end

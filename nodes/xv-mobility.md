@@ -1,3 +1,78 @@
+# HANDOFF (wind-up 2026-12-07, round-1 revision in progress; NOT re-reviewed; nothing below is established)
+
+Body below this section is still the ROUND-1 text (its claims "Born underestimates μ by ≥15%" and the
+kinematic "only q ≤ 2k_F enters" are WITHDRAWN). Draft of the revised node (sections up to "How it was
+checked", with `{{RESULTS}}` placeholder): `scratch/xv-mobility/node_r2_draft.md`; round-1 copy:
+`scratch/xv-mobility/node_round1.md`.
+
+**(1) Done and checked (light runs, outputs in runs/xv-mobility/):**
+- Code: `Model` has signed valence `Z` and kernel `:tf`/`:rpa` (static 2D Lindhard above 2k_F, as
+  dis-donors-2); new `radial.jl` (log-radius Numerov, Friedel sum, |f_ex/f_B|²(θ), `scatterer_full`,
+  `friedel_scaled`); `second_order(...; ratio)` = same-config single-site exact-T prediction;
+  `run_routeb.jl <sample> <variant>` (variants tf_att, tf_rep, rpa_att, rpa_rep; remote donors always
+  Z=+1; inputs pinned to 7f25e2e copies in `runs/xv-mobility/inputs/`; writes calibration.csv);
+  `run_routea2.jl` (density+duration in series keys); `compare_disdonors.jl` (4 variants → *_r2.csv).
+- Tests: 134/134 pass, 70 s, `bin/light -- julia --project=. -t 2 test/xv-mobility/runtests.jl`.
+- Centre ion (n=1e11, w=50), σ_tr exact/Born | σ_tot | δ₀ | Friedel ΔN (linear response: Z):
+  TF+ 0.7570 | 0.7750 | +0.897 | +1.0294;  TF− 0.5602 | 0.5624 | −0.745 | −0.8482;
+  RPA+ 0.8479 (exact/Born-q; 0.8471–0.8475 vs Born-pw) | 0.8111 | +0.941 | +1.0478;
+  RPA− 0.5250 | 0.5478 | −0.727 | −0.8424.  Edge z=25: TF+ 0.8395, TF− 1.1681. z=12.5: TF+ 0.8099,
+  RPA+ 0.8806. U(1 nm) = ∓19.7 (TF), ∓20.7 (RPA) meV vs E_F 3.57 meV. Matches reviewer (0.7570,
+  0.5601, 0.8475, +1.029/−0.848). Numerov vs VPM |sin Δδ| ≈ 7e-8.
+- Friedel-constrained rescaling λ* (ΔN=Z; sensitivity only), centre σ_tr ratio vs unscaled Born:
+  TF+ 0.757→0.727 (λ*=0.971), TF− 0.560→0.716 (λ*=1.229), RPA+ 0.847→0.792, RPA− 0.525→0.676.
+  `runs/xv-mobility/friedel_check.csv` (also z=12.25, 24.5). ⇒ linear-screening error is comparable to
+  the Born error for repulsive ions; must go in the error budget.
+- Route (b) convergence (m cut-off, npts, R) for all variants: `runs/xv-mobility/routeb_convergence.csv`
+  (TF stable to 1e-6; RPA pw-ratio ±4e-4 from the 2k_F tail).
+- Species: no source states background sign (sheets "not stated"; C22 Sec. V.1 "If any of the impurities
+  are charged", rate ∝ charge²; H24/H25 silent) → carry both signs as a spread (XM5 in draft).
+- Scan-wide numbers verified from round-1 CSVs: matched comparison μ ratio 1.216081–1.258301, τ_q
+  1.001377–1.021022 (12 bg>0 points, 200 nm barriers); broad sweep (donor-plane cut-off) μ 1.0422–1.2585
+  (chung), 1.0423–1.2567 (csathy), τ_q ≤1.0156; remote-only 1.0004–1.0074.
+- **Route (a)/(b) at the centre — cause found (pending ensemble confirmation):** the round-1 z=0 runs
+  were effectively ONE configuration and ONE k₀ direction (densities 1/2/4e9 share seed 21, the smaller
+  configs are subsets of the larger). Same config (seed 21, 2e9, L=3 μm, N=512, dt=0.005), φ₀ =
+  0.3/1.0/1.7/2.4 gives transport rate ratio exact/2nd = 0.854/0.662/0.870/0.676 (mean 0.766 vs route
+  (b) 0.757); survival 0.818/0.665/0.880/0.716. The same-config exact-T prediction is 0.757 for every
+  direction (|f_ex/f_B|² is nearly isotropic, 0.75–0.79), so the spread is multiple scattering in one
+  finite-box configuration, not single-site physics. Single-run slopes are not the disorder-averaged
+  correlator; estimator = −ln⟨p⟩ over configs×directions. Convergence: dt 0.005→0.0025 changes 0.8539→
+  0.8549; N 512→1024 (dx 5.86→2.93 nm) 0.8549→0.8559 (`runs/xv-mobility/routea2_convergence.csv`);
+  route (b) for the dx=5.86 grid-truncated potential: 0.750–0.752.
+
+**(2) Half-done:** route (b) variant z-tables/scans/calibration for both samples (heavy job queued, not
+started) → no TF/RPA × sign μ, τ_q or n_bg numbers of my own yet (reviewer's illustrative: μ central
+csathy TF+ 26.09e6, RPA+ 23.99e6, TF− 28.53e6; n_bg(well) Born 7.230, TF+ 9.099, TF− 10.015e12 cm⁻³).
+Route (a) ensembles queued, not started. Node text not rewritten (draft only). `routea2_probe.csv`
+holds the 3 extra-direction runs; the φ₀=0.3 dt runs are in `series2/dtscan512_*` (their CSV was
+deleted; numbers above).
+
+**(3) Heavy jobs** (`runs/logs/heavy-q/waiting/`): `xv-routeb-r2` (prio 8, 4G 4t,
+`scratch/xv-mobility/routeb_r2.sh`: run_routeb.jl for csathy-711 and chung-2021-n1.0, variants in order
+tf_att rpa_att tf_rep rpa_rep) — WAITING. `xv-ra2` (prio 8, 5G 4t, `scratch/xv-mobility/routea2_all.sh`:
+ens_A attractive 2e9 L3 μm 8 seeds×4φ; ens_D repulsive same; ens_B 2e9 L6 μm 4 seeds; ens_C 5e8 L6 μm
+tmax 30, 4 seeds) — WAITING. `xv-ra2-A`, `xv-ra2-BCD` were killed by me before starting (8-thread
+tickets would have blocked the queue); superseded by `xv-ra2`. Logs: `runs/logs/heavy-xv-routeb-r2.log`,
+`runs/logs/heavy-xv-ra2.log`. If a job is lost, resume:
+`HEAVY_PRIO=8 bin/heavy xv-routeb-r2 4 4 -- scratch/xv-mobility/routeb_r2.sh` (per-z cache makes it
+restartable) and `HEAVY_PRIO=8 bin/heavy xv-ra2 5 4 -- scratch/xv-mobility/routea2_all.sh` (appends; delete
+partial `runs/xv-mobility/routea2_ens_*.csv` and `series2/ens_*` first). Analysis after both finish:
+`bin/light -- julia --project=. src/xv-mobility/compare_disdonors.jl` then
+`.venv/bin/python src/xv-mobility/summarise_r2.py` (→ `runs/xv-mobility/summary_r2.txt`: central μ/τ_q,
+fixed-ratio limits, sweep ranges, calibration N_well per variant, ensemble means ± s.e., −ln⟨p⟩ slopes).
+
+**(4) Next steps:** (i) let both jobs finish; run the two analysis commands. (ii) Route (a): if ensemble
+−ln⟨p⟩ / ⟨S_T⟩ → 1 within s.e. for A, B, C (and D vs 0.560), the discrepancy is resolved as single-config
+noise; else report the residual as a range. (iii) Fill `{{RESULTS}}` in the draft: single-scatterer table
+(4 variants), Friedel/linear-response error budget, central μ/τ_q table, n_bg calibration table
+(Born, TF±, RPA±), scan-wide ranges each cited with its scan (matched 1.216–1.258 / τ_q 1.0014–1.0210;
+sweep 1.042–1.258; fixed-ratio limit ≈1.2583 well+barrier, 1.275 well alone — recompute per variant),
+route (a) as diagnostic with relabelled RATE ratios Γ_exact/Γ_2nd (round-1 tables), withdraw the ≥15 %
+bound, wording "in-well deficit 16–24 %", "leading-order eikonal scale". (iv) Add "Changes after round 1"
+listing every review item. (v) Replace this handoff and the round-1 body with the draft; update
+runs/xv-mobility/README.toml (round1_tf_att move, new files, commit).
+
 # xv-mobility — direct (non-Born) zero-field mobility and quantum lifetime
 
 Status: draft (nothing here is established). Author: Opus 5.5. Language: Julia (dis-donors is Python/Muse;

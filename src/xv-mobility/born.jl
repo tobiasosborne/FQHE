@@ -1,9 +1,13 @@
 # xv-mobility: the disorder model and its first-Born lifetimes (my own implementation of
 # th-screening Eqs. sc:rpa, sc:rates, sc:rates-input; derivation restated in the node file).
 #
-# A scatterer of valence Z = +1 at depth z_i gives the TF-screened electron potential energy
-#   u(q; z_i) = -K D(q, z_i) / (q + q_TF F(q))            [meV nm^2]
-# (Thomas–Fermi = static RPA for q ≤ 2k_F, the only q that enter the B = 0 lifetimes.)
+# A scatterer of signed valence Z (Z = +1 donor-like, attractive; Z = -1 acceptor-like, repulsive)
+# at depth z_i gives the linearly screened electron potential energy
+#   u(q; z_i) = -Z K D(q, z_i) / (q + q_TF F(q) Π̃(q))       [meV nm^2]
+# with Π̃ = Π₀/D_F = 1 for the Thomas–Fermi kernel (kernel = :tf) and the full static 2D Lindhard
+# Π̃ = 1 - sqrt(1 - (2k_F/q)²) for q > 2k_F (kernel = :rpa; th-screening sc:rpa, dis-donors-2
+# `dielectric`).  The two kernels coincide for q ≤ 2k_F, so the ON-SHELL first-Born rates are
+# identical; the exact (all-order) solution also samples q > 2k_F off shell, where they differ (XM2b).
 
 struct Model
     mat::Material
@@ -12,14 +16,19 @@ struct Model
     qtf::Float64                    # nm^-1
     sheets::Vector{Tuple{Float64,Float64}}         # (z_d [nm from well centre], n_d [nm^-2]) charged donor sheets
     slabs::Vector{Tuple{Float64,Float64,Float64}}  # (z1, z2, N [nm^-3]) uniform background slabs, Z = 1
-    screen::Float64                 # 1.0 = TF screened (base case); 0.0 = bare (test only)
+    screen::Float64                 # 1.0 = screened (base case); 0.0 = bare (test only)
+    Z::Float64                      # signed valence of every scatterer (+1 attractive, -1 repulsive)
+    kernel::Symbol                  # :tf (all-q Thomas–Fermi continuation, XM2a) or :rpa (static Lindhard)
 end
-Model(mat, env, kF; sheets = Tuple{Float64,Float64}[], slabs = Tuple{Float64,Float64,Float64}[], screen = 1.0) =
-    Model(mat, env, kF, qTF(mat), sheets, slabs, screen)
+Model(mat, env, kF; sheets = Tuple{Float64,Float64}[], slabs = Tuple{Float64,Float64,Float64}[], screen = 1.0,
+      Z = 1.0, kernel = :tf) = (kernel in (:tf, :rpa) || error("kernel must be :tf or :rpa");
+    Model(mat, env, kF, qTF(mat), sheets, slabs, screen, Float64(Z), kernel))
 
-"Screening denominator ε(q) q = q + q_TF F(q) (th-screening sc:rates-input)."
-screened_den(m::Model, q) = q + m.screen * m.qtf * Fform(m.env, q)
-u_screened(m::Model, q, zi) = -m.mat.K * Dform(m.env, q, zi) / screened_den(m, q)
+"Static polarisability Π₀(q)/D_F: 1 (TF), or the 2D Lindhard function at T = 0 (RPA)."
+pol(m::Model, q) = (m.kernel === :tf || q <= 2m.kF) ? 1.0 : 1 - sqrt(1 - (2m.kF / q)^2)
+"Screening denominator ε(q) q = q + q_TF F(q) Π₀(q)/D_F (th-screening sc:rpa, sc:rates-input)."
+screened_den(m::Model, q) = q + m.screen * m.qtf * Fform(m.env, q) * pol(m, q)
+u_screened(m::Model, q, zi) = -m.Z * m.mat.K * Dform(m.env, q, zi) / screened_den(m, q)
 
 "Born rates for one scatterer type with spectrum P(q) [meV^2 nm^2]; returns (1/τ_q, 1/τ_t) in ps^-1.
 1/τ_a = m*/(2πħ³) ∫_0^{2π} dθ P(2k sin(θ/2)) w_a(θ), m*/ħ² = 1/(2 h2m)."

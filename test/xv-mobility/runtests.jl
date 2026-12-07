@@ -43,7 +43,7 @@ end
     # one ideal Poisson sheet, k_F d = 20, q_TF d = 100; rates / [m* n_d/(2πħ³ D_F²)]
     d = 100.0; qtf = 100 / d; K = qtf / X.DF(mat)
     m2 = X.Model(X.Material(mat.mstar, mat.eps, mat.hbar, mat.h2m, K, mat.qe, mat.me),
-                 X.ZeroThickness(), 20 / d, qtf, [(d, 1.0)], Tuple{Float64,Float64,Float64}[], 1.0)
+                 X.ZeroThickness(), 20 / d, qtf, [(d, 1.0)], Tuple{Float64,Float64,Float64}[], 1.0, 1.0, :tf)
     rq, rt = X.born_rates_sheet(m2, d, 1.0)
     fac = (1 / (2 * mat.h2m * mat.hbar)) / (2π) / X.DF(mat)^2
     @test rq / fac ≈ 0.04951495 rtol = 2e-7
@@ -134,6 +134,83 @@ end
     @test all(abs.(nrm .- 1) .< 1e-10)
     @test maximum(abs.(-log.(abs2.(a)) ./ Ss .- 1)) < 0.01
     @test maximum(abs.(-log.(p) ./ Sm .- 1)) < 0.02
+end
+
+
+@testset "round 2: kernels and signed valence" begin
+    kF = X.kF_of_n(1e11); env = X.SinWell(50.0)
+    mt = X.Model(mat, env, kF); mr = X.Model(mat, env, kF; kernel = :rpa)
+    mtn = X.Model(mat, env, kF; Z = -1); mrn = X.Model(mat, env, kF; kernel = :rpa, Z = -1)
+    # static 2D Lindhard: 1 for q ≤ 2k_F, 1 - sqrt(1 - (2k_F/q)²) above (dis-donors-2 `dielectric`)
+    @test X.pol(mr, 2kF) == 1.0 && X.pol(mr, 0.5kF) == 1.0
+    @test X.pol(mr, 4kF) ≈ 1 - sqrt(3) / 2 rtol = 1e-14
+    @test X.pol(mt, 4kF) == 1.0
+    for q in (0.3kF, 1.9kF), z in (0.0, 30.0)
+        @test X.u_screened(mr, q, z) == X.u_screened(mt, q, z)
+        @test X.u_screened(mtn, q, z) == -X.u_screened(mt, q, z)
+    end
+    @test abs(X.u_screened(mr, 3kF, 0.0)) > abs(X.u_screened(mt, 3kF, 0.0))   # weaker screening above 2k_F
+    # on-shell first Born: identical for both kernels and both signs (only q ≤ 2k_F enters)
+    b0 = X.born_rates_sheet(mt, 5.0, 1.0)
+    for mm in (mr, mtn, mrn)
+        b = X.born_rates_sheet(mm, 5.0, 1.0)
+        @test b[1] ≈ b0[1] rtol = 1e-12
+        @test b[2] ≈ b0[2] rtol = 1e-12
+    end
+    # real space: sign flips exactly; RPA table vs direct evaluation (Friedel-oscillating tail)
+    for r in (0.7, 40.0)
+        @test X.U_real(mtn, r, 3.0) ≈ -X.U_real(mt, r, 3.0) rtol = 1e-12
+    end
+    tab = X.URadial(mr, 0.0; rmin = 1e-3, rmax = 2000.0, npts = 1500)
+    for r in (0.31, 9.0, 60.0)
+        @test tab(r) ≈ X.U_real(mr, r, 0.0) rtol = 1e-4 atol = 1e-9
+    end
+    # the 2k_F Friedel tail (period π/k_F ≈ 40 nm) has ~9 log-grid points per period at 450 nm:
+    # cubic interpolation error ~ 0.5% of the (small) tail; its effect on σ is the npts row of the
+    # convergence table in the node (≤ 4e-4 in σ_tr exact/Born at the centre)
+    @test tab(450.0) ≈ X.U_real(mr, 450.0, 0.0) rtol = 1e-2
+end
+
+@testset "round 2: log-radius Numerov vs variable phase" begin
+    # (i) circular step (exact; the jump costs O(h) in Numerov)
+    k = 0.08; a = 20.0
+    for V0 in (-0.02, 0.03), mm in (0, 1, 3)
+        V(r) = r < a ? V0 : 0.0
+        δv = X.phase_shift(V, k, mm, 3a; breaks = [a], rtol = 1e-12)
+        @test abs(sin(X.phase_shift_numerov(V, k, mm, 3a; h = 5e-5) - δv)) < 2e-4
+    end
+    # (ii) the strongest scatterer of the node: in-plane TF ion at the well centre, both signs
+    kF = X.kF_of_n(1e11)
+    for Z in (1, -1)
+        r = X.scatterer_full(X.Model(mat, X.SinWell(50.0), kF; Z = Z), 0.0)
+        for mm in 0:2
+            @test abs(sin(X.phase_shift_numerov(r.V, kF, mm, r.R) - r.δ[mm+1])) < 1e-6
+        end
+        # reviewer's independent log-Numerov values (round 1): σ_tr exact/Born 0.75701 (Z=+1), 0.5601 (Z=-1)
+        @test r.sig_tr / r.sig_tr_B ≈ (Z == 1 ? 0.75701 : 0.5601) atol = 2e-4
+        # Friedel sum: reviewer +1.029 / -0.848
+        @test r.friedel ≈ (Z == 1 ? 1.029 : -0.848) atol = 2e-3
+        # Born Friedel identity (2/π) Σ δ_m^B = -∫ r V dr (Σ_m J_m² = 1), here truncated at R
+        S = (2 / π) * (r.δB[1] + 2 * sum(r.δB[2:end]))
+        I = -quadgk(x -> x * r.V(x), 0, 1, 10, 100, r.R; rtol = 1e-9)[1]
+        @test S ≈ I rtol = 1e-3
+        @test I ≈ Z rtol = 3e-3        # perfect linear screening: -D_F u(0) = Z (tail beyond R ~ 1e-3)
+        # angular amplitude: Parseval, ∫ dθ |Σ(S_m - 1)e^{imθ}|²/(2πk) = σ_tot
+        Rθ = X.amp_ratio(r.δ, r.δB)
+        fb(θ) = abs2(2im * r.δB[1] + 2 * sum(2im * r.δB[m+1] * cos(m * θ) for m in 1:length(r.δB)-1)) / (2π * kF)
+        st = quadgk(θ -> Rθ(θ) * fb(θ), -π, 0, π; rtol = 1e-8)[1]
+        @test st ≈ r.sig_tot rtol = 1e-6
+    end
+end
+
+@testset "round 2: same-configuration exact-T prediction" begin
+    m = X.Model(mat, X.SinWell(50.0), X.kF_of_n(1e11); sheets = [(0.0, 2e-5)])
+    g = X.Grid(128, 1500.0); c = X.make_config(MersenneTwister(5), g, m)
+    Uq, _ = X.potential(g, m, c); k0 = X.k0_index(g, m.kF, 0.3); ts = [2.0, 4.0]
+    a1 = X.second_order(g, mat, Uq, k0, ts); a2 = X.second_order(g, mat, Uq, k0, ts; ratio = θ -> 1.0)
+    @test a1[1] ≈ a2[1] && a1[2] ≈ a2[2]
+    a3 = X.second_order(g, mat, Uq, k0, ts; ratio = θ -> 0.5)
+    @test a3[1] ≈ 0.5 .* a1[1] rtol = 1e-12
 end
 
 end

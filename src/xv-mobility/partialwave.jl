@@ -28,9 +28,11 @@ function U_real(m::Model, r, zi; rtol = 1e-9)
         pts = (-a < zi < a) ? (-a, zi, a) : (-a, a)
         Ub = -(K / 2π) * quadgk(f, pts...; rtol = rtol)[1]
     end
+    Ub *= m.Z
     m.screen == 0 && return Ub
     # screening part: integrate panel-wise over half-periods of J0 until converged
-    g(q) = besselj0(q * r) * K * Dform(m.env, q, zi) * m.qtf * Fform(m.env, q) / screened_den(m, q)
+    g(q) = m.Z * besselj0(q * r) * K * Dform(m.env, q, zi) * m.qtf * Fform(m.env, q) * pol(m, q) / screened_den(m, q)
+    qkink = m.kernel === :rpa ? 2m.kF : Inf          # Lindhard kink: make it a panel edge
     # characteristic decay scale of the integrand in q
     qscale = max(abs(zi) > (m.env isa SinWell ? m.env.w / 2 : 0.0) ? 1 / abs(zi) : 0.0, 1 / max(r, 1.0), 0.05)
     dq0 = min(qscale, r > 0 ? π / r : Inf)
@@ -38,6 +40,7 @@ function U_real(m::Model, r, zi; rtol = 1e-9)
     small = 0
     for it in 1:200000
         dq = min(max(dq0, 0.5 * q0), r > 0 ? 4π / r : Inf)
+        q0 < qkink < q0 + dq && (dq = qkink - q0)
         piece = quadgk(g, q0, q0 + dq; rtol = rtol, atol = 1e-14)[1]
         s += piece; q0 += dq
         if abs(piece) < 1e-11 * max(abs(s), 1e-6) && q0 > 20qscale

@@ -83,6 +83,13 @@ function apply!(out, C::Convolver, ν)
     out
 end
 
+# Gradual underflow. Every elementary operation obeys |fl(a∘b) − a∘b| ≤ (ε/2)|a∘b| + 2⁻¹⁰⁷⁵ (the
+# absolute term only matters when the result is subnormal). All allowances below are relative
+# (ε·magnitude) terms plus this absolute floor, UFLOW = 2⁻¹⁰⁰⁰ ≈ 9.3·10⁻³⁰² per elementary quantity: the
+# accumulated absolute underflow error of any quantity the code forms is < 2⁻¹⁰⁴⁰ (≤ 2³⁵ operations ×
+# 2⁻¹⁰⁷⁵), so UFLOW over-covers it by > 2⁴⁰ and is still ≪ every tolerance the domain accepts (tol ≥ 1e-15).
+const UFLOW = 2.0^-1000
+
 # ---- compensated summation (Neumaier) -------------------------------------------------------
 "Neumaier-compensated sum: error ≤ 2u|Σx| + O(N u²) Σ|x| (u = eps/2)."
 function nsum(v)
@@ -150,14 +157,19 @@ end
         return P.ν[j÷2+1], 0.0
     else
         k = (j + 1) ÷ 2
-        return (y - P.a[k]) * P.inv[k], P.inv[k]
+        # clamp into the selected segment: rounding of (y − a)·inv can leave [ν_k, ν_{k+1}] by an ulp,
+        # which would put the output outside the table (box) or on the wrong side of a cusp. The clamp
+        # displacement is part of the coordinate allowance (`prox1_err`).
+        return clamp((y - P.a[k]) * P.inv[k], P.ν[k], P.ν[k+1]), P.inv[k]
     end
 end
 """
 First-order rounding model for prox1(P, s) (s itself already rounded). A pinned output (j even) is
 exact as a float, but the exact prox of a nearby s' may lie on the adjacent linear branch: the
 computed thresholds carry rounding ≤ 3ε·Babs and the branch inverse is ≤ 1, so the coordinate error of
-a pinned cell is allowed 3ε(|s| + max adjacent Babs).
+a pinned cell is allowed 3ε(|s| + max adjacent Babs). A linear-branch output is clamped into its segment
+(`prox1`); the clamp displacement is added (|clamp(v) − p| ≤ |v − p| + |v − clamp(v)|). Both carry the
+underflow floor UFLOW.
 """
 @inline function prox1_err(P::ProxTable, s::Float64, out::Float64)
     j = searchsortedlast(P.B, s)
@@ -165,20 +177,29 @@ a pinned cell is allowed 3ε(|s| + max adjacent Babs).
     if iseven(j)
         nb = length(P.B)
         bb = max(j >= 1 ? P.Babs[j] : 0.0, j < nb ? P.Babs[j+1] : 0.0)
-        return 3ε * (abs(s) + bb)
+        return 3ε * (abs(s) + bb) + 4UFLOW
     end
     k = (j + 1) ÷ 2
-    # s − a (1 rounding), a_k (≤ 3 roundings of its terms), ·inv (1), inv itself (≤ 4 relative)
-    2ε * ((abs(s) + abs(s - P.a[k]) + 3P.aabs[k]) * P.inv[k] + 5abs(out))
+    # s − a (1 rounding), a_k (≤ 3 roundings of its terms), ·inv (1), inv itself (≤ 4 relative);
+    # plus the displacement of the clamp into the segment (triangle inequality), plus the underflow floor
+    raw = (s - P.a[k]) * P.inv[k]
+    2ε * ((abs(s) + abs(s - P.a[k]) + 3P.aabs[k]) * P.inv[k] + 5abs(out)) + abs(raw - out) +
+        4UFLOW * (1 + P.inv[k])
 end
 
 """
     prox_mean!(out, P, y, ν̄, τ0; tol, compensated) -> τ
 
 Mean-constrained prox: out_i = prox(y_i + τ) with τ such that mean(out) = ν̄ (Lagrange multiplier
-of neutrality). m(τ) = mean prox(y + τ) is continuous, nondecreasing and piecewise linear, so
-bracketed Newton terminates. With `compensated=true` the mean is summed with Neumaier's algorithm
-and the iteration stops at |mean − ν̄| ≤ tol or when the bracket has shrunk to adjacent floats.
+of neutrality). m(τ) = mean prox(y + τ) is continuous, nondecreasing and piecewise linear (slope in
+[0, 1]), so a bracketed Newton/bisection iteration terminates. It returns when |mean − ν̄| ≤ tol·max(1,|ν̄|)
+or, once the root is bracketed, when the bracket has shrunk to adjacent floats or the iteration budget
+is spent: then the best τ seen is returned (the achievable mean error is limited by the rounding of the
+float sum, which for a plain sequential sum of many similar numbers can exceed `tol`; th-spanning
+observed "no convergence" from warm starts at d9849c0 for exactly this reason, bracket exhausted with
+|r| = 1.7e-13 > 1e-13). Error only if the root was never bracketed (ν̄ outside the table range).
+To make progress certain, two consecutive Newton steps that fail to halve the bracket force a bisection.
+With `compensated=true` the mean is summed with Neumaier's algorithm.
 """
 function prox_mean!(out, P::ProxTable, y, ν̄, τ0; tol=1e-13, compensated=false)
     N = length(y)
@@ -193,18 +214,24 @@ function prox_mean!(out, P::ProxTable, y, ν̄, τ0; tol=1e-13, compensated=fals
     end
     lo = -Inf; hi = Inf; τ = τ0; step = 1.0
     best = (Inf, τ0)
+    wlast = Inf; stall = 0
     for it in 1:400
         r, d = h(τ)
         abs(r) < best[1] && (best = (abs(r), τ))
         abs(r) <= tol * max(1.0, abs(ν̄)) && return τ
         r > 0 ? (hi = τ) : (lo = τ)
-        if isfinite(lo) && isfinite(hi) && nextfloat(lo) >= hi
-            τ = best[2]; h(τ); return τ          # bracket exhausted: float resolution reached
+        forcebisect = false
+        if isfinite(lo) && isfinite(hi)
+            nextfloat(lo) >= hi && (τ = best[2]; h(τ); return τ)    # float resolution reached
+            w = hi - lo
+            stall = w > 0.5wlast ? stall + 1 : 0
+            wlast = w
+            forcebisect = stall >= 2
         end
-        τn = d > 0 ? τ - r / d : NaN
+        τn = (d > 0 && !forcebisect) ? τ - r / d : NaN
         if !(lo < τn < hi)
             if isfinite(lo) && isfinite(hi)
-                τn = (lo + hi) / 2
+                τn = (lo + hi) / 2; stall = 0
             else
                 step = max(step, 2abs(r) / max(d, 1e-12), 1e-8) * 2
                 τn = r > 0 ? τ - step : τ + step
@@ -212,8 +239,10 @@ function prox_mean!(out, P::ProxTable, y, ν̄, τ0; tol=1e-13, compensated=fals
         end
         τ = τn
     end
-    compensated && (τ = best[2]; h(τ); return τ)
-    error("prox_mean!: no convergence (ν̄ outside the table range?)")
+    if isfinite(lo) && isfinite(hi)      # root bracketed, budget spent: best τ seen (mean error ≤ best[1])
+        τ = best[2]; h(τ); return τ
+    end
+    error("prox_mean!: root never bracketed (ν̄ = $ν̄ outside the table range?)")
 end
 
 # ---- Euler–Lagrange residuals (diagnostics) ---------------------------------------------------
@@ -266,13 +295,14 @@ Certificate of a candidate filling x for the mass-constrained problem (all ℓ2 
 - `kkt_update`, `kkt_update_2`: sup and ℓ2 norm of e_i = (x_i − x⁺_i)/t + (ψ⁺_i − ψ_i) − c(x⁺_i − x_i),
   the EXACT-ARITHMETIC identity residual (λ − u_i(x⁺) + e_i ∈ ∂F̃(x⁺_i), λ = τ/t). A diagnostic: it
   contains no rounding error of the proximal graph, of y or of the FFT (review round 2, issue 2) and
-  by itself certifies nothing.
-- `kkt_bound`: modelled upper bound on the sup-norm KKT violation of x⁺ at the multiplier λ,
-      max_i [ |e_i| + (η_i + e-evaluation rounding)/t + ext_i ] + ε_FFT(x⁺),
-  where ext_i is how far ∂F̃ extends beyond ∂F̃(x⁺_i) over [x⁺_i − ρ_i, x⁺_i + ρ_i] (the proximal
-  graph rounding ρ_i, in filling units, times the local slope), η_i the rounding of the elementwise
-  y update, ε_FFT the FFT model. Same first-order rounding model as ε_T; neutrality is separate
-  (`mean_err_out`).
+  by itself certifies nothing (it is NOT used in `kkt_bound`).
+- `kkt_bound`: modelled upper bound on the sup-norm violation of the coupled KKT inclusion
+      λ − (ψ⁺_i + V_i) ∈ ∂F̃(x⁺_i)     (ψ⁺ = K x⁺, the Hartree field UPDATED at the returned point)
+  at the RETURNED multiplier λ = fl(τ/t), evaluated DIRECTLY at the returned float x⁺ (review round 1 of
+  dis-screening-2): max_i dist(w_i, [lo_i, hi_i]) + allowances of the scalar arithmetic (w, the
+  distance, the table evaluation, `kkt_violation`) + the FFT allowance for ψ⁺ + an underflow floor,
+  rounded outward. It does not depend on a model of the proximal graph. Neutrality is separate
+  (`mean_err_out`). Inf (never NaN) if no bound can be given.
 """
 struct Certificate
     kappa::Float64
@@ -298,9 +328,13 @@ relative ℓ2 error of ≈ 3.5·ε·log₂N for each of the two real transforms 
 safety factor 2 (the coefficient 14 = 2 × 2 transforms × 3.5). It is not a theorem: it is checked
 against a 256-bit BigFloat DFT on small grids (test "FFT rounding model", grids up to 96×64) where
 the observed error is 2.5–3.5 orders of magnitude below the model, and the model grows only like log₂N beyond
-those sizes. It is an allowance, not an interval bound.
+those sizes. It is an allowance, not an interval bound. A term UFLOW·(14 log₂N+4)·max(1,W_max)·√N covers
+gradual underflow (absolute rounding 2⁻¹⁰⁷⁵ per operation) when ‖x‖ is tiny.
 """
-fft_err_model(N, Wmax, nx) = eps(Float64) * (14 * log2(max(N, 2)) + 4) * Wmax * nx
+function fft_err_model(N, Wmax, nx)
+    f = 14 * log2(max(N, 2)) + 4
+    eps(Float64) * f * Wmax * nx + UFLOW * f * max(1.0, Wmax) * sqrt(N)   # + absolute underflow floor
+end
 
 struct Workspace
     C::Convolver
@@ -317,9 +351,6 @@ struct Workspace
     xp::Matrix{Float64}
     ψp::Matrix{Float64}
 end
-
-# extension of the interval [a, b] by [alo, ahi] ⊇ [a, b], treating equal infinities as 0
-@inline ext(big, small) = big == small ? 0.0 : max(0.0, big - small)
 
 """
     certify!(ws, x0, ν̄, τ0; kkt=true, pre=true) -> (Certificate, τ)
@@ -347,15 +378,20 @@ function certify!(ws::Workspace, x0::AbstractMatrix, ν̄::Float64, τ0::Float64
     apply!(ws.ψ, ws.C, x)
     @. ws.y = x - t * (ws.ψ + ws.V - c * x)
     τ = prox_mean!(ws.xp, P, ws.y, ν̄, τ0; tol=2eps(Float64), compensated=true)
+    ε = eps(Float64)
+    ℓ2f = 1 + (N + 8) * ε                       # relative inflation of a sequentially accumulated ℓ2 norm
     e_in = nsum(x) / N - ν̄
     e_out = nsum(ws.xp) / N - ν̄
-    ε = eps(Float64)
+    # rounding of the computed mean errors (Neumaier sum, division, subtraction) and underflow floor
+    ein_err = 4ε * (abs(ν̄) + abs(e_in)) + N * ε^2 * (nsum(abs.(x)) / N) + UFLOW
     if kkt
         apply!(ws.ψp, ws.C, ws.xp)
     end
     r2 = Ssq(); ρ2 = Ssq(); ρsum = 0.0
     nx = Ssq(); nxp = Ssq(); nψ = Ssq(); nV = Ssq(); ny = Ssq()
     kinf = 0.0; k2 = Ssq(); kb = 0.0
+    λ = τ / t                                    # the reported multiplier (a float)
+    ψerr = kkt ? fft_err_model(N, ws.Wmax, l2(ws.xp) * ℓ2f) : 0.0   # FFT allowance for ψ⁺ (ℓ2 ≥ sup)
     @inbounds for i in eachindex(x)
         d = x[i] - ws.xp[i]; add!(r2, d)
         s = ws.y[i] + τ
@@ -366,35 +402,74 @@ function certify!(ws::Workspace, x0::AbstractMatrix, ν̄::Float64, τ0::Float64
         if kkt
             e = d / t + (ws.ψp[i] - ws.ψ[i]) - c * (ws.xp[i] - x[i])
             kinf = max(kinf, abs(e)); add!(k2, e)
-            # rounding of the y update (η) and of evaluating e, in energy units
-            η = 2ε * (abs(x[i]) + t * abs(ws.ψ[i]) + t * abs(ws.V[i]) + t * c * abs(x[i]) + abs(ws.y[i])) / t
-            ev = 4ε * ((abs(x[i]) + abs(ws.xp[i])) * (1 / t + c) + abs(ws.ψ[i]) + abs(ws.ψp[i]))
-            # proximal-graph extension: ∂F̃ over [x⁺ − ρ, x⁺ + ρ] versus ∂F̃(x⁺)
-            lo0, hi0 = subdiff(ef, ws.xp[i])
-            lo1, hi1 = subdiff_range(ef, ws.xp[i], ρ)
-            ex = max(ext(lo0, lo1), ext(hi1, hi0))
-            kb = max(kb, abs(e) + η + ev + ex)
+            # DIRECT evaluation of the coupled KKT inclusion at the RETURNED point and multiplier:
+            #   w_i = λ − (ψ⁺_i + V_i) ∈? ∂F̃(x⁺_i), violation = dist(w_i, [lo_i, hi_i]).
+            # Independent of how x⁺ and λ were produced (no model of the proximal graph); the only
+            # allowances are the scalar roundings of w and of the distance, of the table evaluation
+            # (`subdiff_err`) and the FFT allowance for ψ⁺ (added once below).
+            kb = max(kb, kkt_violation(ef, ws.xp[i], λ - (ws.ψp[i] + ws.V[i]), λ, ws.ψp[i], ws.V[i]))
         end
     end
-    r = val(r2)
-    nxv = val(nx)
-    # y error: t·(FFT error) + rounding of the elementwise update
-    eps_y = t * fft_err_model(N, ws.Wmax, nxv) + 2ε * (nxv + 2t * val(nψ) + 2t * val(nV) + 2t * c * nxv + val(ny))
+    r = val(r2) * ℓ2f
+    nxv = val(nx) * ℓ2f
+    # y error: t·(FFT error) + rounding of the elementwise update (+ underflow floor per cell)
+    eps_y = t * fft_err_model(N, ws.Wmax, nxv) +
+            2ε * (nxv + 2t * val(nψ) * ℓ2f + 2t * val(nV) * ℓ2f + 2t * c * nxv + val(ny) * ℓ2f) + 8UFLOW * sqrt(N)
     # prox error at the computed y: per-cell rounding (ℓ2) + error of τ via the monotone ℓ1 argument
     # (all components of p(y+τ̃) − p(y+τ*) share a sign, so ‖·‖₂ ≤ ‖·‖₁ = N|m(τ̃) − ν̄|)
-    mean_sum_err = 4ε * (abs(ν̄) + abs(e_out)) + N * ε^2 * (nsum(abs.(ws.xp)) / N)
-    δm = abs(e_out) + mean_sum_err + ρsum / N          # ≥ |m(τ̃) − ν̄| (exact mean at the computed τ̃)
-    eps_prox = val(ρ2) + min(N * δm, sqrt(N) * tau_bound(P, ws.y, τ, δm))
+    mean_sum_err = 4ε * (abs(ν̄) + abs(e_out)) + N * ε^2 * (nsum(abs.(ws.xp)) / N) + UFLOW
+    δm = abs(e_out) + mean_sum_err + ρsum * ℓ2f / N    # ≥ |m(τ̃) − ν̄| (exact mean at the computed τ̃)
+    eps_prox = val(ρ2) * ℓ2f + min(N * δm, sqrt(N) * tau_bound(P, ws.y, τ, δm))
     eps_T = eps_y + eps_prox
     κ = ws.kappa
-    dist_in = sqrt(N) * abs(e_in) + (sqrt(N) * abs(e_in) + r + eps_T) / (1 - κ)
-    dist_out = eps_T + κ * (dist_in - sqrt(N) * abs(e_in))
+    e0 = sqrt(N) * (abs(e_in) + ein_err)
+    dist_in = up(e0 + (e0 + r + eps_T) / (1 - κ))
+    dist_out = up(eps_T + κ * ((e0 + r + eps_T) / (1 - κ)))
     kbound = NaN
     if kkt
-        kbound = kb + fft_err_model(N, ws.Wmax, val(nxp))
+        kbound = up(kb + ψerr + 8UFLOW)
+        isnan(kbound) && (kbound = Inf)           # a bound is never NaN; Inf = no usable bound
     end
+    isnan(dist_in) && (dist_in = Inf); isnan(dist_out) && (dist_out = Inf)
     Certificate(κ, r, e_in, e_out, eps_y, eps_prox, eps_T, dist_in, dist_out,
-                kkt ? kinf : NaN, kkt ? val(k2) : NaN, kbound, τ / t), τ
+                kkt ? kinf : NaN, kkt ? val(k2) : NaN, kbound, λ), τ
+end
+
+# outward rounding of a final bound built from positive terms (≲ 40 roundings of relative size ε/2)
+up(x) = x * (1 + 64eps(Float64))
+
+# ---- direct KKT evaluation ------------------------------------------------------------------
+"""
+    subdiff_err(ef, v) -> allowance for the floating-point evaluation of the subdifferential at v
+
+`subdiff` interpolates μR[k] + slope·(v − ν_k) in floats (slope: a division of two differences). The
+exact piecewise-linear value at the float v differs by ≤ 6ε(|μR| + |slope||v − ν_k|) + ε|m| + UFLOW;
+at a breakpoint the limits are table entries, exact.
+"""
+function subdiff_err(ef::EnergyFunction, v::Float64)
+    ν = ef.ν; ε = eps(Float64)
+    k = searchsortedlast(ν, v)
+    (k < 1 || k >= length(ν) || ν[k] == v) && return 0.0
+    s = slope(ef, k); m = ef.μR[k] + s * (v - ν[k])
+    6ε * (abs(ef.μR[k]) + abs(s) * abs(v - ν[k])) + ε * abs(m) + UFLOW
+end
+
+"""
+    kkt_violation(ef, x⁺, w, λ, ψ, V) -> upper bound on dist(w_exact, ∂F̃(x⁺))
+
+Distance of the computed w = λ − (ψ + V) from the subdifferential interval [lo, hi] of the table at the
+float x⁺ (box ends: the normal cone, so lo = −Inf or hi = +Inf), plus the allowances of the scalar
+arithmetic: two roundings in w (≤ 3ε(|λ| + |ψ| + |V|)), the distance itself (ε(|w| + |lo| + |hi|)), and
+the table evaluation (`subdiff_err`). A point outside the table (cannot happen after the clamp) gives Inf.
+FFT error of ψ is added once by the caller.
+"""
+function kkt_violation(ef::EnergyFunction, xp::Float64, w::Float64, λ::Float64, ψ::Float64, V::Float64)
+    ε = eps(Float64)
+    lo, hi = subdiff(ef, xp)
+    (isnan(lo) || isnan(hi) || isnan(w)) && return Inf
+    gap = w < lo ? lo - w : (w > hi ? w - hi : 0.0)
+    fin(z) = isfinite(z) ? abs(z) : 0.0
+    gap + 3ε * (abs(λ) + abs(ψ) + abs(V)) + ε * (abs(w) + fin(lo) + fin(hi)) + subdiff_err(ef, xp) + UFLOW
 end
 
 """
@@ -506,9 +581,7 @@ function solve_screening(g::Grid, V::AbstractMatrix, ef::EnergyFunction, ν̄::F
     ef.ν[1] < ν̄ < ef.ν[end] || refuse("ν̄ = $ν̄ outside the energy-function range")
     maxiter >= 1 && check_every >= 1 || refuse("maxiter, check_every must be ≥ 1")
     ws = setup(g, V, ef; formfactor=formfactor, pref=pref, ν̄=ν̄, tol=tol)
-    if ν0 !== nothing
-        size(ν0) == (g.Nx, g.Ny) && all(isfinite, ν0) || refuse("ν0 has the wrong size or is not finite")
-    end
+    ν0 === nothing || check_candidate(g, ν0, "ν0")
     t = ws.t; c = ws.c; P = ws.P; C = ws.C; W = C.W
     x = zeros(g.Nx, g.Ny); ψ = similar(x); y = similar(x); z = similar(x); xold = similar(x)
     if ν0 === nothing
@@ -555,8 +628,11 @@ function solve_screening(g::Grid, V::AbstractMatrix, ef::EnergyFunction, ν̄::F
     u = ψo .+ V
     ress, _ = el_residual(ef, νo, u)
     resl, _ = el_residual(ef, νo, u; δν=δν)
+    # converged only if the distance bound is below tol AND every reported bound is a finite number
+    conv = cert.dist_out < tol && isfinite(cert.kkt_bound) && isfinite(cert.dist_in) &&
+           isfinite(cert.eps_T) && all(isfinite, νo)
     ScreeningResult(νo, ψo, u, cert.λ, cert.kkt_bound, cert.kkt_update, cert.dist_out, cert, ress, resl, δν, tol,
-                    it, cert.dist_out < tol, energy(ef, νo, ψo, V), hist)
+                    it, conv, energy(ef, νo, ψo, V), hist)
 end
 
 """
@@ -567,7 +643,7 @@ Certificate of an arbitrary candidate filling x (e.g. from another solver or a s
 function certify_point(g::Grid, V::AbstractMatrix, ef::EnergyFunction, ν̄::Float64, x::AbstractMatrix;
                        formfactor=q -> 1.0, pref=1.0)
     ws = setup(g, V, ef; formfactor=formfactor, pref=pref, ν̄=ν̄)
-    size(x) == (g.Nx, g.Ny) && all(isfinite, x) || refuse("x has the wrong size or is not finite")
+    check_candidate(g, x, "x")
     first(certify!(ws, Matrix{Float64}(x), ν̄, 0.0; kkt=true, pre=false))
 end
 

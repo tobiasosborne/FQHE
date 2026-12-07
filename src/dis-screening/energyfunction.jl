@@ -16,6 +16,28 @@ struct EnergyFunction
     μL::Vector{Float64}
     μR::Vector{Float64}
     label::String          # provenance; synthetic inputs must say SYNTHETIC
+    # INNER constructor: every construction path (the table constructor below, `add_jump`, a direct
+    # four-argument call) enforces the invariants the solver and the certificate rely on, exactly (no
+    # tolerance): ≥ 2 strictly increasing finite fillings, equal lengths, box ends μL[1] = −Inf and
+    # μR[end] = +Inf, every other limit finite, and NON-NEGATIVE jumps μR[k] − μL[k] ≥ 0 (a negative jump
+    # makes the functional non-convex). The arrays are copied (no aliasing of the caller's vectors).
+    function EnergyFunction(ν::Vector{Float64}, μL::Vector{Float64}, μR::Vector{Float64}, label::String)
+        n = length(ν)
+        (length(μL) == n && length(μR) == n) || error("ν, μL, μR differ in length")
+        n >= 2 || error("a table needs at least two distinct fillings")
+        all(isfinite, ν) || error("non-finite ν in table")
+        all(diff(ν) .> 0) || error("ν breakpoints must be strictly increasing")
+        (μL[1] == -Inf && μR[n] == Inf) ||
+            error("box ends must be μL[1] = −Inf and μR[end] = +Inf (got $(μL[1]), $(μR[n]))")
+        for k in 1:n
+            (k == 1 || isfinite(μL[k])) && (k == n || isfinite(μR[k])) ||
+                error("non-finite μ limit at ν = $(ν[k]) (only the box-end limits may be infinite)")
+            # EXACT test: a jump of −2⁻⁵⁵ changes the exact minimiser and is not absorbed by any tolerance
+            μR[k] >= μL[k] ||
+                error("negative jump of μ at ν = $(ν[k]): μR − μL = $(μR[k] - μL[k]) < 0; non-convex energy function refused")
+        end
+        new(copy(ν), copy(μL), copy(μR), label)
+    end
 end
 
 nseg(ef::EnergyFunction) = length(ef.ν) - 1
@@ -87,7 +109,7 @@ end
 "Subdifferential [lo, hi] of F at ν (exact breakpoint ⇒ the jump interval)."
 function subdiff(ef::EnergyFunction, v::Float64)
     ν = ef.ν
-    (v < ν[1] || v > ν[end]) && return (NaN, NaN)
+    (isnan(v) || v < ν[1] || v > ν[end]) && return (NaN, NaN)
     k = searchsortedlast(ν, v)
     if ν[k] == v
         return (ef.μL[k], ef.μR[k])
@@ -283,7 +305,9 @@ Read a μ(ν) table in format v1. With strict=true (default) the FULL schema is 
 violation is an error: the keys $(join(EF_REQUIRED, ", ")) are required; `format` must equal
 "$(EF_FORMAT)", `quantity` "mu", `mu_unit` "E_C"; `kT_EC` a finite number ≥ 0 (a real, not a string
 or Bool); `label` and `source` non-empty strings; `B_T`, if present, a finite number > 0; the CSV
-header line must be present, exactly `nu,mu` or `nu,mu,mu_err`, before the first data row; every
+header line must be present, exactly `nu,mu` or `nu,mu,mu_err`, before the first data row; all
+metadata lines (`# key = value`) come BEFORE the CSV header, each key at most once, each value valid
+TOML (no fallback to a raw string; a bare word such as `# quantity = mu` is an error); every
 data row has exactly as many fields as the header, every field parses as a finite Float64 (and
 `mu_err` ≥ 0); at least 2 rows. With strict=false only the table itself is parsed (data rows may
 carry 2 or 3 fields but must be finite numbers). The optional column mu_err (1σ, same unit) is
@@ -303,10 +327,22 @@ function load_energy_function(path::AbstractString; strict::Bool=true)
             m = match(r"^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$", body)
             if m !== nothing
                 key = String(m[1]); val = String(strip(m[2]))
-                meta[key] = try
-                    TOML.parse("v = " * val)["v"]
-                catch
-                    strip(val, '"')
+                if strict
+                    # strict v1: metadata only BEFORE the CSV header, each key once, every value valid TOML
+                    (header === nothing && nrows == 0) ||
+                        error("$path:$ln: metadata line `$key = ...` after the CSV header or data rows")
+                    haskey(meta, key) && error("$path:$ln: duplicate header key `$key`")
+                    meta[key] = try
+                        TOML.parse("v = " * val)["v"]
+                    catch
+                        error("$path:$ln: value of header key `$key` is not valid TOML: `$val`")
+                    end
+                else
+                    meta[key] = try
+                        TOML.parse("v = " * val)["v"]
+                    catch
+                        strip(val, '"')
+                    end
                 end
             end
             continue

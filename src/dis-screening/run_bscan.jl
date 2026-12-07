@@ -64,7 +64,7 @@ println(statsf, "# criterion=chemical: param = margin in units of kT; criterion=
 println(statsf, "# present=false: the T=0 energy function has no jump at nu_f at this B (mu_jump_EC=0, statistics NaN).")
 println(statsf, "# mu_jump_EC = Delta_mu (chemical-potential jump), NOT the charge gap Delta_c. No connectivity/wrapping columns (th-spanning).")
 println(statsf, "# dist_bound_nu: MODELLED bound on l2 norm over cells of nu - nu_exact (>= sup error): exact contraction argument + first-order fp model, inside the declared domain.")
-println(statsf, "# kkt_bound_EC: MODELLED upper bound (incl. proximal-graph, y-update, FFT rounding) on the sup-norm coupled KKT violation. kkt_update_diag_EC: exact-arithmetic update identity, no rounding, certifies nothing.")
+println(statsf, "# kkt_bound_EC: MODELLED upper bound on the sup-norm coupled KKT violation evaluated DIRECTLY at the returned filling and multiplier (distance of lambda-psi-V to the subdifferential, plus scalar-rounding, table-evaluation and FFT allowances). kkt_update_diag_EC: exact-arithmetic update identity, no rounding, certifies nothing.")
 println(statsf, "# area: fraction of cells in the mask (criterion/param); with criterion=filling and param 1e-3 a declared tolerance. area_exact: cells whose output equals nu_f exactly (see incompressible_stats).")
 println(statsf, cols)
 t0 = time()
