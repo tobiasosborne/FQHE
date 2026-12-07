@@ -13,7 +13,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | gt-materials | `data/materials/gaas.toml`: m*, ε, g*, band/alloy constants with sources | — | accepted (r2) | GPT-6 Luna | Sonnet 5.5 |
 | **Stage 1 — sample model** | | | | | |
 | th-model | Model of record stated exactly; reduction to a 2D LL-projected Hamiltonian; form factors; energy scales; named hypotheses with errors | gt-materials | accepted (r2) | GPT-6.2 Astra | GPT-6.2 Sol |
-| th-screening | Remote-donor potential statistics from the growth sheet; linear and nonlinear screening with a cusped energy function; incompressible regions | th-model | draft (revised; round-2 review) | GPT-6.2 Astra | GPT-6.2 Sol |
+| th-screening | Remote-donor potential statistics from the growth sheet; linear and nonlinear screening with a cusped energy function; incompressible regions | th-model | rejected (r2: only the continuum-spanning step ⟨1⟩6⟨2⟩3 fails — undefined on null sets; all other steps verified in r2; to advisor, split proposed) | GPT-6.2 Astra | GPT-6.2 Sol |
 | dis-donors | Donor configurations → potential in the electron plane; zero-field mobility and τ_q from the same model vs the sample's | th-screening (checks), gt-experiment, gt-materials | draft (r1 FIX NEEDED; author fixing) | Muse Wonder Full | GPT-6.2 Sol |
 | dis-screening | Nonlinear screening solver: local filling map at T for a donor configuration and an energy function | dis-donors, cl-gaps (energy function) | open (worker running) | Opus 5.5 | |
 | **Stage 2 — clean many-body physics** | | | | | |
