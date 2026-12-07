@@ -1,59 +1,76 @@
 \nodehead{xv-deriv-cf}{Composite-fermion transport relations: an independent re-derivation}{draft}
 {\texttt{dictionary.tex} (units, charge $-e$, $B\hat z$, kinetic momentum, Fourier convention,
 transport signs, $R_K$, composite fermions); \texttt{th-model} (Hamiltonian
-\eqref{eq:thmodel-3d}, donor kernel step $\langle1\rangle3$, Hall-sign entry);
-Halperin--Lee--Read 1993 (HLR) Eqs.~(2.3)--(2.7), (2.10)--(2.12), (5.1)--(5.11), (A3)--(A4);
-Simon--Halperin 1993 Eqs.~(12), (13), (18), (29), (30); Jain 2020 Eqs.~(4)--(7), (9)--(10);
-Mirlin--Polyakov--W\"olfle 1998 Eq.~(1) and the paragraph defining $\alpha$; Evers--Mirlin--Polyakov--W\"olfle
-1999 Eq.~(2) and the text at Fig.~7. This node was written without reading
-\texttt{th-cf-transport}, its review, \texttt{tr-kubo} or its code; the final section ``Comparison''
-was added afterwards.}
+\eqref{eq:thmodel-3d}, \usehyp{M7}, donor kernel step $\langle1\rangle3$, Hall-sign entry);
+Halperin--Lee--Read 1993 (HLR) Eqs.~(2.3)--(2.7), (2.10)--(2.12), (5.1)--(5.11), (A3)--(A4),
+App.~B text before (B1) and (B1)--(B11); Simon--Halperin 1993 Eqs.~(12), (13), (18), (19)--(30);
+Jain 2020 Eqs.~(4)--(7), (9)--(10); Mirlin--Polyakov--W\"olfle 1998 Eq.~(1) and the paragraph
+defining $\alpha$; Evers--Mirlin--Polyakov--W\"olfle 1999 Eq.~(2) and the text at Fig.~7;
+Wang--Cooper--Halperin--Stern 2017 Sec.~III, Eqs.~(16), (18)--(24), (36), Sec.~III~C. This node
+was written without reading \texttt{th-cf-transport}, its review, \texttt{tr-kubo} or its code;
+the section ``Comparison'' was added afterwards. Revised after a round-1 review; see ``Changes
+after round 1''}
 
 \noindent\emph{Notation.} Dictionary symbols throughout: $s\in\{1,2,\dots\}$ is the number of
 flux-quantum \emph{pairs} attached ($2s$ flux quanta per electron), $\Phi_0=h/e$, $R_K=h/e^2$,
 $n$ the areal electron density, $\hat\rho(\vr)$ the electron number-density operator,
-$\vr=(x,y)$. Complex coordinates $z=x+\ii y$, $\bar z=x-\ii y$.
+$\vr=(x,y)$. Complex coordinates $z=x+\ii y$, $\bar z=x-\ii y$. Node-local symbols: $\eta$ is the
+(even) integer of a flux-attachment transformation; $\lambda$ is a smoothing length;
+$g_{\rm CS}$ is the Chern--Simons coefficient; $\alpha$ is the bending parameter of
+Mirlin et al.\ (defined in $\langle1\rangle10$); $P$ is the projector onto the active electron
+Landau level (\texttt{th-model} \usehyp{M7}).
 The CF filling is $\nu^*=n\Phi_0/B^*$ and the \emph{signed} CF plateau index is $C\in\Z\setminus\{0\}$
 (defined in $\langle1\rangle8$; it is the dictionary's $\pm p$). The antisymmetric $2\times2$ matrix
 \[
  J\equiv\begin{pmatrix}0&1\\-1&0\end{pmatrix},\qquad J\mathbf v=\mathbf v\times\hat z,\qquad
- -J\mathbf v=\hat z\times\mathbf v .
+ -J\mathbf v=\hat z\times\mathbf v ,\qquad J^2=-I .
 \]
-Number current $\mathbf j_N$, electric current $\mathbf j=-e\,\mathbf j_N$.
+Number current $\mathbf j_N$, electric current $\mathbf j=-e\,\mathbf j_N$. A tensor
+$aI+bJ$ has inverse $(aI-bJ)/(a^2+b^2)$.
 
 \hyp{H1}{\emph{Single spin-polarised species, one orbital level.} The electrons that form composite
-fermions (CFs) are one spin species in one orbital Landau level, with $B>0$ (the case $B<0$ is
-stated where it differs). Exact restatement of the model of record restricted by
-\texttt{th-model} \usehyp{M7} and full spin polarisation; partial polarisation (low density, small
-$E_Z/\EC$) needs two CF species and is not treated.}
-\hyp{H2}{\emph{Mean field.} The CS flux operator $-2s\Phi_0\hat\rho(\vr)$ is replaced by
-$-2s\Phi_0 n_\lambda(\vr)$, where $n_\lambda$ is the ground-state expectation
+fermions (CFs) are one spin species in one orbital Landau level (LL), with $B>0$ (the case $B<0$ is
+stated where it differs). Partial polarisation (low density, small $E_Z/\EC$) needs two CF species
+and is not treated. The flux attachment is carried out on the unprojected planar problem; if the
+projection \texttt{th-model} \usehyp{M7} is imposed, the transformed projector is carried
+explicitly ((S1b), $\langle1\rangle2\langle2\rangle5$). M7 itself has the error stated there
+($O(\kappa)$ admixture, $\kappa=\EC/\hw$).}
+\hyp{H2}{\emph{Mean field.} (a) In the CF \emph{dynamics} the operator field
+$-2s\Phi_0\hat\rho'(\vr_i)$ felt by particle $i$ (other particles only) is replaced by the
+c-number $-2s\Phi_0 n_\lambda(\vr)$, where $n_\lambda$ is the ground-state expectation
 $\langle\hat\rho\rangle$ in the given disorder realisation, smoothed over a length $\lambda$ with
-$n^{-1/2}\lesssim\lambda\ll$ the length on which $n_\lambda$ varies. The error is the gauge-field
-fluctuation, which is not small at $\nu=1/(2s)$ (HLR Sec.~VI: logarithmically divergent CF mass for
-Coulomb interaction); no bound is known.}
+$n^{-1/2}\lesssim\lambda\ll$ the length on which $n_\lambda$ varies. (b) The transformed projector
+$P_{\rm CF}=U^\dagger PU$ is dropped: mean-field CFs move in the full planar CF Hilbert space (as in
+HLR), and the effect of the projection is represented only through the mass $m_{\rm CF}$ of
+\usehyp{H3}. The error of (a) is the gauge-field fluctuation, which is not small at $\nu=1/(2s)$ (HLR
+Sec.~VI: logarithmically divergent CF mass for Coulomb interaction); the error of (b) is the
+unprojected CF Hilbert space. No bound is known for either. Neither (a) nor (b) is needed for the
+exact statements about expectations in (S1c).}
 \hyp{H3}{\emph{RPA / independent CFs.} The CF response irreducible with respect to the Coulomb and
 Chern--Simons (CS) interactions (Simon--Halperin's $\tilde K$, Eq.~(18)) is replaced by that of
 non-interacting fermions of mass $m_{\rm CF}$ in the field $B^*(\vr)$ and a static scalar
 potential. In the lowest LL $m_{\rm CF}$ is set by the Coulomb energy, not by $m^*$; it is a model
 parameter here. No error bound.}
-\hyp{H4}{\emph{dc limit of the response-to-resistivity map.} Simon--Halperin drop the
-zero-frequency subtraction terms in their Eqs.~(19)--(24) to write $\sigma=T\Pi T$ (their
-Eqs.~(25)--(26)); they state these pieces are ``suspected to be negligibly small''. Not proved there
-or here. The direct derivation in $\langle1\rangle6$ does not use this step.}
+\hyp{H4}{\emph{dc limit of the response-to-resistivity map (Simon--Halperin route only).}
+Simon--Halperin drop the zero-frequency subtraction terms in their Eqs.~(19)--(24) to write
+$\sigma=T\Pi T$ (their Eqs.~(25)--(26)); they state these pieces are ``suspected to be negligibly
+small''. Not proved there or here. Used only where the Simon--Halperin route is quoted as agreement;
+the direct derivation in $\langle1\rangle6$ and the statement (S5) do not use it.}
 \hyp{H5}{\emph{Static disorder.} The density modulation $\delta n_\lambda(\vr)$, hence the random
 part of $B^*$, is static; dynamic gauge and density fluctuations (temperature dependence, weak
 localisation, HLR Secs.~V--VI) are dropped.}
-\hyp{H6}{\emph{Kubo response equals response to the total field.} A non-interacting Kubo
-calculation with a uniform applied CF field is taken to give the macroscopic CF tensor
-$\rho_{\rm CF}$ of $\langle1\rangle6$, i.e.\ the self-consistent local CS and Coulomb fields
-generated by an inhomogeneous current are omitted, as they are for electrons in any non-interacting
-Kubo calculation. In the dc steady state $\nabla\cdot\mathbf j=0$, so the fluctuating part of
-$\mathbf e_a=2sR_K\hat z\times\mathbf j$ is curl-free, $-\nabla\phi_a$ with a stationary $\phi_a$;
-to linear order a static potential perturbation produces only an equilibrium density change and
-magnetisation currents, with zero net transport current. By this (standard, not rigorous here)
-argument the omission costs nothing in the dc limit, provided magnetisation currents are excluded
-and $q\to0$ is taken before $\omega\to0$; at finite frequency it is an approximation.}
+\hyp{H6}{\emph{Kubo identification (model step).} The CF tensor $\rho_{\rm CF}$ of the common
+response protocol of (S2) is identified with the inverse of the conductivity of non-interacting CFs
+(\usehyp{H3}) computed by a Kubo or Boltzmann calculation with a spatially \emph{uniform} applied
+CF field in the static disordered $B^*(\vr)$ and scalar landscape, with $q\to0$ taken before
+$\omega\to0$ and magnetisation currents excluded. This omits the self-consistent, spatially
+fluctuating parts of the Coulomb field and of $\mathbf e_a$ generated by the inhomogeneous current
+pattern. What is known: in the dc steady state $\nabla\cdot\langle\mathbf j\rangle=0$, so the
+fluctuating part of $\langle\mathbf e_a\rangle=2sR_K\hat z\times\langle\mathbf j\rangle$ is
+locally curl-free, i.e.\ locally a gradient. This alone does \emph{not} show that the omission is
+harmless: a gradient field in an inhomogeneous conductor redistributes current, and its effect on
+the averaged current needs a boundary and response argument that is not given here. Error not
+bounded; this is a modelling assumption of Route~B, distinct from the exact identity (S2).}
 \hyp{H7}{\emph{Perfect linear screening (part 4 only).} The static Coulomb-irreducible density
 response of the electron layer is $\chi_0>0$, independent of $q$ for $q\lesssim1/d\ll k_F$, and
 $V(q)\chi_0\gg1$ there. The induced density per donor is $e^{-qd}S(q)$ with
@@ -61,78 +78,132 @@ $S=V\chi_0/(1+V\chi_0)=(1+q/q_s)^{-1}$, $q_s=e^2\chi_0/(2\varepsilon\varepsilon_
 overestimates the rate by a factor $\approx1+1/(q_sd)$ at large $q_sd$ (since $S^2\approx1-2q/q_s$ and
 $\int_0^\infty\dd q\,e^{-2qd}(1-2q/q_s)=\frac1{2d}[1-1/(q_sd)]$, the small-angle weight being
 $\propto e^{-2qd}\dd q$). For a LLL CF liquid $\chi_0^{-1}=2\pi\gamma\EC\ellB^2$
-with $\gamma=O(0.1$--$1)$ gives $q_s=1/(\gamma\ellB)$. Zero layer thickness: with a profile
+with $\gamma=O(0.1$--$1)$ gives $q_s=1/(\gamma\ellB)$, so $1/(q_sd)=\gamma\ellB/d
+=\gamma/(\sqrt s\,k_Fd)$ (using $k_F\ellB=1/\sqrt s$ at $\nu=1/(2s)$): a correction of relative
+order $(k_Fd)^{-1}$. Zero layer thickness: with a profile
 $\rho_z$ the factor $e^{-qd}$ becomes $G(q)/F(q)$, $G(q)=\int\dd z\,\rho_z(z)e^{-q|z_d-z|}$.}
 \hyp{H8}{\emph{Uncorrelated remote donors (part 4 only).} A sheet of $n_d$ singly ionised donors per
-unit area at distance $d$ from the layer, positions independent and uniform (Poisson). Correlated
-donors reduce the long-wavelength disorder (HLR p.~7322; Evers et al.\ 1999 at Fig.~7); this
-hypothesis overestimates $\rho_{xx}$ by an amount not bounded here.}
-\hyp{H9}{\emph{Born / straight-line regime (part 4 only).} $k_Fd\gg1$ and $\alpha\ll1$, with
+unit area at distance $d$ from the layer, positions independent and uniform (Poisson). Donor
+correlations that suppress long-wavelength donor-charge noise would reduce the scattering; HLR
+(p.~7322) and Evers et al.\ 1999 (text at Fig.~7) discuss this as a possible source of reduced
+scattering. Under that proviso this hypothesis overestimates $\rho_{xx}$ by an amount not bounded
+here. This ensemble is \emph{not} particle--hole symmetric (see \usehyp{H13} and
+$\langle1\rangle10\langle2\rangle9\langle3\rangle3$).}
+\hyp{H9}{\emph{Born / straight-line regime (part 4 only).} A degenerate CF Fermi surface,
+$k_BT\ll E_F^{\rm CF}=\hbar^2k_F^2/(2m_{\rm CF})$; $k_Fd\gg1$; and $\alpha\ll1$, with
 $\alpha$ the ratio of the correlation length $d$ to the CF cyclotron radius in the rms random field
 (defined in $\langle1\rangle10$). For uncorrelated donors $\alpha=s\sqrt{n_d/(2n)}$, which is
 $1/\sqrt2$ at $s=1$, $n_d=n$: \textbf{the hypothesis fails at the physical point}. The classical
 simulation of Evers et al.\ 1999 (text at their Fig.~7) gives at $\alpha=1/\sqrt2$ a CF conductivity
 $\simeq2\times$ the Born value, i.e.\ Born $\rho_{xx}$ too large by a factor $\sim2$.}
-\hyp{H10}{\emph{Scalar scattering neglected (part 4 only).} The screened scalar potential (including
-the CS scalar term) is dropped. Its Born amplitude is $90^\circ$ out of phase with the
-vector-potential amplitude, so there is no interference term, and its rate relative to the
-vector-potential rate is $O\big(1/[\gamma'^2s^2(k_Fd)^2]\big)$ with
-$\gamma'=2\pi\hbar^2\chi_0/m_{\rm CF}=O(1)$ (step $\langle1\rangle10$, sub-step $\langle2\rangle6$).}
-\hyp{H11}{\emph{CF localisation on a plateau.} In a window around $\nu^*=C$ the CF states at the
-CF Fermi level are localised, so that at $T=0$ the macroscopic CF tensor is
-$\rho_{\rm CF,xx}=0$, $\rho_{\rm CF,xy}=R_K/C$. This is the CF analogue of the integer effect in a
-random $B^*$ and scalar potential; it is what Route B must \emph{compute}, not assume. Plateau
-widths are outside this node.}
+\hyp{H10}{\emph{Scalar scattering neglected (part 4 only).} The static scalar potential seen by the
+CFs is dropped. Its electrostatic part is $U+V\delta n$ (external donor potential plus Hartree
+potential of the induced density), $=-\delta n/\chi_0$ by $\langle1\rangle10\langle2\rangle2$. The
+total scalar also contains the CS scalar term; a scalar closure must be stated to include it. As in
+HLR Eq.~(5.6) take $v_s(\vq)=-\delta n(\vq)/\chi_s$, with $\chi_s=\chi_0$ (electrostatic part only)
+or $\chi_s=m_{\rm CF}/(2\pi\hbar^2)$ (HLR's RPA closure including the CS scalar term), and
+$\gamma'\equiv2\pi\hbar^2\chi_s/m_{\rm CF}$. For a real, isotropic, even cross spectrum the scalar
+Born amplitude is in quadrature with the vector amplitude, so the \emph{longitudinal} rate has no
+interference term, and the scalar rate relative to the vector rate is
+$1/[8\gamma'^2s^2(k_Fd)^2]$ at leading order ($\langle1\rangle10\langle2\rangle6$). The
+correlation of the scalar with $b$ matters for the Hall response (\usehyp{H13}).}
+\hyp{H11}{\emph{CF localisation on a plateau.} In a disorder-supported window of filling containing
+the nominal clean value $\nu^*=C$, the CF states at the CF Fermi level are localised, so that at
+$T=0$ the macroscopic CF tensor is $\rho_{\rm CF,xx}=0$, $\rho_{\rm CF,xy}=R_K/C$. This is the CF
+analogue of the integer effect in a random $B^*$ and scalar potential; it is what Route~B must
+\emph{compute}, not assume. The position (including the midpoint) and the width of the window are
+not derived in this node.}
+\hyp{H12}{\emph{Bulk transport limit.} The sample is statistically homogeneous, and the spatial
+averages in (S2) are taken over bulk regions of linear size large compared with $d$, $\lambda$ and
+the CF transport length, away from contacts and edges, so that the averaged tensors do not depend on
+the region (self-averaging). Not proved here; it fails near contacts, in mesoscopic samples and near
+localisation transitions where the region must also exceed the correlation length. Needed only to
+call the tensors of (S2) \emph{bulk material} tensors; the identity (S2) itself holds for any common
+averaging region.}
+\hyp{H13}{\emph{Particle--hole symmetric half filling (only for the Hall statement in
+$\langle1\rangle10\langle2\rangle9$).} (a) A strictly projected, half-filled electron LL (\usehyp{M7}
+with no LL mixing, $s=1$); (b) a statistically particle--hole symmetric disorder ensemble: with the
+mean potential set to zero, all odd moments of the disorder potential vanish (Wang et al.\ 2017,
+text after Eq.~(16); \texttt{th-cf-transport} $\langle1\rangle4\langle2\rangle1$); (c) finite,
+isotropic CF transport, $0<\sigma_{\rm CF,xx}<\infty$. Error status: (a) is broken by LL mixing,
+amplitude $O(\kappa)$ (\usehyp{M7}), not estimated further here. (b) \emph{fails} for the Poisson
+donor sheet of \usehyp{H8} even with perfect screening \usehyp{H7}: the induced density has third
+cumulant $n_d/(28\pi^2d^4)\neq0$ ($\langle1\rangle10\langle2\rangle9\langle3\rangle3$). So
+\usehyp{H8} and \usehyp{H13} describe different ensembles and are not used together.}
 
 \begin{statement}
 Let electrons of charge $-e$ move in the plane in the field $B\hat z$ with the model-of-record
 Hamiltonian (\texttt{th-model}, \eqref{eq:thmodel-3d}) restricted by \usehyp{H1}.
 \begin{enumerate}
-\item[(S1)] \emph{Effective field.} For every even integer $\alpha$ the singular gauge transformation
-$\Psi_e=\prod_{i<j}e^{\ii\alpha\theta_{ij}}\Psi_{\rm CF}$ ($\theta_{ij}=\arg(\vr_i-\vr_j)$) is an
-exact unitary equivalence. The CFs carry the same charge $-e$ and see the operator field
-$B+\alpha\Phi_0\hat\rho$ (self-term excluded). The choice that matches the lowest-LL analytic
-structure (Jastrow factor $\prod(\bar z_i-\bar z_j)^{2s}$) is $\alpha=-2s\,\mathrm{sgn}\,B$; then,
-in mean field \usehyp{H2},
+\item[(S1)] \emph{Effective field.}
+(a) \emph{Exact, unprojected.} For every even integer $\eta$ the singular gauge transformation
+$\Psi_e=U_\eta\Psi_{\rm CF}$, $U_\eta=\prod_{i<j}e^{\ii\eta\theta_{ij}}$
+($\theta_{ij}=\arg(\vr_i-\vr_j)$), is unitary on the antisymmetric planar Hilbert space, and
+$U_\eta^\dagger HU_\eta$ is $H$ with particle $i$ seeing the extra vector potential of point fluxes
+$\eta\Phi_0$ on the \emph{other} particles (self-flux excluded). The CF-frame field
+operator $\hat{\mathbf a}(\vr)$ sourced by \emph{all} particles has
+$\nabla\times\hat{\mathbf a}=\eta\Phi_0\hat\rho(\vr)\hat z$. The CFs carry the same charge $-e$.
+(b) \emph{Projected.} If $P$ (\usehyp{M7}) is imposed, the exact image of $PHP$ is
+$P_{\rm CF}(U_\eta^\dagger HU_\eta)P_{\rm CF}$ with $P_{\rm CF}=U_\eta^\dagger PU_\eta$, and every
+projected observable $POP$ maps to $P_{\rm CF}(U_\eta^\dagger OU_\eta)P_{\rm CF}$; in general
+$P_{\rm CF}\neq P$ (for $s=1$, $U_{-2}^\dagger$ maps the LLL relative orbital $\bar z_{12}$ to $z_{12}$
+with the same Gaussian, which is outside the LLL).
+(c) \emph{Exact for expectations.} In any state, $\langle\nabla\times\hat{\mathbf a}(\vr)\rangle
+=\eta\Phi_0n(\vr)\hat z$ with $n(\vr)=\langle\hat\rho(\vr)\rangle$ the same in both frames; applying
+one linear smoothing to both sides keeps this exact.
+(d) \emph{Mean field.} The choice that matches the LLL analytic structure (Jastrow factor
+$\prod(\bar z_i-\bar z_j)^{2s}$) is $\eta=-2s\,\mathrm{sgn}\,B$; using the smoothed c-number field in
+place of the operator in the CF dynamics and dropping $P_{\rm CF}$ (\usehyp{H2}) gives
 \[
  B^*(\vr)=B-2s\Phi_0\,n_\lambda(\vr),\qquad \bar B^*=B-2s\Phi_0 n,\qquad
  b(\vr)=-2s\Phi_0\,\delta n_\lambda(\vr) .
 \]
-Here $n_\lambda$ is the smoothed ground-state expectation of the density operator; nothing in
-(S1) beyond the operator identity is exact.
-\item[(S2)] \emph{Resistivity addition rule.} With $\rho_{\rm CF}$ defined as the macroscopic
-response of the CFs to the total field they feel (external plus CS),
+\item[(S2)] \emph{Resistivity addition rule.} Fix one sample and one linear dc response protocol:
+the same steady state, the same spatial average $\langle\cdot\rangle$ over one region, the same
+current (total, or transport current with magnetisation currents removed, on both sides), $q\to0$
+before $\omega\to0$. Let $\mathbf E$ be the \emph{total} in-plane electric field (external plus that
+of all induced charges, including the induced longitudinal Coulomb field; HLR App.~B) and define
+$\rho$ and $\rho_{\rm CF}$ by $\langle\mathbf E\rangle=\rho\langle\mathbf j\rangle$ and
+$\langle\mathbf E+\mathbf e_a\rangle=\rho_{\rm CF}\langle\mathbf j\rangle$. Then exactly
 \[
  \rho=\rho_{\rm CF}+\rho_{\rm CS},\qquad \rho_{\rm CS}=2s\,R_K\,J\,\mathrm{sgn}B ,
  \qquad (\rho_{\rm CS})_{xy}=+2sR_K,\ (\rho_{\rm CS})_{yx}=-2sR_K,\ (\rho_{\rm CS})_{xx}=0
 \]
-(for $B>0$). Equivalently the CS electric field is $\mathbf e_a=2sR_K\,\hat z\times\mathbf j$.
-This is exact as an identity (definition of $\rho_{\rm CF}$ plus the CS equation of motion) and
-survives macroscopic averaging over an inhomogeneous sample exactly, because $\rho_{\rm CS}$ is a
-constant tensor. Clean check: with $\rho_{\rm CF,xy}=\bar B^*/(ne)$ it returns $\rho_{xy}=B/(ne)$
-for every $s$.
+(for $B>0$), with CS electric field $\mathbf e_a=2sR_K\,\mathrm{sgn}B\,\hat z\times\mathbf j$.
+Under \usehyp{H12} these are bulk tensors. The constant shift commutes with any linear average of
+resistivity tensors (over regions or over samples), but \emph{not} with inverting averaged
+conductivities: in general $\langle\rho^{-1}\rangle^{-1}\neq\langle\rho_{\rm CF}^{-1}\rangle^{-1}
++\rho_{\rm CS}$. Identifying $\rho_{\rm CF}$ with a non-interacting Kubo result is the further model
+step \usehyp{H3}, \usehyp{H6}. Clean check: with $\rho_{\rm CF,xy}=\bar B^*/(ne)$ it returns
+$\rho_{xy}=B/(ne)$ for every $s$.
 \item[(S3)] \emph{Plateaus.} If $\rho_{\rm CF}=\begin{pmatrix}0&R_K/C\\-R_K/C&0\end{pmatrix}$ with
 $C\in\Z\setminus\{0\}$ (\usehyp{H11}), then
 \[
- \rho_{xx}=0,\qquad \rho_{xy}=\Big(2s+\frac1C\Big)R_K=\frac{R_K}{\nu},\qquad
- \nu=\frac{C}{2sC+1},\qquad \nu^*=C ,
+ \rho_{xx}=0,\qquad \rho_{xy}=\Big(2s+\frac1C\Big)R_K ,
 \]
-with $C>0$ for $\bar B^*>0$ (Jain $\nu=p/(2sp+1)$) and $C=-p<0$ for reverse flux
-(Jain $\nu=p/(2sp-1)$).
-\item[(S4)] \emph{Exact / mean-field / model.} Exact: (S1) as an operator statement, the density and
-current identities, the CS constraint and equation of motion, (S2) as an identity, the clean check.
-Mean-field/RPA: $B^*$ with $n\to n_\lambda$ (\usehyp{H2}); $\rho_{\rm CF}\approx$
-non-interacting response (\usehyp{H3}). Model: independent CFs of mass $m_{\rm CF}$ in static
-disorder with random $B^*$ and a scalar potential (\usehyp{H3}, \usehyp{H5}, \usehyp{H6}),
-and CF localisation (\usehyp{H11}).
-\item[(S5)] \emph{HLR $\rho_{xx}$ at $\nu=1/(2s)$.} Under \usehyp{H1}--\usehyp{H10},
+throughout the window of \usehyp{H11}. The nominal clean filling of this plateau is
+$\nu=C/(2sC+1)$, i.e.\ $\nu^*=C$; the actual filling varies across the window, and this node does
+not locate the window's midpoint. $C>0$ for $\bar B^*>0$ (Jain $\nu=p/(2sp+1)$) and $C=-p<0$ for
+reverse flux (Jain $\nu=p/(2sp-1)$).
+\item[(S4)] \emph{Exact / mean-field / model.} Exact: (S1a)--(S1c), the density and current
+identities, the CS constraint and equation of motion, (S2) as an identity for a common protocol, the
+clean check. Mean field: $B^*$ with the c-number $n_\lambda$ in the dynamics and $P_{\rm CF}$
+dropped (\usehyp{H2}). RPA: $\rho_{\rm CF}\approx$ non-interacting response (\usehyp{H3}). Model:
+independent CFs of mass $m_{\rm CF}$ in static disorder with random $B^*$ and a scalar potential
+(\usehyp{H3}, \usehyp{H5}), uniform-field Kubo identification (\usehyp{H6}), bulk limit
+(\usehyp{H12}) and CF localisation (\usehyp{H11}).
+\item[(S5)] \emph{HLR $\rho_{xx}$ at $\nu=1/(2s)$.} Under \usehyp{H1}--\usehyp{H3},
+\usehyp{H5}--\usehyp{H10} and \usehyp{H12}, at leading magnetic Born order,
 \[
  \frac1{\tau_{\rm tr}}=\frac{(2s)^2\pi\hbar\,n_d}{m_{\rm CF}k_Fd}\Big[1-\frac1{16(k_Fd)^2}+\dots\Big],
  \qquad
  \rho_{xx}=\frac{m_{\rm CF}}{ne^2\tau_{\rm tr}}
  =\frac{(2s)^2}{2}\,\frac{n_d}{n}\,\frac{R_K}{k_Fd}\Big[1-\frac1{16(k_Fd)^2}+\dots\Big],
 \]
-$k_F=\sqrt{4\pi n}$ (one spin species), independent of $m_{\rm CF}$. For $s=1$, $n_d=n$:
+$k_F=\sqrt{4\pi n}$ (one spin species), independent of $m_{\rm CF}$. The bracket is the
+finite-angle correction \emph{within} the pure-vector, perfectly screened Born integral; the
+dropped scalar rate (\usehyp{H10}) enters at the same relative order $(k_Fd)^{-2}$, and the
+screening correction (\usehyp{H7}) is larger, relative order $(k_Fd)^{-1}$. For $s=1$, $n_d=n$:
 $\rho_{xx}=2R_K/(k_Fd)$, which is HLR Eq.~(5.11). Control parameter $\alpha=s\sqrt{n_d/(2n)}$
 (Born needs $\alpha\ll1$); $\ell_{\rm tr}/d=1/(2\alpha^2)$. At the physical point $\alpha=1/\sqrt2$,
 $\ell_{\rm tr}=d$: the formula is \emph{not} controlled (\usehyp{H9}).
@@ -150,65 +221,98 @@ $\pi_x-\ii\pi_y=-\ii\big[2\hbar\partial_z+\tfrac{eB}2\bar z\big]$; acting on
 $f(\bar z)e^{-z\bar z/4\ellB^2}$ gives $-\ii f\,e^{\cdots}\big[-\hbar\bar z/(2\ellB^2)+eB\bar z/2\big]=0$
 since $\hbar/\ellB^2=eB$. Hence the analytic coordinate is $\bar z=x-\ii y$; for $B<0$ it is $z$.
 
-\step{1}{2} For every even integer $\alpha$, $U_\alpha=\prod_{i<j}e^{\ii\alpha\theta_{ij}}$,
-$\theta_{ij}=\arg(\vr_i-\vr_j)$, maps antisymmetric wavefunctions to antisymmetric wavefunctions
-unitarily, and $U_\alpha^{-1}H U_\alpha$ is $H$ with $\bm\pi_i$ replaced by
-$\bm\pi_i^{\rm CF}=\vp_i+e\vA(\vr_i)+e\mathbf a(\vr_i)$,
+\step{1}{2} (S1a), (S1b). For every even integer $\eta$, $U_\eta=\prod_{i<j}e^{\ii\eta\theta_{ij}}$
+maps antisymmetric wavefunctions to antisymmetric wavefunctions unitarily, and $U_\eta^{-1}HU_\eta$
+(unprojected $H$) is $H$ with $\bm\pi_i$ replaced by
+$\bm\pi_i^{\rm CF}=\vp_i+e\vA(\vr_i)+e\mathbf a_i$,
 \[
- e\,\mathbf a(\vr_i)=\hbar\alpha\sum_{j\ne i}\nabla_i\theta_{ij}
- =\hbar\alpha\sum_{j\ne i}\frac{\hat z\times(\vr_i-\vr_j)}{\abs{\vr_i-\vr_j}^2},
- \qquad \nabla\times\mathbf a(\vr)=\alpha\Phi_0\sum_{j}{}'\delta^{(2)}(\vr-\vr_j)\,\hat z ,
+ e\,\mathbf a_i=\hbar\eta\sum_{j\ne i}\nabla_i\theta_{ij}
+ =\hbar\eta\sum_{j\ne i}\frac{\hat z\times(\vr_i-\vr_j)}{\abs{\vr_i-\vr_j}^2}.
 \]
-where the prime excludes the particle at which $\mathbf a$ is evaluated. All terms of $H$ that are
-functions of positions (confinement, Zeeman, disorder, Coulomb) are unchanged.
+All terms of $H$ that are functions of positions (confinement, Zeeman, disorder, Coulomb) are
+unchanged. If $P$ is imposed, the image of $PHP$ is $P_{\rm CF}(U_\eta^\dagger HU_\eta)P_{\rm CF}$.
 \pf
-\step{2}{1} $U_\alpha$ is multiplication by a phase of modulus one, defined off the coincidence set
+\step{2}{1} $U_\eta$ is multiplication by a phase of modulus one, defined off the coincidence set
 $\{\vr_i=\vr_j\}$, which has measure zero; hence it is unitary on $L^2$. Exchanging $i\leftrightarrow
 j$ changes $\theta_{ij}$ by $\pi$ (mod $2\pi$) and leaves the other factors permuted among
-themselves, so $U_\alpha$ is symmetric for even $\alpha$ and preserves antisymmetry.
-\step{2}{2} $\vp_iU_\alpha\Psi=U_\alpha(\vp_i+\hbar\alpha\sum_{j\ne i}\nabla_i\theta_{ij})\Psi$,
-since $-\ii\hbar\nabla_i e^{\ii\alpha\sum\theta}=\hbar\alpha(\nabla_i\sum\theta)e^{\ii\alpha\sum\theta}$.
-Hence $(\vp_i+e\vA_i)^2U_\alpha=U_\alpha(\bm\pi_i^{\rm CF})^2$.
-\step{2}{3} $\nabla\arg\vr=\hat z\times\vr/r^2$, which is divergence-free off the origin and has
-circulation $2\pi$ around it, so $\nabla\times(\hat z\times\vr/r^2)=2\pi\delta^{(2)}(\vr)\hat z$.
-Then $\nabla\times(e\mathbf a)=2\pi\hbar\alpha\sum'\delta$ and $2\pi\hbar/e=\Phi_0$.
-\qedstep{2} Steps $\langle2\rangle1$--$\langle2\rangle3$. This is HLR Eqs.~(2.3)--(2.7) in SI
-with their $-\mathbf a_{\rm HLR}=e\mathbf a$ and $\tilde\phi=-\alpha$ (HLR use $\hbar=c=1$,
-charge $-e$, and $\nabla\times\mathbf a_{\rm HLR}=2\pi\tilde\phi\rho$, their Eq.~(A4)).
+themselves, so $U_\eta$ is symmetric for even $\eta$ and preserves antisymmetry.
+\step{2}{2} $\vp_iU_\eta\Psi=U_\eta(\vp_i+\hbar\eta\sum_{j\ne i}\nabla_i\theta_{ij})\Psi$,
+since $-\ii\hbar\nabla_i e^{\ii\eta\sum\theta}=\hbar\eta(\nabla_i\sum\theta)e^{\ii\eta\sum\theta}$.
+Hence $(\vp_i+e\vA_i)^2U_\eta=U_\eta(\bm\pi_i^{\rm CF})^2$. The sum runs over $j\neq i$ only, because
+$\theta_{ij}$ is defined only for $i\neq j$: this is the self-flux exclusion. It is a statement about
+the vector potential acting on particle $i$.
+\step{2}{3} \emph{Field operator.} Define the CF-frame field operator at a point $\vr$,
+$e\hat{\mathbf a}(\vr)=\hbar\eta\sum_j\hat z\times(\vr-\vr_j)/\abs{\vr-\vr_j}^2$, sourced by
+\emph{all} particles; then $e\mathbf a_i$ is $e\hat{\mathbf a}(\vr_i)$ with the singular $j=i$ term
+omitted. Since $\nabla\arg\vr=\hat z\times\vr/r^2$ is divergence-free off the origin and has
+circulation $2\pi$ around it, $\nabla\times(\hat z\times\vr/r^2)=2\pi\delta^{(2)}(\vr)\hat z$, so
+$\nabla\times\hat{\mathbf a}(\vr)=(2\pi\hbar\eta/e)\sum_j\delta^{(2)}(\vr-\vr_j)\hat z
+=\eta\Phi_0\hat\rho(\vr)\hat z$, using $2\pi\hbar/e=\Phi_0$. The spatial field is sourced by the full
+number density; the exclusion in $\langle2\rangle2$ removes only the coincident self-term.
+\step{2}{4} Steps $\langle2\rangle1$--$\langle2\rangle3$ concern the unprojected $H$ on the full
+planar antisymmetric space. This is HLR Eqs.~(2.3)--(2.7) in SI with their
+$-\mathbf a_{\rm HLR}=e\mathbf a$ and $\tilde\phi=-\eta$ (HLR use $\hbar=c=1$, charge $-e$, and
+$\nabla\times\mathbf a_{\rm HLR}=2\pi\tilde\phi\rho$, their Eq.~(A4)).
+\step{2}{5} \emph{Projector.} For any operator $O$, $U_\eta^\dagger(POP)U_\eta
+=(U_\eta^\dagger PU_\eta)(U_\eta^\dagger OU_\eta)(U_\eta^\dagger PU_\eta)
+=P_{\rm CF}(U_\eta^\dagger OU_\eta)P_{\rm CF}$ by unitarity ($U_\eta U_\eta^\dagger=1$);
+$P_{\rm CF}$ is an orthogonal projector of the same rank. Applied to $O=H$ and to the observables
+of $\langle1\rangle4$ this gives (S1b). $P_{\rm CF}\neq P$: for $s=1$, $\eta=-2$, the LLL two-electron
+state $(\bar z_1-\bar z_2)e^{-(\abs{z_1}^2+\abs{z_2}^2)/4\ellB^2}$ is mapped by
+$U_{-2}^\dagger=e^{2\ii\theta_{12}}=(z_1-z_2)/(\bar z_1-\bar z_2)$ to
+$(z_1-z_2)e^{-(\abs{z_1}^2+\abs{z_2}^2)/4\ellB^2}$, which is not annihilated by $a_1$ of
+$\langle1\rangle1$ (result $\propto$ the Gaussian; checked symbolically in
+\path{scratch/xv-deriv-cf/checks.out}), so it lies outside the electron LLL. Hence the CF problem
+equivalent to the M7 model is \emph{not} ``$H$ with $\bm\pi\to\bm\pi^{\rm CF}$ restricted to the
+LLL''; the mean-field theory below drops $P_{\rm CF}$ (\usehyp{H2}(b)).
+\qedstep{2} $\langle2\rangle1$--$\langle2\rangle5$.
 
-\step{1}{3} The choice $\alpha=-2s\,\mathrm{sgn}B$ is the one under which the lowest-LL Jastrow
-factor is the flux attachment; with it the CFs see $B+\alpha\Phi_0\hat\rho=B-2s\Phi_0\hat\rho$
-($B>0$), and the mean field is $B^*(\vr)=B-2s\Phi_0 n_\lambda(\vr)$, $b=-2s\Phi_0\delta n_\lambda$.
+\step{1}{3} (S1c), (S1d). The choice $\eta=-2s\,\mathrm{sgn}B$ is the one under which the lowest-LL
+Jastrow factor is the flux attachment; with it the CF-frame field operator is
+$B+\eta\Phi_0\hat\rho=B-2s\Phi_0\hat\rho$ ($B>0$). Its expectation is exactly $B-2s\Phi_0n(\vr)$;
+the mean field is $B^*(\vr)=B-2s\Phi_0 n_\lambda(\vr)$, $b=-2s\Phi_0\delta n_\lambda$.
 \pf
 \step{2}{1} By $\langle1\rangle1$ the LLL Jastrow factor is $\prod_{i<j}(\bar z_i-\bar z_j)^{2s}
 =\prod\abs{\vr_{ij}}^{2s}\prod e^{-2s\ii\theta_{ij}}$ (as $\arg\bar z=-\arg z$). Its phase is
 $U_{-2s}$. Jain's construction (Jain 2020 Eqs.~(6)--(7), (9)) is exactly this phase (Eq.~(6)) times
-a positive modulus times $\Phi_{\pm p}$; Jain writes $z_j$ for the analytic coordinate of his
-convention, which is $\bar z_j$ in ours by $\langle1\rangle1$.
-\step{2}{2} The opposite choice $\alpha=+2s$ is equally exact by $\langle1\rangle2$ but gives the
+a positive modulus times $\Phi_{\pm p}$, followed by LLL projection; Jain writes $z_j$ for the
+analytic coordinate of his convention, which is $\bar z_j$ in ours by $\langle1\rangle1$.
+\step{2}{2} The opposite choice $\eta=+2s$ is equally exact by $\langle1\rangle2$ but gives the
 mean field $B+2s\Phi_0n$ (e.g.\ $2B$ at $\nu=1/2$), a bad starting point. The sign of $B^*$ is
 therefore not fixed by the exact transformation; it is fixed by which mean-field theory is meant.
-For $B<0$ the analytic coordinate is $z$ and $\alpha=+2s$, i.e.\ $B^*=B+2s\Phi_0 n$; in general
+For $B<0$ the analytic coordinate is $z$ and $\eta=+2s$, i.e.\ $B^*=B+2s\Phi_0 n$; in general
 $B^*=B-2s\Phi_0 n\,\mathrm{sgn}B$.
-\step{2}{3} By $\langle1\rangle2$ the field in the CF Hamiltonian is the operator
-$B\hat z+\nabla\times\mathbf a=(B-2s\Phi_0\hat\rho')\hat z$, where $\hat\rho'$ is the density of the
-\emph{other} particles; it is singular (point fluxes) and is felt only through Aharonov--Bohm
-phases. Replacing $\hat\rho'$ by an expectation value is the mean-field step \usehyp{H2}; in a
-disordered sample the expectation is position dependent, and the point-flux field acquires a
-meaning as a local field only after smoothing over $\lambda\gtrsim n^{-1/2}$ (one flux pair per
-particle). The uniform average is $\bar B^*=B-2s\Phi_0 n$ with $n=N/A$. Agreement:
-HLR Eq.~(2.11) $\Delta B=B-2\pi\tilde\phi n_e/e$ ($\hbar=1$, so $2\pi/e=\Phi_0$); Jain 2020 Eq.~(4)
-$B=B^*+2p\rho\phi_0$ (his $2p$ is our $2s$); the dictionary's CF entry.
-\qedstep{2} $\langle2\rangle1$--$\langle2\rangle3$.
+\step{2}{3} \emph{Exact part (S1c).} $U_\eta$ commutes with $\hat\rho(\vr)$ (a function of
+positions), so $\langle\Psi_e|\hat\rho(\vr)|\Psi_e\rangle=\langle\Psi_{\rm CF}|\hat\rho(\vr)|
+\Psi_{\rm CF}\rangle\equiv n(\vr)$ for every state, projected or not (for a state in the range of $P$,
+$\langle P\hat\rho P\rangle=\langle\hat\rho\rangle$). By $\langle1\rangle2\langle2\rangle3$ and
+linearity of the expectation, $\langle\nabla\times\hat{\mathbf a}(\vr)\rangle=\eta\Phi_0n(\vr)\hat z$
+exactly. Applying one linear smoothing kernel $K_\lambda$ to both sides gives
+$K_\lambda*\langle\nabla\times\hat{\mathbf a}\rangle=\eta\Phi_0n_\lambda\hat z$, also exact. These are
+statements about expectation values; they say nothing about the CF dynamics. The uniform average is
+$\bar B^*=B-2s\Phi_0 n$ with $n=N/A$. Agreement: HLR Eq.~(2.11) $\Delta B=B-2\pi\tilde\phi n_e/e$
+($\hbar=1$, so $2\pi/e=\Phi_0$); Jain 2020 Eq.~(4) $B=B^*+2p\rho\phi_0$ (his $2p$ is our $2s$); the
+dictionary's CF entry.
+\step{2}{4} \emph{Mean-field part (S1d).} In the CF Hamiltonian particle $i$ feels the singular
+point-flux field of the \emph{other} particles, $(B-2s\Phi_0\hat\rho'(\vr_i))\hat z$, through
+Aharonov--Bohm phases. Substituting the c-number $-2s\Phi_0n_\lambda(\vr)$ for this operator in the
+CF dynamics, and dropping $P_{\rm CF}$, is not implied by $\langle2\rangle3$: it is \usehyp{H2}. The
+point-flux field acquires a meaning as a local field only after smoothing over
+$\lambda\gtrsim n^{-1/2}$ (one flux pair per particle).
+\qedstep{2} $\langle2\rangle1$--$\langle2\rangle4$.
 
 \step{1}{4} The physical density and current operators are the CF ones: $\hat\rho_e=\hat\rho_{\rm
 CF}$ and $\hat{\mathbf j}=-\frac{e}{2m}\sum_i\{\bm\pi_i^{\rm CF},\delta(\vr-\vr_i)\}$ in the CF
-frame equals the electron current $-\frac e{2m}\sum_i\{\bm\pi_i,\delta(\vr-\vr_i)\}$.
-\pf $U_\alpha$ commutes with functions of positions, and by $\langle2\rangle2$ of $\langle1\rangle2$,
-$U_\alpha^{-1}\bm\pi_iU_\alpha=\bm\pi_i^{\rm CF}$. ($m$ is the band mass $m^*$ in the exact theory.)
+frame equals the electron current $-\frac e{2m}\sum_i\{\bm\pi_i,\delta(\vr-\vr_i)\}$. With $P$
+imposed, the projected observables $P\hat\rho P$, $P\hat{\mathbf j}P$ map to
+$P_{\rm CF}\hat\rho P_{\rm CF}$, $P_{\rm CF}\hat{\mathbf j}^{\rm CF}P_{\rm CF}$, and expectation values
+in corresponding states are equal in both cases.
+\pf $U_\eta$ commutes with functions of positions, and by $\langle1\rangle2\langle2\rangle2$,
+$U_\eta^{-1}\bm\pi_iU_\eta=\bm\pi_i^{\rm CF}$; the projected case is
+$\langle1\rangle2\langle2\rangle5$. ($m$ is the band mass $m^*$ in the exact theory.)
 
 \step{1}{5} CS equation of motion: the field $\mathbf e_a\equiv-\nabla a_0-\partial_t\mathbf a$
-of the statistical gauge field satisfies, as an operator identity,
+of the statistical gauge field satisfies
 \[
  \nabla\times\mathbf a=-2s\Phi_0\,\hat\rho\,\hat z,\qquad
  \mathbf e_a=-2s\Phi_0\,\hat z\times\mathbf j_N=\frac{2s\Phi_0}{e}\,\hat z\times\mathbf j
@@ -218,18 +322,19 @@ of the statistical gauge field satisfies, as an operator identity,
 \step{2}{1} \emph{Lagrangian.} The Hamiltonian of $\langle1\rangle2$ is the Coulomb-gauge form of the
 Lagrangian with CF--gauge coupling $\int(\mathbf j\cdot\mathbf a-\rho_e a_0)$,
 $\rho_e=-e\hat\rho$, $\mathbf j=-e\mathbf j_N$, plus a CS term
-$\mathcal L_{\rm CS}=\lambda\big[\tfrac12(a_x\dot a_y-a_y\dot a_x)+a_0 b\big]$, $b=\partial_xa_y-\partial_ya_x$
-(HLR App.~A, Eq.~(A3), whose CS term is $-\frac{\ii a_0}{2\pi\tilde\phi}\epsilon^{ij}\partial_ia_j$
-in imaginary time with their normalisation of $a$).
-$\mathcal L_{\rm CS}$ is gauge invariant: under $\mathbf a\to\mathbf a+\nabla\chi$,
-$a_0\to a_0-\partial_t\chi$ the first term changes by $-\chi\,\partial_tb$ and the second by
-$+\chi\,\partial_tb$ after integrations by parts.
-\step{2}{2} Varying $a_0$: $e\hat\rho+\lambda b=0$. Matching $\langle1\rangle2$ with $\alpha=-2s$,
-$b=-2s\Phi_0\hat\rho$, fixes $\lambda=e/(2s\Phi_0)$.
-\step{2}{3} Varying $a_x$: $-e j_{N,x}-\lambda e_{a,y}=0$; varying $a_y$: $-ej_{N,y}+\lambda e_{a,x}=0$.
-(The $a_x$ variation of $\mathcal L_{\rm CS}$ is $\lambda(\dot a_y+\partial_ya_0)=-\lambda e_{a,y}$, of
-$a_y$ is $-\lambda(\dot a_x+\partial_xa_0)=\lambda e_{a,x}$.) Hence
-$\mathbf e_a=(e/\lambda)(j_{N,y},-j_{N,x})=-2s\Phi_0\,\hat z\times\mathbf j_N$.
+$\mathcal L_{\rm CS}=g_{\rm CS}\big[\tfrac12(a_x\dot a_y-a_y\dot a_x)+a_0 b\big]$,
+$b=\partial_xa_y-\partial_ya_x$ (HLR App.~A, Eq.~(A3), whose CS term is
+$-\frac{\ii a_0}{2\pi\tilde\phi}\epsilon^{ij}\partial_ia_j$ in imaginary time with their
+normalisation of $a$). $\mathcal L_{\rm CS}$ is gauge invariant: under $\mathbf a\to\mathbf
+a+\nabla\chi$, $a_0\to a_0-\partial_t\chi$ the first term changes by $-\chi\,\partial_tb$ and the
+second by $+\chi\,\partial_tb$ after integrations by parts.
+\step{2}{2} Varying $a_0$: $e\hat\rho+g_{\rm CS} b=0$. Matching $\langle1\rangle2$ with $\eta=-2s$,
+$b=-2s\Phi_0\hat\rho$, fixes $g_{\rm CS}=e/(2s\Phi_0)$.
+\step{2}{3} Varying $a_x$: $-e j_{N,x}-g_{\rm CS} e_{a,y}=0$; varying $a_y$:
+$-ej_{N,y}+g_{\rm CS} e_{a,x}=0$. (The $a_x$ variation of $\mathcal L_{\rm CS}$ is
+$g_{\rm CS}(\dot a_y+\partial_ya_0)=-g_{\rm CS} e_{a,y}$, of $a_y$ is
+$-g_{\rm CS}(\dot a_x+\partial_xa_0)=g_{\rm CS} e_{a,x}$.) Hence
+$\mathbf e_a=(e/g_{\rm CS})(j_{N,y},-j_{N,x})=-2s\Phi_0\,\hat z\times\mathbf j_N$.
 \step{2}{4} \emph{Check 1 (Faraday and continuity).} $\nabla\times(\hat z\times\mathbf v)=
 (\nabla\cdot\mathbf v)\hat z$, so $(\nabla\times\mathbf e_a)_z=-2s\Phi_0\nabla\cdot\mathbf j_N
 =2s\Phi_0\partial_t\hat\rho=-\partial_tb$: Faraday's law for $\mathbf a$ holds, consistent with
@@ -243,28 +348,53 @@ configuration is again a solution. With $\mathbf j_N=n\mathbf v$:
 $\mathbf e_a=2s\Phi_0\,\mathbf j_N\times\hat z=-2s\Phi_0\,\hat z\times\mathbf j_N$, as in
 $\langle2\rangle3$.
 \step{2}{6} $\mathbf j=-e\mathbf j_N$ and $\Phi_0/e=R_K$.
-\qedstep{2} $\langle2\rangle1$--$\langle2\rangle6$; for $B<0$ replace $s\to-s$.
+\qedstep{2} $\langle2\rangle1$--$\langle2\rangle6$; for $B<0$ replace $s\to-s$, i.e.\
+$\mathbf e_a=2sR_K\,\mathrm{sgn}B\,\hat z\times\mathbf j$.
 
-\step{1}{6} $\rho=\rho_{\rm CF}+\rho_{\rm CS}$, $\rho_{\rm CS}=2sR_K J$ ($B>0$), with
-$\rho_{\rm CF}$ defined by $\mathbf E+\mathbf e_a=\rho_{\rm CF}\,\mathbf j$ (macroscopically
-averaged). The identity is exact, and exact under macroscopic averaging.
+\step{1}{6} (S2). For a common response protocol, $\rho=\rho_{\rm CF}+\rho_{\rm CS}$,
+$\rho_{\rm CS}=2sR_K J$ ($B>0$). The shift commutes with linear averages of resistivities and not
+with inversion of averaged conductivities.
 \pf
-\step{2}{1} By $\langle1\rangle4$ the CF current is the electric current $\mathbf j$; by
+\step{2}{1} \emph{Protocol.} One sample, one linear dc steady state, one averaging region,
+$q\to0$ before $\omega\to0$, one choice of current (total, or with magnetisation currents removed),
+used for \emph{both} tensors. $\mathbf E$ is the total in-plane electric field, external plus the
+field of all induced charges, including the induced longitudinal Coulomb field. This is HLR's
+definition (App.~B, text before (B1): the conductivity tensor is the response to the total
+electromagnetic field, the scalar potentials $eA_0$ and $eA_0^{\rm ext}$ differing by the Coulomb
+potential of the induced density). With two independent drive directions, $\langle\mathbf j\rangle$
+spans $\mathbb R^2$ and $\rho$, $\rho_{\rm CF}$ are well-defined $2\times2$ matrices.
+\step{2}{2} By $\langle1\rangle4$ the CF current is the electric current $\mathbf j$; by
 $\langle1\rangle2$ CFs have charge $-e$ and couple to $\vA+\mathbf a$, $\phi+a_0$, so the force per
 CF is $-e[\mathbf E+\mathbf e_a+\mathbf v\times(B+b)\hat z]$. The field driving CF transport is
 $\mathbf E_{\rm CF}=\mathbf E+\mathbf e_a$; defining $\rho_{\rm CF}$ by
-$\langle\mathbf E_{\rm CF}\rangle=\rho_{\rm CF}\langle\mathbf j\rangle$ is a definition.
-\step{2}{2} By $\langle1\rangle5$, $\mathbf e_a=2sR_K\hat z\times\mathbf j=-2sR_KJ\mathbf j$ holds
-pointwise, and it is linear with a \emph{constant} coefficient, so
-$\langle\mathbf e_a\rangle=-2sR_KJ\langle\mathbf j\rangle$ for any spatial or ensemble average.
-Then $\langle\mathbf E\rangle=(\rho_{\rm CF}+2sR_KJ)\langle\mathbf j\rangle$.
-\step{2}{3} Components: $(2sR_KJ)_{xy}=+2sR_K$, $(2sR_KJ)_{yx}=-2sR_K$. Agreement:
+$\langle\mathbf E_{\rm CF}\rangle=\rho_{\rm CF}\langle\mathbf j\rangle$ under the protocol of
+$\langle2\rangle1$ is a definition.
+\step{2}{3} By $\langle1\rangle5$, $\mathbf e_a=2sR_K\hat z\times\mathbf j=-2sR_KJ\mathbf j$, linear
+with a \emph{constant} coefficient; taking expectations and the common spatial average,
+$\langle\mathbf e_a\rangle=-2sR_KJ\langle\mathbf j\rangle$ (the same current on both sides, so a
+removed magnetisation current is removed from both). Then
+$\langle\mathbf E\rangle=(\rho_{\rm CF}+2sR_KJ)\langle\mathbf j\rangle$ for all drives, i.e.\
+$\rho=\rho_{\rm CF}+2sR_KJ$.
+\step{2}{4} \emph{Averages over samples.} For weights $w_k\ge0$, $\sum w_k=1$, over samples $k$,
+$\sum_kw_k\rho^{(k)}=\sum_kw_k\rho_{\rm CF}^{(k)}+2sR_KJ$, because the shift is the same constant
+for every sample. The inverse of an averaged conductivity does not obey this: for two equally
+weighted samples with $\rho_{\rm CF}/R_K=I$ and $3I$, $s=1$,
+$\langle\rho^{-1}\rangle^{-1}/R_K=1.75I+2.25J$, whereas
+$\langle\rho_{\rm CF}^{-1}\rangle^{-1}/R_K+2J=1.5I+2J$ (\path{scratch/xv-deriv-cf/checks.out}).
+In this node $\rho$ and $\rho_{\rm CF}$ always mean per-sample effective tensors of the protocol, and
+ensemble statements are about averaged \emph{resistivities}.
+\step{2}{5} Components: $(2sR_KJ)_{xy}=+2sR_K$, $(2sR_KJ)_{yx}=-2sR_K$. Agreement:
 Simon--Halperin Eqs.~(29)--(30), $\rho_{cs}=(2\pi\hbar\tilde\phi/e^2)\begin{pmatrix}0&1\\-1&0
 \end{pmatrix}$ for charge $-e$ and $B\hat z$, with $\tilde\phi=2s$; there the identity follows from
-the exact decomposition $K^{-1}=\tilde K^{-1}+U$, $U=V+C^{-1}$ (their Eqs.~(13), (18)), modulo
-\usehyp{H4}; RPA is $\tilde K\approx K^0$ (their Eq.~(12)). The dictionary's
-$(\rho_{\rm CS})_{xy}=+2sR_K$ agrees.
-\qedstep{2} $\langle2\rangle1$--$\langle2\rangle3$.
+the exact kernel decomposition $K^{-1}=\tilde K^{-1}+U$, $U=V+C^{-1}$ (their Eqs.~(13), (18)), modulo
+\usehyp{H4}; RPA is $\tilde K\approx K^0$ (their Eq.~(12)). HLR (B8)--(B11) give the same
+composition for the response to total fields, valid for $\omega$ large compared with a scale
+$\omega_{\rm min}$ of order $q^2$ (HLR App.~B text before (B8)), i.e.\ in the transport order
+$q\to0$ first. The dictionary's $(\rho_{\rm CS})_{xy}=+2sR_K$ agrees.
+\step{2}{6} \emph{What is not included.} Steps $\langle2\rangle1$--$\langle2\rangle5$ do not compute
+$\rho_{\rm CF}$. Replacing it by the inverse of a uniform-field Kubo conductivity of independent CFs
+is \usehyp{H3} plus \usehyp{H6}, a model step with no error bound here.
+\qedstep{2} $\langle2\rangle1$--$\langle2\rangle6$.
 
 \step{1}{7} Clean check: for a translation-invariant system $\rho_{xy}=B/(ne)$ for every $s$; and
 $\rho(-B)=\rho(B)^{T}$ (Onsager) holds term by term.
@@ -273,7 +403,7 @@ fluid (dictionary sign convention), $\rho_{\rm CF,xy}=\bar B^*/(ne)$, $\rho_{\rm
 By $\langle1\rangle6$, $\rho_{xy}=(B-2s\Phi_0n)/(ne)+2sh/e^2=B/(ne)$, as required by Galilean
 invariance (Kohn) for the electron system; verified symbolically in
 \path{scratch/xv-deriv-cf/checks.py}. Under $B\to-B$, $\bar B^*\to-\bar B^*$ and
-$\rho_{\rm CS}\to-\rho_{\rm CS}$ ($\langle2\rangle2$ of $\langle1\rangle3$), and $J^T=-J$.
+$\rho_{\rm CS}\to-\rho_{\rm CS}$ ($\langle1\rangle3\langle2\rangle2$), and $J^T=-J$.
 
 \step{1}{8} Plateaus (S3).
 \pf
@@ -281,11 +411,15 @@ $\rho_{\rm CS}\to-\rho_{\rm CS}$ ($\langle2\rangle2$ of $\langle1\rangle3$), and
 $\Lambda$ levels in $\bar B^*$, the dictionary convention $\sigma_{xy}=-n e/B$ applied to CFs gives
 $\sigma_{\rm CF,xy}=-ne/\bar B^*=-\nu^*e^2/h$, so $C=\nu^*$, positive for $\bar B^*>0$ and
 negative for reverse flux. Under \usehyp{H11} the disordered CF system keeps
-$\sigma_{\rm CF,xy}=-Ce^2/h$, $\sigma_{\rm CF,xx}=0$ at $T=0$ in a window, hence
-$\rho_{\rm CF,xx}=0$, $\rho_{\rm CF,xy}=R_K/C$ (dictionary inversion formulas).
-\step{2}{2} By $\langle1\rangle6$, $\rho_{xx}=0$ and $\rho_{xy}=R_K(1/C+2s)=R_K(2sC+1)/C$; the
-plateau value $R_K/\nu$ gives $\nu=C/(2sC+1)$. Consistency with density: $\nu^{-1}=B/(n\Phi_0)=
-\bar B^*/(n\Phi_0)+2s=1/\nu^*+2s$, so $\nu^*=C$ exactly at the plateau centre.
+$\sigma_{\rm CF,xy}=-Ce^2/h$, $\sigma_{\rm CF,xx}=0$ at $T=0$ throughout a window of filling, hence
+$\rho_{\rm CF}=R_KJ/C$ ($J^2=-I$; dictionary inversion formulas).
+\step{2}{2} By $\langle1\rangle6$, $\rho_{xx}=0$ and $\rho_{xy}=R_K(1/C+2s)=R_K(2sC+1)/C$ at every
+filling in the window. The \emph{nominal clean} filling of the plateau, where the clean CF system
+fills exactly $|C|$ levels, is fixed by density: $\nu^{-1}=B/(n\Phi_0)=\bar B^*/(n\Phi_0)+2s
+=1/\nu^*+2s$, so $\nu^*=C$ gives $\nu=C/(2sC+1)$, and then $\rho_{xy}=R_K/\nu$. Away from that
+filling, but inside the window, $\rho_{xy}$ keeps the same value while $\nu$ differs
+(\texttt{th-cf-transport} $\langle1\rangle2\langle2\rangle3$ states the same). Nothing here places
+the nominal filling at the midpoint of the window.
 \step{2}{3} $C=p>0$: $\nu=p/(2sp+1)$ (1/3, 2/5, 3/7 for $s=1$; 1/5, 2/9 for $s=2$). $C=-p<0$:
 $\nu=p/(2sp-1)$ (2/3, 3/5 for $s=1$; 1/3 for $s=2,C=-1$). This is Jain 2020 Eq.~(5),
 $\nu=n/(2pn\pm1)$ with $\nu^*=\pm n$, and Eq.~(10), in his symbols. The table was checked in
@@ -293,13 +427,15 @@ $\nu=n/(2pn\pm1)$ with $\nu^*=\pm n$, and Eq.~(10), in his symbols. The table wa
 \qedstep{2} $\langle2\rangle1$--$\langle2\rangle3$.
 
 \step{1}{9} Classification (S4).
-\pf Exact: $\langle1\rangle1$, $\langle1\rangle2$ (for any even $\alpha$), $\langle1\rangle4$,
-$\langle1\rangle5$, $\langle1\rangle6$ as an identity, $\langle1\rangle7$. Not exact: the
-statement ``$\alpha=-2s$ is the right one'' is a statement about which mean field is good
-($\langle2\rangle2$ of $\langle1\rangle3$), supported by the variational success of Jain's
-wavefunctions, not derived. Mean field: $B^*(\vr)$ (\usehyp{H2}). RPA: $\rho_{\rm CF}$ from
-non-interacting CFs (\usehyp{H3}). Model: the CF mass $m_{\rm CF}$, static random $b$ from the
-screening density (\usehyp{H5}), uniform-field Kubo (\usehyp{H6}), localisation (\usehyp{H11}).
+\pf Exact: $\langle1\rangle1$, $\langle1\rangle2$ (for any even $\eta$, unprojected and with
+$P_{\rm CF}$), $\langle1\rangle3\langle2\rangle3$, $\langle1\rangle4$, $\langle1\rangle5$,
+$\langle1\rangle6\langle2\rangle1$--$\langle2\rangle4$ as an identity for a common protocol,
+$\langle1\rangle7$. Not exact: the statement ``$\eta=-2s$ is the right one'' is a statement about
+which mean field is good ($\langle1\rangle3\langle2\rangle2$), supported by the variational success
+of Jain's wavefunctions, not derived. Mean field: $B^*(\vr)$ in the dynamics and $P_{\rm CF}$ dropped
+(\usehyp{H2}). RPA: $\rho_{\rm CF}$ from non-interacting CFs (\usehyp{H3}). Model: the CF mass
+$m_{\rm CF}$, static random $b$ from the screening density (\usehyp{H5}), uniform-field Kubo
+identification (\usehyp{H6}), bulk limit (\usehyp{H12}), localisation (\usehyp{H11}).
 The exact identity $\langle1\rangle6$ contains all the physics in $\rho_{\rm CF}$; it does not by
 itself predict anything. Note also that the mass in the exact current $\langle1\rangle4$ is the band
 mass $m^*$, while the model uses $m_{\rm CF}$; the RPA with $m_{\rm CF}\ne m^*$ violates the
@@ -308,14 +444,15 @@ affect dc transport in (S5), where $m_{\rm CF}$ cancels.
 
 \step{1}{10} HLR $\rho_{xx}$ at $\nu=1/(2s)$ (S5).
 \pf Work at $\bar B^*=0$, $n=1/(2s\cdot2\pi\ellB^2)$, one CF species with $k_F=\sqrt{4\pi n}$
-(\usehyp{H1}), CF mass $m\equiv m_{\rm CF}$.
+(\usehyp{H1}), CF mass $m\equiv m_{\rm CF}$, degenerate Fermi surface (\usehyp{H9}).
 \step{2}{1} \emph{Donor potential.} One donor (charge $+e$) at in-plane position $\mathbf R$ and
 distance $d$ gives the electron the potential energy
 $U(\vq)=-V(q)e^{-qd}e^{-\ii\vq\cdot\mathbf R}$, $V(q)=e^2/(2\varepsilon\varepsilon_0q)$
 (\texttt{th-model} step $\langle1\rangle3$ with $F=1$; dictionary Fourier convention).
 \step{2}{2} \emph{Screening.} Linear response with Coulomb-irreducible static response $\chi_0$:
 $\delta n=-\chi_0(U+V\delta n)$, so $\delta n(\vq)=e^{-qd}S(q)e^{-\ii\vq\cdot\mathbf R}$,
-$S=V\chi_0/(1+V\chi_0)\to1$ (\usehyp{H7}): the image charge of a metal plane (HLR Eq.~(5.3)).
+$S=V\chi_0/(1+V\chi_0)\to1$ (\usehyp{H7}): the image charge of a metal plane (HLR Eq.~(5.3)). The
+electrostatic part of the scalar potential is $U+V\delta n=-\delta n/\chi_0$.
 \step{2}{3} \emph{Random field.} Summing over donors and using $\langle1\rangle3$,
 $b(\vq)=-2s\Phi_0e^{-qd}S(q)\sum_le^{-\ii\vq\cdot\mathbf R_l}$. For Poisson positions
 (\usehyp{H8}), $\langle\abs{\sum_le^{-\ii\vq\cdot\mathbf R_l}}^2\rangle=n_dA$ for $\vq\ne0$, so
@@ -329,12 +466,21 @@ $\bra{\vk+\vq}H_1\ket{\vk}=\frac{e\hbar}{mA}\,\delta\mathbf a(\vq)\cdot(\vk+\vq/
 $\abs{(\vq\times\vk)_z}^2=q^2k_F^2(1-q^2/4k_F^2)$, so
 $\abs{M}^2=\big(\frac{e\hbar}{mA}\big)^2\abs{b}^2\frac{k_F^2}{q^2}\cos^2\frac\theta2$ with
 $q=2k_F\sin\frac\theta2$. (HLR Eq.~(5.5) is the same with $\cos^2\to1$.)
-\step{2}{6} \emph{Scalar term} (\usehyp{H10}). The screened scalar potential has amplitude
-$\frac1A U(\vq)/(1+V\chi_0)\approx-\frac1A e^{-qd}\chi_0^{-1}e^{-\ii\vq\cdot\mathbf R}$, the same
-phase factor as $b$ times a real number, while the vector amplitude carries an extra $-\ii$: the
-cross term in $\abs M^2$ vanishes. Writing $\chi_0=\gamma' m/(2\pi\hbar^2)$, the ratio of the
-scalar to the vector term is $q^2/[\gamma'^2(2s)^2k_F^2\cos^2\frac\theta2]$, which, weighted by
-$e^{-2qd}$ ($q\lesssim1/d$), is $O(1/[\gamma'^2s^2(k_Fd)^2])$.
+\step{2}{6} \emph{Scalar term} (\usehyp{H10}). With the closure $v_s=-\delta n/\chi_s$ of
+\usehyp{H10} (electrostatic part only, $\chi_s=\chi_0$, by $\langle2\rangle2$; or HLR's (5.6),
+$\chi_s=m/(2\pi\hbar^2)$, which includes the CS scalar term), the scalar amplitude is
+$-\frac1A\chi_s^{-1}e^{-qd}Se^{-\ii\vq\cdot\mathbf R}$: the same phase factor as $b$ times a real
+number, while the vector amplitude carries an extra $-\ii$, so for one donor (and, after summing, for
+the real, even cross spectrum of this isotropic ensemble) the cross term in the
+\emph{longitudinal} rate vanishes. With $\gamma'=2\pi\hbar^2\chi_s/m$ and $e\Phi_0=2\pi\hbar$ the
+ratio of the scalar to the vector term in $\abs M^2$ is
+$q^2/[\gamma'^2(2s)^2k_F^2\cos^2\frac\theta2]$. Weighted by the transport integrand of
+$\langle2\rangle7$, the ratio of rates is
+$\int\dd\theta\,4\sin^2\frac\theta2e^{-4k_Fd\sin(\theta/2)}\big/\big[4s^2\gamma'^2I\big]
+=1/[8\gamma'^2s^2(k_Fd)^2]\,(1+O((k_Fd)^{-1}))$, checked by quadrature
+(\path{scratch/xv-deriv-cf/checks.out}: $5.566\times10^{-4}$ vs $5.556\times10^{-4}$ at $k_Fd=15$,
+$s=\gamma'=1$). At $s=\gamma'=1$ this is the factor between HLR (5.11) and the spinless zero-field
+(5.12).
 \step{2}{7} \emph{Born transport rate.}
 $\frac1{\tau_{\rm tr}}=\frac{2\pi}\hbar\sum_{\vk'}\langle\abs M^2\rangle(1-\cos\theta)
 \delta(\epsilon_k-\epsilon_{k'})=\frac{2\pi}\hbar\frac{A}{(2\pi)^2}\frac m{\hbar^2}
@@ -345,24 +491,67 @@ $I=\int_0^{2\pi}\dd\theta\cos^2\tfrac\theta2\,e^{-4k_Fd\sin(\theta/2)}S^2$.
 \step{2}{8} \emph{Angular integral.} With $S=1$ and $u=\sin\frac\theta2$ on each half,
 $I=4\int_0^1\dd u\,\sqrt{1-u^2}\,e^{-4k_Fdu}=\frac1{k_Fd}-\frac1{16(k_Fd)^3}+O((k_Fd)^{-5})$.
 Checked by quadrature (\path{scratch/xv-deriv-cf/checks.out}): relative error of the two-term form
-$1.2\times10^{-6}$ at $k_Fd=10$, $1.7\times10^{-4}$ at $k_Fd=3$.
-\step{2}{9} \emph{Resistivity.} At $\bar B^*=0$ the CF Drude tensor is $\rho_{\rm CF,xx}=m/(ne^2
-\tau_{\rm tr})$ and, at the order of this calculation (pure magnetic scattering, \usehyp{H10}),
-$\rho_{\rm CF,xy}=0$. By $\langle1\rangle6$, $\rho_{xx}=\rho_{\rm CF,xx}=\frac{(2s)^2\pi\hbar n_d}{ne^2}I
-=\frac{(2s)^2}2\frac{n_d}n\frac{R_K}{k_Fd}[1-\frac1{16(k_Fd)^2}]$, and $\rho_{xy}=2sR_K$ to this
-order. \emph{Correction found on comparison} (see ``Comparison'', item 7): the draft said
-$\rho_{\rm CF,xy}=0$ because $b$ has zero mean. That is not a valid argument: $b=-2s\Phi_0\delta n$
-is correlated with the screened scalar potential, so the joint ensemble is not invariant under
-$b\to-b$ at fixed scalar potential, and a CF Hall response appears at subleading order (Wang,
-Cooper, Halperin, Stern 2017, Sec.~III). For a statistically particle--hole symmetric ensemble
-the electron $\sigma_{xy}=-e^2/(2h)$ then forces $\sigma_{\rm CF,xy}\approx+1/(2R_K)$ and
-$\rho_{xy}=R_K+\sqrt{R_K^2-\rho_{xx}^2}\approx2R_K-\rho_{xx}^2/(2R_K)$ ($s=1$; follows from
-$\langle1\rangle6$ and the dictionary inversion formulas). Not computed here.
-HLR Eq.~(5.10) is the $\hbar=1$ form $\frac{n_{\rm imp}}{n_e}\frac{\pi\tilde\phi^2}{k_Fd_se^2}$
+$1.2\times10^{-6}$ at $k_Fd=10$, $1.7\times10^{-4}$ at $k_Fd=3$. The relative
+$-1/[16(k_Fd)^2]$ is a finite-angle correction within the pure-vector, perfectly screened Born
+integral only; corrections of the same order (scalar, $\langle2\rangle6$) and larger order
+(screening, \usehyp{H7}, relative $(k_Fd)^{-1}$) are outside it.
+\step{2}{9} \emph{Resistivity.}
+\step{3}{1} \emph{Longitudinal, leading magnetic Born order.} At $\bar B^*=0$ the CF Drude tensor at
+this order is $\rho_{\rm CF,xx}=m/(ne^2\tau_{\rm tr})$, $\rho_{\rm CF,xy}=0$ (see $\langle3\rangle2$).
+By $\langle1\rangle6$ (with \usehyp{H6}, \usehyp{H12}),
+$\rho_{xx}=\rho_{\rm CF,xx}=\frac{(2s)^2\pi\hbar n_d}{ne^2}I
+=\frac{(2s)^2}2\frac{n_d}n\frac{R_K}{k_Fd}[1-\frac1{16(k_Fd)^2}]$, and $\rho_{xy}=2sR_K$ at this
+order. HLR Eq.~(5.10) is the $\hbar=1$ form $\frac{n_{\rm imp}}{n_e}\frac{\pi\tilde\phi^2}{k_Fd_se^2}$
 and Eq.~(5.11) its value at $n_{\rm imp}=n_e$, $\tilde\phi=2$: $4\pi\hbar/(e^2k_Fd_s)=2R_K/(k_Fd)$.
 Agreement, including the factor $(2s)^2/2$.
-\step{2}{10} \emph{Classical cross-check.} Straight-line trajectories with velocity angle obeying
-$\dot\phi=-e\,b(\vr(t))/m$ (sign irrelevant) give $\frac1{\tau_{\rm tr}}=\frac{e^2}{m^2v_F}
+\step{3}{2} \emph{The zero CF Hall term is a property of the truncation.} The leading Born rates
+$\propto\langle\abs M^2\rangle$ are symmetric under $\vk\leftrightarrow\vk'$, and a Boltzmann equation
+with symmetric rates in zero mean field has no Hall current. Skew and side-jump contributions arise
+only beyond this order (Wang et al.\ Sec.~III~C obtain the CF Hall term from a side-jump plus an
+anomalous-distribution contribution). So $\rho_{\rm CF,xy}=0$ in $\langle3\rangle1$ is not a
+result about the model; the draft's argument ``$b$ has zero mean'' was invalid.
+\step{3}{3} \emph{Symmetry status.} For the pure magnetic model (scalar dropped, \usehyp{H10}) an
+all-orders vanishing of $\sigma_{\rm CF,xy}$ at $\bar B^*=0$ needs a field ensemble invariant under
+$b\to-b$ (time reversal maps $b\to-b$). The Poisson sheet of \usehyp{H8} is not: with perfect
+screening the induced density is $\delta n(\vr)=\sum_lf(\vr-\mathbf R_l)-n_d$,
+$f(r)=d/[2\pi(r^2+d^2)^{3/2}]$, whose cumulants are $\kappa_k=n_d\int f^k\,\dd^2r$:
+$\kappa_2=n_d/(8\pi d^2)$, $\kappa_3=n_d/(28\pi^2d^4)\neq0$. The skewness of $b=-2s\Phi_0\delta n$ is
+$-(8\pi)^{3/2}/(28\pi^2\sqrt{n_d}\,d)$, $=-0.1078$ at $k_Fd=15$, $n_d=n$ (checks.out). The
+correlation of $b$ with the scalar potential removes any remaining symmetry protection: Wang et al.\
+(text after Eq.~(19) and before Sec.~III~A) note that these correlated fluctuations break the
+statistical time-reversal symmetry of the $b$ fluctuations alone, and compute a nonzero CF Hall
+conductivity for their smooth coupled fields, $\delta b=2m^*V/(\hbar e)$ (their Eqs.~(21), (24)).
+\step{3}{4} \emph{Hall resistivity under \usehyp{H13} ($s=1$).} Under \usehyp{H13}(a)--(b) the
+electron Hall conductivity is $\sigma_{xy}=-1/(2R_K)$ (Wang et al.\ Eq.~(16), $1/(4\pi)$ in
+$e=\hbar=1$ and their Hall-sign convention, which is opposite to the dictionary's: their (19)
+$\hat\rho^{\rm CS}=-4\pi\hat\epsilon$ with $\epsilon_{xy}=+1$ versus our $+2R_KJ$). Write
+$\sigma_{\rm CF}=aI+cJ$ (isotropic, \usehyp{H13}(c)). Then $\rho=\rho_{\rm CF}+2R_KJ$ inverted gives
+$\sigma_{xy}=-1/(2R_K)$ iff $c=+1/(2R_K)$, for any finite $\sigma_{\rm CF}$ (i.e.\
+$\rho_{\rm CF}\neq0$; checked symbolically in checks.out for $\rho_{xx}$ on either branch); this is exact given
+\usehyp{H13}, and in our convention matches Wang et al.\ (18)--(19) and their result (36) at
+$n=1$, $\sigma^{\rm cf}_{xy}=-e^2/(4\pi\hbar)$ in their sign. With $c=1/(2R_K)$,
+\[
+ \frac{\rho_{xx}}{R_K}=\frac{aR_K}{(aR_K)^2+\frac14},\qquad
+ \frac{\rho_{xy}}{R_K}=2-\frac{1/2}{(aR_K)^2+\frac14},\qquad
+ \Big(\frac{\rho_{xy}}{R_K}\Big)^2-2\frac{\rho_{xy}}{R_K}+\Big(\frac{\rho_{xx}}{R_K}\Big)^2=0 ,
+\]
+so $\rho_{xy}/R_K=1\pm\sqrt{1-(\rho_{xx}/R_K)^2}$. The plus branch is the conducting regime
+$aR_K>\frac12$ and the minus branch $aR_K<\frac12$ (they meet at $aR_K=\frac12$,
+$\rho_{xx}=\rho_{xy}=R_K$). On the plus branch and only for $\rho_{xx}\ll R_K$,
+$\rho_{xy}\approx2R_K-\rho_{xx}^2/(2R_K)$. Checked symbolically and at
+$aR_K=5$: $(\rho_{xx},\rho_{xy})/R_K=(0.19801980,1.98019802)$; $aR_K=0.25$: $(0.8,0.4)$, minus branch
+(checks.out). The longitudinal resistivity is $\rho_{xx}=a/(a^2+1/(4R_K^2))$, which differs from
+$1/a$ by the relative factor $[1+1/(2aR_K)^2]^{-1}$: ``$\rho_{xx}$ unaffected'' holds only at leading
+magnetic Born order. For $s>1$ Wang et al.\ Eq.~(36) give, semiclassically and under their stated
+conditions (symmetric $V$, correlation length $\gg1/k_F$, $l_{\rm cf}\gg\xi$), the CF Hall
+conductivity $+1/(2sR_K)$ in our sign; that is not a particle--hole symmetry statement and is not
+derived here. \usehyp{H13} is incompatible with \usehyp{H8} ($\langle3\rangle3$), so this Hall
+statement is \emph{not} a prediction for the Poisson donor model of (S5).
+\qedstep{3} $\langle3\rangle1$--$\langle3\rangle4$.
+\step{2}{10} \emph{Classical cross-check.} Straight-line trajectories with counterclockwise velocity
+angle obeying $\dot\phi=+e\,b(\vr(t))/m$ (dictionary convention: charge $-e$ in $b\hat z$ with
+$b>0$ turns counterclockwise; only the square enters below) give the angular covariance
+$(e/m)^2C_b$ and $\frac1{\tau_{\rm tr}}=\frac{e^2}{m^2v_F}
 \int_0^\infty\dd r\,C_b(r)$ with $C_b(r)=\langle b(0)b(\vr)\rangle=(2s\Phi_0)^2n_d\frac{1}{2\pi}
 \frac{2d}{(4d^2+r^2)^{3/2}}$ and $\int_0^\infty C_b\,\dd r=(2s\Phi_0)^2n_d/(4\pi d)$, i.e.\
 $\frac1{\tau_{\rm tr}}=\frac{(2s)^2\pi\hbar n_d}{mk_Fd}$: identical to the leading Born term
@@ -373,9 +562,11 @@ With $R_0=\hbar k_F/(e\,b_{\rm rms})$ the CF cyclotron radius in the rms field,
 $\alpha\equiv d/R_0=2\pi\cdot2s\sqrt{n_d/(8\pi)}/k_F=s\sqrt{n_d/(2n)}$, and
 $\ell_{\rm tr}=v_F\tau_{\rm tr}=dn/(s^2n_d)=d/(2\alpha^2)$. The straight-line (and Born) result is
 the leading term of an expansion in the deflection per correlation length, $\sim\alpha$; it needs
-$\alpha\ll1$ and $k_Fd\gg1$. (The Aharonov--Bohm phase per correlation area,
-$b_{\rm rms}d^2/\Phi_0=\alpha k_Fd/2\pi$, is large; the Born rate is reliable only because it
-coincides with the quasiclassical rate, not because the phase is small.) Agreement: Mirlin et al.\
+$\alpha\ll1$ and $k_Fd\gg1$. The flux through a correlation area, in flux quanta, is
+$b_{\rm rms}d^2/\Phi_0=\alpha k_Fd/(2\pi)$; the corresponding Aharonov--Bohm phase is $2\pi$ times
+that, $\alpha k_Fd$ radians, so its size depends on $\alpha k_Fd$ ($10.6$ rad at $\alpha=1/\sqrt2$,
+$k_Fd=15$). When $\alpha k_Fd\gg1$ the Born rate is reliable only because it coincides with the
+quasiclassical rate, not because the phase is small. Agreement: Mirlin et al.\
 1998 define $\alpha=d/R_0=(n_i/2n)^{1/2}$ for $s=1$ and $B_0=k_F/(\sqrt2d)$ at $n_i=n$
 ($\hbar=e=1$), and state $\alpha=1/\sqrt2$ for CFs at half filling. At $s=1$, $n_d=n$:
 $\alpha=0.707$, $\ell_{\rm tr}=d$, so the hypothesis \usehyp{H9} fails at the physical point;
@@ -384,7 +575,7 @@ $\alpha=1/\sqrt2$, a factor $\sim2$ above the Born $k_Fd/(4\alpha^2)=0.5\,k_Fd$ 
 At $s=2$, $n_d=n$: $\alpha=\sqrt2$, worse.
 \qedstep{2} $\langle2\rangle1$--$\langle2\rangle11$.
 
-\qedstep{1} (S1) is $\langle1\rangle2$--$\langle1\rangle3$; (S2) is $\langle1\rangle5$--$\langle1\rangle7$;
+\qedstep{1} (S1) is $\langle1\rangle1$--$\langle1\rangle3$; (S2) is $\langle1\rangle4$--$\langle1\rangle7$;
 (S3) is $\langle1\rangle8$; (S4) is $\langle1\rangle9$; (S5) is $\langle1\rangle10$.
 \end{proof}
 
@@ -392,77 +583,107 @@ At $s=2$, $n_d=n$: $\alpha=\sqrt2$, worse.
 \begin{itemize}
 \item Nothing here shows that $\rho_{\rm CF}$ computed for independent CFs in a random $B^*$
 (\usehyp{H3}, \usehyp{H5}, \usehyp{H6}) is quantitatively right; the exact content of (S2) is only
-the constant offset $\rho_{\rm CS}$. The quality of Route B rests on the model hypotheses.
+the constant offset $\rho_{\rm CS}$ between two tensors defined by one common protocol. The
+quality of Route~B rests on the model hypotheses.
+\item The exact flux attachment equivalent to the M7 (projected) model carries $P_{\rm CF}$
+((S1b)); the mean-field and RPA theory used here drops it (\usehyp{H2}(b)). No estimate of the
+resulting error is given.
 \item (S5) is not controlled for uncorrelated donors at $n_d=n$: $\alpha=1/\sqrt2$, Born
-overestimates $\rho_{xx}$ by $\sim2$ (Evers et al.\ 1999), and donor correlations (\usehyp{H8})
-reduce it further by an unknown amount. HLR p.~7322 themselves report the Born estimate a factor
-$\sim3$ above the then-measured $\rho_{xx}(\nu=1/2)$. Illustration (not a sample prediction):
-$n=1.0\times10^{15}\unit{m^{-2}}$, $d=80\unit{nm}$ gives $k_Fd=8.97$, Born $\rho_{xx}=5.76\unit{k\Omega}$.
-\item The sign choice $\alpha=-2s\,\mathrm{sgn}B$ is fixed by the LLL structure, not by the exact
+overestimates $\rho_{xx}$ by $\sim2$ (Evers et al.\ 1999), and donor correlations that suppress
+long-wavelength donor noise (\usehyp{H8}) may reduce it further by an unknown amount. HLR p.~7322
+themselves report the Born estimate a factor $\sim3$ above the then-measured $\rho_{xx}(\nu=1/2)$.
+Illustration (not a sample prediction): $n=1.0\times10^{15}\unit{m^{-2}}$, $d=80\unit{nm}$ gives
+$k_Fd=8.97$, Born $\rho_{xx}=5.76\unit{k\Omega}$.
+\item The Hall resistivity at $\nu=\frac12$ is not computed for the Poisson donor model. The
+particle--hole result of $\langle1\rangle10\langle2\rangle9\langle3\rangle4$ needs \usehyp{H13},
+which the Poisson sheet violates.
+\item The sign choice $\eta=-2s\,\mathrm{sgn}B$ is fixed by the LLL structure, not by the exact
 transformation. For hole-conjugate states (e.g.\ $2/3$ as $s=1$, $C=-2$) the reverse-flux
 assignment in (S3) is one consistent description; whether a given plateau is better described by
 attaching flux to electrons or to holes is a model choice outside this node.
 \item Smoothing length $\lambda$ in $n_\lambda$: the node requires $\lambda\gtrsim n^{-1/2}$ but
-gives no prescription; Route B results must be checked for $\lambda$-dependence.
+gives no prescription; Route~B results must be checked for $\lambda$-dependence.
+\item The location and width of plateau windows (\usehyp{H11}).
 \end{itemize}
 \end{remark}
 
 \subsection*{Comparison with \texttt{th-cf-transport}}
-Written after the derivation above was complete. Symbols of \texttt{th-cf-transport} (``A'') in
-quotes; A's $p$ is this node's $s$.
+Written after the derivation above was complete (and revised after round 1). Symbols of
+\texttt{th-cf-transport} (``A'') in quotes; A's $p$ is this node's $s$.
 \begin{enumerate}
 \item \emph{Notation (finding, no physics content).} A writes $p$ for the dictionary's $s$, $N_L$
 for the number of filled CF levels, and uses the letter $s$ for $\mathrm{sgn}\,\bar B^*$, so
 A's ``$C=sN_L$'' is this node's signed $C$. The letter $s$ therefore means different things in A
 and in the dictionary; A's proposed dictionary entry ``$2p$ is the number of attached flux quanta''
 conflicts with the dictionary's $2s$. Risk: code written from A may mix the two.
-\item \emph{Effective field: agree.} Same phase ($\Psi_e=e^{-2s\ii\sum\theta_{ij}}\Psi_{\rm CF}$,
-A $\langle1\rangle1\langle2\rangle1$ $=$ $\langle1\rangle2$--$\langle1\rangle3$ here), same SI CS
-potential and point-flux curl $-2s\Phi_0\hat n$, same $B^*=B-2s\Phi_0n$, same LLL coordinate
-$x-\ii y$. Meaning of $n$: A allows operator, expectation or smoothed expectation ``provided the
-same operation is applied to the field''; here only the operator form is exact and the rest is
-mean field (\usehyp{H2}); these are the same statement. Smoothing scale: A $\ellB\lesssim a\ll d_s$,
-here $n^{-1/2}\lesssim\lambda$ ($n^{-1/2}=\sqrt{4\pi s}\,\ellB\approx3.5\ellB$ at $s=1$); both
-heuristic, minor. A does not state that $\alpha=+2s$ is equally exact or the $B<0$ rule
-($\langle2\rangle2$ of $\langle1\rangle3$); an addition, not a disagreement.
+\item \emph{Effective field: agree, with a distinction made here.} Same phase
+($\Psi_e=e^{-2s\ii\sum\theta_{ij}}\Psi_{\rm CF}$, A $\langle1\rangle1\langle2\rangle1$ $=$
+$\langle1\rangle2$--$\langle1\rangle3$ here), same SI CS potential and point-flux curl
+$-2s\Phi_0\hat n$, same $B^*=B-2s\Phi_0n$, same LLL coordinate $x-\ii y$. Meaning of $n$: A allows
+operator, expectation or smoothed expectation ``provided the same operation is applied to the
+field''. Here the operator identity, its exact expectation, and the same linear smoothing applied
+to both sides are exact ((S1a), (S1c)); using the resulting c-number field in place of the operator
+in the CF dynamics is a separate mean-field step (\usehyp{H2}(a)). A's statement is right for the
+first two readings and needs \usehyp{H2} for the third. This node additionally carries the
+transformed projector $P_{\rm CF}$ for the M7 model ((S1b)), which A does not discuss. Smoothing
+scale: A $\ellB\lesssim a\ll d_s$, here $n^{-1/2}\lesssim\lambda$
+($n^{-1/2}=\sqrt{4\pi s}\,\ellB\approx3.5\ellB$ at $s=1$); both heuristic, minor. A does not state
+that $\eta=+2s$ is equally exact or the $B<0$ rule ($\langle1\rangle3\langle2\rangle2$); an addition,
+not a disagreement.
 \item \emph{CS field: agree exactly.} A: $\mathbf E_{\rm CS}=-2pR_KJ\mathbf j$; here
 $\mathbf e_a=2sR_K\hat z\times\mathbf j=-2sR_KJ\mathbf j$ (same $J$). A checks by the flux
 current/Faraday and by a moving uniform density; here by the explicit CS Lagrangian
-($\lambda=e/(2s\Phi_0)$) plus the same two checks.
-\item \emph{Addition rule: agree in sign and factor.} Both $\rho=\rho_{\rm CF}+2sR_KJ$,
-$J_{xy}=+1$, $(\rho_{\rm CS})_{xy}=+2sR_K$, both fixed independently by the clean Drude check
-$\bar B^*/(ne)+2sR_K=B/(ne)$. Both say the identity is exact for the CF response irreducible with
-respect to CS and Coulomb lines and that replacing it by independent massive CFs is the model. A
-cites HLR (B3)--(B11); here Simon--Halperin (18), (29)--(30), which drops zero-frequency pieces
-(\usehyp{H4}), and a direct derivation that does not. A's ``local additivity'' remark agrees with
-$\langle2\rangle2$ of $\langle1\rangle6$ (constant coefficient). A's remark that HLR (B11) prints
-the opposite off-diagonal sign is \emph{verified}: HLR (B11) reads
-$\rho_{\rm cs}=\frac{2\pi\hbar\tilde\phi}{e^2}\begin{pmatrix}0&-1\\1&0\end{pmatrix}$. Added
-here: this is HLR's Hall-sign convention, not an error, since HLR p.~7322 call $4\pi\hbar/e^2$
-``the Hall resistance $\rho_{yx}$ at $\nu=\frac12$'' (positive $\rho_{yx}$); Mirlin et al.\ 1998
-($\rho^e_{xy}=\rho_{xy}-2h/e^2$) use the same opposite convention. Simon--Halperin (30) has the
-dictionary's sign.
+($g_{\rm CS}=e/(2s\Phi_0)$) plus the same two checks.
+\item \emph{Addition rule: agree in sign and factor; three layers separated.} Both
+$\rho=\rho_{\rm CF}+2sR_KJ$, $J_{xy}=+1$, $(\rho_{\rm CS})_{xy}=+2sR_K$, both fixed independently by
+the clean Drude check $\bar B^*/(ne)+2sR_K=B/(ne)$. The layers are: (i) the composition identity
+for two tensors defined by one common protocol with total fields (exact, $\langle1\rangle6$);
+(ii) its interpretation as bulk material tensors in the transport limit (\usehyp{H12}, and the
+order $q\to0$ before $\omega\to0$); (iii) the identification of $\rho_{\rm CF}$ with a uniform-field
+Kubo result for independent CFs (\usehyp{H3}, \usehyp{H6}, model). A states (i) as a kernel relation
+for the CF polarisation irreducible with respect to CS and Coulomb lines (response to total fields),
+and A's remark that the composition acts on the effective bulk tensor, not on averaged inverse local
+conductivities, agrees with $\langle1\rangle6\langle2\rangle4$ here (which adds the explicit
+counterexample). A cites HLR (B3)--(B11); here Simon--Halperin (18), (29)--(30), which drops
+zero-frequency pieces (\usehyp{H4}), HLR App.~B, and a direct derivation that does not use
+\usehyp{H4}. A's remark that HLR (B11) prints the opposite off-diagonal sign is \emph{verified}: HLR
+(B11) reads $\rho_{\rm cs}=\frac{2\pi\hbar\tilde\phi}{e^2}\begin{pmatrix}0&-1\\1&0\end{pmatrix}$.
+Added here: this is HLR's Hall-sign convention, not an error, since HLR p.~7322 call
+$4\pi\hbar/e^2$ ``the Hall resistance $\rho_{yx}$ at $\nu=\frac12$'' (positive $\rho_{yx}$); Mirlin
+et al.\ 1998 ($\rho^e_{xy}=\rho_{xy}-2h/e^2$) and Wang et al.\ 2017 ((19), $-4\pi\hat\epsilon$) use
+the same opposite convention. Simon--Halperin (30) has the dictionary's sign.
 \item \emph{Plateaus: agree.} A $\langle1\rangle2\langle2\rangle3$: $\sigma_{\rm CF,xy}=-C/R_K$,
 $\rho_{\rm CF}=R_KJ/C$, $\rho_{xy}=(2s+1/C)R_K$, examples $C=1,2,-2\Rightarrow3,\frac52,\frac32$;
-identical to $\langle1\rangle8$ ($\nu=C/(2sC+1)$, reverse flux $C<0$).
+identical to $\langle1\rangle8$ ($\nu=C/(2sC+1)$ as the nominal clean filling, reverse flux $C<0$).
+A states that disorder keeps $C$ fixed as the actual filling varies; this node now says the same and
+does not locate the window.
 \item \emph{Exact vs model: agree.} Same split. A additionally names the mass problem in detail
 (Kohn pole, gap mass, scale dependence), the Landau-band width estimate and the Kubo-engine
-prescriptions, which are outside this node. This node additionally names \usehyp{H4} and states
-the dc argument for \usehyp{H6} (A states the same conditions: $q\to0$ before $\omega\to0$,
-exclude magnetisation currents).
+prescriptions, which are outside this node. This node additionally names \usehyp{H4}, the
+projector (\usehyp{H2}(b)) and the Kubo identification as a model step (\usehyp{H6}); the local
+curl-free property of the fluctuating $\mathbf e_a$ is stated but is not claimed to make that step
+harmless. A states the same transport conditions ($q\to0$ before $\omega\to0$, exclude
+magnetisation currents).
 \item \emph{Hall response at $\nu=1/(2s)$: A is right, this node's draft was wrong (finding, now
-corrected).} The draft of $\langle2\rangle9$ of $\langle1\rangle10$ asserted
-$\rho_{\rm CF,xy}=0$ at $\bar B^*=0$ because $b$ has zero mean. A ($\langle1\rangle4\langle2\rangle1$)
-correctly notes that $b$ and the scalar potential are correlated, so the CF Hall response need not
-vanish, and for a particle--hole-symmetric ensemble $\sigma_{\rm CF,xy}=+1/(2R_K)$. Checked against
-Wang et al.\ 2017, Sec.~III (source text: ``fluctuations in $b$ are correlated with fluctuations in
-the electrostatic potential \dots\ sufficient to break the statistical time-reversal symmetry'').
-Consequence, derived here from $\langle1\rangle6$: $\rho_{xy}(\nu=\frac12)\approx2R_K-\rho_{xx}^2/(2R_K)$,
-a correction of relative order $(\rho_{xx}/R_K)^2$. The longitudinal result is unaffected.
+corrected).} The draft asserted $\rho_{\rm CF,xy}=0$ at $\bar B^*=0$ because $b$ has zero mean. A
+($\langle1\rangle4\langle2\rangle1$) states the conditions correctly: a strictly projected,
+half-filled electron LL with a particle--hole symmetric disorder ensemble gives
+$\sigma_{xy}=-1/(2R_K)$, hence $\sigma_{\rm CF,xy}=+1/(2R_K)$ for finite CF conductivity; a
+random-field-only ensemble invariant under $b\to-b$ gives zero CF Hall conductivity; and a Poisson
+donor sheet need not be particle--hole symmetric. Here these are \usehyp{H13} and
+$\langle1\rangle10\langle2\rangle9\langle3\rangle2$--$\langle3\rangle4$, which add: zero CF Hall at
+leading magnetic Born order is a property of the truncation; the Poisson sheet has
+$\kappa_3=n_d/(28\pi^2d^4)\ne0$, so it violates \usehyp{H13}(b) even with perfect screening; under
+\usehyp{H13}, $\rho_{xy}/R_K=1\pm\sqrt{1-(\rho_{xx}/R_K)^2}$, plus branch for
+$R_K\sigma_{\rm CF,xx}>\frac12$, and $\rho_{xy}\approx2R_K-\rho_{xx}^2/(2R_K)$ only on that branch for
+$\rho_{xx}\ll R_K$; $\rho_{xx}$ is unaffected only at leading magnetic Born order. Source checked:
+Wang et al.\ 2017 Sec.~III, Eqs.~(16), (18)--(24), (36), Sec.~III~C (``fluctuations in $b$ are
+correlated with fluctuations in the electrostatic potential \dots\ sufficient to break the
+statistical time-reversal symmetry'').
 \item \emph{HLR $\rho_{xx}$: agree at $s=1$; differences of scope.} Both:
 $1/\tau=4\pi\hbar n_d/(m_{\rm CF}k_Fd)$, $\rho_{xx}=2(n_d/n)R_K/(k_Fd)$, mass cancels,
 $\alpha=\sqrt{n_d/2n}=1/\sqrt2$, Evers et al.\ factor $\sim2$ (Born $\rho_{xx}$ too large), scalar
-amplitude in quadrature and of relative order $(k_Fd)^{-2}$, correlator
+amplitude in quadrature and of relative order $(k_Fd)^{-2}$ in the longitudinal rate, correlator
 $b_{\rm rms}^2(1+r^2/4d^2)^{-3/2}$ with $b_{\rm rms}^2=(2s\Phi_0)^2n_d/(8\pi d^2)$. A's number
 $2/15\,R_K=3.44\unit{k\Omega}$ at $k_Fd=15$ is reproduced. Differences: (a) A's formula is for
 $s=1$ only (stated: ``Set $p=1$''); for general $s$ the prefactor is $(2s)^2/2$ and
@@ -470,22 +691,26 @@ $\alpha=s\sqrt{n_d/(2n)}$, so at $\nu=1/4$ ($s=2$) Born $\rho_{xx}$ is $4\times$
 $k_Fd$ and $\alpha=\sqrt2$, further outside control. Anyone applying A's expression near $\nu=1/4$
 must use the general form. (b) A derives the rate from straight classical paths, this node from the
 Born golden rule; they agree at leading order and the Born angular integral adds a relative
-$-1/[16(k_Fd)^2]$ (negligible). (c) This node quantifies the perfect-screening error as a factor
-$\approx1+1/(q_sd)$ on the rate; A names $(q_{\rm scr}d_s)^{-1}$ as the small parameter. Consistent.
+$-1/[16(k_Fd)^2]$, a finite-angle correction within the pure-vector, perfectly screened integral,
+of the same order as the dropped scalar rate and smaller than the screening correction. (c) This
+node quantifies the perfect-screening error as a factor $\approx1+1/(q_sd)$ on the rate; A names
+$(q_{\rm scr}d_s)^{-1}$ as the small parameter. Consistent. (d) This node gives the scalar/vector
+rate ratio $1/[8\gamma'^2s^2(k_Fd)^2]$ for an explicit closure; A gives the order.
 \end{enumerate}
 \emph{Judgement.} On the four points of the task (sign and meaning of $B^*$; sign, factor and
 exactness of $\rho_{\rm CS}=2sR_KJ$; plateau values including reverse flux; HLR $\rho_{xx}$ and its
 control parameter) the two derivations agree, with no sign or factor-of-2 discrepancy. The one
 substantive disagreement was an error in this node's draft (the $\nu=\frac12$ Hall statement), in
 A's favour. Remaining differences are notation (the letter $s$), scope (general $s$ in the
-$\rho_{xx}$ benchmark) and a convention remark on HLR (B11). Caveat on independence: both
-derivations rely on the same literature (HLR, Mirlin et al., Evers et al.); the independence is of
-the derivation and the sign bookkeeping, not of the sources.
+$\rho_{xx}$ benchmark; the projector; the explicit averaging counterexample) and a convention remark
+on HLR (B11). Caveat on independence: both derivations rely on the same literature (HLR, Mirlin et
+al., Evers et al., Wang et al.); the independence is of the derivation and the sign bookkeeping, not
+of the sources.
 
 \subsection*{References used (local copies)}
 \begin{itemize}
 \item HLR: \path{refs/halperin-1993-half-filled/paper.pdf}, Eqs.~(2.3)--(2.7), (2.10)--(2.12),
-(5.1)--(5.11), (A3)--(A4), p.~7322 text.
+(5.1)--(5.12), (A3)--(A4), App.~B text before (B1) and before (B8), (B1)--(B11), p.~7322 text.
 \item Simon and Halperin, PRB 48, 17368 (1993):
 \path{refs/simon-1993-response-cond-mat-9307048/paper.pdf}, Eqs.~(12), (13), (18), (19)--(30).
 \item Jain, ``Thirty years of composite fermions'' (2020):
@@ -494,14 +719,71 @@ the derivation and the sign bookkeeping, not of the sources.
 \path{refs/mirlin-1998-cf-random-field-cond-mat-9710135/}, Eq.~(1) and the preceding paragraph.
 \item Evers, Mirlin, Polyakov, W\"olfle, PRB 60, 8951 (1999):
 \path{refs/evers-1999-random-field-cond-mat-9901070/paper.pdf}, Eq.~(2), Sec.~II text at Fig.~7.
+\item Wang, Cooper, Halperin, Stern, PRX 7, 031029 (2017):
+\path{refs/wang-2017-particle-hole-1701.00007/paper.pdf} (source in \path{scratch/xv-deriv-cf/wang/}),
+Sec.~III: Eq.~(16) and the following text (statistical PH symmetry: odd moments vanish), Eqs.~(18)--(19)
+(composition, $\hat\rho^{\rm CS}=-4\pi\hat\epsilon$, $\epsilon_{xy}=1$), text before Sec.~III~A
+(correlated fluctuations), Eqs.~(20)--(24) (Sec.~III~A, $\delta b\propto V$), Eq.~(36)
+(Sec.~III~B result), Sec.~III~C (Born--Boltzmann: side-jump plus distribution terms; requires the
+single-impurity matrix element to vanish as $\vq\to0$).
 \end{itemize}
 
 \subsection*{Proposed dictionary entries}
 \begin{itemize}
 \item $J\equiv\begin{pmatrix}0&1\\-1&0\end{pmatrix}$, $J\mathbf v=\mathbf v\times\hat z$, so that
-$\rho_{\rm CS}=2sR_KJ\,\mathrm{sgn}B$ and $\mathbf e_a=2sR_K\hat z\times\mathbf j$.
-\item Signed CF plateau index $C=-\sigma_{\rm CF,xy}/(e^2/h)=\nu^*$ ($C<0$: reverse flux),
-$\nu=C/(2sC+1)$. Add to the CF entry: in \texttt{th-cf-transport} the letter $s$ denotes
-$\mathrm{sgn}\,\bar B^*$, not the dictionary's $s$.
+$\rho_{\rm CS}=2sR_KJ\,\mathrm{sgn}B$ and $\mathbf e_a=2sR_K\,\mathrm{sgn}B\,\hat z\times\mathbf j$.
+\item Signed CF plateau index $C=-\sigma_{\rm CF,xy}/(e^2/h)$ ($C<0$: reverse flux); the nominal
+clean filling of the plateau is $\nu^*=C$, $\nu=C/(2sC+1)$; the quantised value
+$\rho_{xy}=(2s+1/C)R_K$ holds across a disorder-supported window of actual filling. Add to the CF
+entry: in \texttt{th-cf-transport} the letter $s$ denotes $\mathrm{sgn}\,\bar B^*$, not the
+dictionary's $s$.
 \item For $B<0$: $\bar B^*=B-2s\Phi_0n\,\mathrm{sgn}B$.
 \end{itemize}
+
+\subsection*{Changes after round 1}
+Responding to the round-1 review (GPT-6.2 Sol, FIX NEEDED).
+\begin{enumerate}
+\item \emph{Projector (major 1).} (S1) split into (a) unprojected exact transformation, (b) the
+M7 image $P_{\rm CF}(U^\dagger HU)P_{\rm CF}$ with $P_{\rm CF}=U^\dagger PU\neq P$ (new
+$\langle1\rangle2\langle2\rangle5$, with the $\bar z_{12}\to z_{12}$ example checked symbolically),
+(c) exact statements for expectations and for one smoothing applied to both sides, (d) mean field.
+\usehyp{H1} no longer calls the CF problem an exact restatement of the M7 model; \usehyp{H2} now has
+parts (a) c-number field in the dynamics and (b) $P_{\rm CF}$ dropped. Self-flux exclusion (acting on
+particle $i$) separated from the field operator sourced by the full density
+($\langle1\rangle2\langle2\rangle2$--$\langle2\rangle3$). $\langle1\rangle4$ covers projected
+observables. Comparison item~2 revised.
+\item \emph{Common response protocol (major 2).} (S2) and $\langle1\rangle6$ now define both tensors
+by one protocol with the total field $\mathbf E$ including the induced longitudinal Coulomb field
+(HLR App.~B); new \usehyp{H12} (bulk transport limit); new $\langle1\rangle6\langle2\rangle4$ on
+averages (shift commutes with averaged resistivities, not with inverted averaged conductivities;
+counterexample $1.75I+2.25J$ vs $1.5I+2J$, checked). \usehyp{H6} rewritten as a modelling
+assumption: the curl-free argument is kept only as a local statement and no longer claimed to make
+the omission cost nothing. Comparison items~4 and~6 separate the identity, its transport limit and
+the Kubo identification.
+\item \emph{Particle--hole hypothesis (major 3).} New \usehyp{H13} (strictly projected half-filled
+LL, statistically PH-symmetric ensemble, finite isotropic CF transport) with error status. Step
+$\langle1\rangle10\langle2\rangle9$ split into $\langle3\rangle1$--$\langle3\rangle4$: zero CF Hall
+is a property of the leading-Born truncation; all-orders zero in the pure magnetic model needs a
+$b\to-b$ symmetric ensemble; the Poisson sheet has $\kappa_3=n_d/(28\pi^2d^4)$ (skewness of $b$
+$-0.1078$ at $k_Fd=15$, checked); under \usehyp{H13}, $\sigma_{\rm CF,xy}=+1/(2R_K)$ exactly and
+$\rho_{xy}/R_K=1\pm\sqrt{1-(\rho_{xx}/R_K)^2}$ with the plus branch for $R_K\sigma_{\rm CF,xx}>\frac12$;
+``$\rho_{xx}$ unaffected'' restricted to leading magnetic Born order. Wang et al.\ added with
+equation numbers, including their Hall-sign convention.
+\item \emph{Minor items.} (S3), $\langle1\rangle8$, \usehyp{H11} and the dictionary proposal use
+\emph{nominal clean} fillings and do not locate the window midpoint. $\langle1\rangle10\langle2\rangle10$:
+$\dot\phi=+eb/m$ (square enters). $\langle2\rangle11$: flux quanta $\alpha k_Fd/(2\pi)$, phase
+$\alpha k_Fd$ rad. The $-1/[16(k_Fd)^2]$ is labelled a finite-angle correction within the
+pure-vector, perfectly screened Born integral, with the scalar (same order) and screening (larger,
+$(k_Fd)^{-1}$) corrections named in (S5), \usehyp{H7}, $\langle2\rangle8$. \usehyp{H10} and
+$\langle2\rangle6$ identify $U+V\delta n$ as the electrostatic part and state the scalar closure
+(HLR (5.6)); the ratio $1/[8\gamma'^2s^2(k_Fd)^2]$ is now derived and checked. \usehyp{H9} adds the
+degenerate CF Fermi surface. \usehyp{H4} removed from the hypotheses of (S5). \usehyp{H8} qualified to
+correlations that suppress long-wavelength donor noise. The proposed $\mathbf e_a$ entry carries
+$\mathrm{sgn}B$. Symbols renamed: attachment integer $\alpha\to\eta$ (keeping $\alpha$ for the
+bending parameter), CS coefficient $\lambda\to g_{\rm CS}$ (keeping $\lambda$ for the smoothing
+length).
+\item \emph{Checks.} \path{scratch/xv-deriv-cf/checks.py} extended by items (7)--(12) (projector
+example, averaging counterexample, PH branches, donor cumulants and skewness, scalar/vector ratio,
+AB phase); re-run under \texttt{bin/light}, output in \path{scratch/xv-deriv-cf/checks.out}. The
+round-1 text is kept at \path{scratch/xv-deriv-cf/xv-deriv-cf.round1.tex}.
+\end{enumerate}
