@@ -52,7 +52,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | xv-mobility | Zero-field μ and τ_q by direct numerical transport vs the Born formulas, same donor configuration | th-screening; checks dis-donors | open (worker running) | Opus 5.5 | |
 | xv-deriv-screening | Independent re-derivation of the screening functional (not a review) | th-model, th-gaps; compares th-screening, dis-screening | accepted (r1; minors fixed by author) | GPT-6.2 Sol | Opus 5.5 |
 | xv-deriv-cf | Independent re-derivation of the CF resistivity rule (not a review) | th-model; compares th-cf-transport | accepted (r2; minors fixed by author) | Opus 5.5 | GPT-6.2 Sol |
-| xv-deriv-pp | Independent re-derivation of the pseudopotential formulas the codes use (not a review) | th-model; compares th-pseudopotentials and code outputs | draft (revised by Opus; round-2 review) | Muse Wonder Full | GPT-6.2 Sol |
+| xv-deriv-pp | Independent re-derivation of the pseudopotential formulas the codes use (not a review) | th-model; compares th-pseudopotentials and code outputs | accepted (r2; minors with Opus) | Muse Wonder Full | GPT-6.2 Sol |
 | xv-force-balance | ρ from the disorder-force route (sp-transport-theory Eq. 1–2) vs Kubo inversion, in tr-kubo and tr-brute | tr-kubo, tr-brute, sp-transport-theory | open (unlaunched; waits for tr-kubo, tr-brute) | | |
 | xv-screening | dis-screening vs sp-transport's screening code on identical inputs, both vs the CSG strip | dis-screening, sp-transport | open (unlaunched; waits for both) | | |
 | xv-routes | One common synthetic sample through Routes A, B, C where sizes overlap | tr-local, tr-kubo, tr-brute, dis-screening | open (unlaunched; waits for the routes) | | |
