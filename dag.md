@@ -42,5 +42,18 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | sp-transport | Most faithful computable path from the disordered interacting H to ρ(B,T) | — | open (worker running) | Gemini 4 Neon | |
 | sp-transport-theory | What can be derived or proved about stage 3 from the microscopic model | — | accepted (r2) | GPT-6.2 Astra | GPT-6.2 Sol |
 | sp-solver | A clean many-body solver beyond ED/DMRG reach on this laptop, with thickness and LL mixing | — | open (worker running) | Gemini 4 Neon | |
+| **Cross-validation (advisor addition; see `xv.md`)** | | | | | |
+| xv-cheap | Laughlin-wavefunction MC energy and SMA magnetoroton gap (ν=1/3, 1/5), independent of the ED/CF codes | th-gaps, th-pseudopotentials | open (worker running) | GPT-6.2 Sol | |
+| xv-ed-torus-b | Independent torus ED (Python); charge gap from the torus μ-discontinuity vs sphere qp+qh; thickness | th-pseudopotentials, th-gaps; checks cl-ed-torus, cl-ed-sphere* | open (worker running) | GPT-6.2 Sol | |
+| xv-kubo-b | Independent non-interacting transport (Python): ED Kubo, Landauer/transfer matrix, Chern numbers; vs tr-kubo | th-cf-transport; checks tr-kubo | open (worker running) | GPT-6.2 Sol | |
+| xv-tr-local-b | Independent inhomogeneous-transport solver (Python FEM), Hall bar and van der Pauw square; vs tr-local | th-inhomogeneous-transport; checks tr-local | open (worker running) | GPT-6.2 Sol | |
+| xv-llmix-ed | LL mixing two ways in ED: th-llmixing perturbative terms vs multi-LL ED, same sizes and κ | th-llmixing | open (worker running) | GPT-6.2 Sol | |
+| xv-mobility | Zero-field μ and τ_q by direct numerical transport vs the Born formulas, same donor configuration | th-screening; checks dis-donors | open (worker running) | Opus 5.5 | |
+| xv-deriv-screening | Independent re-derivation of the screening functional (not a review) | th-model, th-gaps; compares th-screening, dis-screening | open (worker running) | GPT-6.2 Sol | |
+| xv-deriv-cf | Independent re-derivation of the CF resistivity rule (not a review) | th-model; compares th-cf-transport | open (worker running) | Opus 5.5 | |
+| xv-deriv-pp | Independent re-derivation of the pseudopotential formulas the codes use (not a review) | th-model; compares th-pseudopotentials and code outputs | open (worker running) | Muse Wonder Full | |
+| xv-force-balance | ρ from the disorder-force route (sp-transport-theory Eq. 1–2) vs Kubo inversion, in tr-kubo and tr-brute | tr-kubo, tr-brute, sp-transport-theory | open (unlaunched; waits for tr-kubo, tr-brute) | | |
+| xv-screening | dis-screening vs sp-transport's screening code on identical inputs, both vs the CSG strip | dis-screening, sp-transport | open (unlaunched; waits for both) | | |
+| xv-routes | One common synthetic sample through Routes A, B, C where sizes overlap | tr-local, tr-kubo, tr-brute, dis-screening | open (unlaunched; waits for the routes) | | |
 | **Stage 4 — integration** | | | | | |
 | int-first-trace | End-to-end run of any route for target T-A (csathy-711; then T-B, T-C) in the sample's measured configuration (van der Pauw); R_xy, R_xx over the measured trace with provenance table | everything available | open (waits for a route) | Opus 5.5 | |
