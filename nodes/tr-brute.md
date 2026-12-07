@@ -37,10 +37,13 @@ G_H = (e²/h) C/d with d = g.
 | `src/tr-brute/analyse.jl` | Summary tables: `runs/tr-brute/summary_multiplet.csv` and `summary_groups.csv`. |
 | `src/tr-brute/checks.jl` | Prints every validation number quoted below. Its output is in `runs/tr-brute/checks.txt`. |
 | `src/tr-brute/donor_spectrum.py` | Radial S(q) of a dis-donors potential map, in E_C² ℓ_B² at the field of ν = 1/3. Output: `runs/tr-brute/donor_spectrum_<sample>.csv`. |
-| `test/tr-brute/runtests.jl` | The test suite: 58 tests, about 80 s on 2 threads on a loaded machine. |
+| `src/tr-brute/wilson_flow.jl` | Wilson-loop (charge-pump) eigenphase flow of the multiplet. |
+| `src/tr-brute/jobs2.sh` | The N = 8 jobs (not queued). |
+| `test/tr-brute/runtests.jl` | The test suite: 61 tests, 1 min 45 s wall time on 2 threads (final run). |
 
 The node does not use cl-ed-torus. That node was a skeleton when this work started, so this node
-has its own implementation. A cross-check against cl-ed-torus is still open.
+has its own implementation. Its spectra are cross-checked against cl-ed-torus to 1e-14 (see
+checks).
 
 ### Formalism and conventions (derivation sketch; units ℓ_B = 1, energies in E_C)
 
@@ -90,7 +93,7 @@ in W.
 
 ## How it was checked
 
-All tests are in `test/tr-brute/runtests.jl` (58/58 pass). The quoted numbers are in
+All tests are in `test/tr-brute/runtests.jl` (61/61 pass). The quoted numbers are in
 `runs/tr-brute/checks.txt` (from `src/tr-brute/checks.jl`).
 
 **Exact analytic results**
@@ -116,7 +119,7 @@ fail.
 
 | System | Expected | Result |
 |---|---|---|
-| ν = 1/3, V_1 and Coulomb, N = 3 and 4, W = 0, 0.05, 0.1 (seed 5) | Total C of states 1–3 = 1 (Sheng 2003; Wan 2005, Sec. III B, item 1) | see checks.txt (C = 1 on the 6×6 and 3×3 grids) |
+| ν = 1/3, V_1 and Coulomb, N = 3 and 4, W = 0, 0.05, 0.1 (seed 5) | Total C of states 1–3 = 1 (Sheng 2003; Wan 2005, Sec. III B, item 1) | C = 1.00000000 on the 6×6 grid in all 12 cases. Kubo (16×16) gives 1.00000 for the six N = 3 cases. The 3×3 sub-grid agrees in 11 of 12; for Coulomb N = 4, W = 0.10 it gives −2 (under-resolved). mindet ≥ 0.71. |
 | ν = 2/5 (5-fold), N = 4, N_φ = 10, W = 0, 0.02, 0.05 | C(1–5) = 2 | C = 2 on the 6×6 grid. **The 3×3 sub-grid gives −1.** See "Mesh" below. |
 | ν = 2/5, N = 6, N_φ = 15, W = 0.02, 0.05 | C = 2 | C = 2 (6×6 grid) |
 | Twist-grid refinement: N = 4, W = 0.06, 12×12 grid with 6×6, 4×4, 3×3 sub-grids | Same integer | all 1. **The 2×2 sub-grid gives 0** (under-resolved; the integer is still an integer). |
@@ -127,7 +130,7 @@ fail.
 **Mesh requirement (found, not assumed).** In gauge 1 the Berry flux of the clean limit is
 concentrated on the column of links that cross θ_a = 2π. These links carry the phase winding of
 det Ŝ restricted to the multiplet, which equals gν. Each plaquette phase must stay inside (−π, π],
-so the θ_b direction needs more than 2gν points. For 1/3 (gν = 1) a 3×3 grid works. For 2/5
+so the θ_b direction needs more than 2gν points. For 1/3 (gν = 1) a 3×3 grid usually works, but not always (one failure in the checks at W = 0.10). For 2/5
 (gν = 2) it aliases to −1. Production uses M = 6 or 8 and records C on both the M×M grid and the
 (M/2)×(M/2) sub-grid. A row with disagreement is flagged as not converged. th-no-plateau ⟨1⟩2
 (near its line 715) warns that "an integer returned by a discretisation can persist even on an
@@ -153,8 +156,113 @@ Laughlin's pump in its fractional form: one electron charge per three flux quant
 shared by the three states. Here it holds for a disordered sample at finite size.
 The source sentence is th-no-plateau ⟨1⟩2: "a state may return only after r cycles".
 
-(Heavy runs in progress through `bin/heavy`; this section is filled from `runs/tr-brute/*.csv` by
-`src/tr-brute/analyse.jl`.)
+**Status of the statistics.** The heavy jobs (N = 5 with 60 seeds, N = 6, N = 7, the group
+statistics for N = 5–6, off-filling for N = 5–6, the donor spectrum) are written and queued in
+`bin/heavy` as `tr-brute-{wscan45, wscan6, groups, offfill5, donor, groups6, offfill6, n7}`. The
+definitions are in `src/tr-brute/jobs.sh`; `src/tr-brute/jobs2.sh` adds N = 8 but is not queued.
+**None of them had started when this node was written.** The queue was then rebuilt with
+priorities at 12:00. The numbers below come only from small light runs (2 threads, under 10 min
+each): N = 4 (D = 495) and N = 5 (D = 3003). Error bars are one standard error over disorder
+realisations. P(C = 1) has binomial errors of about ±0.1–0.15 at these sample sizes. Treat every
+number here as **preliminary, small-sample and small-size**. When the queued runs finish,
+`src/tr-brute/analyse.jl` regenerates the tables in `runs/tr-brute/summary_*.csv` automatically.
+
+### (1) ν = 1/3: multiplet Chern number and spectral gap against white-noise disorder W
+Coulomb interaction, zero thickness, square torus, N_φ = 3N, 6×6 twist grid. C is the total Chern
+number of states 1–3. E_s = E_4 − E_3 at θ = 0, averaged over disorder; by gauge 2 this is the
+same as a twist average. Files: `runs/tr-brute/wscan_N4_Nphi12_light.csv` and
+`wscan_N5_Nphi15_light.csv`; summary in `summary_multiplet.csv`.
+
+| W (E_C ℓ_B) | N=4: n | P(C=1) | ⟨C⟩ | E_s(θ=0) | N=5: n | P(C=1) | ⟨C⟩ | E_s(θ=0) |
+|---|---|---|---|---|---|---|---|---|
+| 0 (clean) | – | 1 | 1 | 0.0472 | – | 1 | 1 | 0.0631 |
+| 0.03 | 10 | 1.00 | 1 | 0.0388 ± 0.0007 | 8 | 1.00 | 1 | 0.0442 ± 0.0012 |
+| 0.06 | 10 | 1.00 | 1 | 0.0286 ± 0.0018 | 24 | 1.00 | 1 | 0.0295 ± 0.0009 |
+| 0.09 | 10 | 1.00 | 1 | 0.0197 ± 0.0021 | 8 | 1.00 | 1 | 0.0169 ± 0.0023 |
+| 0.12 | 10 | 0.90 | 0.90 ± 0.10 | 0.0143 ± 0.0014 | 24 | 0.88 | 0.96 ± 0.07 | 0.0134 ± 0.0009 |
+| 0.15 | 10 | 0.90 | 0.90 ± 0.10 | 0.0111 ± 0.0011 | 8 | 0.88 | 0.88 ± 0.13 | 0.0130 ± 0.0022 |
+| 0.18 | 10 | 0.60 | 0.80 ± 0.20 | 0.0101 ± 0.0015 | 24 | 0.63 | 0.63 ± 0.10 | 0.0127 ± 0.0011 |
+| 0.21 | 10 | 0.50 | 0.70 ± 0.21 | 0.0113 ± 0.0018 | 8 | 0.63 | 0.63 ± 0.18 | 0.0160 ± 0.0031 |
+| 0.24 | 10 | 0.40 | 0.60 ± 0.22 | 0.0139 ± 0.0019 | 24 | 0.42 | 0.42 ± 0.10 | 0.0158 ± 0.0016 |
+| 0.30 | 10 | 0.50 | 0.70 ± 0.21 | 0.0190 ± 0.0022 | 8 | 0.38 | 0.38 ± 0.18 | 0.0204 ± 0.0045 |
+
+The minimum over the grid, E_s^min, is smallest near W ≈ 0.18: 0.0044 ± 0.0009 (N = 4) and
+0.0053 ± 0.0007 (N = 5). It rises again for larger W, where it becomes a level spacing. The
+multiplet width E_b (median of the maximum over the grid) grows roughly linearly, from 0.002 at
+W = 0.03 to 0.07 at W = 0.3. There are 6 rows with C ≠ 1 at W ≤ 0.15: 3 with C = 0 and 1 with C = 2 at N = 5, and 2 with C = 0 at N = 4. Two of the 6 disagree with the 3×3 sub-grid, and all 6 have E_s^min ≤ 0.0053, so on these rows the gap above the multiplet is small somewhere on the twist torus.
+
+**Comparison with Sheng et al. 2003** (refs/sheng-2003-mobility-gap-collapse; same Hamiltonian
+and the same W normalisation; N = 5–8, 100–2000 realisations):
+- **Collapse of quantisation.** Sheng: the lowest group always has C = 1 for W < 0.12 (N = 3–8);
+  at N = 6, σ_H = e²/3h for W ≤ 0.14 and 0.924 e²/3h at W = 0.17; W_c = 0.22 ± 0.025 from the
+  maximum of −Δσ_H/ΔW. Here: C = 1 in every realisation for W ≤ 0.09 (N = 4, 5). There are
+  10–12 % failures at W = 0.12–0.15, and the steepest drop of ⟨C⟩ is between W = 0.15 and 0.18
+  (N = 5), with ⟨C⟩ ≈ 0.4–0.6 by W = 0.24. **This is qualitatively consistent. It may lie
+  slightly below Sheng's W_c, but the samples are too small to separate the two at N = 4–5.**
+- **Spectral gap at W = 0.06.** Sheng: E_s = 0.040 ± 0.002, size-independent for N = 5–8. Here:
+  0.0286 ± 0.0018 (N = 4) and 0.0295 ± 0.0009 (N = 5), also nearly size-independent. **This is
+  a ≈ 30 % discrepancy, and it is unresolved.** The Hamiltonian, the W normalisation (their
+  ⟨U_qU_{q'}⟩ = W²δ/A, the same as Wan Eq. (4)), the LLL factor e^{−q²/4} and the unit E_C are
+  the same as theirs as written. The clean spectrum agrees exactly with cl-ed-torus. Two
+  possible causes have not been checked: Sheng's E_s may be defined at a particular boundary
+  condition or ordering, or their W may differ by a factor of order √2 from the formula as
+  printed. The latter would also shift W_c. Not established either way.
+
+**What a W means for a sample** (modelled: short-range white noise only, Born approximation,
+μ = eħ³/(m*²W²), Sheng 2003 text before their Fig. 4; ε and m* from data/materials). W in units
+of E_C ℓ_B = e²/(4πεε₀) does not depend on B. W = 0.03, 0.06, 0.12, 0.18 and 0.22 correspond to
+μ_Born = 1.6e6, 4.0e5, 1.0e5, 4.5e4 and 3.0e4 cm²/Vs (`src/tr-brute/analyse.jl`). For a
+high-mobility remote-doped sample the mobility is set by long-range scattering, so this map does
+not give that sample's W.
+
+### (2) Away from ν = 1/3: is the ground multiplet's Hall conductance still 1/3?
+N = 4 with N_φ = 11 (ν = 0.364, one flux quantum fewer) and N_φ = 13 (ν = 0.308, one more).
+Twelve seeds per point. At fixed N the area changes with N_φ, so on a fixed physical area this
+is a field scan at fixed density with ΔB = Φ₀/A (th-no-plateau ⟨1⟩3). Files:
+`runs/tr-brute/offfill_N4_Nphi{11,13}_light.csv`.
+
+| W | N_φ=11: P(C=1) | E_s(θ=0) | E_s^min | N_φ=13: P(C=1) | E_s(θ=0) | E_s^min |
+|---|---|---|---|---|---|---|
+| 0.03 | 0.92 | 0.0037 ± 0.0004 | 0.0017 | 0.92 | 0.0035 ± 0.0003 | 0.0018 |
+| 0.06 | 0.92 | 0.0070 ± 0.0007 | 0.0027 | 0.83 | 0.0068 ± 0.0005 | 0.0034 |
+| 0.12 | 0.67 | 0.0125 ± 0.0014 | 0.0041 | 0.67 | 0.0118 ± 0.0012 | 0.0053 |
+| 0.18 | 0.75 | 0.0163 ± 0.0020 | 0.0047 | 0.42 | 0.0147 ± 0.0018 | 0.0058 |
+
+In the clean system the lowest level at N_φ = 3N ± 1 is N_φ-fold degenerate (gcd(N, N_φ) = 1),
+so no 3-state multiplet is isolated and C(1–3) is undefined. Disorder isolates one: the gap above
+it grows ∝ W at small W, about 0.12 W. This is the pinning energy of the extra quasiparticle or
+quasihole. It is about 5–10 times smaller than E_s at exact filling. In ≈ 90 % of weak-disorder
+realisations the isolated multiplet has C = 1, i.e. σ_xy = −e²/3h one flux quantum away from 1/3.
+The other ≈ 10 % have C = 0. Higher W lowers P(C = 1). A mesh check reran 24 rows at N_φ = 13
+with a 12×12 grid; the 6×6 Chern number was reproduced in all 24. The 3×3 sub-grid test flags
+rows that are in fact converged, so "frac_meshconv" in the summaries is conservative.
+**What this does and does not show.** At N = 4 the disorder-pinned quasiparticle keeps the Hall
+conductance of the isolated ground multiplet quantised, in most realisations, one flux quantum
+off 1/3. That is the brute-force mechanism of a plateau. It does **not** give a plateau width:
+±1 flux quantum on this torus is one quasiparticle per sample. A width in the thermodynamic
+limit needs a fixed quasiparticle density as N → ∞ (N_φ − 3N ∝ N), and these sizes cannot reach
+that. N = 5–6 at ±1 and ±2 flux are queued (`offfill5`, `offfill6`, 8×8 grid).
+
+### (3) Chern numbers of excited groups (mobility-gap indicator), W = 0.06
+N = 4, 40 seeds, an 8×8 grid with a 4×4 check. File: `runs/tr-brute/groups_N4_W0.06_light.csv`.
+Groups are states (3g−2, 3g−1, 3g) in energy order (Wan 2005 Sec. III B).
+
+| group | P(C=0) | P(C=1) | P(C=2) | other | P_ext = 1−P(1) | mean energy above group 1 | mesh-converged |
+|---|---|---|---|---|---|---|---|
+| 1 | 0 | 1.00 | 0 | 0 | 0.00 | 0 | 1.00 |
+| 2 | 0.05 | 0.925 | 0.025 | 0 | 0.075 | 0.0396 ± 0.0005 | 0.95 |
+| 3 | 0.075 | 0.80 | 0.10 | 0.025 | 0.20 | 0.0520 ± 0.0005 | 0.95 |
+| 4 | 0.10 | 0.75 | 0.125 | 0.025 | 0.25 | 0.0620 ± 0.0006 | 0.85 |
+| 5 | 0.15 | 0.70 | 0.125 | 0.025 | 0.30 | 0.0704 ± 0.0006 | 0.85 |
+
+Sheng 2003, Fig. 2 (W = 0.06; N = 5, 6, 7 with 2000, 1000 and 500 realisations) reports
+P(1) = 1 for group 1 and 0.90, 0.91, 0.92 for group 2. Group 3 is ≈ 0.7, and the edge is at
+N_g = 3. Here group 2 has P(1) = 0.925 ± 0.04, which agrees. Group 3 has 0.80 ± 0.06, which is
+somewhat higher. By Sheng's rule the largest jump in P_ext puts the mobility edge at group 3:
+**E_m(N = 4, W = 0.06) = 0.052 ± 0.0005 E_C**. That is a single size, with no extrapolation.
+It is **larger than the spectral gap E_s = 0.029** at the same W, which is the
+spectral-gap-versus-mobility-gap distinction of Sheng and Wan. The N = 5 and N = 6 group runs
+are queued (`groups`, `groups6`).
 
 ### Remote-donor disorder on a torus: what the torus can see
 `runs/tr-brute/donor_spectrum_test-sheet.csv` comes from the dis-donors **test sheet** (it is not
@@ -172,7 +280,49 @@ remote-doped sample is absent by construction.
 
 ## Unresolved / failed
 
-(in progress)
+1. **Statistics and sizes are preliminary.** Production numbers exist only for N = 4 (10–40
+   seeds per point) and N = 5 (8–24 seeds). The heavy jobs for N = 5 (60 seeds), N = 6, N = 7,
+   the N = 5–6 groups and off-filling, and the donor-spectrum runs are queued but have not run
+   (see Results). Nothing has been extrapolated in N. Neither W_c nor E_m has a
+   thermodynamic-limit value.
+2. **Largest sizes actually reached.** The largest twist-grid Chern computation is N = 6,
+   N_φ = 15 (2/5, D = 5005). For ν = 1/3 the largest are N = 5, N_φ = 15 (D = 3003) and
+   N = 4, N_φ = 13 off filling. A single Lanczos for 16 states takes about 0.27 s at N = 5 (D = 3003, unloaded). N = 6,
+   N_φ = 18 (D = 18 564) has only been timed with an earlier, slower matvec. N = 7 (D = 116 280) and N = 8 (D = 735 471) are set up but not run.
+   The memory estimate for N = 8 is about 2 GB for H_int, 0.6 GB for the hop table and 0.75 GB
+   of Krylov space per realisation. The time estimate is about 1 min per twist point per thread,
+   so a 4×4 grid takes about 1 h per realisation (`jobs2.sh`).
+3. **E_s discrepancy with Sheng 2003** (≈ 30 % at W = 0.06). Unresolved; see Results (1).
+4. **2/5.** The 5-state multiplet has C = 2 at N = 4 (clean and W ≤ 0.05) and at N = 6
+   (W = 0.02, 0.05). No disorder scan was done.
+5. **Remote-donor disorder.** The donor spectrum is the dis-donors *test sheet*, bare and
+   unscreened. Feeding it in assumes Gaussian statistics (modelled). On these tori it reduces to
+   a weak short-wavelength residue of about 0.04 E_C rms (see the donor subsection). The physical
+   long-range landscape cannot be represented in brute force at these sizes. A screened map
+   (dis-screening) was not used.
+6. **Thickness and LL mixing.** The Fang–Howard option exists (`beta=`) but was not run. LL
+   mixing is not included.
+7. **What finite size establishes** (th-no-plateau, (NP.5), ⟨1⟩2, ⟨1⟩3, NP13). Each C here is an
+   exact integer of the bundle of the chosen H(θ) sector at that size. It is checked by sub-grid
+   agreement, by mindet, and, where computed, by Kubo. It gives only the *twist-averaged*
+   adiabatic Hall response of the equal mixture P/3 at that size. It does not give:
+   - the fixed-twist conductance;
+   - the thermodynamic-limit conductance, since the gap may close as N grows;
+   - ρ_xx, or anything at finite T;
+   - a plateau width in B.
+
+   The many-body mobility-gap statement (Hastings 2010, NP13) is not verified by a
+   finite-size gap or by Chern statistics. P_ext and E_m are heuristics (Sheng/Wan) and not
+   theorems. The off-filling result shows the mechanism, pinned quasiparticles with a quantised
+   ground multiplet, but at one quasiparticle per sample. None of these numbers can feed the
+   north-star plot directly. At most they are a stage-3 consistency check for the
+   short-range-disorder regime.
+8. **Lanczos and exact degeneracy.** Single-vector Lanczos misses exact degeneracies. Clean
+   checks use dense ED. A block-Lanczos path (KrylovKit `BlockLanczos`) is wired in
+   (`lowest_states` with a matrix `x0`) but is untested.
+9. **Heavy-queue incident.** At the 12:00 migration to the priority queue, all migrated waiters
+   (this node's and other nodes') disappeared from `runs/logs/heavy-q/waiting` without starting.
+   This node's jobs were re-queued at 12:07 (prio 50, 5 threads each).
 
 ## Proposed dictionary entries
 

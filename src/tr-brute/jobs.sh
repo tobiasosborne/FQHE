@@ -18,11 +18,11 @@ case "$1" in
     $J $R N=6 Nphi=18 Ws=0.06 seeds=1:40 M=8 groups=5 out=runs/tr-brute/groups_N6_W0.06.csv ;;
   offfill5)
     for P in 13 14 16 17; do
-      $J $R N=5 Nphi=$P Ws=0.03,0.06,0.12,0.18 seeds=1:40 M=6 groups=2 out=runs/tr-brute/offfill_N5_Nphi$P.csv
+      $J $R N=5 Nphi=$P Ws=0.03,0.06,0.12,0.18 seeds=1:40 M=8 groups=2 out=runs/tr-brute/offfill_N5_Nphi$P.csv
     done ;;
   offfill6)
     for P in 17 19; do
-      $J $R N=6 Nphi=$P Ws=0.03,0.06,0.12,0.18 seeds=1:20 M=6 groups=2 out=runs/tr-brute/offfill_N6_Nphi$P.csv
+      $J $R N=6 Nphi=$P Ws=0.03,0.06,0.12,0.18 seeds=1:20 M=8 groups=2 out=runs/tr-brute/offfill_N6_Nphi$P.csv
     done ;;
   n7)
     $J $R N=7 Nphi=21 Ws=0.06,0.12,0.18,0.24 seeds=1:10 M=6 groups=2 out=runs/tr-brute/wscan_N7_Nphi21.csv ;;

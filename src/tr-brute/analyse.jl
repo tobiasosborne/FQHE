@@ -66,7 +66,7 @@ end
 function main()
 born_mobility_table()
     files = filter(f -> endswith(f, ".csv") && !startswith(f, "summary") && !startswith(f, "donor_spectrum") &&
-                        !startswith(f, "wilson"), readdir(RUN))
+                        !startswith(f, "wilson") && !startswith(f, "meshcheck"), readdir(RUN))
     ws = DataFrame(); gs = DataFrame(); ds = DataFrame()
     for f in files
         df = load(joinpath(RUN, f))
