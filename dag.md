@@ -10,7 +10,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | gt-library | Ground-truth literature collected in `refs/` and indexed in `refs/README.md` | — | open (worker running) | GPT-6 Luna | |
 | gt-benchmarks | `ground-truth/`: benchmark numbers (energies, gaps, pseudopotentials, exponents, measured activation gaps) with sources to the table/equation | gt-library | open (worker running) | Sonnet 5.5 | |
 | gt-experiment | Measured R_xx, R_xy traces for GaAs electron gases with growth sheets in `data/samples/`; recommended target sample | — | draft (in review) | Sonnet 5.5 | GPT-6.2 Sol |
-| gt-materials | `data/materials/gaas.toml`: m*, ε, g*, band/alloy constants with sources | — | draft (in review) | GPT-6 Luna | Sonnet 5.5 |
+| gt-materials | `data/materials/gaas.toml`: m*, ε, g*, band/alloy constants with sources | — | draft (r1 FIX NEEDED: provenance; author fixing) | GPT-6 Luna | Sonnet 5.5 |
 | **Stage 1 — sample model** | | | | | |
 | th-model | Model of record stated exactly; reduction to a 2D LL-projected Hamiltonian; form factors; energy scales; named hypotheses with errors | gt-materials | draft (r1 FIX NEEDED; author fixing) | GPT-6.2 Astra | GPT-6.2 Sol |
 | th-screening | Remote-donor potential statistics from the growth sheet; linear and nonlinear screening with a cusped energy function; incompressible regions | th-model | draft (in review) | GPT-6.2 Astra | GPT-6.2 Sol |
@@ -27,7 +27,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | cl-cf-mc | Composite-fermion wavefunctions with Monte Carlo, Jain sequences beyond ED sizes | cl-ed-sphere (checks) | open (worker running) | Opus 5.5 | |
 | cl-gaps | Thermodynamic-limit energy vs filling and gap of every fraction, error bars, spread between methods → `runs/` | cl-ed-*, cl-dmrg, cl-cf-mc, th-gaps | open (waits for clean numerics) | Opus 5.5 | |
 | **Stage 3 — disorder and transport** | | | | | |
-| th-no-plateau | Linear-response ρ; translation invariance ⇒ ρ_xy = B/(ne), ρ_xx = 0; what is rigorous about quantisation given a mobility gap | th-model | draft (in review) | GPT-6.2 Astra | GPT-6.2 Sol |
+| th-no-plateau | Linear-response ρ; translation invariance ⇒ ρ_xy = B/(ne), ρ_xx = 0; what is rigorous about quantisation given a mobility gap | th-model | draft (r1 FIX NEEDED; author fixing) | GPT-6.2 Astra | GPT-6.2 Sol |
 | th-cf-transport | CF mapping, CF→electron resistivity rule, effective-field fluctuations from density fluctuations; approximations named | th-model | draft (in review) | GPT-6.2 Astra | Sonnet 5.5 |
 | th-inhomogeneous-transport | Local-conductivity description and when it follows; Dykhne duality; Dykhne–Ruzin semicircle; Simon–Halperin resistivity law | th-no-plateau | draft (in review) | GPT-6.2 Astra | Sonnet 5.5 |
 | tr-local | Route A back end: current flow through an inhomogeneous σ(r) on a Hall bar; checked against exact duality results | th-inhomogeneous-transport (checks), dis-screening | open (worker running) | Gemini 4 Neon | |
