@@ -1,0 +1,17 @@
+T_K = 0.3
+box_nm = 4000.0
+code = "src/dis-screening/run_bscan.jl"
+commit = "3768121"
+donor_count = 15983
+donor_form_factor = "Fang-Howard (b/(b+q))^3, b=0.2/nm"
+donor_source = "generated in run_bscan.jl (DEMO: Poisson sheet, not a real sample)"
+grid = 256
+incompressible_criterion = "w = lambda - u inside T=0 gap interval of the jump, shrunk by margin_kT*kT at each edge (stats.csv column margin_kT)"
+n_cm2 = 1.0e11
+n_d_cm2 = 1.0e11
+seed = 1
+spacer_nm = 80.0
+synthetic_box_dos_width_meV = 0.1
+synthetic_fractions = [0.3333333333333333, 0.4, 0.6, 0.6666666666666666]
+synthetic_jump_EC = 0.02
+what = "B-scan stats.csv + maps nu*/ (SYNTHETIC energy function)"

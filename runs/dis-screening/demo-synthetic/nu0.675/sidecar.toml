@@ -1,0 +1,30 @@
+B_T = 6.126915102799786
+EC_meV = 11.2492324247051
+T_K = 0.3
+box = [385.9206690977427, 385.9206690977427]
+box_nm = 4000.0
+box_units = "box in l_B at this B; lB_nm gives the conversion"
+code = "src/dis-screening/dis-screening.jl"
+commit = "aa7bd34"
+converged = true
+donor_count = 15983
+donor_form_factor = "Fang-Howard (b/(b+q))^3, b=0.2/nm"
+donor_source = "generated in run_bscan.jl (DEMO: Poisson sheet, not a real sample)"
+ee_form_factor = "Fang-Howard b=0.2/nm (synthetic choice for demo)"
+el_residual = 4.457224650478153e-8
+el_residual_dnu = 1.0e-12
+el_residual_strict = 4.457242869237987e-8
+energy_function = "SYNTHETIC: free spin-split LLs, box DOS width 0.1 meV, B=6.126915102799786 T, synthetic jump 0.02 E_C at ν=0.3333333333333333, synthetic jump 0.02 E_C at ν=0.4, synthetic jump 0.02 E_C at ν=0.6, synthetic jump 0.02 E_C at ν=0.6666666666666666 | T-smoothing H5 kT/E_C=0.002298112334283398"
+energy_unit = "E_C at this B"
+grid = [256, 256]
+iterations = 680
+lB_nm = 10.364824484140065
+lambda = 0.5335833827816336
+layout = "row i <-> x=(i-1)*Lx/Nx, column j <-> y=(j-1)*Ly/Ny; periodic"
+materials = "data/materials/gaas.toml"
+mean_nu_achieved = 0.6750000000000667
+n_cm2 = 1.0e11
+n_d_cm2 = 1.0e11
+nu_bar = 0.675
+seed = 1
+spacer_nm = 80.0

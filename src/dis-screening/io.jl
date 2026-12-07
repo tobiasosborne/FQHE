@@ -1,0 +1,112 @@
+# Inputs (dis-donors potential grids, test donor configurations) and outputs (runs/dis-screening).
+
+using TOML, Random
+
+"Minimal reader for NumPy .npy (little-endian float64, C or Fortran order) as used by dis-donors."
+function read_npy(path::AbstractString)
+    open(path) do io
+        magic = read(io, 6)
+        magic == UInt8[0x93, UInt8('N'), UInt8('U'), UInt8('M'), UInt8('P'), UInt8('Y')] ||
+            error("$path is not a .npy file")
+        major = read(io, UInt8); _ = read(io, UInt8)
+        hlen = major == 1 ? Int(ltoh(read(io, UInt16))) : Int(ltoh(read(io, UInt32)))
+        hdr = String(read(io, hlen))
+        occursin("'<f8'", hdr) || error("only little-endian float64 supported; header: $hdr")
+        fortran = occursin("'fortran_order': True", hdr)
+        shp = Tuple(parse.(Int, filter(!isempty, strip.(split(match(r"'shape':\s*\(([^)]*)\)", hdr)[1], ',')))))
+        if fortran
+            A = Array{Float64}(undef, shp...); read!(io, A); return ltoh.(A)
+        else
+            A = Array{Float64}(undef, reverse(shp)...); read!(io, A)
+            return permutedims(ltoh.(A), length(shp):-1:1)
+        end
+    end
+end
+
+"""
+    load_dis_donors(dir) -> (U_meV::Matrix, box_nm, sidecar::Dict)
+
+Read a dis-donors realisation: `potential_bare_meV.npy` (axis 1 = x, axis 2 = y, periodic, q=0
+removed; electron potential energy in meV) and `sidecar.toml` (box_nm, grid, …).
+"""
+function load_dis_donors(dir::AbstractString)
+    sc = TOML.parsefile(joinpath(dir, "sidecar.toml"))
+    U = read_npy(joinpath(dir, "potential_bare_meV.npy"))
+    size(U, 1) == size(U, 2) == sc["grid"] || error("grid mismatch in $dir")
+    U, Float64(sc["box_nm"]), sc
+end
+
+"""
+    donor_potential(grid, R, d; formfactor) -> V
+
+Electron potential energy (units E_C, lengths ℓ_B) of point donors of charge +e at in-plane
+positions R (2×Nd, in ℓ_B) a distance d (ℓ_B) from the electron plane, in a homogeneous dielectric:
+V(q) = −(2π/q) e^{−qd} Σ_j e^{−iq·R_j}, q = 0 removed (neutralising background). Exact Fourier sum
+over the grid's wavevectors (no deposition error). TEST/DEVELOPMENT generator; production
+potentials come from node dis-donors.
+"""
+function donor_potential(g::Grid, R::AbstractMatrix, d::Float64; formfactor=q -> 1.0)
+    qx = 2π .* (0:g.Nx÷2) ./ g.Lx
+    qy = 2π .* fftfreq(g.Ny, g.Ny) ./ g.Ly
+    A = g.Lx * g.Ly
+    Vq = zeros(ComplexF64, length(qx), length(qy))
+    for (jb, b) in enumerate(qy), (ia, a) in enumerate(qx)
+        q = sqrt(a^2 + b^2)
+        q == 0 && continue
+        s = zero(ComplexF64)
+        @inbounds for j in axes(R, 2)
+            s += cis(-(a * R[1, j] + b * R[2, j]))
+        end
+        Vq[ia, jb] = -(2π / q) * exp(-q * d) * formfactor(q) * s
+    end
+    # V(r_i) = (1/A) Σ_q V(q) e^{iq r_i};  irfft includes 1/N, so multiply by N/A
+    irfft(Vq, g.Nx) .* (g.Nx * g.Ny / A)
+end
+
+"Poisson-random donor positions with sheet density nd (per ℓ_B²) in the box."
+function random_donors(rng::AbstractRNG, g::Grid, nd::Float64)
+    Nd = rand_poisson(rng, nd * g.Lx * g.Ly)
+    vcat((rand(rng, Nd) .* g.Lx)', (rand(rng, Nd) .* g.Ly)')
+end
+function rand_poisson(rng, λ)
+    # normal approximation is not exact; use inversion for moderate λ, sum of chunks for large
+    λ > 500 && return max(0, round(Int, λ + sqrt(λ) * randn(rng)))
+    L = exp(-λ); k = 0; p = 1.0
+    while true
+        p *= rand(rng); p <= L && return k; k += 1
+    end
+end
+
+gitcommit() = try strip(read(`git -C $(@__DIR__) rev-parse --short HEAD`, String)) catch; "unknown" end
+
+"""
+    write_case(dir, grid, r, meta::Dict)
+
+Write a local filling map: `nu.csv` (row i ↔ x = (i−1)Δx, column j ↔ y = (j−1)Δy),
+`screened_potential.csv` (u = ψ + V, energy units of `meta["energy_unit"]`), and `sidecar.toml`.
+"""
+function write_case(dir::AbstractString, g::Grid, r::ScreeningResult, meta::Dict)
+    mkpath(dir)
+    writemat(joinpath(dir, "nu.csv"), r.ν)
+    writemat(joinpath(dir, "screened_potential.csv"), r.u)
+    sc = Dict{String,Any}(
+        "grid" => [g.Nx, g.Ny], "box" => [g.Lx, g.Ly],
+        "layout" => "row i <-> x=(i-1)*Lx/Nx, column j <-> y=(j-1)*Ly/Ny; periodic",
+        "mean_nu_achieved" => sum(r.ν) / length(r.ν),
+        "lambda" => r.λ, "el_residual" => r.residual, "el_residual_strict" => r.residual_strict,
+        "el_residual_dnu" => r.res_δν, "converged" => r.converged,
+        "iterations" => r.iterations, "code" => "src/dis-screening/dis-screening.jl",
+        "commit" => gitcommit())
+    merge!(sc, meta)
+    open(joinpath(dir, "sidecar.toml"), "w") do io
+        TOML.print(io, sc; sorted=true)
+    end
+end
+
+function writemat(path, A)
+    open(path, "w") do io
+        for i in axes(A, 1)
+            println(io, join((string(round(A[i, j]; sigdigits=10)) for j in axes(A, 2)), ","))
+        end
+    end
+end
