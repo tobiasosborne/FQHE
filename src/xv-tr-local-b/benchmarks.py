@@ -53,11 +53,13 @@ def unit_square(field, contacts, n, *, stabilize=False):
     return np.array(square_readouts(results.voltages)), results.solution.stream
 
 
-def bar(n, r, p):
-    contacts = [(17., 18.), (8., 9.)]
-    mesh = contact_mesh(8, 1, 8 * n, n, contacts)
+def bar(n, r, p, *, length=8):
+    center = length / 2
+    top = 2 * length + 1 - center
+    contacts = [(2 * length + 1, 2 * length + 2), (length, length + 1)]
+    mesh = contact_mesh(length, 1, length * n, n, contacts)
     solution = electrodes(mesh, constant(*as_conductivity(r, p)), contacts, [[1, -1]], stabilize=False).solution
-    return [solution.voltage_drop(3, 5)[0], solution.voltage_drop(13, 4)[0]]
+    return [solution.voltage_drop(center - 1, center + 1)[0], solution.voltage_drop(top, center)[0]]
 
 
 def gradient_strip(n, r, p, g):
@@ -120,8 +122,10 @@ def main():
                          None if exact is None else float(value - exact)))
 
     r, p = 0.3, 0.8
-    for n in (12, 24, 48, 96):
-        record('metal_bar', n, 'r=.3,P=.8', ('Rxx', 'Rxy'), bar(n, r, p), (2 * r, p))
+    for length in (8, 16):
+        for n in (12, 24, 48, 96):
+            record('metal_bar', n, f'r=.3,P=.8,length={length}', ('Rxx', 'Rxy'),
+                   bar(n, r, p, length=length), (2 * r, p))
     for sign in (1, -1):
         r, p, g = 0.01, sign * 0.8, sign * 0.1
         bottom = 2 * g / -np.expm1(-g / r)

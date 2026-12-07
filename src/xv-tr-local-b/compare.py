@@ -27,13 +27,14 @@ def bracket(row, prefix, quantity, baseline):
 
 
 def metal_bar(nx, ny, length, field, points, *, stabilize, breaks_y=()):
-    contacts = [(2 * length + 1, 2 * length + 2), (length, length + 1)]
-    mesh = contact_mesh(length, 1, nx, ny, contacts, breaks_x=points, breaks_y=breaks_y)
-    solution = electrodes(mesh, field, contacts, [[1, -1]], stabilize=stabilize).solution
     x1, x2 = points
+    x_hall = (x1 + x2) / 2
+    contacts = [(2 * length + 1, 2 * length + 2), (length, length + 1)]
+    mesh = contact_mesh(length, 1, nx, ny, contacts, breaks_x=(*points, x_hall), breaks_y=breaks_y)
+    solution = electrodes(mesh, field, contacts, [[1, -1]], stabilize=stabilize).solution
     top = lambda x: 2 * length + 1 - x
     return (solution.voltage_drop(x1, x2)[0], solution.voltage_drop(top(x1), top(x2))[0],
-            solution.voltage_drop(top(x1), x1)[0])
+            solution.voltage_drop(top(x_hall), x_hall)[0])
 
 
 def pixel_map():
@@ -65,7 +66,7 @@ def main():
         field = constant(*as_conductivity(exact[0] / 2, exact[1]))
         mesh = rectangle(10, 1, 100, 10)
         stream = prescribed_stream(mesh, field, mesh.points[mesh.boundary, 1])
-        values = (stream.voltage_drop(4, 6)[0], stream.voltage_drop(17, 4)[0])
+        values = (stream.voltage_drop(4, 6)[0], stream.voltage_drop(16, 5)[0])
         candidates = [
             ('uniform_stream', values, 'dual_uni'),
             ('metal_contacts', metal_bar(100, 10, 10, field, (4, 6), stabilize=True)[::2], 'dual_eq'),
@@ -148,11 +149,15 @@ def main():
 
     map_refs = table(Path('runs/xv-tr-local-b/tr_local_map.csv'))
     names = ('sxx', 'sxy', 'syx', 'syy', 'rxx', 'rxy', 'ryx', 'ryy')
-    for n in (64, 128, 256):
+    pixel_field = pixel_map()
+    bilinear_field = screened_filling()
+    for n in (64, 128, 256, 512):
         mesh = rectangle(1, 1, n, n)
-        fields = [('periodic_bilinear_nu', screened_filling())]
-        if n == 256:
-            fields.append(('same_pixel_tensor', pixel_map()))
+        fields = []
+        if n <= 256:
+            fields.append(('periodic_bilinear_nu', bilinear_field))
+        if n >= 256:
+            fields.append(('same_pixel_tensor', pixel_field))
         for name, field in fields:
             sigma = effective_tensor(mesh, field)
             values = np.r_[sigma.ravel(), np.linalg.inv(sigma).ravel()]

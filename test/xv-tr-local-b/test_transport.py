@@ -1,22 +1,25 @@
 import sys
+import warnings
 from pathlib import Path
 
 import numpy as np
+import pytest
 from numpy.testing import assert_allclose
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src' / 'xv-tr-local-b'))
 
 from benchmarks import (
-    DRIVES, bar, chessboard, circle, field_reversed, graded_chessboard_mesh, gradient_strip, homogenized,
-    phase_field, screened_filling, square_readouts, unit_square,
+    DRIVES, as_conductivity, bar, chessboard, circle, field_reversed, graded_chessboard_mesh,
+    gradient_strip, homogenized, phase_field, screened_filling, square_readouts, unit_square,
 )
 from square_exact import square_voltages
-from transport import constant, corner_contacts, edge_contacts, rectangle
+from transport import constant, contact_mesh, corner_contacts, edge_contacts, electrodes, rectangle
 
 
 def test_metal_hall_bar_matches_dictionary_in_interior():
     small = bar(24, .3, .8)
     assert_allclose(small, (.6, .8), rtol=0, atol=1.5e-5)
+    assert_allclose(bar(24, .3, .8, length=16), (.6, .8), rtol=0, atol=1e-11)
 
 
 def test_linear_gradient_two_edges_and_field_reversal():
@@ -29,6 +32,22 @@ def test_linear_gradient_two_edges_and_field_reversal():
     assert_allclose(fine, (high, low, 1.), rtol=0, atol=2e-7)
     assert np.linalg.norm(np.array(fine) - exact) < np.linalg.norm(np.array(coarse) - exact) / 10
     assert_allclose(gradient_strip(64, r, -p, -g), (fine[1], fine[0], -fine[2]), atol=2e-12, rtol=0)
+
+
+def test_current_layer_warning_uses_mesh_width_in_drift_direction():
+    contacts = corner_contacts(1, .125)
+
+    def field(x, y):
+        return as_conductivity(.001, 1 + .1 * x)
+
+    coarse = contact_mesh(1, 1, 8, 8, contacts)
+    with pytest.warns(RuntimeWarning, match=r'low-loss current layers.*12\.5 exceeds 1'):
+        electrodes(coarse, field, contacts, DRIVES)
+
+    fine = contact_mesh(1, 1, 8, 128, contacts)
+    with warnings.catch_warnings():
+        warnings.simplefilter('error', RuntimeWarning)
+        electrodes(fine, field, contacts, DRIVES)
 
 
 def test_zero_field_vdp_finite_contact_and_point_limit():

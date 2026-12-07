@@ -1,12 +1,14 @@
 node = "xv-tr-local-b"
-commit = "9ed38b0"
+commit = "ccb9779"
+code_state = "Round-one revision in the working tree relative to the draft node commit"
 code = ["src/xv-tr-local-b/transport.py", "src/xv-tr-local-b/square_exact.py", "src/xv-tr-local-b/benchmarks.py", "src/xv-tr-local-b/compare.py", "src/xv-tr-local-b/tr_local_map.jl"]
 units_conductivity = "e^2/h"
 units_resistivity_and_resistance = "R_K = h/e^2"
 units_radius_squared = "(e^2/h)^2"
 sign = "dictionary.tex; J clockwise, B>0 gives H<0 and rho_xy>0; R_AB,CD=(V_C-V_D)/I_AB"
 mesh = "N is the number of grid intervals per indicated axis before adding contact endpoints or grading; quadrature order is used instead of N for conformal rows"
-independent_checksum_sha256 = "aba5c7f59f324066cf741ed0debc33400ccd030207f36c6caf287299b1401854"
+independent_checksum_sha256 = "9ff84ecfcbd116ecc25f73ff3d45af7eaf386085cb25c19abb743392062ca670"
+comparison_checksum_sha256 = "21ed2dee307a7befeee0ab90a4fce236f686bafb999780617ea0ad91b192f253"
 comparison_sources = ["runs/tr-local/benchmarks/ (rows used carry commit 9ed38b0)", "runs/xv-tr-local-b/tr_local_map.csv (black-box solve_periodic)"]
 filling_map = "runs/dis-screening/demo-synthetic/nu0.325/nu.csv"
 filling_provenance = "source sidecar commit 878ada4, synthetic 256x256 donor-generated map, 4 um square, T=0.3 K, B=12.725131367353402 T"
@@ -17,4 +19,4 @@ square_contact_model = "ideal equipotential electrodes; corner contacts use arm 
 independent = "bin/light -- env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python src/xv-tr-local-b/benchmarks.py"
 comparison_julia = "bin/light -- julia --startup-file=no --project=. src/xv-tr-local-b/tr_local_map.jl"
 comparison_python = "bin/light -- env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python src/xv-tr-local-b/compare.py"
-tests = "bin/light -- env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -p no:cacheprovider -q test/xv-tr-local-b"
+tests = "PYTHONDONTWRITEBYTECODE=1 PYTEST_ADDOPTS='-p no:cacheprovider' bin/light -- .venv/bin/python -m pytest test/xv-tr-local-b"

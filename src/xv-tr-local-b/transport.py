@@ -6,6 +6,7 @@ length unit. Conductivity times resistance must be dimensionless.
 """
 
 from dataclasses import dataclass
+import warnings
 
 import numpy as np
 from scipy.sparse import coo_matrix, diags
@@ -58,6 +59,22 @@ def _coefficients(field, xy):
     return s, hall
 
 
+def _warn_current_layers(xy, gradients, r, hall):
+    # The quadrature points lie halfway from the centroid to each vertex.
+    # Their affine fit gives grad(P); the drift in div(r grad ψ + PJ grad ψ)
+    # runs along J grad(P) up to sign. Use the element width in that direction.
+    hall_gradient = 2 * np.einsum('ti,tij->tj', hall - hall[:, :1], gradients)
+    drift = np.column_stack((hall_gradient[:, 1], -hall_gradient[:, 0]))
+    projections = np.einsum('tij,tj->ti', xy - xy[:, :1], drift)
+    ratio = (np.ptp(projections, axis=1) / r.min(axis=1)).max()
+    if ratio > 1:
+        warnings.warn(
+            f'Mesh may under-resolve low-loss current layers: '
+            f'max h_parallel |grad(P)| / min(r) = {ratio:.3g} exceeds 1',
+            RuntimeWarning, stacklevel=5,
+        )
+
+
 def _elements(mesh, field, *, stream):
     xy = mesh.points[mesh.triangles]
     edges = np.roll(xy, -2, axis=1) - np.roll(xy, -1, axis=1)
@@ -69,6 +86,7 @@ def _elements(mesh, field, *, stream):
     if stream:
         norm = s**2 + hall**2
         s, hall = s / norm, -hall / norm
+        _warn_current_layers(xy, gradients, s, hall)
     return area, gradients, s.mean(axis=1), hall.mean(axis=1)
 
 
@@ -238,7 +256,7 @@ class ElectrodeSolution:
 
 
 def electrodes(mesh, field, contacts, currents, *, stabilize=True):
-    """IT3 ideal equipotential electrodes. Each row of currents is a drive."""
+    """Ideal equipotential electrodes under hypothesis IT3, one drive per row."""
     currents = np.atleast_2d(currents).astype(float)
     if currents.shape[1] != len(contacts) or not np.allclose(currents.sum(axis=1), 0, atol=1e-13, rtol=0):
         raise ValueError("Supply one balanced current vector per drive")
