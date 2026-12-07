@@ -1,0 +1,14 @@
+# Nc=8 cell=500.0 nm; potential block-averaged (rms 4.97 meV vs 5.344 fine)
+B_T,variant,nu_bar,H4_ok,pinned_by_filling,nu_std
+2.50,steps,1.6708,true,1.6000=0.016;1.6667=0.188,0.0239
+2.50,central,,false,H4 fails on this grid: max(−dμ/dν) = 8.297442124092482 ≥ min W(q) = 6.35221538949937,
+3.14,steps,1.3303,true,1.3333=0.234,0.0187
+3.14,central,,false,H4 fails on this grid: max(−dμ/dν) = 8.063089363226414 ≥ min W(q) = 7.11901708702601,
+4.18,steps,0.9993,true,1.0000=0.609,0.0083
+4.18,central,0.9993,true,1.0000=0.641,0.0091
+6.28,steps,0.6651,true,0.6667=0.297,0.0088
+6.28,central,0.6651,true,0.6667=0.250,0.0099
+6.98,steps,0.5984,true,0.6000=0.234,0.0083
+6.98,central,0.5984,true,0.5714=0.016;0.6000=0.234,0.0099
+7.34,steps,0.5691,true,0.5714=0.188,0.0082
+7.34,central,0.5691,true,0.5714=0.219,0.0090

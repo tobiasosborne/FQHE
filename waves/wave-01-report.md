@@ -328,6 +328,14 @@ The resume commands below are verbatim from the node's HANDOFF, run from the rep
 
 The worker also lists an unrun next step: at one field, run the full `central` table on a grid coarse enough for H4
 (h ≳ 30 ℓ_B) against `steps` on the same grid, to size the error of the steps tables (LC-S).
+The worker started this after its handoff; I stopped it at wind-up. One partial output exists,
+`runs/int-first-trace/coarse_lcs/Nc8.csv`, from `src/int-first-trace/coarse_lcs.jl` (unreviewed and not in the node file).
+- The run used an 8×8 grid of 500 nm cells.
+- At 2.50 T and 3.14 T, H4 fails for the `central` table even on this grid: max(−dμ/dν) is 8.3 and 8.1, against
+  min W(q) of 6.4 and 7.1.
+- At 4.18, 6.28, 6.98 and 7.34 T, `central` and `steps` give the same ν̄. Their pinned fractions differ by up to 0.05,
+  e.g. 0.641 against 0.609 at ν = 1.
+- The Nc = 16 run was killed and wrote no data.
 
 **What is not computed:** T-B and T-C traces, and Routes B and C on any sample.
 
