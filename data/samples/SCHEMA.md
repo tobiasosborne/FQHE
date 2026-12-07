@@ -115,7 +115,7 @@ fills = ["structure.background_impurity_density_per_cm3"]
 supplies = ["background_density_GaAs_per_cm3", "background_density_AlGaAs_per_cm3"]
 unit = "cm^-3"
 value = 7.0e12                       # exactly ONE number (no scan): the GaAs-region density
-params = { barrier_over_well = 2.0 } # how the second supplied quantity follows from it (part of the calibrated model)
+params = { barrier_over_well = 2.0, barrier_depth_nm = 200.0 } # how the second supplied quantity follows from it, and the barrier slab depth the fit used (both required by the adapter; part of the calibrated model)
 calibrated_on = { quantity = "electrons.mobility_cm2_per_Vs", label = "mu(B=0)", source = "C21-SI Table S1, row n = 1.00" }
 independent_of_stated_mobility = false
 # statement, reasoning, basis, error, [check] as for a hypothesis; the check cannot be against the calibrated quantity

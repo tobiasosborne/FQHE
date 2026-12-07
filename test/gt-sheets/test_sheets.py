@@ -183,7 +183,8 @@ def test_stated_values_and_si():
 def test_provenance_of_every_input():
     """Provenance assertions on TRACKED metadata only.  Whether the local literature files exist is NOT tested here (refs/ is untracked, and the tracked
     refs/README.md creates the directory in every export): that is `src/gt-sheets/check_local_refs.py`, an opt-in script."""
-    index = (ROOT / "refs/README.md").read_text()
+    import re
+    index_folders = set(re.findall(r"refs/([A-Za-z0-9._-]+)", (ROOT / "refs/README.md").read_text()))   # whole folder names, not substrings
     for s, sh in LOAD.items():
         raw = RAW(s)
         codes = set(raw["sources"])
@@ -191,7 +192,7 @@ def test_provenance_of_every_input():
             assert isinstance(src.get("cite"), str) and src["cite"].strip() and isinstance(src.get("local"), str) and src["local"].strip(), (s, code)
             loc = src["local"].split(" (")[0].strip()
             if loc.startswith("refs/"):
-                assert "refs/" + loc.split("/")[1] in index, (s, code, loc, "the literature folder is not in the tracked index refs/README.md")
+                assert loc.split("/")[1] in index_folders, (s, code, loc, "the literature folder is not in the tracked index refs/README.md")
             else:
                 assert (ROOT / loc).is_file(), (s, code, loc)               # a tracked data path (e.g. data/materials/gaas.toml) must exist in every export
         for rec in sh.inputs.values():
