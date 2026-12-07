@@ -89,6 +89,14 @@ checked** (each test: what it compares, against what exact result or source, the
 tolerance) · **Results** (tables of numbers with units and error bars; paths in `runs/`) ·
 **Unresolved / failed** (plainly) · **Proposed dictionary entries** · **References fetched**.
 
+## Domain of validity (code nodes; advisor, 2026-12-07)
+
+State the domain of validity of your code in the node file: the allowed range of every input
+(magnitudes, sizes, slopes, temperatures, units, signs). The code refuses input outside that domain
+with an error, and a test checks the refusal. Inside the domain the results, error bounds and
+rounding assumptions must be right. Reviewers judge correctness inside the domain and the refusal at
+its boundary; make the domain wide enough for every input the pipeline actually sends you.
+
 ## When you stop
 
 Stop when the node file contains the complete result, or a precise account of exactly where and why

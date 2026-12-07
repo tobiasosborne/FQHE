@@ -25,6 +25,15 @@ at most 2 threads, a few minutes; anything heavier goes through `bin/heavy` (see
 **Data / ground-truth / research node.** Spot-check numbers against the sources (at least five, chosen
 by you, not by the author), provenance, units, and whether claims are stated at their true strength.
 
+## Code nodes: judge inside the declared domain (advisor, 2026-12-07)
+
+Every code node states its **domain of validity** (allowed ranges of its inputs: fillings, sizes,
+slopes, temperatures, units, …) and refuses input outside it with an error. Judge two things:
+correctness **inside** the declared domain, and that the **refusal at the boundary works**. A failure
+that needs input outside the declared domain is at most a **minor**, provided the code refuses that
+input. If you think the declared domain is too narrow for what the pipeline needs, say so as a
+**major** issue, naming the pipeline input that falls outside it.
+
 Write `reviews/<id>.md`:
 ```
 # Review of <id> — round <1|2>
