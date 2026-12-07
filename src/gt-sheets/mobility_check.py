@@ -36,11 +36,13 @@ def dis_donors_mobility(n, w, d_s, n_d, bg_gaas, bg_algaas, depth_nm=200.0):
     return dict(mu_total=r["mu_total"], mu_remote=r["mu_remote"], mu_bg=r["mu_bg"], tau_q_ps=r["tau_q_ps"])
 
 
-def c22_mobility(n, w, s_spacer, n_ri, bg_gaas, bg_algaas):
+def c22_mobility(n, w, s_spacer, n_ri, bg_gaas, bg_algaas, depth_nm=None):
     """C22 Eqs. (1)-(4): 1/tau = n_imp F(kF) int_0^{2kF} W(q) q^2 dq / ((q+qTF)^2 sqrt(1-(q/2kF)^2)),
     F(kF) = m*/(2 pi hbar^3 kF^3) (e^2/(2 eps0 b))^2, W = e^{-2q|z|} integrated over the impurity positions:
     remote sheet at distance s + w/2 from the well centre (Eq. (4)); GaAs: int_{-w/2}^{w/2} e^{-2q|z|} dz = (1-e^{-qw})/q (Eq. (2));
-    AlGaAs: 2 int_{w/2}^inf e^{-2qz} dz = e^{-qw}/q (Eq. (3)).  b = eps_r of data/materials/gaas.toml (C22 uses ~13)."""
+    AlGaAs: 2 int_{w/2}^inf e^{-2qz} dz = e^{-qw}/q (Eq. (3)).  b = eps_r of data/materials/gaas.toml (C22 uses ~13).
+    depth_nm = None: infinite barrier (C22's assumption).  A number: AlGaAs slabs of that depth on each side only (as dis-donors uses them):
+    2 int_{w/2}^{w/2+L} e^{-2qz} dz = e^{-qw} (1 - e^{-2qL}) / q."""
     kF = np.sqrt(2 * np.pi * n); eps = mat["epsilon_r"]; m = mat["m_star"]
     qtf = m * E**2 / (2 * np.pi * EPS0 * eps * HBAR**2)
     Fk = m / (2 * np.pi * HBAR**3 * kF**3) * (E**2 / (2 * EPS0 * eps))**2
@@ -50,26 +52,37 @@ def c22_mobility(n, w, s_spacer, n_ri, bg_gaas, bg_algaas):
         return quad(f, 0, np.pi / 2, limit=400)[0]
     r_ri = n_ri * Fk * integral(lambda q: np.exp(-2 * q * (s_spacer + w / 2)))
     r_g = bg_gaas * 1e6 * Fk * integral(lambda q: (1 - np.exp(-q * w)) / q)
-    r_a = bg_algaas * 1e6 * Fk * integral(lambda q: np.exp(-q * w) / q)
+    cut = (lambda q: 1.0) if depth_nm is None else (lambda q: 1.0 - np.exp(-2 * q * depth_nm * 1e-9))
+    r_a = bg_algaas * 1e6 * Fk * integral(lambda q: np.exp(-q * w) / q * cut(q))
     mu = lambda r: E / (m * r) * 1e4
     return dict(mu_total=mu(r_ri + r_g + r_a), mu_remote=mu(r_ri), mu_bg=mu(r_g + r_a))
 
 
-def main(out):
+def scan_cases(name):
+    """The scan of one sheet as a list of cases (no physics is evaluated here): every combination of the sheet's declared donor-sheet scan,
+    donor-distance scan (or its calculated distance) and background PAIRS, as the choices `disorder.load_sheet` is called with.  Read from the sheet
+    through disorder.spec; used by main() and by the tests (which validate these inputs in memory, without a stored output)."""
+    path = ROOT / f"data/samples/{name}/sheet.toml"
+    sh = sheets.load(path); sp = disorder.spec(sh)
+    d_list = sp.distance[1] if sp.distance[1] is not None else [sh.calculated(sp.distance[2]).value]
+    cases = []
+    for d_nm, nd, (ip, (g, a_)) in itertools.product(d_list, sp.donor_sheet[1], list(enumerate(sp.bg_pairs))):
+        ch = {sp.donor_sheet[0]: nd, sp.bg_names[0]: g, sp.bg_names[1]: a_}
+        if sp.distance[1] is not None: ch[sp.distance[0]] = d_nm
+        cases.append(dict(path=path, sheet=sh, spec=sp, choices=ch, d_nm=d_nm, nd=nd, ip=ip, g=g, a=a_))
+    return cases
+
+
+def main(out, samples=None):
     mat_hash = hashlib.sha256((ROOT / "src/dis-donors/dis_donors.py").read_bytes()).hexdigest()
     try: commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     except Exception: commit = "?"
     rows = []
-    for name in SAMPLES:
-        path = ROOT / f"data/samples/{name}/sheet.toml"
-        sh = sheets.load(path); sp = disorder.spec(sh)            # the SAME specification the consumer (disorder.load_sheet) uses
-        mu_st = sh.input("electrons.mobility_cm2_per_Vs")
-        d_list = sp.distance[1] if sp.distance[1] is not None else [sh.calculated(sp.distance[2]).value]
-        nd_list = sp.donor_sheet[1]
-        for d_nm, nd, (ip, (g, a_)) in itertools.product(d_list, nd_list, list(enumerate(sp.bg_pairs))):
-            ch = {sp.donor_sheet[0]: nd, sp.bg_names[0]: g, sp.bg_names[1]: a_}
-            if sp.distance[1] is not None: ch[sp.distance[0]] = d_nm
-            model = disorder.load_sheet(path, ch)                  # validated against the declared scans, regions from the hypotheses
+    for name in (samples or SAMPLES):
+        for c in scan_cases(name):
+            sh, sp, ch, d_nm, nd, ip, g, a_ = c["sheet"], c["spec"], c["choices"], c["d_nm"], c["nd"], c["ip"], c["g"], c["a"]
+            mu_st = sh.input("electrons.mobility_cm2_per_Vs")
+            model = disorder.load_sheet(sh, ch)                    # validated against the declared scans, regions from the hypotheses
             res = disorder.rates(model)
             n = model.sheet.n; w = model.sheet.width
             # C22 uses the spacer from the well edge (s) with the sheet at s + w/2 from the centre; d_nm is the well-edge distance; infinite barrier

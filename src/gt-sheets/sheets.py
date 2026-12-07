@@ -14,7 +14,7 @@ and the only way to a modelled value is `hypothesis(name)`, which returns an obj
     sh.hypothesis("H_donor_sheet")             # Hypothesis(... is_modelled=True)
 """
 from __future__ import annotations
-import ast, re, sys, tomllib
+import ast, re, sys, tomllib, unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -24,6 +24,21 @@ with open(HERE / "registry.toml", "rb") as _f:
 NOT_STATED = REGISTRY["schema"]["not_stated"]
 TOP_KEYS = {"schema", "sources", "identity", "inputs", "calculated", "trace", "modelled", "context"}
 CHECK_STATUS = ("pending", "pass", "fail", "not possible")
+
+
+def _norm_target(s: str) -> str:
+    """Normalisation used ONLY to name the intended member in an error message (never to accept a spelling)."""
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", s)).strip().casefold()
+
+
+def allowed_check_targets() -> frozenset:
+    """The closed set of allowed `check.against` values, defined once in registry.toml [check_targets]."""
+    ct = REGISTRY["check_targets"]
+    return frozenset(ct["fixed"]) | frozenset(f"{ct['input_prefix']}{sec}.{k}" for sec, keys in REGISTRY["inputs"].items() for k in keys)
+
+
+ALLOWED_TARGETS = allowed_check_targets()
+_NORM_TARGETS = {_norm_target(a): a for a in ALLOWED_TARGETS}
 
 
 class SheetError(ValueError):
@@ -264,6 +279,11 @@ class Sheet:
             ck = h["check"]
             for k in ("method", "against", "status", "result"):
                 if k not in ck: raise SheetError(f"{where}: check.{k} missing")
+            tgt = ck["against"]
+            if not isinstance(tgt, str) or tgt not in ALLOWED_TARGETS:
+                near = _NORM_TARGETS.get(_norm_target(tgt)) if isinstance(tgt, str) else None
+                raise SheetError(f"{where}: check.against {tgt!r} is not one of the allowed check targets (registry [check_targets]: {sorted(ct for ct in ALLOWED_TARGETS if not ct.startswith('input:'))} or 'input:<section>.<key>' of a registered input)"
+                                 + (f"; it looks like a non-canonical spelling of {near!r}" if near else "") + "; put explanations in check.method / check.result")
             if not any(ck["status"].startswith(s) for s in CHECK_STATUS): raise SheetError(f"{where}: check.status must start with one of {CHECK_STATUS}")
             if h.get("scan") is not None and not (isinstance(h["scan"], list) and h["scan"]): raise SheetError(f"{where}: scan must be a non-empty list")
             if not isinstance(h["independent_of_stated_mobility"], bool): raise SheetError(f"{where}: independent_of_stated_mobility must be true/false")

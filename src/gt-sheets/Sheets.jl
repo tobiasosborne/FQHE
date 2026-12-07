@@ -12,7 +12,7 @@ Inputs, calculated values, modelled hypotheses, trace metadata and context are s
 """
 module Sheets
 
-using TOML, Printf
+using TOML, Printf, Unicode
 
 export SheetError, NotStated, Sheet, Hypothesis, Calculated, load, input, input_si, get_si, hypothesis, calculated, dump, supplier_of, calibrated
 
@@ -21,6 +21,13 @@ const REGISTRY = TOML.parsefile(joinpath(HERE, "registry.toml"))
 const NOT_STATED = REGISTRY["schema"]["not_stated"]
 const TOP_KEYS = Set(["schema", "sources", "identity", "inputs", "calculated", "trace", "modelled", "context"])
 const CHECK_STATUS = ("pending", "pass", "fail", "not possible")
+
+# The CLOSED set of allowed `check.against` values, defined once in registry.toml [check_targets] (same set as sheets.py).  Exact membership only;
+# the normalisation below is used to NAME the intended member in an error message, never to accept a spelling.
+norm_target(s) = strip(replace(Unicode.normalize(String(s); compat = true, casefold = true), r"\s+" => " "))
+const ALLOWED_TARGETS = Set{String}(vcat(String.(REGISTRY["check_targets"]["fixed"]),
+    [REGISTRY["check_targets"]["input_prefix"] * sec * "." * k for (sec, keys_) in REGISTRY["inputs"] for k in keys(keys_)]))
+const NORM_TARGETS = Dict{String,String}(norm_target(a) => a for a in ALLOWED_TARGETS)
 
 struct SheetError <: Exception; msg::String; end
 Base.showerror(io::IO, e::SheetError) = print(io, "SheetError: ", e.msg)
@@ -187,6 +194,10 @@ function load(path::AbstractString)
         (!haskey(h, "params") || h["params"] isa Dict) || fail(w_, "params must be a table")
         ck = h["check"]
         for k in ("method", "against", "status", "result"); haskey(ck, k) || fail(w_, "check.$k missing"); end
+        (ck["against"] isa AbstractString && String(ck["against"]) in ALLOWED_TARGETS) || begin
+            near = ck["against"] isa AbstractString ? get(NORM_TARGETS, norm_target(ck["against"]), nothing) : nothing
+            fail(w_, "check.against $(repr(ck["against"])) is not one of the allowed check targets (registry [check_targets])" * (near === nothing ? "" : "; it looks like a non-canonical spelling of $(repr(near))") * "; put explanations in check.method / check.result")
+        end
         any(s -> startswith(ck["status"], s), CHECK_STATUS) || fail(w_, "check.status must start with one of $CHECK_STATUS")
         (!haskey(h, "scan") || (h["scan"] isa Vector && !isempty(h["scan"]))) || fail(w_, "scan must be a non-empty list")
         h["independent_of_stated_mobility"] isa Bool || fail(w_, "independent_of_stated_mobility must be true/false")

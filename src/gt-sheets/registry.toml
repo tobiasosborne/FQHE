@@ -39,6 +39,13 @@ excitation_frequency_Hz           = { kind = "number",  unit = "Hz", si_factor =
 sweep_rate_T_per_h                = { kind = "number",  unit = "T/h", si_factor = 2.7777777777777778e-4, si_unit = "T/s", core = false }
 gates                             = { kind = "text",    core = false }
 
+[check_targets]
+# The CLOSED set of values `check.against` of a modelled entry may take (defined here once; both readers build the same set).  The target is compared
+# EXACTLY with this set: leading/trailing whitespace, case changes, parenthetical suffixes, Unicode look-alikes and prefixes of a member are all refused
+# (an explanation belongs in `check.method` or `check.result`).  Allowed: one of `fixed`, or `input_prefix` + a registered input path "<section>.<key>".
+fixed        = ["none stated", "trace.derived_checks"]
+input_prefix = "input:"
+
 [layers]
 # Allowed fields of one entry of [[inputs.structure.layers]] (growth order: surface first, substrate last, as the sources draw them).
 required = ["name", "role", "material", "source"]

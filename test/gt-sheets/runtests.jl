@@ -16,6 +16,24 @@ function refuses(f)
     try Sheets.load(tmp); return false catch e; e isa SheetError || rethrow(); return true finally rm(tmp; force = true) end
 end
 
+# a synthetic Chung sheet whose two background hypotheses are replaced by one calibrated entry
+function cal!(raw; over...)
+    for h in ("H_background_GaAs", "H_background_AlGaAs"); delete!(raw["modelled"], h); end
+    ent = Dict{String,Any}("kind" => "calibrated", "fills" => ["structure.background_impurity_density_per_cm3"],
+        "supplies" => ["background_density_GaAs_per_cm3", "background_density_AlGaAs_per_cm3"], "unit" => "cm^-3", "value" => 7.0e12,
+        "params" => Dict{String,Any}("barrier_over_well" => 2.0),
+        "calibrated_on" => Dict{String,Any}("quantity" => "electrons.mobility_cm2_per_Vs", "label" => "mu(B=0)", "source" => "C21-SI Table S1, row n = 1.00 (mu = 36.0 x 10^6 cm^2/Vs)"),
+        "statement" => "SYNTHETIC", "reasoning" => "synthetic", "basis" => ["C22 Sec. V.1, text after Eq. (1) (p. 4)"], "error" => "synthetic",
+        "independent_of_stated_mobility" => false,
+        "check" => Dict{String,Any}("method" => "none", "against" => "none stated", "status" => "not possible: calibrated on mu(B=0)", "result" => "n/a"))
+    for (k, v) in over; ent[String(k)] = v; end
+    raw["modelled"]["H_background_calibrated"] = ent
+    for (n, h) in raw["modelled"]
+        n != "H_background_calibrated" && h["check"]["against"] == "input:electrons.mobility_cm2_per_Vs" &&
+            (h["check"]["against"] = "none stated"; h["check"]["status"] = "not possible: the stated mobility is the calibration")
+    end
+end
+
 @testset "gt-sheets Julia reader" begin
     @testset "four sheets parse; stated values and SI" begin
         for s in SAMPLES; @test SH[s].identity["name"] == s; @test !isempty(SH[s].inputs); @test !isempty(SH[s].hypotheses); end
@@ -27,6 +45,14 @@ end
         @test Sheets.get_si(SH["chung-2021-n1.0"], "measurement.piece_size_mm") === nothing
         @test occursin("typical size of 4 mm x 4 mm", SH["chung-2021-n1.0"].context["typical_sample_size"])
         @test Sheets.input_si(SH["pan-2003-n1.0"], "measurement.piece_size_mm") ≈ [5e-3, 5e-3]
+        # Nakamura's 50 pA is a TYPICAL current of the paper's measurements (Methods), not stated for the Fig. 3a sweep: context, not an input (review r2 issue 1)
+        nk = SH["nakamura-2020"]
+        @test "measurement.excitation_current_nA" in nk.not_stated && !haskey(nk.inputs, "measurement.excitation_current_nA")
+        @test Sheets.get_si(nk, "measurement.excitation_current_nA") === nothing
+        @test_throws NotStated Sheets.input(nk, "measurement.excitation_current_nA")
+        @test occursin("50 pA", nk.context["typical_excitation_current"]) && occursin("NOT stated", nk.context["typical_excitation_current"])
+        @test Sheets.input(nk, "measurement.excitation_frequency_Hz") == 13.0
+        @test !("measurement.piece_size_mm" in nk.hypotheses["H_geometry"].fills)
     end
     @testset "unknown inputs are never filled; modelled never returned as input" begin
         for s in SAMPLES
@@ -92,22 +118,6 @@ end
     end
     @testset "calibrated kind: supported, never populated" begin
         for s in SAMPLES; @test isempty(Sheets.calibrated(SH[s])); end
-        function cal!(raw; over...)
-            for h in ("H_background_GaAs", "H_background_AlGaAs"); delete!(raw["modelled"], h); end
-            ent = Dict{String,Any}("kind" => "calibrated", "fills" => ["structure.background_impurity_density_per_cm3"],
-                "supplies" => ["background_density_GaAs_per_cm3", "background_density_AlGaAs_per_cm3"], "unit" => "cm^-3", "value" => 7.0e12,
-                "params" => Dict{String,Any}("barrier_over_well" => 2.0),
-                "calibrated_on" => Dict{String,Any}("quantity" => "electrons.mobility_cm2_per_Vs", "label" => "mu(B=0)", "source" => "C21-SI Table S1, row n = 1.00 (mu = 36.0 x 10^6 cm^2/Vs)"),
-                "statement" => "SYNTHETIC", "reasoning" => "synthetic", "basis" => ["C22 Sec. V.1, text after Eq. (1) (p. 4)"], "error" => "synthetic",
-                "independent_of_stated_mobility" => false,
-                "check" => Dict{String,Any}("method" => "none", "against" => "none stated", "status" => "not possible: calibrated on mu(B=0)", "result" => "n/a"))
-            for (k, v) in over; ent[String(k)] = v; end
-            raw["modelled"]["H_background_calibrated"] = ent
-            for (n, h) in raw["modelled"]
-                n != "H_background_calibrated" && h["check"]["against"] == "input:electrons.mobility_cm2_per_Vs" &&
-                    (h["check"]["against"] = "none stated"; h["check"]["status"] = "not possible: the stated mobility is the calibration")
-            end
-        end
         @test !refuses(raw -> cal!(raw))
         tmp = tempname() * ".toml"
         raw = TOML.parsefile(path("chung-2021-n1.0")); cal!(raw); open(tmp, "w") do io; TOML.print(io, raw); end
@@ -126,5 +136,48 @@ end
         @test refuses(raw -> cal!(raw; kind = "hypothesis"))
         @test refuses(raw -> cal!(raw; kind = "fitted"))
         @test refuses(raw -> (cal!(raw); raw["modelled"]["H_background_GaAs"] = deepcopy(TOML.parsefile(path("chung-2021-n1.0"))["modelled"]["H_background_GaAs"])))
+    end
+    @testset "check.against: a closed set of allowed targets (review r2 issue 3)" begin
+        MOB = "input:electrons.mobility_cm2_per_Vs"
+        # the set is written once in registry.toml and rebuilt identically here
+        @test Sheets.ALLOWED_TARGETS == Set(vcat(["none stated", "trace.derived_checks"],
+            ["input:" * sec * "." * k for (sec, ks) in Sheets.REGISTRY["inputs"] for k in keys(ks)]))
+        @test MOB in Sheets.ALLOWED_TARGETS && "input:structure.layers" in Sheets.ALLOWED_TARGETS
+        for s in SAMPLES, (n, h) in SH[s].hypotheses; @test h.check["against"] in Sheets.ALLOWED_TARGETS; end
+        near = [MOB * " ", " " * MOB, MOB * "\t", MOB * "\n", "\u00a0" * MOB, MOB * "\u00a0", MOB * "\u200b",
+                uppercase(MOB), "Input:electrons.mobility_cm2_per_Vs", replace(MOB, "Vs" => "vs"),
+                MOB * " (the stated mobility)", MOB * "(see check.method)", MOB * " [T-A]",
+                "input:electrons.mobility_cm2_per_V", "input:electrons.mobility_cm2_per_Vs_", "input:electrons.mobility", "input:electrons.", "input:", "input",
+                "input: electrons.mobility_cm2_per_Vs", "input:electrons.mobility_cm2_per_Vs.value",
+                "input\uff1aelectrons.mobility_cm2_per_Vs", "\uff49nput:electrons.mobility_cm2_per_Vs",
+                "input:electrons.mobility_cm2_per_V\u0455", "input:\u0435lectrons.mobility_cm2_per_Vs", "\u0456nput:electrons.mobility_cm2_per_Vs",
+                "input:electrons.mobility_cm\u00b2_per_Vs", "none stated; " * MOB, MOB * ";none stated",
+                "none stated ", " none stated", "None stated", "none  stated", "none stated (no stated contact configuration)", "none", "none stated.",
+                "trace.derived_checks ", "Trace.derived_checks", "trace.derived_checks (no stated density or mobility)", "trace.derived", "trace.", "", " "]
+        for bad in near
+            @test !(bad in Sheets.ALLOWED_TARGETS)
+            @test refuses(raw -> raw["modelled"]["H_donor_sheet"]["check"]["against"] = bad)
+            # the reviewer's attack: another entry (and the calibrated entry itself) checked against the calibrated quantity under a different spelling
+            @test refuses(raw -> (cal!(raw); raw["modelled"]["H_donor_sheet"]["check"]["against"] = bad))
+            @test refuses(raw -> (cal!(raw); raw["modelled"]["H_background_calibrated"]["check"]["against"] = bad))
+        end
+        @test refuses(raw -> raw["modelled"]["H_donor_sheet"]["check"]["against"] = 3)
+        @test refuses(raw -> raw["modelled"]["H_donor_sheet"]["check"]["against"] = ["none stated"])
+        for good in sort(collect(Sheets.ALLOWED_TARGETS))
+            @test !refuses(raw -> raw["modelled"]["H_donor_sheet"]["check"]["against"] = good)
+        end
+        @test !refuses(raw -> (cal!(raw); raw["modelled"]["H_donor_sheet"]["check"]["against"] = "input:electrons.quantum_lifetime_ps"))
+        # the error names the intended member
+        raw = TOML.parsefile(path("chung-2021-n1.0")); raw["modelled"]["H_donor_sheet"]["check"]["against"] = MOB * " "
+        tmp = tempname() * ".toml"; open(tmp, "w") do io; TOML.print(io, raw); end
+        msg = try Sheets.load(tmp); "" catch e; sprint(showerror, e) finally rm(tmp; force = true) end
+        @test occursin("non-canonical spelling", msg) && occursin(repr(MOB), msg)
+    end
+    @testset "the suite reads only tracked files" begin
+        needle = "scratch" * "/"                                                              # SCRATCH-GUARD
+        for f in (@__FILE__, joinpath(@__DIR__, "test_sheets.py"))
+            body = join([l for l in eachline(f) if !occursin("SCRATCH-GUARD", l)], "\n")
+            @test !occursin(needle, body)
+        end
     end
 end

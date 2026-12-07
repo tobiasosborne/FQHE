@@ -548,17 +548,232 @@ def test_calibrated_entry_supported_by_adapter():
 
 
 def test_mobility_scan_uses_the_sheets_hypotheses():
-    """mobility_check.py has no background pair of its own: it is driven by disorder.spec, so a changed sheet hypothesis changes the scan."""
+    """mobility_check.py has no background pair of its own: it is driven by disorder.spec, so a changed sheet hypothesis changes the scan.
+    The scan INPUTS are validated in memory (mobility_check.scan_cases); no stored output file is read."""
+    import mobility_check as mc
     src = (ROOT / "src/gt-sheets/mobility_check.py").read_text()
     assert "BG_LOW" not in src and "BG_HIGH" not in src and "1.25e13" not in src and "200e-9" not in src
     sp = disorder.spec(LOAD["csathy-711"])
     assert sp.bg_pairs == ((1.0e13, 2.0e13), (1.25e13, 2.5e13)) and sp.barrier_depth_nm == 200.0 and sp.distance[1] == [217.395, 256.595, 259.395]
     assert disorder.spec(LOAD["chung-2021-n1.0"]).distance == ("H_donor_plane", None, "donor_layer_centre_from_well_edge_nm")
-    csv_rows = [l for l in open(ROOT / "scratch/gt-sheets/mobility_check.csv") if not l.startswith("#")]
-    hdr = csv_rows[0].strip().split(","); rows = [dict(zip(hdr, l.strip().split(","))) for l in csv_rows[1:]]
-    assert len(rows) == 12 + 4 + 8 and {r["barrier_depth_nm"] for r in rows} == {"200"}
-    assert {(float(r["nBI_GaAs"]), float(r["nBI_AlGaAs"])) for r in rows} == set(sp.bg_pairs)
+    counts = {s: mc.scan_cases(s) for s in mc.SAMPLES}
+    assert {s: len(c) for s, c in counts.items()} == {"csathy-711": 12, "chung-2021-n1.0": 4, "pan-2003-n1.0": 8} and sum(map(len, counts.values())) == 24
+    for s, cases in counts.items():
+        spec_s = cases[0]["spec"]
+        assert spec_s.barrier_depth_nm == 200.0
+        assert {(c["g"], c["a"]) for c in cases} == set(spec_s.bg_pairs)                       # PAIRS, not the 4 cross combinations
+        assert {c["nd"] for c in cases} == set(spec_s.donor_sheet[1])
+        for c in cases:
+            m = disorder.load_sheet(c["sheet"], c["choices"])                                 # every generated case is a valid, declared choice
+            assert math.isclose(m.sheet.d_s, c["d_nm"] * 1e-9) and m.bg_regions[0][1] == c["g"] * 1e6 and m.bg_regions[1][1] == c["a"] * 1e6
+    # a changed hypothesis changes the generated scan
+    r = copy.deepcopy(RAW("pan-2003-n1.0")); r["modelled"]["H_donor_sheet"]["scan"] = [1.0e11, 2.0e11, 3.0e11]
+    assert len(list(itertools.product(sheets.Sheet("synthetic", r).hypothesis("H_donor_sheet").scan, [0, 1]))) == 6
 
+
+def test_mobility_scan_main_runs_into_a_temporary_output():
+    """One sample (Chung, 4 rows) through main() into a temporary file: nothing stored from an earlier run is read."""
+    import mobility_check as mc, tempfile
+    with tempfile.TemporaryDirectory() as td:
+        out = Path(td) / "scan.csv"
+        rows = mc.main(str(out), samples=["chung-2021-n1.0"])
+        lines = [l for l in out.read_text().splitlines() if not l.startswith("#")]
+    assert len(rows) == 4 and len(lines) == 5 and {r["barrier_depth_nm"] for r in rows} == {200.0}
+    assert all(0 < r["mu_dd"] < r["mu_c22"] for r in rows) and all(math.isclose(r["mu_stated"], 36.0e6) for r in rows)
+
+
+def test_no_test_reads_the_ignored_scratch_directory():
+    """The suite may read tracked files only: no file of this suite opens anything under the (git-ignored) scratch directory."""
+    needle = "scratch" + "/"                                                                  # SCRATCH-GUARD
+    for f in (Path(__file__), ROOT / "test/gt-sheets/runtests.jl"):
+        body = "\n".join(l for l in f.read_text().splitlines() if "SCRATCH-GUARD" not in l)
+        assert needle not in body and '"scratch"' not in body, f                          # SCRATCH-GUARD
+    assert "scratch" not in (ROOT / "src/gt-sheets/sheets.py").read_text()               # SCRATCH-GUARD
+
+
+# ------------------------------------------------------------------ review round 2, finding 3: the closed set of check targets
+EXPECTED_FIXED = {"none stated", "trace.derived_checks"}
+MOB = "input:electrons.mobility_cm2_per_Vs"
+NEAR_MISSES = [
+    MOB + " ", " " + MOB, MOB + "\t", MOB + "\n", "\u00a0" + MOB, MOB + "\u00a0", MOB + "\u200b",                 # whitespace, NBSP, zero-width space
+    MOB.upper(), MOB.lower().replace("input", "Input"), MOB.replace("Vs", "vs"), "INPUT:electrons.mobility_cm2_per_Vs",    # case
+    MOB + " (the stated mobility)", MOB + "(see check.method)", MOB + " [T-A]",                                          # parenthetical / bracket suffixes
+    "input:electrons.mobility_cm2_per_V", "input:electrons.mobility_cm2_per_Vs_", "input:electrons.mobility", "input:electrons.", "input:", "input",   # prefixes / truncations
+    "input: electrons.mobility_cm2_per_Vs", "input:electrons .mobility_cm2_per_Vs", "input:electrons.mobility_cm2_per_Vs.value",
+    "input\uff1aelectrons.mobility_cm2_per_Vs", "\uff49nput:electrons.mobility_cm2_per_Vs",                              # fullwidth colon / fullwidth letter
+    "input:electrons.mobility_cm2_per_V\u0455",  "input:\u0435lectrons.mobility_cm2_per_Vs", "\u0456nput:electrons.mobility_cm2_per_Vs",   # Cyrillic look-alikes (s, e, i)
+    "input:electrons.mobility_cm\u00b2_per_Vs", "input:electrons.mobility_cm2_per_V\u1d65",                               # superscript / modifier look-alikes
+    "input:electrons.mobility_cm2_per_Vs;none stated", "none stated; " + MOB, "none stated or " + MOB,
+    "none stated ", " none stated", "None stated", "none  stated", "none stated (no stated contact configuration)", "none", "none stated.",
+    "trace.derived_checks ", "Trace.derived_checks", "trace.derived_checks (no stated density or mobility)", "trace.derived", "trace.", "trace.derived_checks.x",
+    "", " ", None, 3, ["none stated"], True,
+]
+
+
+def test_closed_check_target_set_is_defined_once_and_used_by_every_sheet():
+    allowed = sheets.ALLOWED_TARGETS
+    assert EXPECTED_FIXED <= allowed
+    reg = sheets.REGISTRY["inputs"]
+    assert allowed == EXPECTED_FIXED | {f"input:{sec}.{k}" for sec, keys in reg.items() for k in keys}
+    assert MOB in allowed and "input:structure.layers" in allowed
+    for n in NEAR_MISSES: assert not (isinstance(n, str) and n in allowed), repr(n)
+    for s in SAMPLES + ["willett-1987"]:
+        raw = tomllib.load(open(ROOT / f"data/samples/{s}/sheet.toml", "rb"))
+        for name, h in raw.get("modelled", {}).items(): assert h["check"]["against"] in allowed, (s, name, h["check"]["against"])
+    # the same set is written down once, in the registry
+    assert set(sheets.REGISTRY["check_targets"]["fixed"]) == EXPECTED_FIXED and sheets.REGISTRY["check_targets"]["input_prefix"] == "input:"
+
+
+def test_near_miss_check_targets_are_refused_by_the_reader():
+    base = RAW("chung-2021-n1.0")
+    for bad in NEAR_MISSES:
+        r = copy.deepcopy(base); r["modelled"]["H_donor_sheet"]["check"]["against"] = bad
+        must_fail(r, what=f"check.against {bad!r} (not in the closed set)")
+        # the reviewer's attack: a calibrated entry, and ANOTHER entry checked against the same quantity under a different spelling
+        r = _calibrated_raw(); r["modelled"]["H_donor_sheet"]["check"]["against"] = bad
+        must_fail(r, what=f"another entry checked against the calibrated quantity as {bad!r}")
+        r = _calibrated_raw(); r["modelled"]["H_background_calibrated"]["check"]["against"] = bad
+        must_fail(r, what=f"calibrated entry checked against its own calibration as {bad!r}")
+    # the canonical spellings remain accepted (the calibrated guard is then the one that fires for the canonical mobility target)
+    for good in sorted(sheets.ALLOWED_TARGETS):
+        r = copy.deepcopy(base); r["modelled"]["H_donor_sheet"]["check"]["against"] = good
+        sheets.Sheet("synthetic", r)
+    r = _calibrated_raw(); r["modelled"]["H_donor_sheet"]["check"]["against"] = "none stated"; sheets.Sheet("synthetic", r)
+    r = _calibrated_raw(); r["modelled"]["H_donor_sheet"]["check"]["against"] = "input:electrons.quantum_lifetime_ps"; sheets.Sheet("synthetic", r)
+    # the error names the intended member of a non-canonical spelling
+    r = copy.deepcopy(base); r["modelled"]["H_donor_sheet"]["check"]["against"] = MOB + " "
+    try: sheets.Sheet("synthetic", r)
+    except SheetError as e: assert "non-canonical spelling" in str(e) and repr(MOB) in str(e), str(e)
+
+
+# ------------------------------------------------------------------ review round 2, finding 2: out-of-contract adapter choices raise
+def test_adapter_central_goes_through_the_scan_membership_check():
+    r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_spacer"]["central"] = 1.0                    # the reviewer's 1 nm case
+    sh = sheets.Sheet("synthetic", r)
+    must_choice_error(sh, {**CS_OK, "H_spacer": "central"}, "central = 1 nm is not in the declared scan 217.395 / 256.595 / 259.395 nm")
+    r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_donor_sheet"]["central"] = 5.0e11             # a central outside its scan, another quantity
+    must_choice_error(sheets.Sheet("synthetic", r), {**CS_OK, "H_donor_sheet": "central"}, "central donor sheet outside the scan")
+    r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_background_GaAs"]["central"] = 9.0e13
+    must_choice_error(sheets.Sheet("synthetic", r), {**CS_OK, "H_background_GaAs": "central"}, "central GaAs density outside the scan")
+    r = copy.deepcopy(RAW("csathy-711")); del r["modelled"]["H_spacer"]["central"]
+    must_choice_error(sheets.Sheet("synthetic", r), {**CS_OK, "H_spacer": "central"}, "no central and a three-valued scan")
+    # an in-scan central is still accepted and resolved to its number
+    m = disorder.load_sheet(PATH("csathy-711"), {**CS_OK, "H_spacer": "central"})
+    assert math.isclose(m.sheet.d_s, 256.595e-9) and m.choices["H_spacer"] == 256.595 and m.requested["H_spacer"] == "central"
+    # non-numeric / non-finite / boolean choices
+    for bad in (float("nan"), float("inf"), True, None, [256.595]):
+        must_choice_error(PATH("csathy-711"), {**CS_OK, "H_spacer": bad}, f"choice {bad!r}")
+
+
+def test_adapter_rejects_unphysical_slab_depth_and_other_declared_numbers():
+    for depth in (-200.0, 0.0, float("nan"), float("inf")):
+        r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_background_regions"]["params"]["barrier_depth_nm"] = depth
+        sh = sheets.Sheet("synthetic", r)
+        for call in (lambda: disorder.spec(sh), lambda: disorder.load_sheet(sh, CS_OK)):
+            try: call()
+            except disorder.UnsupportedSample as e: assert "barrier_depth_nm" in str(e), str(e)
+            else: raise AssertionError(f"slab depth {depth!r} accepted: both barriers would be dropped or unbounded")
+    r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_background_regions"]["params"]["barrier_depth_nm"] = "200"
+    try: disorder.spec(sheets.Sheet("synthetic", r))
+    except disorder.UnsupportedSample: pass
+    else: raise AssertionError("text depth accepted")
+    for bad in (-1.0, 0.0):                                                                  # the lower-level builders refuse as well
+        for call in (lambda: disorder.background_regions(49e-9, bad * 1e-9, 1e19, 2e19), lambda: disorder.model_from_numbers(1.01e11, 49.0, 256.0, 1.01e11, 1e13, 2e13, depth_nm=bad)):
+            try: call()
+            except ValueError: pass
+            else: raise AssertionError(f"depth {bad} accepted by a builder")
+    for path, val in (("H_spacer", -5.0), ("H_donor_sheet", 0.0)):
+        r = copy.deepcopy(RAW("csathy-711")); r["modelled"][path]["scan"] = [val, 256.595]
+        try: disorder.spec(sheets.Sheet("synthetic", r))
+        except disorder.UnsupportedSample: pass
+        else: raise AssertionError(f"declared {path} scan value {val} accepted")
+
+
+def test_adapter_rejects_caller_values_for_a_calibrated_entry():
+    sh = sheets.Sheet("synthetic", _calibrated_raw()); ch = {"H_donor_sheet": 1.0e11}
+    base = disorder.load_sheet(sh, ch)
+    for bad in (1.0, 7.0e12, "central", float("nan"), None):                                  # the reviewer's 1.0, the entry's own value, 'central', junk
+        must_choice_error(sh, {**ch, "H_background_calibrated": bad}, f"caller value {bad!r} for the fixed calibrated entry")
+    assert "H_background_calibrated" not in base.choices and base.bg_regions[0][1] == 7.0e18 and base.provenance["background"]["status"] == "calibrated"
+    # the model never records a caller value that it did not use
+    m = disorder.load_sheet(PATH("csathy-711"), CS_OK)
+    assert m.choices == {"H_donor_sheet": 1.01e11, "H_spacer": 256.595, "H_background_GaAs": 1.25e13, "H_background_AlGaAs": 2.5e13} and m.requested == CS_OK
+    # a stated value cannot be 'chosen': Csathy's density / temperature are inputs, the hypotheses H_density / H_temperature do not exist for it
+    must_choice_error(PATH("csathy-711"), {**CS_OK, "H_density": 1.0e11}, "choice for a quantity the sheet states")
+
+
+# ------------------------------------------------------------------ review round 2, finding 1: Nakamura's typical excitation current is context
+def test_nakamura_typical_excitation_current_is_context_not_a_stated_input():
+    n = LOAD["nakamura-2020"]
+    assert "measurement.excitation_current_nA" in n.not_stated and "measurement.excitation_current_nA" not in n.inputs
+    assert n.get_si("measurement.excitation_current_nA") is None and n.get_si("measurement.excitation_current_nA", default=-1) == -1
+    try: n.input("measurement.excitation_current_nA")
+    except NotStated: pass
+    else: raise AssertionError("the typical current was returned as a stated input")
+    assert "50 pA" in n.context["typical_excitation_current"] and "NOT stated" in n.context["typical_excitation_current"]
+    assert not n.hypotheses_for("measurement.excitation_current_nA")                       # nothing fills it either
+    assert not any(r[0] == "measurement.excitation_current_nA" and r[1] == "input" for r in n.provenance())
+    assert [r[1] for r in n.provenance() if r[0] == "measurement.excitation_current_nA"] == ["not stated"]
+    assert n.input("measurement.excitation_frequency_Hz") == 13.0                           # the frequency IS stated
+
+
+def test_nakamura_geometry_fills_no_piece_size_and_donor_plane_error_statement():
+    n = LOAD["nakamura-2020"]
+    assert "measurement.piece_size_mm" not in n.hypothesis("H_geometry").fills and "measurement.piece_size_mm" in n.not_stated
+    err = n.hypothesis("H_donor_plane").error
+    assert "85 nm" in err and "87 nm" in err and "102 nm" in err and "2 nm below" in err
+
+
+def test_mirror_reduction_depends_only_on_the_sum_of_densities_at_equal_setbacks():
+    """Equal densities are sufficient but not necessary: independent planes at equal setbacks (symmetric envelope) with ANY split of N_d equal one sheet N_d."""
+    import copy as _c
+    mat = dd.load_materials(str(ROOT / "data/materials/gaas.toml"))
+    m = disorder.load_sheet(PATH("csathy-711"), CS_OK); s = m.sheet; w = s.width; delta = 1e-9
+    one = dd.lifetimes(lambda q: dd.S_remote(q, s, mat), s, mat)["rate_t"]
+    def plane(z, n_plane):
+        sb = _c.copy(s); sb.bg_slab = (z - delta / 2, z + delta / 2)
+        return dd.lifetimes(lambda q: dd.S_bg(q, sb, mat, n_bg=n_plane / delta), sb, mat)["rate_t"]
+    for f in (0.5, 0.3, 0.9):
+        split = plane(-s.d_s, f * s.n_d) + plane(w + s.d_s, (1 - f) * s.n_d)
+        assert math.isclose(split, one, rel_tol=2e-3), (f, split, one)
+    for name in SAMPLES:
+        h = LOAD[name].hypothesis("H_donor_mirror")
+        assert "sufficient but not necessary" in h.statement and "N_d/2" in h.statement and "any split" in h.statement, name
+    nk = LOAD["nakamura-2020"].hypothesis("H_background_regions")
+    assert "MODEL ASSUMPTION" in nk.error and "162 nm" in nk.error and "162 nm" in nk.statement
+
+
+def test_depth_cutoff_is_sheet_driven():
+    import depth_cutoff as dc
+    src = (ROOT / "src/gt-sheets/depth_cutoff.py").read_text()
+    for lit in ("256.595", "259.395", "1.25e13", "2.5e13", "220.0", "1.01e11"): assert lit not in src, lit
+    assert dc.SAMPLES == SAMPLES and dc.REFERENCE_NM == 3200.0 and 200.0 in dc.DEPTHS
+    for s in SAMPLES:
+        m = dc.central_model(s); sh = LOAD[s]
+        sp = disorder.spec(sh)
+        assert m.sheet.d_s > 0 and m.bg_regions[0][1] == sh.hypothesis("H_background_GaAs").central * 1e6
+        assert m.bg_regions[1][1] == sh.hypothesis("H_background_AlGaAs").central * 1e6
+        if sp.distance[1] is not None: assert math.isclose(m.sheet.d_s * 1e9, sh.hypothesis(sp.distance[0]).central)
+        # the sheet methods point at the script and the 3200 nm reference
+        h = sh.hypothesis("H_background_regions")
+        assert "src/gt-sheets/depth_cutoff.py" in h.check["method"] and "3200 nm" in h.check["method"] and "3200 nm" in h.check["result"], s
+    # a changed sheet changes the case: a different central spacer
+    r = copy.deepcopy(RAW("csathy-711")); r["modelled"]["H_spacer"]["central"] = 217.395
+    cm = disorder.load_sheet(sheets.Sheet("synthetic", r), dc.central_choices(disorder.spec(sheets.Sheet("synthetic", r))))
+    assert math.isclose(cm.sheet.d_s, 217.395e-9)
+    # the depths in the sheets' statements are the ones the script reports (full table: scratch output of the script, regenerated by the node)
+    res = dc.study("pan-2003-n1.0", depths=(200.0, 3200.0))[1]
+    assert abs(res[0][1] / res[1][1] - 1 - 5.4e-4) < 1e-4 and "0.054%" in LOAD["pan-2003-n1.0"].hypothesis("H_background_regions").check["result"]
+
+
+def test_c22_formula_depth_option_and_thin_limit_labels():
+    import mobility_check as mc
+    a = mc.c22_mobility(1e15, 50e-9, 259.395e-9, 1e15, 1.25e13, 2.5e13)
+    b = mc.c22_mobility(1e15, 50e-9, 259.395e-9, 1e15, 1.25e13, 2.5e13, depth_nm=1e6)         # effectively infinite barrier = default
+    c = mc.c22_mobility(1e15, 50e-9, 259.395e-9, 1e15, 1.25e13, 2.5e13, depth_nm=200.0)
+    assert math.isclose(a["mu_bg"], b["mu_bg"], rel_tol=1e-6) and c["mu_bg"] > a["mu_bg"] and math.isclose(c["mu_remote"], a["mu_remote"])
+    src = (ROOT / "src/gt-sheets/thin_limit_check.py").read_text()
+    assert "depth_nm=DEPTH" in src and "both" in src and "(i) thickness, both" in src                # numerator and denominator at the same depth
 
 
 def E_over_m(mat):

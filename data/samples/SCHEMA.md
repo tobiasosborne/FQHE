@@ -51,6 +51,8 @@ source code defined in `[sources]` and must not mention a hypothesis (`H_...`). 
 (`temperature_mK`, `wiring`, `piece_shape`, `piece_size_mm`, `contacts`, `contact_configuration_of_traces`, `hall_bar_width_um`,
 `hall_bar_length_um`, `illumination`, `excitation_current_nA`, `excitation_frequency_Hz`, optional `sweep_rate_T_per_h`, `gates`).
 A new input key is added to the registry (one place) before a sheet may use it.
+A value the source gives only as *typical* for the paper's measurements or growths (Chung's 4 mm × 4 mm and 640 °C; Nakamura's 50 pA excitation
+current) is **context**, not an input: the input is `"not stated"` and the typical value is quoted in `[context]` (`typical_*`).
 
 ### Layers
 
@@ -98,7 +100,7 @@ unless marked):
 | `basis` | non-empty list of literature locations (equation, table, figure, section), each starting with a `[sources]` code |
 | `error` | what is known about its error, and what is not |
 | `independent_of_stated_mobility` | `true` only if the value was chosen without the sample's stated mobility; a hypothesis fitted to mobilities of the same sample family is `false` |
-| `[modelled.H_x.check]` | `method`, `against` (`input:<path>`, `trace.…` or `none stated`), `status`, `result` |
+| `[modelled.H_x.check]` | `method`, `against` (**exactly one member of the closed set of check targets**, below), `status`, `result` |
 
 ### `kind = "calibrated"` (advisor's ruling on background impurities, NORTHSTAR.md, 2026-12-07)
 
@@ -125,6 +127,16 @@ quantity is the mobility; the entry's own `check.against` is not the calibrated 
 a check); a model quantity has one supplier, so a calibrated entry replaces the scan hypotheses it supplies. Provenance shows
 status `calibrated`, source "calibrated on μ(B=0) (…)". `disorder.load_sheet` uses the calibrated value (GaAs region = `value`, AlGaAs
 region = `value × params.barrier_over_well`) and records `status = "calibrated"` for the background.
+
+#### Check targets: a closed set
+
+`check.against` must be **exactly** one of: `"none stated"`, `"trace.derived_checks"`, or `"input:<section>.<key>"` for a registered input key
+(e.g. `"input:electrons.mobility_cm2_per_Vs"`). The set is defined once, in `src/gt-sheets/registry.toml` `[check_targets]` (`fixed` list and
+`input_prefix`; the input paths are the registry's own), and both readers build the same set from it. The comparison is exact: leading or trailing
+whitespace, a different case, a parenthetical or other suffix, a prefix or truncation of a member, a fullwidth or Cyrillic or superscript look-alike
+character, a non-string value are all **refused** (`SheetError`), never "normalised and accepted". The error message uses a Unicode-NFKC/casefold
+normalisation only to name the intended member of a near-miss. Explanations belong in `check.method` / `check.result`. Every guard on a check
+target (the calibrated-quantity guards below) therefore compares canonical strings only and cannot be bypassed by a different spelling.
 
 `check.status` starts with `pending` (not yet run), `pass`, `fail`, or `not possible: <reason>`. For disorder hypotheses the check is
 the zero-field mobility of the same model against the sample's own stated mobility; a stated mobility is only compared, never used to
@@ -153,7 +165,13 @@ sh.not_stated; sh.trace; sh.context; sh.provenance()   # provenance(): (field, k
 One function reads what the sheet declares for the disorder model (`disorder.spec(sheet)`: donor-sheet scan, distance scan or calculated
 distance, paired background densities, barrier depth, donor statistics, mirror reduction, roughness omitted) and one builds the model from
 **explicit caller choices** (`disorder.load_sheet(path_or_sheet, {hypothesis name: value or "central"})`). The mobility check and any consumer use the same two functions, so a
-changed hypothesis changes both. A choice must lie in the sheet's declared scan (or be the word `"central"`); the two background values must form a declared
+changed hypothesis changes both. A choice must lie in the sheet's declared scan (or be the word `"central"`, which is resolved to the sheet's `central` and then passes the **same**
+scan-membership check: a `central` outside its scan is refused); the two background values must form a declared
 pair (paired by index); a sheet that lacks a needed hypothesis, or declares donor statistics, reduction or roughness this adapter cannot map, raises
 `UnsupportedSample`; nothing is defaulted. Provenance (`stated` | `calculated` | `hypothesis` | `calibrated`) and the actual background regions
 (well slab and the 200 nm barrier slabs on both sides, in segments) are carried in the returned `DisorderModel`.
+
+Out-of-contract input **raises** (`ChoiceError` or `UnsupportedSample`) and is never silently recorded or replaced: a physical slab depth must be a
+finite number > 0 (a negative depth would drop both barriers), every declared density, distance and width must be physical, and a **calibrated
+entry is fixed** (no caller value for it is accepted, not even a repetition of its own value). `DisorderModel.choices` holds the *resolved* value of
+every choice the model actually used; `DisorderModel.requested` holds the caller's words as given.
