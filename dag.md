@@ -12,7 +12,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | gt-experiment | Measured R_xx, R_xy traces for GaAs electron gases with growth sheets in `data/samples/`; recommended target sample | — | draft (in review) | Sonnet 5.5 | GPT-6.2 Sol |
 | gt-materials | `data/materials/gaas.toml`: m*, ε, g*, band/alloy constants with sources | — | draft (in review) | GPT-6 Luna | Sonnet 5.5 |
 | **Stage 1 — sample model** | | | | | |
-| th-model | Model of record stated exactly; reduction to a 2D LL-projected Hamiltonian; form factors; energy scales; named hypotheses with errors | gt-materials | draft (in review) | GPT-6.2 Astra | GPT-6.2 Sol |
+| th-model | Model of record stated exactly; reduction to a 2D LL-projected Hamiltonian; form factors; energy scales; named hypotheses with errors | gt-materials | draft (r1 FIX NEEDED; author fixing) | GPT-6.2 Astra | GPT-6.2 Sol |
 | th-screening | Remote-donor potential statistics from the growth sheet; linear and nonlinear screening with a cusped energy function; incompressible regions | th-model | draft (in review) | GPT-6.2 Astra | GPT-6.2 Sol |
 | dis-donors | Donor configurations → potential in the electron plane; zero-field mobility and τ_q from the same model vs the sample's | th-screening (checks), gt-experiment, gt-materials | draft (in review; test sheet only, real sheet pending) | Muse Wonder Full | GPT-6.2 Sol |
 | dis-screening | Nonlinear screening solver: local filling map at T for a donor configuration and an energy function | dis-donors, cl-gaps (energy function) | open (worker running) | Opus 5.5 | |
