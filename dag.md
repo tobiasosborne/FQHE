@@ -35,7 +35,7 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | th-no-plateau | Linear-response ρ; translation invariance ⇒ ρ_xy = B/(ne), ρ_xx = 0; what is rigorous about quantisation given a mobility gap | th-model | accepted (r2) | GPT-6.2 Astra | GPT-6.2 Sol |
 | th-cf-transport | CF mapping, CF→electron resistivity rule, effective-field fluctuations from density fluctuations; approximations named | th-model; soft: th-screening, th-no-plateau, cl-gaps | accepted (r1; minor fixes by orchestrator) | GPT-6.2 Astra | Sonnet 5.5 |
 | th-inhomogeneous-transport | Local-conductivity description and when it follows; Dykhne duality; Dykhne–Ruzin semicircle; Simon–Halperin resistivity law | th-no-plateau | accepted (r1; minor fixes applied) | GPT-6.2 Astra | Sonnet 5.5 |
-| tr-local | Route A back end: current flow through an inhomogeneous σ(r) on a Hall bar and (advisor, added scope) a van der Pauw square; checked against exact duality results | th-inhomogeneous-transport (checks), dis-screening | draft (revised by Muse; round-2 review) | Gemini 4 Neon | GPT-6.2 Sol |
+| tr-local | Route A back end: current flow through an inhomogeneous σ(r) on a Hall bar and (advisor, added scope) a van der Pauw square; checked against exact duality results | th-inhomogeneous-transport (checks), dis-screening | rejected (r2; to advisor) | Gemini 4 Neon | GPT-6.2 Sol |
 | tr-kubo | Route B engine: Kubo conductivities of non-interacting fermions in B with disorder incl. random magnetic field; integer-effect checks | th-cf-transport (checks) | open (worker running) | Opus 5.5 | |
 | tr-brute | Route C: interacting electrons with explicit disorder on small tori/cylinders; Hall conductance from many-body Chern numbers or flux pumping | cl-ed-torus (checks) | open (worker running) | Opus 5.5 | |
 | **Speculative research** | | | | | |
@@ -44,13 +44,13 @@ Nothing is established unless its row says `accepted`. Stage numbers refer to th
 | sp-solver | A clean many-body solver beyond ED/DMRG reach on this laptop, with thickness and LL mixing | — | open (worker running) | Gemini 4 Neon | |
 | **Cross-validation (advisor addition; see `xv.md`)** | | | | | |
 | xv-cheap | Laughlin-wavefunction MC energy and SMA magnetoroton gap (ν=1/3, 1/5), independent of the ED/CF codes | th-gaps, th-pseudopotentials | draft (in review) | GPT-6.2 Sol | Opus 5.5 |
-| xv-ed-torus-b | Independent torus ED (Python); charge gap from the torus μ-discontinuity vs sphere qp+qh; thickness | th-pseudopotentials, th-gaps; checks cl-ed-torus, cl-ed-sphere* | open (worker running) | GPT-6.2 Sol | |
+| xv-ed-torus-b | Independent torus ED (Python); charge gap from the torus μ-discontinuity vs sphere qp+qh; thickness | th-pseudopotentials, th-gaps; checks cl-ed-torus, cl-ed-sphere* | draft (in review) | GPT-6.2 Sol | Opus 5.5 |
 | xv-kubo-b | Independent non-interacting transport (Python): ED Kubo, Landauer/transfer matrix, Chern numbers; vs tr-kubo | th-cf-transport; checks tr-kubo | open (worker running) | GPT-6.2 Sol | |
 | xv-tr-local-b | Independent inhomogeneous-transport solver (Python FEM), Hall bar and van der Pauw square; vs tr-local | th-inhomogeneous-transport; checks tr-local | draft (in review) | GPT-6.2 Sol | Opus 5.5 |
 | xv-llmix-ed | LL mixing two ways in ED: th-llmixing perturbative terms vs multi-LL ED, same sizes and κ | th-llmixing | open (worker running) | GPT-6.2 Sol | |
 | xv-mobility | Zero-field μ and τ_q by direct numerical transport vs the Born formulas, same donor configuration | th-screening; checks dis-donors | open (worker running) | Opus 5.5 | |
 | xv-deriv-screening | Independent re-derivation of the screening functional (not a review) | th-model, th-gaps; compares th-screening, dis-screening | draft (in review) | GPT-6.2 Sol | Opus 5.5 |
-| xv-deriv-cf | Independent re-derivation of the CF resistivity rule (not a review) | th-model; compares th-cf-transport | draft (in review) | Opus 5.5 | GPT-6.2 Sol |
+| xv-deriv-cf | Independent re-derivation of the CF resistivity rule (not a review) | th-model; compares th-cf-transport | draft (r1 FIX; Opus fixing) | Opus 5.5 | GPT-6.2 Sol |
 | xv-deriv-pp | Independent re-derivation of the pseudopotential formulas the codes use (not a review) | th-model; compares th-pseudopotentials and code outputs | draft (r1 FIX; Opus fixing, Muse over pace) | Muse Wonder Full | GPT-6.2 Sol |
 | xv-force-balance | ρ from the disorder-force route (sp-transport-theory Eq. 1–2) vs Kubo inversion, in tr-kubo and tr-brute | tr-kubo, tr-brute, sp-transport-theory | open (unlaunched; waits for tr-kubo, tr-brute) | | |
 | xv-screening | dis-screening vs sp-transport's screening code on identical inputs, both vs the CSG strip | dis-screening, sp-transport | open (unlaunched; waits for both) | | |
